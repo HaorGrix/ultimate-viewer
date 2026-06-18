@@ -1,0 +1,106 @@
+{
+  "name": "ultimate-viewer",
+  "displayName": "PDF, CSV, XLSX, DOCX, ZIP, Markdown & Media Viewer",
+  "description": "Open and edit PDF, spreadsheet, Word, ZIP, Markdown, and media files directly inside VS Code and Antigravity IDE.",
+  "version": "0.1.0",
+  "publisher": "musfiqurtuhin",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "pdf viewer",
+    "csv viewer",
+    "xlsx viewer",
+    "docx viewer",
+    "zip viewer",
+    "markdown viewer",
+    "media viewer",
+    "spreadsheet editor",
+    "office viewer",
+    "file preview",
+    "custom editor",
+    "document viewer",
+    "universal viewer"
+  ],
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#1e1e1e",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/musfiqurtuhin/ultimate-viewer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/musfiqurtuhin/ultimate-viewer/issues"
+  },
+  "license": "MIT",
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "ultimateViewer.preview",
+        "displayName": "Ultimate Document Viewer",
+        "selector": [
+          {
+            "filenamePattern": "*.xlsx"
+          },
+          {
+            "filenamePattern": "*.xls"
+          },
+          {
+            "filenamePattern": "*.csv"
+          },
+          {
+            "filenamePattern": "*.tsv"
+          },
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.docx"
+          },
+          {
+            "filenamePattern": "*.zip"
+          },
+          {
+            "filenamePattern": "*.mp3"
+          },
+          {
+            "filenamePattern": "*.wav"
+          },
+          {
+            "filenamePattern": "*.mp4"
+          },
+          {
+            "filenamePattern": "*.mov"
+          },
+          {
+            "filenamePattern": "*.webm"
+          }
+        ],
+        "priority": "option"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "node esbuild.js --minify",
+    "compile": "node esbuild.js",
+    "watch": "node esbuild.js --watch"
+  },
+  "devDependencies": {
+    "@types/node": "^18.11.18",
+    "@types/vscode": "^1.75.0",
+    "@typescript-eslint/eslint-plugin": "^8.61.1",
+    "@typescript-eslint/parser": "^8.61.1",
+    "esbuild": "^0.17.11",
+    "eslint": "^10.5.0",
+    "prettier": "^3.8.4",
+    "typescript": "^4.9.5"
+  }
+}

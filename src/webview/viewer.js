@@ -1,0 +1,2059 @@
+// Main Webview Script for Ultimate Document Viewer
+(function() {
+    const vscode = acquireVsCodeApi();
+
+    // ==========================================
+    // XML DOMParser Patch for malformed DOCX files
+    // DOCX files often contain unclosed tags or unescaped characters that Word ignores 
+    // but strict browser DOMParsers reject, resulting in rendering 'parsererror' text.
+    // ==========================================
+    const originalParse = window.DOMParser.prototype.parseFromString;
+    window.DOMParser.prototype.parseFromString = function(str, type) {
+        if (type === 'application/xml' || type === 'text/xml') {
+            // Fix unescaped ampersands
+            str = str.replace(/&(?!(?:apos|quot|[gl]t|amp);|#)/g, '&amp;');
+            // Fix unclosed <w:t> tags right before </w:r>
+            str = str.replace(/<w:t([^>]*)>([^<]*?)<\/w:r>/g, '<w:t$1>$2</w:t></w:r>');
+        }
+        return originalParse.call(this, str, type);
+    };
+
+    // ==========================================
+    // State & DOM Elements
+
+    // DOM Elements
+    const loader = document.getElementById('loader');
+    const fileNameTitle = document.getElementById('file-name-title');
+    const fileIconBadge = document.getElementById('file-icon-badge');
+    const toolbarActions = document.getElementById('toolbar-actions');
+    const btnGlobalEdit = document.getElementById('global-tb-edit');
+    const btnGlobalSave = document.getElementById('global-tb-save');
+    const btnGlobalPdf = document.getElementById('global-tb-pdf');
+
+    const spreadsheetPane = document.getElementById('spreadsheet-viewer');
+    const pdfPane = document.getElementById('pdf-viewer');
+    const docxPane = document.getElementById('docx-viewer');
+    const zipPane = document.getElementById('zip-viewer');
+    const mediaPane = document.getElementById('media-viewer');
+    const markdownPane = document.getElementById('markdown-viewer');
+    const errorPane = document.getElementById('error-pane');
+    const errorMessage = document.getElementById('error-message');
+    const mdContainer = document.getElementById('markdown-container');
+    const mdEditor = document.getElementById('markdown-editor');
+
+    // State
+    let fileData = {
+        name: '',
+        ext: '',
+        bytes: null
+    };
+
+    // Initialize communication
+    window.addEventListener('message', event => {
+        const message = event.data;
+        switch (message.type) {
+            case 'init':
+                fileData.name = message.fileName;
+                fileData.ext = message.fileExtension;
+                if (message.fileBase64 && message.fileBase64.length > 0) {
+                    const binaryString = atob(message.fileBase64);
+                    const len = binaryString.length;
+                    const bytes = new Uint8Array(len);
+                    for (let i = 0; i < len; i++) {
+                        bytes[i] = binaryString.charCodeAt(i);
+                    }
+                    fileData.bytes = bytes;
+                    console.log(`[UltimateViewer] Received ${fileData.bytes.byteLength} bytes for ${message.fileName}`);
+                } else {
+                    console.error('[UltimateViewer] fileBase64 is empty or missing in init message!');
+                    fileData.bytes = null;
+                }
+                
+                // Update header
+                fileNameTitle.textContent = fileData.name;
+                updateIconBadge(fileData.ext);
+
+                // Load file
+                loadDocument();
+                break;
+        }
+    });
+
+    // Notify backend we are ready to receive data
+    vscode.postMessage({ type: 'ready' });
+
+    function updateIconBadge(ext) {
+        let icon = '📄';
+        if (['xlsx', 'xls', 'csv', 'tsv'].includes(ext)) {
+            icon = '📊';
+        } else if (ext === 'pdf') {
+            icon = '📕';
+        } else if (ext === 'docx') {
+            icon = '📘';
+        } else if (ext === 'zip') {
+            icon = '📦';
+        } else if (['mp3', 'wav'].includes(ext)) {
+            icon = '🎵';
+        } else if (['mp4', 'mov', 'webm'].includes(ext)) {
+            icon = '🎥';
+        }
+        fileIconBadge.textContent = icon;
+    }
+
+            function showPane(pane) {
+        loader.classList.add('hidden');
+        spreadsheetPane.classList.add('hidden');
+        pdfPane.classList.add('hidden');
+        docxPane.classList.add('hidden');
+        zipPane.classList.add('hidden');
+        mediaPane.classList.add('hidden');
+        markdownPane.classList.add('hidden');
+        errorPane.classList.add('hidden');
+
+        // Reset global buttons
+        btnGlobalEdit.classList.add('hidden');
+        btnGlobalSave.classList.add('hidden');
+        btnGlobalPdf.classList.add('hidden');
+
+        // Reset toolbars
+        const docxToolbar = document.getElementById('docx-toolbar');
+        const mdToolbar = document.getElementById('markdown-toolbar');
+        if (docxToolbar) docxToolbar.classList.add('hidden');
+        if (mdToolbar) mdToolbar.classList.add('hidden');
+
+        if (pane === markdownPane) {
+            btnGlobalEdit.classList.remove('hidden');
+            btnGlobalSave.classList.remove('hidden');
+            btnGlobalPdf.classList.remove('hidden');
+        } else if (pane === docxPane) {
+            btnGlobalEdit.classList.remove('hidden');
+            btnGlobalSave.classList.remove('hidden');
+        } else if (pane === spreadsheetPane) {
+            btnGlobalSave.classList.remove('hidden');
+        }
+
+        pane.classList.remove('hidden');
+    }
+
+    function showError(err) {
+        errorMessage.textContent = err.message || String(err);
+        showPane(errorPane);
+    }
+
+    async function loadDocument() {
+        try {
+            if (['xlsx', 'xls', 'csv', 'tsv'].includes(fileData.ext)) {
+                await renderSpreadsheet();
+            } else if (fileData.ext === 'pdf') {
+                await renderPDF();
+            } else if (fileData.ext === 'docx') {
+                await renderDocx();
+            } else if (fileData.ext === 'md') {
+                await renderMarkdown();
+            } else if (fileData.ext === 'zip') {
+                await renderZip();
+            } else if (['mp3', 'wav', 'mp4', 'mov', 'webm'].includes(fileData.ext)) {
+                await renderMedia();
+            } else {
+                throw new Error(`Unsupported file extension: .${fileData.ext}`);
+            }
+        } catch (err) {
+            console.error('Error rendering document:', err);
+            showError(err);
+        }
+    }
+
+    // ==========================================
+    // 1. Spreadsheet Viewer Logic
+    // ==========================================
+    let currentWorkbook = null;
+    let currentSheetIndex = 0;
+    let activeRow = 1;
+    let activeCol = 1;
+    let startSelectionRow = 1;
+    let startSelectionCol = 1;
+    let endSelectionRow = 1;
+    let endSelectionCol = 1;
+    let isSelectingRange = false;
+    let undoStack = [];
+    let redoStack = [];
+    let sortDirection = {};
+
+    // DOM Elements - Toolbar & Formula Bar
+    let tbUndo, tbRedo, tbFontFamily, tbFontSize, tbBold, tbItalic, tbUnderline, tbStrike;
+    let tbTextColorBtn, tbTextColor, tbTextColorIndicator, tbFillColorBtn, tbFillColor, tbFillColorIndicator;
+    let tbAlignLeft, tbAlignCenter, tbAlignRight, tbWrap, tbMerge;
+    let tbAddRow, tbDelRow, tbAddCol, tbDelCol;
+    let formulaCellIndicator, formulaInput;
+    let statusSelectionInfo, statusStatCount, statusStatSum, statusStatAvg;
+
+    function querySpreadsheetDOMElements() {
+        tbUndo = document.getElementById('tb-undo');
+        tbRedo = document.getElementById('tb-redo');
+        tbFontFamily = document.getElementById('tb-font-family');
+        tbFontSize = document.getElementById('tb-font-size');
+        tbBold = document.getElementById('tb-bold');
+        tbItalic = document.getElementById('tb-italic');
+        tbUnderline = document.getElementById('tb-underline');
+        tbStrike = document.getElementById('tb-strike');
+        tbTextColorBtn = document.getElementById('tb-text-color-btn');
+        tbTextColor = document.getElementById('tb-text-color');
+        tbTextColorIndicator = document.getElementById('tb-text-color-indicator');
+        tbFillColorBtn = document.getElementById('tb-fill-color-btn');
+        tbFillColor = document.getElementById('tb-fill-color');
+        tbFillColorIndicator = document.getElementById('tb-fill-color-indicator');
+        tbAlignLeft = document.getElementById('tb-align-left');
+        tbAlignCenter = document.getElementById('tb-align-center');
+        tbAlignRight = document.getElementById('tb-align-right');
+        tbWrap = document.getElementById('tb-wrap');
+        tbMerge = document.getElementById('tb-merge');
+        tbAddRow = document.getElementById('tb-add-row');
+        tbDelRow = document.getElementById('tb-del-row');
+        tbAddCol = document.getElementById('tb-add-col');
+        tbDelCol = document.getElementById('tb-del-col');
+        formulaCellIndicator = document.getElementById('formula-cell-indicator');
+        formulaInput = document.getElementById('formula-input');
+        statusSelectionInfo = document.getElementById('status-selection-info');
+        statusStatCount = document.getElementById('status-stat-count');
+        statusStatSum = document.getElementById('status-stat-sum');
+        statusStatAvg = document.getElementById('status-stat-avg');
+    }
+
+    let toolbarListenersInitialized = false;
+    function registerToolbarListeners() {
+        if (toolbarListenersInitialized) return;
+        toolbarListenersInitialized = true;
+
+        if (tbUndo) tbUndo.onclick = () => performUndo();
+        if (tbRedo) tbRedo.onclick = () => performRedo();
+
+        if (tbBold) tbBold.onclick = () => {
+            const ws = currentWorkbook.worksheets[currentSheetIndex];
+            const cell = ws.getRow(activeRow).getCell(activeCol);
+            const currentlyBold = !!(cell.font && cell.font.bold);
+            applySelectionFormat(c => {
+                c.font = { ...c.font, bold: !currentlyBold };
+            });
+        };
+
+        if (tbItalic) tbItalic.onclick = () => {
+            const ws = currentWorkbook.worksheets[currentSheetIndex];
+            const cell = ws.getRow(activeRow).getCell(activeCol);
+            const currentlyItalic = !!(cell.font && cell.font.italic);
+            applySelectionFormat(c => {
+                c.font = { ...c.font, italic: !currentlyItalic };
+            });
+        };
+
+        if (tbUnderline) tbUnderline.onclick = () => {
+            const ws = currentWorkbook.worksheets[currentSheetIndex];
+            const cell = ws.getRow(activeRow).getCell(activeCol);
+            const currentlyUnderline = !!(cell.font && cell.font.underline && cell.font.underline !== 'none');
+            applySelectionFormat(c => {
+                c.font = { ...c.font, underline: currentlyUnderline ? 'none' : true };
+            });
+        };
+
+        if (tbStrike) tbStrike.onclick = () => {
+            const ws = currentWorkbook.worksheets[currentSheetIndex];
+            const cell = ws.getRow(activeRow).getCell(activeCol);
+            const currentlyStrike = !!(cell.font && cell.font.strike);
+            applySelectionFormat(c => {
+                c.font = { ...c.font, strike: !currentlyStrike };
+            });
+        };
+
+        if (tbFontFamily) tbFontFamily.onchange = () => {
+            const family = tbFontFamily.value;
+            applySelectionFormat(c => {
+                c.font = { ...c.font, name: family };
+            });
+        };
+
+        if (tbFontSize) tbFontSize.onchange = () => {
+            const size = parseInt(tbFontSize.value, 10);
+            applySelectionFormat(c => {
+                c.font = { ...c.font, size: size };
+            });
+        };
+
+        if (tbTextColorBtn) tbTextColorBtn.onclick = () => tbTextColor.click();
+        if (tbTextColor) tbTextColor.onchange = () => {
+            const hex = tbTextColor.value;
+            if (tbTextColorIndicator) tbTextColorIndicator.style.backgroundColor = hex;
+            const argb = hexToArgb(hex);
+            applySelectionFormat(c => {
+                c.font = { ...c.font, color: { argb: argb } };
+            });
+        };
+
+        if (tbFillColorBtn) tbFillColorBtn.onclick = () => tbFillColor.click();
+        if (tbFillColor) tbFillColor.onchange = () => {
+            const hex = tbFillColor.value;
+            if (tbFillColorIndicator) tbFillColorIndicator.style.backgroundColor = hex;
+            const argb = hexToArgb(hex);
+            applySelectionFormat(c => {
+                c.fill = {
+                    type: 'pattern',
+                    pattern: 'solid',
+                    fgColor: { argb: argb }
+                };
+            });
+        };
+
+        if (tbAlignLeft) tbAlignLeft.onclick = () => {
+            applySelectionFormat(c => {
+                c.alignment = { ...c.alignment, horizontal: 'left' };
+            });
+        };
+
+        if (tbAlignCenter) tbAlignCenter.onclick = () => {
+            applySelectionFormat(c => {
+                c.alignment = { ...c.alignment, horizontal: 'center' };
+            });
+        };
+
+        if (tbAlignRight) tbAlignRight.onclick = () => {
+            applySelectionFormat(c => {
+                c.alignment = { ...c.alignment, horizontal: 'right' };
+            });
+        };
+
+        if (tbWrap) tbWrap.onclick = () => {
+            const ws = currentWorkbook.worksheets[currentSheetIndex];
+            const cell = ws.getRow(activeRow).getCell(activeCol);
+            const currentlyWrapped = !!(cell.alignment && cell.alignment.wrapText);
+            applySelectionFormat(c => {
+                c.alignment = { ...c.alignment, wrapText: !currentlyWrapped };
+            });
+        };
+
+        if (tbMerge) tbMerge.onclick = () => mergeSelectedRange();
+
+        if (tbAddRow) tbAddRow.onclick = () => {
+            const ws = currentWorkbook.worksheets[currentSheetIndex];
+            pushUndoState();
+            ws.spliceRows(activeRow + 1, 0, []);
+            renderExcelJSGrid(ws);
+            saveWorkbookDirectly();
+        };
+
+        if (tbDelRow) tbDelRow.onclick = () => {
+            const ws = currentWorkbook.worksheets[currentSheetIndex];
+            pushUndoState();
+            ws.spliceRows(activeRow, 1);
+            activeRow = Math.max(1, activeRow - 1);
+            startSelectionRow = activeRow; endSelectionRow = activeRow;
+            renderExcelJSGrid(ws);
+            saveWorkbookDirectly();
+        };
+
+        if (tbAddCol) tbAddCol.onclick = () => {
+            const ws = currentWorkbook.worksheets[currentSheetIndex];
+            pushUndoState();
+            ws.spliceColumns(activeCol + 1, 0, []);
+            renderExcelJSGrid(ws);
+            saveWorkbookDirectly();
+        };
+
+        if (tbDelCol) tbDelCol.onclick = () => {
+            const ws = currentWorkbook.worksheets[currentSheetIndex];
+            pushUndoState();
+            ws.spliceColumns(activeCol, 1);
+            activeCol = Math.max(1, activeCol - 1);
+            startSelectionCol = activeCol; endSelectionCol = activeCol;
+            renderExcelJSGrid(ws);
+            saveWorkbookDirectly();
+        };
+
+        if (formulaInput) formulaInput.onkeydown = (e) => {
+            if (e.key === 'Enter') {
+                const newVal = formulaInput.value;
+                const ws = currentWorkbook.worksheets[currentSheetIndex];
+                const cell = ws.getRow(activeRow).getCell(activeCol);
+                
+                pushUndoState();
+                
+                if (newVal.startsWith('=')) {
+                    cell.value = { formula: newVal.substring(1) };
+                } else {
+                    if (!isNaN(newVal) && newVal !== '') {
+                        cell.value = parseFloat(newVal);
+                    } else {
+                        cell.value = newVal;
+                    }
+                }
+                
+                renderExcelJSGrid(ws);
+                saveWorkbookDirectly();
+                formulaInput.blur();
+            }
+        };
+
+        document.addEventListener('mouseup', () => {
+            if (isSelectingRange) {
+                isSelectingRange = false;
+                calculateRangeStats();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            // DOCX Editor Intercept Shortcuts
+            if (!docxPane.classList.contains('hidden')) {
+                const docxContainer = document.getElementById('docx-container');
+                if (docxContainer && docxContainer.getAttribute('contenteditable') === 'true' && 
+                    document.activeElement && docxContainer.contains(document.activeElement)) {
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+                        e.preventDefault();
+                        performDocxUndo();
+                        return;
+                    }
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+                        e.preventDefault();
+                        performDocxRedo();
+                        return;
+                    }
+                }
+                return;
+            }
+
+            // Markdown Editor Intercept Shortcuts
+            if (!markdownPane.classList.contains('hidden')) {
+                const mdEditor = document.getElementById('markdown-editor');
+                if (mdEditor && !mdEditor.classList.contains('hidden') && document.activeElement === mdEditor) {
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+                        e.preventDefault();
+                        performMdUndo();
+                        return;
+                    }
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+                        e.preventDefault();
+                        performMdRedo();
+                        return;
+                    }
+                }
+                return;
+            }
+
+            // Spreadsheet Editor Shortcuts
+            if (!spreadsheetPane.classList.contains('hidden')) {
+                const isEditing = document.querySelector('#spreadsheet-table textarea') !== null;
+                const isFormulaBarFocused = document.activeElement === formulaInput;
+                const isSearchFocused = document.activeElement === document.getElementById('sheet-search-input');
+
+                if (isEditing || isFormulaBarFocused || isSearchFocused) {
+                    if (e.key === 'Escape') {
+                        if (isEditing) {
+                            const activeTd = document.getElementById(`cell-${activeRow}-${activeCol}`);
+                            cancelCellEdit(activeTd);
+                        }
+                        e.preventDefault();
+                    } else if (e.key === 'Enter' && !e.shiftKey) {
+                        if (isEditing) {
+                            const activeTd = document.getElementById(`cell-${activeRow}-${activeCol}`);
+                            finishCellEdit(activeTd, activeRow, activeCol);
+                            moveActiveCell(1, 0);
+                            e.preventDefault();
+                        }
+                    }
+                    return;
+                }
+
+                let handled = false;
+                switch (e.key) {
+                    case 'ArrowUp':
+                        moveActiveCell(-1, 0);
+                        handled = true;
+                        break;
+                    case 'ArrowDown':
+                        moveActiveCell(1, 0);
+                        handled = true;
+                        break;
+                    case 'ArrowLeft':
+                        moveActiveCell(0, -1);
+                        handled = true;
+                        break;
+                    case 'ArrowRight':
+                        moveActiveCell(0, 1);
+                        handled = true;
+                        break;
+                    case 'Tab':
+                        moveActiveCell(0, e.shiftKey ? -1 : 1);
+                        handled = true;
+                        break;
+                    case 'Enter':
+                        const activeTd = document.getElementById(`cell-${activeRow}-${activeCol}`);
+                        if (activeTd) {
+                            startCellEdit(activeTd, activeRow, activeCol);
+                        }
+                        handled = true;
+                        break;
+                    case 'Backspace':
+                    case 'Delete':
+                        clearActiveCells();
+                        handled = true;
+                        break;
+                }
+
+                if (handled) {
+                    e.preventDefault();
+                }
+            }
+        });
+    }
+
+    function applySelectionFormat(formatFn) {
+        if (!currentWorkbook) return;
+        const worksheet = currentWorkbook.worksheets[currentSheetIndex];
+        pushUndoState();
+        
+        const minRow = Math.min(startSelectionRow, endSelectionRow);
+        const maxRow = Math.max(startSelectionRow, endSelectionRow);
+        const minCol = Math.min(startSelectionCol, endSelectionCol);
+        const maxCol = Math.max(startSelectionCol, endSelectionCol);
+        
+        for (let r = minRow; r <= maxRow; r++) {
+            const row = worksheet.getRow(r);
+            for (let c = minCol; c <= maxCol; c++) {
+                const cell = row.getCell(c);
+                formatFn(cell);
+            }
+        }
+        
+        renderExcelJSGrid(worksheet);
+        saveWorkbookDirectly();
+    }
+
+    function mergeSelectedRange() {
+        if (!currentWorkbook) return;
+        const worksheet = currentWorkbook.worksheets[currentSheetIndex];
+        
+        const minRow = Math.min(startSelectionRow, endSelectionRow);
+        const maxRow = Math.max(startSelectionRow, endSelectionRow);
+        const minCol = Math.min(startSelectionCol, endSelectionCol);
+        const maxCol = Math.max(startSelectionCol, endSelectionCol);
+        
+        if (minRow === maxRow && minCol === maxCol) return;
+
+        pushUndoState();
+        const rangeStr = `${getColLetter(minCol - 1)}${minRow}:${getColLetter(maxCol - 1)}${maxRow}`;
+        
+        let isAlreadyMerged = false;
+        if (worksheet.model && worksheet.model.merges) {
+            isAlreadyMerged = worksheet.model.merges.includes(rangeStr);
+        }
+        
+        try {
+            if (isAlreadyMerged) {
+                worksheet.unmergeCells(rangeStr);
+            } else {
+                worksheet.mergeCells(rangeStr);
+            }
+            renderExcelJSGrid(worksheet);
+            saveWorkbookDirectly();
+        } catch (err) {
+            console.error("Merge/Unmerge failed:", err);
+        }
+    }
+
+    async function pushUndoState() {
+        try {
+            const buffer = await currentWorkbook.xlsx.writeBuffer();
+            undoStack.push(buffer);
+            if (undoStack.length > 50) undoStack.shift();
+            redoStack = [];
+        } catch (e) {
+            console.error("Failed to push undo state:", e);
+        }
+    }
+
+    async function performUndo() {
+        if (undoStack.length === 0) return;
+        try {
+            const currentBuffer = await currentWorkbook.xlsx.writeBuffer();
+            redoStack.push(currentBuffer);
+            
+            const prevBuffer = undoStack.pop();
+            await currentWorkbook.xlsx.load(prevBuffer);
+            
+            const ws = currentWorkbook.worksheets[currentSheetIndex];
+            renderExcelJSGrid(ws);
+            saveWorkbookDirectly();
+        } catch (e) {
+            console.error("Undo failed:", e);
+        }
+    }
+
+    async function performRedo() {
+        if (redoStack.length === 0) return;
+        try {
+            const currentBuffer = await currentWorkbook.xlsx.writeBuffer();
+            undoStack.push(currentBuffer);
+            
+            const nextBuffer = redoStack.pop();
+            await currentWorkbook.xlsx.load(nextBuffer);
+            
+            const ws = currentWorkbook.worksheets[currentSheetIndex];
+            renderExcelJSGrid(ws);
+            saveWorkbookDirectly();
+        } catch (e) {
+            console.error("Redo failed:", e);
+        }
+    }
+
+    function hexToArgb(hex) {
+        if (!hex) return null;
+        const clean = hex.replace('#', '');
+        return 'FF' + clean.toUpperCase();
+    }
+
+    function argbToHex(argb) {
+        if (!argb) return '#ffffff';
+        let clean = argb;
+        if (clean.length === 8) {
+            clean = clean.substring(2);
+        }
+        return '#' + clean.toLowerCase();
+    }
+
+    function colLetterToNumber(letter) {
+        let num = 0;
+        for (let i = 0; i < letter.length; i++) {
+            num = num * 26 + (letter.charCodeAt(i) - 64);
+        }
+        return num;
+    }
+
+    async function renderSpreadsheet() {
+        querySpreadsheetDOMElements();
+        registerToolbarListeners();
+
+        if (!fileData.bytes) throw new Error("No file content loaded");
+        const buffer = fileData.bytes.buffer;
+        
+        currentWorkbook = new ExcelJS.Workbook();
+        
+        if (fileData.ext === 'csv' || fileData.ext === 'tsv') {
+            const text = new TextDecoder().decode(fileData.bytes);
+            let readOptions = { type: 'string', raw: true };
+            if (fileData.ext === 'tsv') readOptions.FS = '\t';
+            const tempWb = XLSX.read(text, readOptions);
+            const sheetName = tempWb.SheetNames[0];
+            const rawRows = XLSX.utils.sheet_to_json(tempWb.Sheets[sheetName], { header: 1, defval: '' });
+            
+            const ws = currentWorkbook.addWorksheet('Sheet1');
+            ws.addRows(rawRows);
+        } else {
+            await currentWorkbook.xlsx.load(buffer);
+        }
+
+        renderSheetTabs();
+        loadSheet(0);
+        setupSpreadsheetSearch();
+        showPane(spreadsheetPane);
+    }
+
+    function renderSheetTabs() {
+        const tabContainer = document.getElementById('sheet-tabs');
+        tabContainer.innerHTML = '';
+        
+        if (!currentWorkbook || currentWorkbook.worksheets.length <= 1) {
+            tabContainer.style.display = 'none';
+            return;
+        }
+        tabContainer.style.display = 'flex';
+
+        currentWorkbook.worksheets.forEach((sheet, index) => {
+            const tab = document.createElement('div');
+            tab.className = `tab ${index === currentSheetIndex ? 'active' : ''}`;
+            tab.textContent = sheet.name;
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                loadSheet(index);
+            });
+            tabContainer.appendChild(tab);
+        });
+    }
+
+    function loadSheet(index) {
+        currentSheetIndex = index;
+        const worksheet = currentWorkbook.worksheets[index];
+        activeRow = 1;
+        activeCol = 1;
+        startSelectionRow = 1; startSelectionCol = 1;
+        endSelectionRow = 1; endSelectionCol = 1;
+        renderExcelJSGrid(worksheet);
+    }
+
+    function getExcelJSAoa(worksheet) {
+        const data = [];
+        const maxRow = worksheet.actualRowCount || worksheet.rowCount;
+        let maxCol = 1;
+        worksheet.eachRow({ includeEmpty: true }, (row) => {
+            if (row.values.length > maxCol) {
+                maxCol = row.values.length;
+            }
+        });
+
+        for (let r = 1; r <= maxRow; r++) {
+            const row = worksheet.getRow(r);
+            const rowData = [];
+            for (let c = 1; c <= maxCol; c++) {
+                const cell = row.getCell(c);
+                let val = '';
+                if (cell.value !== null && cell.value !== undefined) {
+                    if (typeof cell.value === 'object') {
+                        if (cell.value.result !== undefined) val = cell.value.result;
+                        else if (cell.value.richText) val = cell.value.richText.map(p => p.text).join('');
+                        else if (cell.value.text) val = cell.value.text;
+                        else val = JSON.stringify(cell.value);
+                    } else {
+                        val = String(cell.value);
+                    }
+                }
+                rowData.push(val);
+            }
+            data.push(rowData);
+        }
+        return data;
+    }
+
+    function renderExcelJSGrid(worksheet) {
+        const table = document.getElementById('spreadsheet-table');
+        table.innerHTML = '';
+
+        const maxRow = Math.max(100, worksheet.actualRowCount || worksheet.rowCount);
+        let maxCol = Math.max(26, worksheet.columnCount || 1);
+
+        if (maxRow === 0) {
+            table.innerHTML = '<tr><td style="padding:20px; text-align:center;">Sheet is empty</td></tr>';
+            return;
+        }
+
+        const mergeMap = {};
+        const skipCells = new Set();
+        if (worksheet.model && worksheet.model.merges) {
+            worksheet.model.merges.forEach(rangeStr => {
+                const [startAddr, endAddr] = rangeStr.split(':');
+                if (!startAddr || !endAddr) return;
+                const startCol = colLetterToNumber(startAddr.replace(/[0-9]/g, ''));
+                const startRow = parseInt(startAddr.replace(/[a-zA-Z]/g, ''), 10);
+                const endCol = colLetterToNumber(endAddr.replace(/[0-9]/g, ''));
+                const endRow = parseInt(endAddr.replace(/[a-zA-Z]/g, ''), 10);
+                
+                const rowspan = endRow - startRow + 1;
+                const colspan = endCol - startCol + 1;
+                
+                mergeMap[startAddr] = { rowspan, colspan };
+                
+                for (let r = startRow; r <= endRow; r++) {
+                    for (let c = startCol; c <= endCol; c++) {
+                        if (r === startRow && c === startCol) continue;
+                        const addr = getColLetter(c - 1) + r;
+                        skipCells.add(addr);
+                    }
+                }
+            });
+        }
+
+        const headerRow = document.createElement('tr');
+        const cornerHeader = document.createElement('th');
+        cornerHeader.className = 'col-hdr-corner';
+        headerRow.appendChild(cornerHeader);
+
+        for (let c = 1; c <= maxCol; c++) {
+            const th = document.createElement('th');
+            th.textContent = getColLetter(c - 1);
+            th.dataset.col = c;
+            th.style.position = 'relative';
+
+            const resizeHandle = document.createElement('div');
+            resizeHandle.className = 'col-resize-handle';
+            resizeHandle.addEventListener('mousedown', (e) => startColResize(e, c, worksheet));
+            th.appendChild(resizeHandle);
+
+            headerRow.appendChild(th);
+        }
+        table.appendChild(headerRow);
+
+        // Cap rows to 500 to prevent browser freezing on large files
+        const renderMaxRow = Math.min(maxRow, 500);
+
+        for (let rIndex = 1; rIndex <= renderMaxRow; rIndex++) {
+            const row = worksheet.getRow(rIndex);
+            const tr = document.createElement('tr');
+            tr.id = `row-${rIndex}`;
+            
+            if (row.height) {
+                tr.style.height = (row.height * 1.35) + 'px';
+            }
+
+            const rowNumTd = document.createElement('td');
+            rowNumTd.className = 'row-num-col';
+            rowNumTd.textContent = rIndex;
+            rowNumTd.style.position = 'relative';
+
+            const resizeHandle = document.createElement('div');
+            resizeHandle.className = 'row-resize-handle';
+            resizeHandle.addEventListener('mousedown', (e) => startRowResize(e, rIndex, worksheet));
+            rowNumTd.appendChild(resizeHandle);
+
+            tr.appendChild(rowNumTd);
+
+            for (let cIndex = 1; cIndex <= maxCol; cIndex++) {
+                const colLetter = getColLetter(cIndex - 1);
+                const cellAddress = colLetter + rIndex;
+
+                if (skipCells.has(cellAddress)) {
+                    continue;
+                }
+
+                const td = document.createElement('td');
+                td.id = `cell-${rIndex}-${cIndex}`;
+                td.dataset.row = rIndex;
+                td.dataset.col = cIndex;
+
+                const cell = row.getCell(cIndex);
+
+                if (mergeMap[cellAddress]) {
+                    td.rowSpan = mergeMap[cellAddress].rowspan;
+                    td.colSpan = mergeMap[cellAddress].colspan;
+                }
+
+                let val = '';
+                if (cell.value !== null && cell.value !== undefined) {
+                    if (typeof cell.value === 'object') {
+                        if (cell.value.result !== undefined) val = cell.value.result;
+                        else if (cell.value.richText) val = cell.value.richText.map(p => p.text).join('');
+                        else if (cell.value.text) val = cell.value.text;
+                        else if (cell.value.formula) val = cell.value.result !== undefined ? cell.value.result : '=' + cell.value.formula;
+                        else val = JSON.stringify(cell.value);
+                    } else {
+                        val = String(cell.value);
+                    }
+                }
+                
+                td.textContent = val;
+                td.style.whiteSpace = 'pre-wrap';
+                td.style.wordBreak = 'break-word';
+
+                if (cell.fill && cell.fill.type === 'pattern' && cell.fill.pattern === 'solid') {
+                    const color = cell.fill.fgColor;
+                    if (color && color.argb) {
+                        td.style.backgroundColor = argbToHex(color.argb);
+                    }
+                }
+
+                if (cell.font) {
+                    if (cell.font.bold) td.style.fontWeight = 'bold';
+                    if (cell.font.italic) td.style.fontStyle = 'italic';
+                    if (cell.font.underline && cell.font.underline !== 'none') td.style.textDecoration = 'underline';
+                    if (cell.font.strike) td.style.textDecoration = (td.style.textDecoration ? td.style.textDecoration + ' ' : '') + 'line-through';
+                    if (cell.font.size) td.style.fontSize = cell.font.size + 'pt';
+                    if (cell.font.color && cell.font.color.argb) {
+                        td.style.color = argbToHex(cell.font.color.argb);
+                    }
+                    if (cell.font.name) td.style.fontFamily = cell.font.name;
+                }
+
+                if (cell.alignment) {
+                    if (cell.alignment.horizontal) td.style.textAlign = cell.alignment.horizontal;
+                    if (cell.alignment.vertical) td.style.verticalAlign = cell.alignment.vertical;
+                    if (cell.alignment.wrapText) {
+                        td.style.whiteSpace = 'pre-wrap';
+                        td.style.wordBreak = 'break-word';
+                    } else {
+                        td.style.whiteSpace = 'nowrap';
+                        td.style.wordBreak = 'normal';
+                    }
+                } else {
+                    td.style.whiteSpace = 'pre-wrap';
+                    td.style.wordBreak = 'break-word';
+                }
+
+                if (cell.border) {
+                    if (cell.border.top) td.style.borderTop = '2px solid var(--accent-color)';
+                    if (cell.border.bottom) td.style.borderBottom = '2px solid var(--accent-color)';
+                    if (cell.border.left) td.style.borderLeft = '2px solid var(--accent-color)';
+                    if (cell.border.right) td.style.borderRight = '2px solid var(--accent-color)';
+                }
+
+                const col = worksheet.getColumn(cIndex);
+                if (col && col.width) {
+                    td.style.width = (col.width * 7.5) + 'px';
+                    td.style.minWidth = (col.width * 7.5) + 'px';
+                    td.style.maxWidth = (col.width * 7.5) + 'px';
+                }
+
+                td.addEventListener('mousedown', (e) => {
+                    if (e.button !== 0) return;
+                    isSelectingRange = true;
+                    activeRow = rIndex;
+                    activeCol = cIndex;
+                    startSelectionRow = rIndex;
+                    startSelectionCol = cIndex;
+                    endSelectionRow = rIndex;
+                    endSelectionCol = cIndex;
+                    updateGridHighlights();
+                    updateFormulaBar();
+                    syncToolbarWithCell(cell);
+                });
+
+                td.addEventListener('mouseenter', () => {
+                    if (isSelectingRange) {
+                        endSelectionRow = rIndex;
+                        endSelectionCol = cIndex;
+                        updateGridHighlights();
+                    }
+                });
+
+                td.addEventListener('dblclick', () => {
+                    startCellEdit(td, rIndex, cIndex);
+                });
+
+                tr.appendChild(td);
+            }
+            table.appendChild(tr);
+        }
+
+        for (let c = 1; c <= maxCol; c++) {
+            const th = table.querySelector(`th[data-col="${c}"]`);
+            const col = worksheet.getColumn(c);
+            if (th && col && col.width) {
+                th.style.width = (col.width * 7.5) + 'px';
+                th.style.minWidth = (col.width * 7.5) + 'px';
+                th.style.maxWidth = (col.width * 7.5) + 'px';
+            }
+        }
+
+        updateGridHighlights();
+        updateFormulaBar();
+    }
+
+    function startColResize(e, colIndex, worksheet) {
+        e.preventDefault();
+        e.stopPropagation();
+        const startX = e.pageX;
+        const th = document.querySelector(`#spreadsheet-table th[data-col="${colIndex}"]`);
+        const startWidth = th.offsetWidth;
+
+        function onMouseMove(moveEvent) {
+            const newWidth = Math.max(40, startWidth + (moveEvent.pageX - startX));
+            th.style.width = newWidth + 'px';
+            th.style.minWidth = newWidth + 'px';
+            th.style.maxWidth = newWidth + 'px';
+            
+            const cells = document.querySelectorAll(`#spreadsheet-table td[data-col="${colIndex}"]`);
+            cells.forEach(cell => {
+                cell.style.width = newWidth + 'px';
+                cell.style.minWidth = newWidth + 'px';
+                cell.style.maxWidth = newWidth + 'px';
+            });
+            
+            const col = worksheet.getColumn(colIndex);
+            col.width = newWidth / 7.5;
+        }
+
+        function onMouseUp() {
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+            saveWorkbookDirectly();
+        }
+
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+    }
+
+    function startRowResize(e, rowIndex, worksheet) {
+        e.preventDefault();
+        e.stopPropagation();
+        const startY = e.pageY;
+        const tr = document.getElementById(`row-${rowIndex}`);
+        const startHeight = tr.offsetHeight;
+
+        function onMouseMove(moveEvent) {
+            const newHeight = Math.max(18, startHeight + (moveEvent.pageY - startY));
+            tr.style.height = newHeight + 'px';
+            
+            const row = worksheet.getRow(rowIndex);
+            row.height = newHeight / 1.35;
+        }
+
+        function onMouseUp() {
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+            saveWorkbookDirectly();
+        }
+
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+    }
+
+    function updateGridHighlights() {
+        document.querySelectorAll('#spreadsheet-table td').forEach(td => {
+            td.classList.remove('selected-cell', 'range-selected');
+        });
+
+        const minRow = Math.min(startSelectionRow, endSelectionRow);
+        const maxRow = Math.max(startSelectionRow, endSelectionRow);
+        const minCol = Math.min(startSelectionCol, endSelectionCol);
+        const maxCol = Math.max(startSelectionCol, endSelectionCol);
+
+        for (let r = minRow; r <= maxRow; r++) {
+            for (let c = minCol; c <= maxCol; c++) {
+                const td = document.getElementById(`cell-${r}-${c}`);
+                if (td) {
+                    td.classList.add('range-selected');
+                }
+            }
+        }
+
+        const activeTd = document.getElementById(`cell-${activeRow}-${activeCol}`);
+        if (activeTd) {
+            activeTd.classList.add('selected-cell');
+        }
+    }
+
+    function updateFormulaBar() {
+        if (!currentWorkbook) return;
+        const cellName = getColLetter(activeCol - 1) + activeRow;
+        formulaCellIndicator.textContent = cellName;
+
+        const worksheet = currentWorkbook.worksheets[currentSheetIndex];
+        const cell = worksheet.getRow(activeRow).getCell(activeCol);
+
+        let valStr = '';
+        if (cell.value !== null && cell.value !== undefined) {
+            if (typeof cell.value === 'object') {
+                if (cell.value.formula !== undefined) {
+                    valStr = '=' + cell.value.formula;
+                } else if (cell.value.result !== undefined) {
+                    valStr = String(cell.value.result);
+                } else if (cell.value.text) {
+                    valStr = cell.value.text;
+                } else {
+                    valStr = JSON.stringify(cell.value);
+                }
+            } else {
+                valStr = String(cell.value);
+            }
+        }
+        formulaInput.value = valStr;
+    }
+
+    function syncToolbarWithCell(cell) {
+        if (!cell) return;
+        
+        const fontName = (cell.font && cell.font.name) || 'Arial';
+        tbFontFamily.value = fontName;
+        
+        const fontSize = (cell.font && cell.font.size) || 10;
+        tbFontSize.value = String(fontSize);
+        
+        tbBold.classList.toggle('active', !!(cell.font && cell.font.bold));
+        tbItalic.classList.toggle('active', !!(cell.font && cell.font.italic));
+        tbUnderline.classList.toggle('active', !!(cell.font && cell.font.underline && cell.font.underline !== 'none'));
+        tbStrike.classList.toggle('active', !!(cell.font && cell.font.strike));
+        
+        if (cell.font && cell.font.color && cell.font.color.argb) {
+            tbTextColorIndicator.style.backgroundColor = argbToHex(cell.font.color.argb);
+        } else {
+            tbTextColorIndicator.style.backgroundColor = 'var(--fg-color)';
+        }
+        
+        if (cell.fill && cell.fill.type === 'pattern' && cell.fill.pattern === 'solid' && cell.fill.fgColor && cell.fill.fgColor.argb) {
+            tbFillColorIndicator.style.backgroundColor = argbToHex(cell.fill.fgColor.argb);
+        } else {
+            tbFillColorIndicator.style.backgroundColor = 'transparent';
+        }
+        
+        const align = (cell.alignment && cell.alignment.horizontal) || 'left';
+        tbAlignLeft.classList.toggle('active', align === 'left');
+        tbAlignCenter.classList.toggle('active', align === 'center');
+        tbAlignRight.classList.toggle('active', align === 'right');
+        
+        const wrap = !!(cell.alignment && cell.alignment.wrapText);
+        tbWrap.classList.toggle('active', wrap);
+    }
+
+    function startCellEdit(td, rIndex, cIndex) {
+        if (td.querySelector('textarea')) return;
+
+        const worksheet = currentWorkbook.worksheets[currentSheetIndex];
+        const row = worksheet.getRow(rIndex);
+        const cell = row.getCell(cIndex);
+
+        let rawVal = '';
+        if (cell.value !== null && cell.value !== undefined) {
+            if (typeof cell.value === 'object') {
+                if (cell.value.formula !== undefined) {
+                    rawVal = '=' + cell.value.formula;
+                } else if (cell.value.result !== undefined) {
+                    rawVal = String(cell.value.result);
+                } else if (cell.value.text) {
+                    rawVal = cell.value.text;
+                } else {
+                    rawVal = JSON.stringify(cell.value);
+                }
+            } else {
+                rawVal = String(cell.value);
+            }
+        }
+
+        td.dataset.originalHtml = td.innerHTML;
+        td.innerHTML = '';
+
+        const textarea = document.createElement('textarea');
+        textarea.value = rawVal;
+        textarea.style.width = '100%';
+        textarea.style.height = '100%';
+        textarea.style.minHeight = '45px';
+        textarea.style.boxSizing = 'border-box';
+        textarea.style.fontFamily = 'inherit';
+        textarea.style.fontSize = 'inherit';
+        textarea.style.background = 'var(--vscode-input-background, #3c3c3c)';
+        textarea.style.color = 'var(--vscode-input-foreground, #cccccc)';
+        textarea.style.border = '1px solid var(--accent-color)';
+        textarea.style.borderRadius = '2px';
+        textarea.style.resize = 'vertical';
+        textarea.style.padding = '2px';
+        textarea.style.outline = 'none';
+
+        td.appendChild(textarea);
+        textarea.focus();
+
+        textarea.onblur = () => {
+            finishCellEdit(td, rIndex, cIndex);
+        };
+    }
+
+    function finishCellEdit(td, rIndex, cIndex) {
+        const textarea = td.querySelector('textarea');
+        if (!textarea) return;
+
+        const newVal = textarea.value;
+        const worksheet = currentWorkbook.worksheets[currentSheetIndex];
+        const cell = worksheet.getRow(rIndex).getCell(cIndex);
+
+        pushUndoState();
+
+        if (newVal.startsWith('=')) {
+            cell.value = { formula: newVal.substring(1) };
+        } else {
+            if (!isNaN(newVal) && newVal !== '') {
+                cell.value = parseFloat(newVal);
+            } else {
+                cell.value = newVal;
+            }
+        }
+
+        td.innerHTML = '';
+        td.textContent = newVal;
+        
+        saveWorkbookDirectly();
+        renderExcelJSGrid(worksheet);
+    }
+
+    function cancelCellEdit(td) {
+        if (!td) return;
+        const textarea = td.querySelector('textarea');
+        if (!textarea) return;
+        td.innerHTML = td.dataset.originalHtml || '';
+    }
+
+    async function saveWorkbookDirectly() {
+        if (!currentWorkbook) return;
+        try {
+            const worksheet = currentWorkbook.worksheets[currentSheetIndex];
+            let outBuffer;
+            if (fileData.ext === 'csv') {
+                const rawAoa = getExcelJSAoa(worksheet);
+                const ws = XLSX.utils.aoa_to_sheet(rawAoa);
+                const text = XLSX.utils.sheet_to_csv(ws);
+                outBuffer = new TextEncoder().encode(text);
+            } else if (fileData.ext === 'tsv') {
+                const rawAoa = getExcelJSAoa(worksheet);
+                const ws = XLSX.utils.aoa_to_sheet(rawAoa);
+                const text = XLSX.utils.sheet_to_txt(ws, { FS: '\t' });
+                outBuffer = new TextEncoder().encode(text);
+            } else {
+                outBuffer = await currentWorkbook.xlsx.writeBuffer();
+            }
+            
+            vscode.postMessage({
+                type: 'save',
+                data: Array.from(new Uint8Array(outBuffer))
+            });
+        } catch (err) {
+            console.error("Save failed:", err);
+        }
+    }
+
+    function calculateRangeStats() {
+        if (!currentWorkbook) return;
+        const worksheet = currentWorkbook.worksheets[currentSheetIndex];
+
+        const minRow = Math.min(startSelectionRow, endSelectionRow);
+        const maxRow = Math.max(startSelectionRow, endSelectionRow);
+        const minCol = Math.min(startSelectionCol, endSelectionCol);
+        const maxCol = Math.max(startSelectionCol, endSelectionCol);
+
+        let count = 0;
+        let sum = 0;
+        let numCount = 0;
+
+        for (let r = minRow; r <= maxRow; r++) {
+            const row = worksheet.getRow(r);
+            for (let c = minCol; c <= maxCol; c++) {
+                const cell = row.getCell(c);
+                let val = cell.value;
+                if (val && typeof val === 'object') {
+                    if (val.result !== undefined) val = val.result;
+                    else if (val.richText) val = val.richText.map(p => p.text).join('');
+                    else val = '';
+                }
+                
+                if (val !== null && val !== undefined && val !== '') {
+                    count++;
+                    const numVal = Number(val);
+                    if (!isNaN(numVal) && typeof val !== 'boolean') {
+                        sum += numVal;
+                        numCount++;
+                    }
+                }
+            }
+        }
+
+        const selectionText = `Selected: ${getColLetter(minCol - 1)}${minRow}:${getColLetter(maxCol - 1)}${maxRow}`;
+        statusSelectionInfo.textContent = selectionText;
+
+        if (count > 1) {
+            statusStatCount.textContent = `Count: ${count}`;
+            statusStatCount.classList.remove('hidden');
+
+            if (numCount > 0) {
+                statusStatSum.textContent = `Sum: ${Number(sum.toFixed(3))}`;
+                statusStatSum.classList.remove('hidden');
+
+                const avg = sum / numCount;
+                statusStatAvg.textContent = `Avg: ${Number(avg.toFixed(3))}`;
+                statusStatAvg.classList.remove('hidden');
+            } else {
+                statusStatSum.classList.add('hidden');
+                statusStatAvg.classList.add('hidden');
+            }
+        } else {
+            statusStatCount.classList.add('hidden');
+            statusStatSum.classList.add('hidden');
+            statusStatAvg.classList.add('hidden');
+        }
+    }
+
+    function moveActiveCell(rowDiff, colDiff) {
+        if (!currentWorkbook) return;
+        const worksheet = currentWorkbook.worksheets[currentSheetIndex];
+        const maxRow = Math.max(100, worksheet.actualRowCount || worksheet.rowCount);
+        let maxCol = 26;
+        worksheet.eachRow({ includeEmpty: true }, (row) => {
+            if (row.values.length > maxCol) {
+                maxCol = row.values.length;
+            }
+        });
+
+        activeRow = Math.max(1, Math.min(maxRow, activeRow + rowDiff));
+        activeCol = Math.max(1, Math.min(maxCol, activeCol + colDiff));
+        
+        startSelectionRow = activeRow;
+        startSelectionCol = activeCol;
+        endSelectionRow = activeRow;
+        endSelectionCol = activeCol;
+
+        updateGridHighlights();
+        updateFormulaBar();
+
+        const cell = worksheet.getRow(activeRow).getCell(activeCol);
+        syncToolbarWithCell(cell);
+
+        const activeTd = document.getElementById(`cell-${activeRow}-${activeCol}`);
+        if (activeTd) {
+            activeTd.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+    }
+
+    function clearActiveCells() {
+        if (!currentWorkbook) return;
+        const worksheet = currentWorkbook.worksheets[currentSheetIndex];
+        
+        pushUndoState();
+
+        const minRow = Math.min(startSelectionRow, endSelectionRow);
+        const maxRow = Math.max(startSelectionRow, endSelectionRow);
+        const minCol = Math.min(startSelectionCol, endSelectionCol);
+        const maxCol = Math.max(startSelectionCol, endSelectionCol);
+
+        for (let r = minRow; r <= maxRow; r++) {
+            const row = worksheet.getRow(r);
+            for (let c = minCol; c <= maxCol; c++) {
+                const cell = row.getCell(c);
+                cell.value = null;
+            }
+        }
+
+        renderExcelJSGrid(worksheet);
+        saveWorkbookDirectly();
+    }
+
+    function getColLetter(colIdx) {
+        let temp = colIdx;
+        let letter = '';
+        while (temp >= 0) {
+            letter = String.fromCharCode((temp % 26) + 65) + letter;
+            temp = Math.floor(temp / 26) - 1;
+        }
+        return letter;
+    }
+
+    function sortTableColumn(colIndex) {
+        if (!currentWorkbook) return;
+        const table = document.getElementById('spreadsheet-table');
+        const rows = Array.from(table.rows).slice(1);
+        
+        const dir = sortDirection[colIndex] === 'asc' ? 'desc' : 'asc';
+        sortDirection = {};
+        sortDirection[colIndex] = dir;
+
+        rows.sort((trA, trB) => {
+            const cellA = trA.querySelector(`td[data-col="${colIndex + 1}"]`)?.textContent.trim() || '';
+            const cellB = trB.querySelector(`td[data-col="${colIndex + 1}"]`)?.textContent.trim() || '';
+
+            const valA = isNaN(cellA) || cellA === '' ? cellA : parseFloat(cellA);
+            const valB = isNaN(cellB) || cellB === '' ? cellB : parseFloat(cellB);
+
+            if (valA < valB) return dir === 'asc' ? -1 : 1;
+            if (valA > valB) return dir === 'asc' ? 1 : -1;
+            return 0;
+        });
+
+        rows.forEach((tr, newIdx) => {
+            const rowNumCol = tr.querySelector('.row-num-col');
+            if (rowNumCol) rowNumCol.textContent = newIdx + 1;
+            table.appendChild(tr);
+        });
+    }
+
+    function setupSpreadsheetSearch() {
+        const searchInput = document.getElementById('sheet-search-input');
+        const searchResults = document.getElementById('sheet-search-results');
+
+        searchInput.addEventListener('input', () => {
+            const query = searchInput.value.toLowerCase().trim();
+            const table = document.getElementById('spreadsheet-table');
+            const rows = Array.from(table.rows).slice(1);
+            let count = 0;
+
+            rows.forEach(row => {
+                let match = false;
+                row.querySelectorAll('td:not(.row-num-col)').forEach(cell => {
+                    const text = cell.textContent.toLowerCase();
+                    if (query && text.includes(query)) {
+                        match = true;
+                    }
+                });
+
+                if (query && match) {
+                    row.classList.add('match-row');
+                    count++;
+                } else {
+                    row.classList.remove('match-row');
+                }
+            });
+
+            if (query) {
+                searchResults.textContent = `${count} matches`;
+            } else {
+                searchResults.textContent = '';
+            }
+        });
+    }
+
+    // ==========================================
+    // 2. PDF Viewer Logic
+    // ==========================================
+    let pdfDoc = null;
+    let pdfPageNum = 1;
+    let pdfScale = 1.2;
+    let pdfCanvas = document.getElementById('pdf-canvas');
+    let pdfCtx = pdfCanvas.getContext('2d');
+    let isRenderingPage = false;
+    let pagePending = null;
+
+    async function renderPDF() {
+        if (!fileData.bytes) throw new Error("No file content loaded");
+
+        // Load document
+        pdfDoc = await pdfjsLib.getDocument({ data: fileData.bytes }).promise;
+        pdfPageNum = 1;
+        document.getElementById('pdf-page-num').textContent = `Page ${pdfPageNum} of ${pdfDoc.numPages}`;
+
+        // Setup events
+        setupPdfEvents();
+        await renderPdfPage(pdfPageNum);
+        showPane(pdfPane);
+    }
+
+    async function renderPdfPage(num) {
+        isRenderingPage = true;
+        const page = await pdfDoc.getPage(num);
+        
+        // Calculate viewport and DPI scale
+        const viewport = page.getViewport({ scale: pdfScale });
+        const outputScale = window.devicePixelRatio || 1;
+        
+        pdfCanvas.width = Math.floor(viewport.width * outputScale);
+        pdfCanvas.height = Math.floor(viewport.height * outputScale);
+        pdfCanvas.style.width = Math.floor(viewport.width) + "px";
+        pdfCanvas.style.height = Math.floor(viewport.height) + "px";
+
+        const transform = outputScale !== 1
+            ? [outputScale, 0, 0, outputScale, 0, 0]
+            : null;
+
+        // Render PDF page into canvas context
+        const renderContext = {
+            canvasContext: pdfCtx,
+            transform: transform,
+            viewport: viewport
+        };
+        
+        const renderTask = page.render(renderContext);
+        await renderTask.promise;
+        isRenderingPage = false;
+
+        if (pagePending !== null) {
+            renderPdfPage(pagePending);
+            pagePending = null;
+        }
+
+        document.getElementById('pdf-page-num').textContent = `Page ${num} of ${pdfDoc.numPages}`;
+    }
+
+    function queueRenderPage(num) {
+        if (isRenderingPage) {
+            pagePending = num;
+        } else {
+            renderPdfPage(num);
+        }
+    }
+
+    function setupPdfEvents() {
+        // Remove existing listener clones if any
+        const prevBtn = document.getElementById('pdf-prev');
+        const nextBtn = document.getElementById('pdf-next');
+        const zoomInBtn = document.getElementById('pdf-zoom-in');
+        const zoomOutBtn = document.getElementById('pdf-zoom-out');
+
+        // Reset click actions
+        if (prevBtn) {
+            prevBtn.onclick = () => {
+                if (pdfPageNum <= 1) return;
+                pdfPageNum--;
+                queueRenderPage(pdfPageNum);
+            };
+        }
+
+        if (nextBtn) {
+            nextBtn.onclick = () => {
+                if (pdfPageNum >= pdfDoc.numPages) return;
+                pdfPageNum++;
+                queueRenderPage(pdfPageNum);
+            };
+        }
+
+        if (zoomInBtn) {
+            zoomInBtn.onclick = () => {
+                pdfScale += 0.2;
+                queueRenderPage(pdfPageNum);
+            };
+        }
+
+        if (zoomOutBtn) {
+            zoomOutBtn.onclick = () => {
+                if (pdfScale <= 0.4) return;
+                pdfScale -= 0.2;
+                queueRenderPage(pdfPageNum);
+            };
+        }
+    }
+
+    // ==========================================
+    // 3. Word Document (DOCX) Viewer Logic
+    // ==========================================
+    async function renderDocx() {
+        if (!fileData.bytes) throw new Error("No file content loaded");
+        const container = document.getElementById('docx-container');
+        container.innerHTML = '';
+
+        // docx-preview options - ignoreLastRenderedPageBreak avoids XML mismatch issues
+        // in some DOCX files that use non-standard page break markers
+        const options = {
+            className: "docx",
+            inWrapper: false,
+            ignoreWidth: false,
+            ignoreHeight: false,
+            ignoreLastRenderedPageBreak: true,
+            breakPages: false,
+        };
+
+        try {
+            // docx-preview expects an ArrayBuffer; slice() creates a clean copy
+            // avoiding issues with SharedArrayBuffer or offset Uint8Array views
+            const buffer = fileData.bytes.buffer.slice(
+                fileData.bytes.byteOffset,
+                fileData.bytes.byteOffset + fileData.bytes.byteLength
+            );
+            await docx.renderAsync(buffer, container, null, options);
+            showPane(docxPane);
+            setTimeout(adjustDocxScale, 100);
+        } catch (docxErr) {
+            console.error('[UltimateViewer] docx-preview error:', docxErr);
+            // Show a friendly error inside the container rather than crashing
+            container.innerHTML = `
+                <div style="padding:32px; color: var(--ide-fg, #ccc); font-family: sans-serif;">
+                    <h3 style="color:#e06c75;">⚠️ DOCX Render Error</h3>
+                    <p style="opacity:0.8;">The document could not be fully rendered.</p>
+                    <pre style="background:var(--ide-bg, #222); padding:12px; border-radius:6px; font-size:12px; overflow:auto; white-space:pre-wrap;">${String(docxErr.message || docxErr)}</pre>
+                </div>`;
+            showPane(docxPane);
+        }
+    }
+
+
+    // ==========================================
+    // 4. ZIP Viewer Logic
+    // ==========================================
+    let currentZip = null;
+
+    async function renderZip() {
+        if (!fileData.bytes) throw new Error("No file content loaded");
+        currentZip = await JSZip.loadAsync(fileData.bytes);
+        renderZipTree();
+        showPane(zipPane);
+    }
+
+    function renderZipTree() {
+        const treeList = document.getElementById('zip-tree');
+        treeList.innerHTML = '';
+
+        // Extract and sort files
+        const fileNames = Object.keys(currentZip.files).sort();
+
+        fileNames.forEach(name => {
+            const fileObj = currentZip.files[name];
+            const li = document.createElement('li');
+            
+            // Add folder/file icons
+            if (fileObj.dir) {
+                li.innerHTML = `📁 <span class="tree-folder">${name}</span>`;
+            } else {
+                // Get filename relative to parents
+                const basename = name.split('/').pop() || name;
+                li.innerHTML = `📄 <span>${basename}</span>`;
+                li.style.paddingLeft = `${(name.split('/').length - 1) * 12 + 6}px`;
+
+                li.addEventListener('click', () => {
+                    document.querySelectorAll('#zip-tree li').forEach(el => el.classList.remove('active'));
+                    li.classList.add('active');
+                    previewZipFile(name);
+                });
+            }
+            treeList.appendChild(li);
+        });
+    }
+
+    async function previewZipFile(filePath) {
+        const emptyPane = document.getElementById('zip-preview-empty');
+        const textPane = document.getElementById('zip-text-preview');
+        const imagePane = document.getElementById('zip-image-preview');
+
+        emptyPane.classList.add('hidden');
+        textPane.classList.add('hidden');
+        imagePane.classList.add('hidden');
+
+        const fileObj = currentZip.files[filePath];
+        const ext = filePath.split('.').pop().toLowerCase();
+
+        // Check if image
+        if (['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'].includes(ext)) {
+            const base64Data = await fileObj.async('base64');
+            const mimeType = getImageMimeType(ext);
+            const img = document.getElementById('zip-preview-img');
+            img.src = `data:${mimeType};base64,${base64Data}`;
+            imagePane.classList.remove('hidden');
+        } else {
+            // Read as text
+            const textContent = await fileObj.async('string');
+            const codeBlock = document.getElementById('zip-code-block');
+            
+            // Limit preview to 50KB to keep UI responsive
+            if (textContent.length > 50000) {
+                codeBlock.textContent = textContent.substring(0, 50000) + '\n\n--- PREVIEW TRUNCATED ---';
+            } else {
+                codeBlock.textContent = textContent;
+            }
+            textPane.classList.remove('hidden');
+        }
+    }
+
+    function getImageMimeType(ext) {
+        switch (ext) {
+            case 'svg': return 'image/svg+xml';
+            case 'png': return 'image/png';
+            case 'gif': return 'image/gif';
+            case 'webp': return 'image/webp';
+            default: return 'image/jpeg';
+        }
+    }
+
+    // ==========================================
+    // 5. Media Viewer Logic
+    // ==========================================
+    function getMediaMimeType(ext) {
+        switch (ext) {
+            case 'mp3': return 'audio/mp3';
+            case 'wav': return 'audio/wav';
+            case 'mp4': return 'video/mp4';
+            case 'mov': return 'video/quicktime';
+            case 'webm': return 'video/webm';
+            default: return 'application/octet-stream';
+        }
+    }
+
+    function renderMedia() {
+        if (!fileData.bytes) throw new Error("No file content loaded");
+        const container = document.getElementById('media-player-container');
+        container.innerHTML = '';
+
+        const isVideo = ['mp4', 'mov', 'webm'].includes(fileData.ext);
+        
+        const blob = new Blob([fileData.bytes], { type: getMediaMimeType(fileData.ext) });
+        const mediaUrl = URL.createObjectURL(blob);
+
+        if (isVideo) {
+            const video = document.createElement('video');
+            video.src = mediaUrl;
+            video.controls = true;
+            video.autoplay = false;
+            container.appendChild(video);
+        } else {
+            // Audio
+            const audio = document.createElement('audio');
+            audio.src = mediaUrl;
+            audio.controls = true;
+            audio.autoplay = false;
+            container.appendChild(audio);
+
+            // Add clean audio player badge
+            const badge = document.createElement('div');
+            badge.style.fontSize = '4rem';
+            badge.textContent = '🎵';
+            container.insertBefore(badge, audio);
+        }
+
+        showPane(mediaPane);
+    }
+    // ==========================================
+    // 6. Markdown Viewer Logic
+    // ==========================================
+    async function renderMarkdown() {
+        try {
+            if (!fileData.bytes) throw new Error("No file content loaded");
+            const text = new TextDecoder().decode(fileData.bytes);
+            
+            const container = document.getElementById('markdown-container');
+            mdRawText = text;
+            mdEditor.value = text;
+            container.innerHTML = marked.parse(text);
+            showPane(markdownPane);
+        } catch (err) {
+            console.error('Markdown load error:', err);
+            throw new Error('Failed to render Markdown: ' + err.message);
+        }
+    }
+
+    // ==========================================
+    // GLOBAL TOOLBAR ACTIONS
+    // ==========================================
+    let isMdEditing = false;
+    let mdRawText = '';
+
+    btnGlobalEdit.addEventListener('click', () => {
+        if (fileData.ext === 'md') {
+            isMdEditing = !isMdEditing;
+            const toolbar = document.getElementById('markdown-toolbar');
+            if (isMdEditing) {
+                // Switch to edit mode
+                mdContainer.classList.add('hidden');
+                mdEditor.classList.remove('hidden');
+                if (toolbar) toolbar.classList.remove('hidden');
+                btnGlobalEdit.textContent = 'Preview';
+                btnGlobalEdit.style.backgroundColor = 'var(--ide-accent)';
+                btnGlobalEdit.style.color = '#fff';
+
+                // Seed MD Undo state
+                if (mdUndoStack.length === 0) {
+                    mdUndoStack = [mdEditor.value];
+                    mdRedoStack = [];
+                }
+                mdEditor.focus();
+            } else {
+                // Switch to preview mode
+                mdRawText = mdEditor.value;
+                mdContainer.innerHTML = marked.parse(mdRawText);
+                mdEditor.classList.add('hidden');
+                mdContainer.classList.remove('hidden');
+                if (toolbar) toolbar.classList.add('hidden');
+                btnGlobalEdit.textContent = 'Edit';
+                btnGlobalEdit.style.backgroundColor = 'var(--ide-bg)';
+                btnGlobalEdit.style.color = 'var(--ide-fg)';
+            }
+        } else if (fileData.ext === 'docx') {
+            const container = document.getElementById('docx-container');
+            const toolbar = document.getElementById('docx-toolbar');
+            const isEditing = container.getAttribute('contenteditable') === 'true';
+            if (!isEditing) {
+                container.setAttribute('contenteditable', 'true');
+                container.style.outline = '2px dashed var(--ide-accent)';
+                if (toolbar) toolbar.classList.remove('hidden');
+                btnGlobalEdit.textContent = 'Preview';
+                btnGlobalEdit.style.backgroundColor = 'var(--ide-accent)';
+                btnGlobalEdit.style.color = '#fff';
+
+                // Seed DOCX Undo state
+                if (docxUndoStack.length === 0) {
+                    docxUndoStack = [container.innerHTML];
+                    docxRedoStack = [];
+                }
+                container.focus();
+            } else {
+                container.setAttribute('contenteditable', 'false');
+                container.style.outline = 'none';
+                if (toolbar) toolbar.classList.add('hidden');
+                btnGlobalEdit.textContent = 'Edit';
+                btnGlobalEdit.style.backgroundColor = 'var(--ide-bg)';
+                btnGlobalEdit.style.color = 'var(--ide-fg)';
+            }
+        }
+    });
+
+    function cleanHtmlToXhtml(html) {
+        try {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const serializer = new XMLSerializer();
+            return serializer.serializeToString(doc);
+        } catch (e) {
+            console.error("XHTML conversion failed, fallback to original", e);
+            return html;
+        }
+    }
+
+    btnGlobalSave.addEventListener('click', async () => {
+        btnGlobalSave.textContent = 'Saving...';
+        try {
+            if (fileData.ext === 'md') {
+                const textToSave = isMdEditing ? mdEditor.value : mdRawText;
+                const encoder = new TextEncoder();
+                const data = encoder.encode(textToSave);
+                vscode.postMessage({ type: 'save', data: Array.from(data) });
+            } else if (['xlsx', 'xls', 'csv', 'tsv'].includes(fileData.ext)) {
+                if (currentWorkbook) {
+                    const buffer = await currentWorkbook.xlsx.writeBuffer();
+                    vscode.postMessage({ type: 'save', data: Array.from(new Uint8Array(buffer)) });
+                }
+            } else if (fileData.ext === 'docx') {
+                const container = document.getElementById('docx-container');
+                const htmlContent = container.innerHTML;
+                const xhtmlContent = cleanHtmlToXhtml(htmlContent);
+                const docxBlob = htmlDocx.asBlob(xhtmlContent);
+                const arrayBuffer = await docxBlob.arrayBuffer();
+                vscode.postMessage({ type: 'save', data: Array.from(new Uint8Array(arrayBuffer)) });
+            }
+        } catch (err) {
+            console.error('Save error:', err);
+            vscode.postMessage({ type: 'error', message: err.message });
+        }
+        setTimeout(() => btnGlobalSave.textContent = 'Save', 1000);
+    });
+
+    // DOCX Editing States and Stacks
+    let docxUndoStack = [];
+    let docxRedoStack = [];
+    let docxInputTimeout = null;
+
+    function pushDocxUndoState() {
+        const container = document.getElementById('docx-container');
+        if (!container) return;
+        const html = container.innerHTML;
+        if (docxUndoStack.length > 0 && docxUndoStack[docxUndoStack.length - 1] === html) {
+            return;
+        }
+        docxUndoStack.push(html);
+        if (docxUndoStack.length > 50) docxUndoStack.shift();
+        docxRedoStack = [];
+    }
+
+    function performDocxUndo() {
+        if (docxUndoStack.length <= 1) return;
+        const currentHtml = docxUndoStack.pop();
+        docxRedoStack.push(currentHtml);
+        const prevHtml = docxUndoStack[docxUndoStack.length - 1];
+        document.getElementById('docx-container').innerHTML = prevHtml;
+    }
+
+    function performDocxRedo() {
+        if (docxRedoStack.length === 0) return;
+        const nextHtml = docxRedoStack.pop();
+        docxUndoStack.push(nextHtml);
+        document.getElementById('docx-container').innerHTML = nextHtml;
+    }
+
+    function executeDocxCommand(command, value = null) {
+        document.execCommand(command, false, value);
+        pushDocxUndoState();
+    }
+
+    // Markdown Editing States and Stacks
+    let mdUndoStack = [];
+    let mdRedoStack = [];
+    let mdInputTimeout = null;
+
+    function pushMdUndoState() {
+        const editor = document.getElementById('markdown-editor');
+        if (!editor) return;
+        const text = editor.value;
+        if (mdUndoStack.length > 0 && mdUndoStack[mdUndoStack.length - 1] === text) {
+            return;
+        }
+        mdUndoStack.push(text);
+        if (mdUndoStack.length > 50) mdUndoStack.shift();
+        mdRedoStack = [];
+    }
+
+    function performMdUndo() {
+        if (mdUndoStack.length <= 1) return;
+        const currentVal = mdUndoStack.pop();
+        mdRedoStack.push(currentVal);
+        const prevVal = mdUndoStack[mdUndoStack.length - 1];
+        document.getElementById('markdown-editor').value = prevVal;
+    }
+
+    function performMdRedo() {
+        if (mdRedoStack.length === 0) return;
+        const nextVal = mdRedoStack.pop();
+        mdUndoStack.push(nextVal);
+        document.getElementById('markdown-editor').value = nextVal;
+    }
+
+    function insertMarkdownFormat(syntaxBefore, syntaxAfter = '') {
+        const textarea = document.getElementById('markdown-editor');
+        if (!textarea) return;
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const text = textarea.value;
+        const selectedText = text.substring(start, end);
+        const replacement = syntaxBefore + selectedText + syntaxAfter;
+        
+        pushMdUndoState();
+        textarea.value = text.substring(0, start) + replacement + text.substring(end);
+        
+        textarea.focus();
+        textarea.selectionStart = start + syntaxBefore.length;
+        textarea.selectionEnd = start + syntaxBefore.length + selectedText.length;
+        pushMdUndoState();
+    }
+
+    // Toolbar Event Binding Setup Functions
+    function setupDocxToolbarEvents() {
+        const undoBtn = document.getElementById('docx-tb-undo');
+        const redoBtn = document.getElementById('docx-tb-redo');
+        const fontFam = document.getElementById('docx-tb-font-family');
+        const fontSz = document.getElementById('docx-tb-font-size');
+        const boldBtn = document.getElementById('docx-tb-bold');
+        const italicBtn = document.getElementById('docx-tb-italic');
+        const underlineBtn = document.getElementById('docx-tb-underline');
+        const strikeBtn = document.getElementById('docx-tb-strike');
+        const textColorBtn = document.getElementById('docx-tb-text-color-btn');
+        const textColor = document.getElementById('docx-tb-text-color');
+        const textColorIndicator = document.getElementById('docx-tb-text-color-indicator');
+        const fillColorBtn = document.getElementById('docx-tb-fill-color-btn');
+        const fillColor = document.getElementById('docx-tb-fill-color');
+        const fillColorIndicator = document.getElementById('docx-tb-fill-color-indicator');
+        const alignL = document.getElementById('docx-tb-align-left');
+        const alignC = document.getElementById('docx-tb-align-center');
+        const alignR = document.getElementById('docx-tb-align-right');
+        const alignJ = document.getElementById('docx-tb-align-justify');
+        const bulletBtn = document.getElementById('docx-tb-list-bullet');
+        const numBtn = document.getElementById('docx-tb-list-check');
+
+        if (undoBtn) undoBtn.onclick = (e) => { e.preventDefault(); performDocxUndo(); };
+        if (redoBtn) redoBtn.onclick = (e) => { e.preventDefault(); performDocxRedo(); };
+        if (boldBtn) boldBtn.onclick = (e) => { e.preventDefault(); executeDocxCommand('bold'); };
+        if (italicBtn) italicBtn.onclick = (e) => { e.preventDefault(); executeDocxCommand('italic'); };
+        if (underlineBtn) underlineBtn.onclick = (e) => { e.preventDefault(); executeDocxCommand('underline'); };
+        if (strikeBtn) strikeBtn.onclick = (e) => { e.preventDefault(); executeDocxCommand('strikeThrough'); };
+
+        if (fontFam) {
+            fontFam.onchange = () => executeDocxCommand('fontName', fontFam.value);
+        }
+        if (fontSz) {
+            fontSz.onchange = () => executeDocxCommand('fontSize', fontSz.value);
+        }
+
+        if (textColorBtn) textColorBtn.onclick = (e) => { e.preventDefault(); textColor.click(); };
+        if (textColor) {
+            textColor.onchange = () => {
+                const hex = textColor.value;
+                if (textColorIndicator) textColorIndicator.style.backgroundColor = hex;
+                executeDocxCommand('foreColor', hex);
+            };
+        }
+
+        if (fillColorBtn) fillColorBtn.onclick = (e) => { e.preventDefault(); fillColor.click(); };
+        if (fillColor) {
+            fillColor.onchange = () => {
+                const hex = fillColor.value;
+                if (fillColorIndicator) fillColorIndicator.style.backgroundColor = hex;
+                executeDocxCommand('hiliteColor', hex);
+            };
+        }
+
+        if (alignL) alignL.onclick = (e) => { e.preventDefault(); executeDocxCommand('justifyLeft'); };
+        if (alignC) alignC.onclick = (e) => { e.preventDefault(); executeDocxCommand('justifyCenter'); };
+        if (alignR) alignR.onclick = (e) => { e.preventDefault(); executeDocxCommand('justifyRight'); };
+        if (alignJ) alignJ.onclick = (e) => { e.preventDefault(); executeDocxCommand('justifyFull'); };
+        if (bulletBtn) bulletBtn.onclick = (e) => { e.preventDefault(); executeDocxCommand('insertUnorderedList'); };
+        if (numBtn) numBtn.onclick = (e) => { e.preventDefault(); executeDocxCommand('insertOrderedList'); };
+
+        const docxContainer = document.getElementById('docx-container');
+        if (docxContainer) {
+            docxContainer.addEventListener('input', () => {
+                clearTimeout(docxInputTimeout);
+                docxInputTimeout = setTimeout(() => {
+                    pushDocxUndoState();
+                }, 800);
+            });
+        }
+    }
+
+    function setupMarkdownToolbarEvents() {
+        const undoBtn = document.getElementById('md-tb-undo');
+        const redoBtn = document.getElementById('md-tb-redo');
+        const boldBtn = document.getElementById('md-tb-bold');
+        const italicBtn = document.getElementById('md-tb-italic');
+        const strikeBtn = document.getElementById('md-tb-strike');
+        const codeBtn = document.getElementById('md-tb-code');
+        const h1Btn = document.getElementById('md-tb-h1');
+        const h2Btn = document.getElementById('md-tb-h2');
+        const h3Btn = document.getElementById('md-tb-h3');
+        const linkBtn = document.getElementById('md-tb-link');
+        const quoteBtn = document.getElementById('md-tb-quote');
+        const bulletBtn = document.getElementById('md-tb-list-bullet');
+        const numBtn = document.getElementById('md-tb-list-num');
+        const tableBtn = document.getElementById('md-tb-table');
+
+        if (undoBtn) undoBtn.onclick = (e) => { e.preventDefault(); performMdUndo(); };
+        if (redoBtn) redoBtn.onclick = (e) => { e.preventDefault(); performMdRedo(); };
+        if (boldBtn) boldBtn.onclick = (e) => { e.preventDefault(); insertMarkdownFormat('**', '**'); };
+        if (italicBtn) italicBtn.onclick = (e) => { e.preventDefault(); insertMarkdownFormat('*', '*'); };
+        if (strikeBtn) strikeBtn.onclick = (e) => { e.preventDefault(); insertMarkdownFormat('~~', '~~'); };
+        if (codeBtn) codeBtn.onclick = (e) => { e.preventDefault(); insertMarkdownFormat('`', '`'); };
+        if (h1Btn) h1Btn.onclick = (e) => { e.preventDefault(); insertMarkdownFormat('# ', ''); };
+        if (h2Btn) h2Btn.onclick = (e) => { e.preventDefault(); insertMarkdownFormat('## ', ''); };
+        if (h3Btn) h3Btn.onclick = (e) => { e.preventDefault(); insertMarkdownFormat('### ', ''); };
+        if (linkBtn) linkBtn.onclick = (e) => { e.preventDefault(); insertMarkdownFormat('[', '](url)'); };
+        if (quoteBtn) quoteBtn.onclick = (e) => { e.preventDefault(); insertMarkdownFormat('> ', ''); };
+        if (bulletBtn) bulletBtn.onclick = (e) => { e.preventDefault(); insertMarkdownFormat('- ', ''); };
+        if (numBtn) numBtn.onclick = (e) => { e.preventDefault(); insertMarkdownFormat('1. ', ''); };
+        if (tableBtn) {
+            tableBtn.onclick = (e) => {
+                e.preventDefault();
+                insertMarkdownFormat('\n| Column 1 | Column 2 |\n| -------- | -------- |\n| Cell 1   | Cell 2   |\n');
+            };
+        }
+
+        const mdEditor = document.getElementById('markdown-editor');
+        if (mdEditor) {
+            mdEditor.addEventListener('input', () => {
+                clearTimeout(mdInputTimeout);
+                mdInputTimeout = setTimeout(() => {
+                    pushMdUndoState();
+                }, 800);
+            });
+        }
+    }
+
+    // PDF Print Export / PDF Action
+    btnGlobalPdf.addEventListener('click', () => {
+        if (fileData.ext === 'md') {
+            if (isMdEditing) {
+                btnGlobalEdit.click();
+            }
+            btnGlobalPdf.textContent = 'Exporting...';
+            const opt = {
+                margin:       10,
+                filename:     fileData.name.replace('.md', '.pdf'),
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(mdContainer).save().then(() => {
+                btnGlobalPdf.textContent = 'Download PDF';
+            });
+        }
+    });
+
+    // Dynamic Zoom Scaling for DOCX Previews
+    function adjustDocxScale() {
+        const wrapper = document.getElementById('docx-container-wrapper');
+        const container = document.getElementById('docx-container');
+        if (!wrapper || !container) return;
+
+        const sections = container.querySelectorAll('section');
+        if (sections.length === 0) return;
+
+        const wrapperWidth = wrapper.clientWidth - 48; // Padding tolerance
+        if (wrapperWidth <= 0) return;
+
+        sections.forEach(section => {
+            const inlineWidthStr = section.style.width;
+            if (!inlineWidthStr) return;
+
+            let naturalWidth = parseFloat(inlineWidthStr);
+            if (inlineWidthStr.endsWith('pt')) {
+                naturalWidth = naturalWidth * 1.3333; // Convert pt to px
+            }
+
+            if (naturalWidth > 0) {
+                if (wrapperWidth < naturalWidth) {
+                    const scale = wrapperWidth / naturalWidth;
+                    section.style.zoom = scale;
+                } else {
+                    section.style.zoom = 1;
+                }
+            }
+        });
+    }
+
+    // Auto-scale on window resize
+    window.addEventListener('resize', () => {
+        if (!docxPane.classList.contains('hidden')) {
+            adjustDocxScale();
+        }
+    });
+
+    // Initialize all toolbar handlers
+    setupDocxToolbarEvents();
+    setupMarkdownToolbarEvents();
+
+})();

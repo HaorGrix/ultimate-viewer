@@ -1,0 +1,880 @@
+/* Custom CSS for Ultimate Document Viewer */
+
+:root {
+    /* Base IDE theme variables */
+    --ide-bg: var(--vscode-editor-background, #1e1e1e);
+    --ide-fg: var(--vscode-editor-foreground, #cccccc);
+    --ide-header-bg: var(--vscode-editorWidget-background, var(--vscode-sideBar-background, #252526));
+    --ide-border-color: var(--vscode-panel-border, var(--vscode-editorGroup-border, #444444));
+    --ide-accent: var(--vscode-button-background, #0e639c);
+
+    /* Document Theme Variables (Light) */
+    --doc-bg: #ffffff;
+    --doc-fg: #333333;
+    --doc-header-bg: #f8f9fa;
+    --doc-border: #e0e0e0;
+    --doc-accent: #1a73e8;
+    --doc-accent-fg: #ffffff;
+    --doc-hover: #f1f3f4;
+    --doc-active: #e8f0fe;
+    
+    --font-family: Inter, Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    background-color: var(--ide-bg);
+    color: var(--ide-fg);
+    font-family: var(--font-family);
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+#app-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/* Header style */
+#viewer-header {
+    background-color: var(--ide-header-bg);
+    border-bottom: 1px solid var(--ide-border-color);
+    padding: 8px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 40px;
+    flex-shrink: 0;
+}
+
+.file-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.file-icon {
+    font-size: 1.2rem;
+}
+
+#file-name-title {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ide-fg);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 400px;
+}
+
+#toolbar-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* Loader & Status Styles */
+.center-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+    gap: 12px;
+}
+
+.spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--ide-border-color);
+    border-top-color: var(--ide-accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Common Viewer Panes */
+#viewer-body {
+    flex-grow: 1;
+    position: relative;
+    overflow: hidden;
+}
+
+.viewer-pane {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    width: calc(100% - 48px);
+    height: calc(100% - 48px);
+    border-radius: 8px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.3);
+    border: 1px solid var(--ide-border-color);
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+
+    /* Scope Document Variables */
+    --bg-color: var(--doc-bg);
+    --fg-color: var(--doc-fg);
+    --header-bg: var(--doc-header-bg);
+    --border-color: var(--doc-border);
+    --accent-color: var(--doc-accent);
+    --accent-fg: var(--doc-accent-fg);
+    --hover-bg: var(--doc-hover);
+    --active-bg: var(--doc-active);
+
+    background-color: var(--bg-color);
+    color: var(--fg-color);
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Spreadsheet Grid Styles */
+#spreadsheet-viewer {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/* Sheets Formatting Toolbar */
+.toolbar-container {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background-color: var(--header-bg);
+    border-bottom: 1px solid var(--border-color);
+    height: 36px;
+    flex-shrink: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+}
+
+.toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.toolbar-separator {
+    width: 1px;
+    height: 18px;
+    background-color: var(--border-color);
+    margin: 0 4px;
+    flex-shrink: 0;
+}
+
+.tb-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--fg-color);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    position: relative;
+    user-select: none;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.tb-btn:hover {
+    background-color: var(--hover-bg);
+    border-color: var(--border-color);
+}
+
+.tb-btn:active {
+    background-color: var(--active-bg);
+}
+
+.tb-btn.active {
+    background-color: var(--active-bg);
+    color: var(--accent-fg);
+    border-color: var(--accent-color);
+}
+
+.tb-select {
+    background-color: var(--bg-color);
+    color: var(--fg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 2px 4px;
+    font-size: 0.8rem;
+    height: 24px;
+    outline: none;
+    cursor: pointer;
+}
+
+.tb-select:hover {
+    border-color: var(--accent-color);
+}
+
+.tb-color-picker-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.color-icon-text {
+    font-weight: bold;
+    font-size: 0.85rem;
+}
+
+.color-underline {
+    display: block;
+    width: 16px;
+    height: 3px;
+    margin-top: 1px;
+    border-radius: 1px;
+}
+
+/* Formula Bar Styles */
+#formula-bar {
+    display: flex;
+    align-items: center;
+    background-color: var(--header-bg);
+    border-bottom: 1px solid var(--border-color);
+    height: 28px;
+    padding: 0 12px;
+    flex-shrink: 0;
+}
+
+#formula-cell-indicator {
+    font-weight: 600;
+    color: var(--accent-color);
+    font-size: 0.8rem;
+    padding: 2px 8px;
+    border-right: 1px solid var(--border-color);
+    min-width: 50px;
+    text-align: center;
+    user-select: none;
+}
+
+.formula-fx-symbol {
+    font-style: italic;
+    font-family: "Times New Roman", serif;
+    font-weight: bold;
+    font-size: 0.95rem;
+    color: #999999;
+    margin: 0 10px;
+    user-select: none;
+}
+
+#formula-input {
+    flex-grow: 1;
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    color: var(--fg-color);
+    font-size: 0.85rem;
+    height: 20px;
+    padding: 0 8px;
+    outline: none;
+    font-family: var(--font-family);
+}
+
+#sheet-search-input {
+    background-color: var(--bg-color);
+    color: var(--fg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 0.8rem;
+    outline: none;
+    width: 160px;
+}
+#sheet-search-input:focus {
+    border-color: var(--accent-color);
+}
+
+/* Grid & Layout Container */
+#spreadsheet-grid-container {
+    flex-grow: 1;
+    overflow: auto;
+    position: relative;
+    background-color: var(--bg-color);
+}
+
+#spreadsheet-table {
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    table-layout: fixed;
+    width: max-content;
+}
+
+#spreadsheet-table th, #spreadsheet-table td {
+    border: 1px solid var(--border-color);
+    padding: 4px 6px;
+    position: relative;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-sizing: border-box;
+}
+
+#spreadsheet-table th {
+    background-color: var(--header-bg);
+    color: var(--fg-color);
+    font-weight: 500;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    user-select: none;
+    text-align: center;
+}
+
+/* Row Number & Corner Cells */
+#spreadsheet-table td.row-num-col, #spreadsheet-table th.col-hdr-corner {
+    background-color: var(--header-bg);
+    color: #808080;
+    text-align: center;
+    width: 40px;
+    min-width: 40px;
+    font-weight: 500;
+    position: sticky;
+    left: 0;
+    z-index: 11;
+    user-select: none;
+}
+
+#spreadsheet-table th.col-hdr-corner {
+    top: 0;
+    z-index: 20;
+}
+
+/* Interactive Grid Styles */
+#spreadsheet-table td.selected-cell {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+    z-index: 8;
+}
+
+#spreadsheet-table td.range-selected {
+    background-color: rgba(14, 99, 156, 0.15) !important;
+}
+
+#spreadsheet-table tr:hover td:not(.row-num-col):not(.range-selected):not(.selected-cell) {
+    background-color: var(--hover-bg);
+}
+
+#spreadsheet-table tr.match-row td {
+    background-color: #fffde7 !important;
+}
+
+/* Drag to Resize Handlers */
+.col-resize-handle {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    cursor: col-resize;
+    z-index: 15;
+}
+.col-resize-handle:hover {
+    background-color: var(--accent-color);
+}
+
+.row-resize-handle {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    cursor: row-resize;
+    z-index: 15;
+}
+.row-resize-handle:hover {
+    background-color: var(--accent-color);
+}
+
+/* Bottom Bar Styles */
+#spreadsheet-bottom-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--header-bg);
+    border-top: 1px solid var(--border-color);
+    height: 32px;
+    flex-shrink: 0;
+    padding: 0 12px;
+    user-select: none;
+}
+
+#sheet-tabs {
+    display: flex;
+    overflow-x: auto;
+    height: 100%;
+    align-items: flex-end;
+    gap: 2px;
+}
+
+.tab {
+    padding: 4px 16px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    border: 1px solid var(--border-color);
+    border-bottom: none;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    background-color: var(--header-bg);
+    color: #808080;
+    user-select: none;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.tab.active {
+    background-color: var(--bg-color);
+    color: var(--accent-color);
+    font-weight: 600;
+    border-top: 2px solid var(--accent-color);
+    height: 20px;
+}
+
+#spreadsheet-status-stats {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-size: 0.75rem;
+    color: #808080;
+}
+
+.status-stat-item {
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 3px;
+    padding: 2px 6px;
+}
+
+/* PDF Viewer Styles */
+#pdf-viewer {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--header-bg);
+}
+
+.pdf-controls {
+    background-color: var(--header-bg);
+    border-bottom: 1px solid var(--border-color);
+    padding: 6px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.pdf-controls button {
+    background-color: var(--accent-color);
+    color: var(--accent-fg);
+    border: none;
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.pdf-controls button:hover {
+    filter: brightness(1.2);
+}
+
+#pdf-page-num {
+    font-size: 0.85rem;
+    color: var(--fg-color);
+}
+
+#pdf-canvas-container {
+    flex-grow: 1;
+    overflow: auto;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px;
+}
+
+#pdf-canvas {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    background-color: white;
+}
+
+/* Word Document (DOCX) Styles */
+#docx-viewer {
+    background-color: var(--header-bg);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+#docx-container-wrapper {
+    flex-grow: 1;
+    overflow-y: auto;
+    width: 100%;
+    padding: 24px 0;
+}
+
+#docx-container {
+    background-color: transparent;
+    padding: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#docx-container section {
+    background-color: white !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15) !important;
+    margin: 0 auto 24px auto !important;
+    box-sizing: border-box !important;
+    display: block !important;
+    transform-origin: top center !important;
+}
+
+#docx-container table {
+    max-width: 100% !important;
+    table-layout: auto !important;
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
+    border-collapse: collapse !important;
+}
+
+#docx-container td, #docx-container th {
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
+    padding: 6px 8px !important;
+}
+
+#docx-container p, #docx-container span, #docx-container div {
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
+}
+
+#docx-container img {
+    max-width: 100% !important;
+    height: auto !important;
+}
+
+/* ZIP Viewer Styles */
+#zip-viewer {
+    background-color: var(--bg-color);
+}
+
+.zip-layout {
+    display: flex;
+    height: 100%;
+    width: 100%;
+}
+
+#zip-sidebar {
+    width: 250px;
+    border-right: 1px solid var(--border-color);
+    background-color: var(--header-bg);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.zip-sidebar-title {
+    padding: 10px 16px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--fg-color);
+}
+
+.tree-view {
+    list-style: none;
+    margin: 0;
+    padding: 8px;
+    overflow-y: auto;
+    flex-grow: 1;
+}
+
+.tree-view li {
+    padding: 4px 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.tree-view li:hover {
+    background-color: var(--hover-bg);
+}
+
+/* Active item uses accent color for selection */
+.tree-view li.active {
+    background-color: var(--accent-color);
+    color: var(--accent-fg);
+}
+
+.tree-folder {
+    font-weight: 600;
+}
+
+#zip-content-preview {
+    flex-grow: 1;
+    overflow: auto;
+    position: relative;
+    padding: 16px;
+}
+
+#zip-text-preview pre {
+    margin: 0;
+    padding: 12px;
+    background-color: var(--header-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    overflow: auto;
+    font-family: monospace;
+    font-size: 0.85rem;
+    color: var(--fg-color);
+}
+
+#zip-preview-img {
+    max-width: 90%;
+    max-height: 90%;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    border-radius: 4px;
+    background-image: linear-gradient(45deg, #808080 25%, transparent 25%), 
+                      linear-gradient(-45deg, #808080 25%, transparent 25%), 
+                      linear-gradient(45deg, transparent 75%, #808080 75%), 
+                      linear-gradient(-45deg, transparent 75%, #808080 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+
+/* Media Viewer Styles */
+#media-player-container {
+    max-width: 80%;
+    width: 640px;
+    background-color: var(--header-bg);
+    padding: 24px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+#media-player-container video {
+    width: 100%;
+    border-radius: 6px;
+    outline: none;
+}
+
+#media-player-container audio {
+    width: 100%;
+    outline: none;
+}
+
+/* Error Card Styles */
+.error-card {
+    text-align: center;
+    padding: 32px;
+    background-color: var(--header-bg);
+    border: 1px solid #f44336;
+    border-radius: 8px;
+    max-width: 400px;
+}
+
+.error-icon {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+    display: block;
+}
+
+.error-card h4 {
+    margin: 0 0 8px 0;
+    color: #ff6b6b;
+    font-size: 1.1rem;
+}
+
+.error-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--fg-color);
+    line-height: 1.4;
+}
+
+/* Scrollbars styling */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 5px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #bbbbbb;
+}
+
+/* Markdown Viewer Styles */
+#markdown-viewer {
+    background-color: var(--bg-color);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+#markdown-body-wrapper {
+    flex-grow: 1;
+    overflow-y: auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+#markdown-container {
+    padding: 32px;
+    max-width: 800px;
+    margin: 0 auto;
+    width: 100%;
+    color: var(--fg-color);
+    font-family: var(--font-family);
+    line-height: 1.6;
+    box-sizing: border-box;
+}
+.markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4 {
+    margin-top: 24px;
+    margin-bottom: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+.markdown-body h1 { font-size: 2em; border-bottom: 1px solid var(--border-color); padding-bottom: .3em; }
+.markdown-body h2 { font-size: 1.5em; border-bottom: 1px solid var(--border-color); padding-bottom: .3em; }
+.markdown-body p, .markdown-body blockquote, .markdown-body ul, .markdown-body ol, .markdown-body dl, .markdown-body table, .markdown-body pre, .markdown-body details {
+    margin-top: 0;
+    margin-bottom: 16px;
+}
+.markdown-body table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-bottom: 16px;
+    display: block;
+    overflow-x: auto;
+}
+.markdown-body table th, .markdown-body table td {
+    padding: 6px 13px;
+    border: 1px solid var(--border-color);
+    word-break: break-word;
+}
+.markdown-body table tr:nth-child(2n) {
+    background-color: var(--hover-bg);
+}
+.markdown-body pre {
+    background-color: var(--hover-bg);
+    padding: 16px;
+    overflow: auto;
+    border-radius: 6px;
+}
+.markdown-body code {
+    background-color: var(--hover-bg);
+    padding: 0.2em 0.4em;
+    border-radius: 6px;
+    font-family: monospace;
+}
+.markdown-body pre code {
+    background-color: transparent;
+    padding: 0;
+}
+.markdown-body blockquote {
+    padding: 0 1em;
+    color: #6a737d;
+    border-left: 0.25em solid #dfe2e5;
+}
+#markdown-editor {
+    flex-grow: 1;
+    width: 100%;
+    height: 100%;
+    padding: 32px;
+    box-sizing: border-box;
+    background-color: var(--bg-color);
+    color: var(--fg-color);
+    font-family: monospace;
+    border: none;
+    outline: none;
+    resize: none;
+}
+
+/* Responsive Styles for World-Class Adaptability */
+@media (max-width: 1024px) {
+    .viewer-pane {
+        top: 16px;
+        left: 16px;
+        width: calc(100% - 32px);
+        height: calc(100% - 32px);
+    }
+}
+
+@media (max-width: 768px) {
+    .viewer-pane {
+        top: 8px;
+        left: 8px;
+        width: calc(100% - 16px);
+        height: calc(100% - 16px);
+        border-radius: 6px;
+    }
+    #docx-container {
+        padding: 0 !important;
+        width: 100% !important;
+    }
+    #markdown-container {
+        padding: 20px;
+    }
+    #markdown-editor {
+        padding: 20px;
+    }
+    .toolbar-container {
+        padding: 4px 8px;
+        height: auto;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+    .toolbar-separator {
+        height: 12px;
+        margin: 0 2px;
+    }
+    .tb-select {
+        height: 20px;
+        font-size: 0.75rem;
+    }
+    .tb-btn {
+        height: 20px;
+        min-width: 20px;
+        padding: 2px 4px;
+        font-size: 0.75rem;
+    }
+}
+
+/* Polishing selection color for contenteditable */
+#docx-container[contenteditable="true"]::selection {
+    background-color: var(--vscode-editor-selectionBackground, rgba(14, 99, 156, 0.3));
+}
+#docx-container[contenteditable="true"] *::selection {
+    background-color: var(--vscode-editor-selectionBackground, rgba(14, 99, 156, 0.3));
+}

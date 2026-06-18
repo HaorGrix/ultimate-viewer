@@ -1,0 +1,14 @@
+.vscode/**
+.vscode-test/**
+out/**
+node_modules/**
+src/**/*.ts
+scripts/**
+.gitignore
+.yarnrc
+.eslintrc.json
+.prettierrc
+tsconfig.json
+esbuild.js
+*.py
+*.vsix
