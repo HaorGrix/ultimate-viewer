@@ -40,12 +40,14 @@
     const errorMessage = document.getElementById('error-message');
     const mdContainer = document.getElementById('markdown-container');
     const mdEditor = document.getElementById('markdown-editor');
+    const imagePane = document.getElementById('image-viewer');
 
     // State
     let fileData = {
         name: '',
         ext: '',
-        bytes: null
+        bytes: null,
+        resourceUri: null // set for streamed media/image instead of bytes
     };
 
     // Initialize communication
@@ -55,7 +57,13 @@
             case 'init':
                 fileData.name = message.fileName;
                 fileData.ext = message.fileExtension;
-                if (message.fileBase64 && message.fileBase64.length > 0) {
+                fileData.bytes = null;
+                fileData.resourceUri = null;
+
+                if (message.resourceUri) {
+                    // Large media/images are streamed directly by URL (no base64 in memory).
+                    fileData.resourceUri = message.resourceUri;
+                } else if (message.fileBase64 && message.fileBase64.length > 0) {
                     const binaryString = atob(message.fileBase64);
                     const len = binaryString.length;
                     const bytes = new Uint8Array(len);
@@ -65,10 +73,9 @@
                     fileData.bytes = bytes;
                     console.log(`[UltimateViewer] Received ${fileData.bytes.byteLength} bytes for ${message.fileName}`);
                 } else {
-                    console.error('[UltimateViewer] fileBase64 is empty or missing in init message!');
-                    fileData.bytes = null;
+                    console.error('[UltimateViewer] no file content in init message!');
                 }
-                
+
                 // Update header
                 fileNameTitle.textContent = fileData.name;
                 updateIconBadge(fileData.ext);
@@ -76,11 +83,75 @@
                 // Load file
                 loadDocument();
                 break;
+
+            case 'loadError':
+                showError(new Error(message.message || 'Failed to load file'));
+                break;
+
+            case 'requestSave':
+                // The host (Ctrl+S / Save As) asked for the current document bytes.
+                performSave();
+                break;
+
+            case 'undo':
+                routeUndoRedo('undo');
+                break;
+
+            case 'redo':
+                routeUndoRedo('redo');
+                break;
         }
     });
 
     // Notify backend we are ready to receive data
     vscode.postMessage({ type: 'ready' });
+
+    // Report in-place edits so the host can drive the dirty indicator / Ctrl+S
+    // (spreadsheets auto-save on edit, so they are intentionally excluded here).
+    document.addEventListener('input', (e) => {
+        const t = e.target;
+        if (t && t.closest && t.closest('#markdown-editor, #docx-container')) {
+            vscode.postMessage({ type: 'contentChanged' });
+        }
+    }, true);
+
+    // Forward host undo/redo to the active editor's existing toolbar buttons.
+    function routeUndoRedo(kind) {
+        let btnId = null;
+        if (!markdownPane.classList.contains('hidden')) {
+            btnId = kind === 'undo' ? 'md-tb-undo' : 'md-tb-redo';
+        } else if (!docxPane.classList.contains('hidden')) {
+            btnId = kind === 'undo' ? 'docx-tb-undo' : 'docx-tb-redo';
+        } else if (!spreadsheetPane.classList.contains('hidden')) {
+            btnId = kind === 'undo' ? 'tb-undo' : 'tb-redo';
+        }
+        const btn = btnId && document.getElementById(btnId);
+        if (btn) btn.click();
+    }
+
+    // Unified save: produces correct bytes per file type and posts them to the host.
+    async function performSave() {
+        try {
+            if (['xlsx', 'xls', 'csv', 'tsv'].includes(fileData.ext)) {
+                // Correct per-type serialization (CSV/TSV as text, xlsx as binary).
+                await saveWorkbookDirectly();
+            } else if (fileData.ext === 'md' || fileData.ext === 'markdown') {
+                const textToSave = isMdEditing ? mdEditor.value : mdRawText;
+                const data = new TextEncoder().encode(textToSave);
+                vscode.postMessage({ type: 'save', data: Array.from(data) });
+            } else if (fileData.ext === 'docx') {
+                const container = document.getElementById('docx-container');
+                const xhtmlContent = cleanHtmlToXhtml(container.innerHTML);
+                const docxBlob = htmlDocx.asBlob(xhtmlContent);
+                const arrayBuffer = await docxBlob.arrayBuffer();
+                vscode.postMessage({ type: 'save', data: Array.from(new Uint8Array(arrayBuffer)) });
+            }
+            // pdf / zip / media / image are read-only — nothing to save.
+        } catch (err) {
+            console.error('Save error:', err);
+            vscode.postMessage({ type: 'error', message: 'Save failed: ' + err.message });
+        }
+    }
 
     function updateIconBadge(ext) {
         let icon = '📄';
@@ -90,12 +161,16 @@
             icon = '📕';
         } else if (ext === 'docx') {
             icon = '📘';
+        } else if (ext === 'md' || ext === 'markdown') {
+            icon = '📝';
         } else if (ext === 'zip') {
             icon = '📦';
         } else if (['mp3', 'wav'].includes(ext)) {
             icon = '🎵';
         } else if (['mp4', 'mov', 'webm'].includes(ext)) {
             icon = '🎥';
+        } else if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg'].includes(ext)) {
+            icon = '🖼️';
         }
         fileIconBadge.textContent = icon;
     }
@@ -108,6 +183,7 @@
         zipPane.classList.add('hidden');
         mediaPane.classList.add('hidden');
         markdownPane.classList.add('hidden');
+        if (imagePane) imagePane.classList.add('hidden');
         errorPane.classList.add('hidden');
 
         // Reset global buttons
@@ -148,12 +224,14 @@
                 await renderPDF();
             } else if (fileData.ext === 'docx') {
                 await renderDocx();
-            } else if (fileData.ext === 'md') {
+            } else if (fileData.ext === 'md' || fileData.ext === 'markdown') {
                 await renderMarkdown();
             } else if (fileData.ext === 'zip') {
                 await renderZip();
             } else if (['mp3', 'wav', 'mp4', 'mov', 'webm'].includes(fileData.ext)) {
                 await renderMedia();
+            } else if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg'].includes(fileData.ext)) {
+                await renderImage();
             } else {
                 throw new Error(`Unsupported file extension: .${fileData.ext}`);
             }
@@ -1630,14 +1708,18 @@
     }
 
     function renderMedia() {
-        if (!fileData.bytes) throw new Error("No file content loaded");
         const container = document.getElementById('media-player-container');
         container.innerHTML = '';
 
         const isVideo = ['mp4', 'mov', 'webm'].includes(fileData.ext);
-        
-        const blob = new Blob([fileData.bytes], { type: getMediaMimeType(fileData.ext) });
-        const mediaUrl = URL.createObjectURL(blob);
+
+        // Prefer the streamed resource URL; fall back to an in-memory blob.
+        let mediaUrl = fileData.resourceUri;
+        if (!mediaUrl) {
+            if (!fileData.bytes) throw new Error("No file content loaded");
+            const blob = new Blob([fileData.bytes], { type: getMediaMimeType(fileData.ext) });
+            mediaUrl = URL.createObjectURL(blob);
+        }
 
         if (isVideo) {
             const video = document.createElement('video');
@@ -1661,6 +1743,19 @@
         }
 
         showPane(mediaPane);
+    }
+
+    function renderImage() {
+        const img = document.getElementById('image-preview');
+        if (fileData.resourceUri) {
+            img.src = fileData.resourceUri;
+        } else if (fileData.bytes) {
+            const blob = new Blob([fileData.bytes], { type: getImageMimeType(fileData.ext) });
+            img.src = URL.createObjectURL(blob);
+        } else {
+            throw new Error("No image content loaded");
+        }
+        showPane(imagePane);
     }
     // ==========================================
     // 6. Markdown Viewer Logic
@@ -1760,29 +1855,7 @@
 
     btnGlobalSave.addEventListener('click', async () => {
         btnGlobalSave.textContent = 'Saving...';
-        try {
-            if (fileData.ext === 'md') {
-                const textToSave = isMdEditing ? mdEditor.value : mdRawText;
-                const encoder = new TextEncoder();
-                const data = encoder.encode(textToSave);
-                vscode.postMessage({ type: 'save', data: Array.from(data) });
-            } else if (['xlsx', 'xls', 'csv', 'tsv'].includes(fileData.ext)) {
-                if (currentWorkbook) {
-                    const buffer = await currentWorkbook.xlsx.writeBuffer();
-                    vscode.postMessage({ type: 'save', data: Array.from(new Uint8Array(buffer)) });
-                }
-            } else if (fileData.ext === 'docx') {
-                const container = document.getElementById('docx-container');
-                const htmlContent = container.innerHTML;
-                const xhtmlContent = cleanHtmlToXhtml(htmlContent);
-                const docxBlob = htmlDocx.asBlob(xhtmlContent);
-                const arrayBuffer = await docxBlob.arrayBuffer();
-                vscode.postMessage({ type: 'save', data: Array.from(new Uint8Array(arrayBuffer)) });
-            }
-        } catch (err) {
-            console.error('Save error:', err);
-            vscode.postMessage({ type: 'error', message: err.message });
-        }
+        await performSave();
         setTimeout(() => btnGlobalSave.textContent = 'Save', 1000);
     });
 

@@ -2,7 +2,7 @@
   "name": "ultimate-viewer",
   "displayName": "PDF, CSV, XLSX, DOCX, ZIP, Markdown & Media Viewer",
   "description": "Open and edit PDF, spreadsheet, Word, ZIP, Markdown, and media files directly inside VS Code and Antigravity IDE.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "musfiqurtuhin",
   "engines": {
     "vscode": "^1.75.0"
@@ -48,6 +48,9 @@
         "displayName": "Ultimate Document Viewer",
         "selector": [
           {
+            "filenamePattern": "*.pdf"
+          },
+          {
             "filenamePattern": "*.xlsx"
           },
           {
@@ -61,6 +64,9 @@
           },
           {
             "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
           },
           {
             "filenamePattern": "*.docx"
@@ -82,9 +88,30 @@
           },
           {
             "filenamePattern": "*.webm"
+          },
+          {
+            "filenamePattern": "*.png"
+          },
+          {
+            "filenamePattern": "*.jpg"
+          },
+          {
+            "filenamePattern": "*.jpeg"
+          },
+          {
+            "filenamePattern": "*.gif"
+          },
+          {
+            "filenamePattern": "*.webp"
+          },
+          {
+            "filenamePattern": "*.bmp"
+          },
+          {
+            "filenamePattern": "*.svg"
           }
         ],
-        "priority": "option"
+        "priority": "default"
       }
     ]
   },

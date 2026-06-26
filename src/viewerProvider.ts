@@ -1,110 +1,246 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
+import * as crypto from 'crypto';
 
-export class UltimateViewerProvider implements vscode.CustomReadonlyEditorProvider {
+// Extensions rendered by streaming a webview resource URI (no base64 in memory).
+// Large media/images would otherwise be loaded fully into the webview's JS heap.
+const STREAMED_EXTENSIONS = new Set([
+    'mp3', 'wav', 'mp4', 'mov', 'webm',
+    'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg',
+]);
+
+interface ViewerDocument extends vscode.CustomDocument {
+    readonly uri: vscode.Uri;
+    dispose(): void;
+}
+
+export class UltimateViewerProvider implements vscode.CustomEditorProvider<ViewerDocument> {
     public static register(context: vscode.ExtensionContext): vscode.Disposable {
         const provider = new UltimateViewerProvider(context);
-        return vscode.window.registerCustomEditorProvider('ultimateViewer.preview', provider);
+        return vscode.window.registerCustomEditorProvider('ultimateViewer.preview', provider, {
+            // Keep the rendered document alive when the tab is hidden so switching
+            // tabs doesn't re-decode large files every time.
+            webviewOptions: { retainContextWhenHidden: true },
+            supportsMultipleEditorsPerDocument: false,
+        });
     }
 
     constructor(private readonly context: vscode.ExtensionContext) {}
 
-    // Required by CustomReadonlyEditorProvider: creates a document representation
+    // Editable-document plumbing: VS Code uses this to drive the dirty indicator,
+    // Ctrl+S, Save As, and Revert for the editable views (spreadsheet/docx/markdown).
+    private readonly _onDidChangeCustomDocument =
+        new vscode.EventEmitter<vscode.CustomDocumentEditEvent<ViewerDocument>>();
+    public readonly onDidChangeCustomDocument = this._onDidChangeCustomDocument.event;
+
+    // Live webview panel per open document, plus any pending save resolver.
+    private readonly panels = new Map<string, vscode.WebviewPanel>();
+    private readonly pendingSaves = new Map<string, (data: Uint8Array) => void>();
+
     async openCustomDocument(
         uri: vscode.Uri,
-        openContext: vscode.CustomDocumentOpenContext,
-        token: vscode.CancellationToken
-    ): Promise<vscode.CustomDocument> {
-        return {
-            uri,
-            dispose: () => {}
-        };
+        _openContext: vscode.CustomDocumentOpenContext,
+        _token: vscode.CancellationToken
+    ): Promise<ViewerDocument> {
+        return { uri, dispose: () => {} };
     }
 
-    // Required by CustomReadonlyEditorProvider: sets up the editor panel UI
     async resolveCustomEditor(
-        document: vscode.CustomDocument,
+        document: ViewerDocument,
         webviewPanel: vscode.WebviewPanel,
-        token: vscode.CancellationToken
+        _token: vscode.CancellationToken
     ): Promise<void> {
-        // Configure webview options
+        const key = document.uri.toString();
+        this.panels.set(key, webviewPanel);
+        webviewPanel.onDidDispose(() => {
+            this.panels.delete(key);
+            this.pendingSaves.delete(key);
+        });
+
+        const fileDir = vscode.Uri.joinPath(document.uri, '..');
         webviewPanel.webview.options = {
             enableScripts: true,
             localResourceRoots: [
                 vscode.Uri.joinPath(this.context.extensionUri, 'src', 'webview'),
-                ...(vscode.workspace.workspaceFolders || []).map(folder => folder.uri)
-            ]
+                // Allow streaming the open file itself even when it lives outside the workspace.
+                fileDir,
+                ...(vscode.workspace.workspaceFolders || []).map(folder => folder.uri),
+            ],
         };
 
-        // Set the webview HTML content
         webviewPanel.webview.html = this.getHtmlForWebview(webviewPanel.webview);
 
         const fileName = path.basename(document.uri.fsPath);
         const fileExtension = path.extname(document.uri.fsPath).toLowerCase().substring(1);
+        const isStreamed = STREAMED_EXTENSIONS.has(fileExtension);
 
-        // Read file contents
-        let fileData: Uint8Array;
-        try {
-            fileData = await vscode.workspace.fs.readFile(document.uri);
-        } catch (e: any) {
-            vscode.window.showErrorMessage('Failed to read file contents: ' + e.message);
-            return;
+        webviewPanel.webview.onDidReceiveMessage(async (message) => {
+            switch (message?.type) {
+                case 'ready':
+                    await this.sendInit(webviewPanel, document, fileName, fileExtension, isStreamed);
+                    break;
+
+                case 'contentChanged':
+                    // The webview reported an in-place edit — mark the document dirty.
+                    this._onDidChangeCustomDocument.fire({
+                        document,
+                        label: 'Edit',
+                        undo: async () => { await webviewPanel.webview.postMessage({ type: 'undo' }); },
+                        redo: async () => { await webviewPanel.webview.postMessage({ type: 'redo' }); },
+                    });
+                    break;
+
+                case 'save': {
+                    // Either a response to our requestSave (resolve the pending promise)
+                    // or a direct Save-button press (write immediately as a fallback).
+                    const data = new Uint8Array(message.data);
+                    const resolver = this.pendingSaves.get(key);
+                    if (resolver) {
+                        this.pendingSaves.delete(key);
+                        resolver(data);
+                    } else {
+                        try {
+                            await vscode.workspace.fs.writeFile(document.uri, data);
+                            vscode.window.setStatusBarMessage('Document saved.', 3000);
+                        } catch (e: any) {
+                            vscode.window.showErrorMessage('Failed to save document: ' + e.message);
+                        }
+                    }
+                    break;
+                }
+
+                case 'error':
+                    if (message.message) vscode.window.showErrorMessage(String(message.message));
+                    break;
+            }
+        });
+    }
+
+    private async sendInit(
+        webviewPanel: vscode.WebviewPanel,
+        document: ViewerDocument,
+        fileName: string,
+        fileExtension: string,
+        isStreamed: boolean
+    ): Promise<void> {
+        const payload: Record<string, unknown> = { type: 'init', fileName, fileExtension };
+
+        if (isStreamed) {
+            payload.resourceUri = webviewPanel.webview.asWebviewUri(document.uri).toString();
+        } else {
+            try {
+                const fileData = await vscode.workspace.fs.readFile(document.uri);
+                // Base64 is the most robust way to serialize binary over postMessage.
+                payload.fileBase64 = Buffer.from(fileData).toString('base64');
+            } catch (e: any) {
+                vscode.window.showErrorMessage('Failed to read file contents: ' + e.message);
+                webviewPanel.webview.postMessage({ type: 'loadError', message: e.message });
+                return;
+            }
         }
 
-        // Send initialization message to the webview once it is ready
-        webviewPanel.webview.onDidReceiveMessage(async (message) => {
-            if (message.type === 'ready') {
-                webviewPanel.webview.postMessage({
-                    type: 'init',
-                    fileName: fileName,
-                    fileExtension: fileExtension,
-                    // Base64 is the most robust way to serialize binary data over postMessage
-                    // preventing any truncation or memory limits associated with Array.from
-                    fileBase64: Buffer.from(fileData).toString('base64')
-                });
-            } else if (message.type === 'save') {
+        webviewPanel.webview.postMessage(payload);
+    }
+
+    // ---- CustomEditorProvider save API ------------------------------------
+
+    async saveCustomDocument(document: ViewerDocument, _token: vscode.CancellationToken): Promise<void> {
+        await this.writeFromWebview(document, document.uri);
+    }
+
+    async saveCustomDocumentAs(
+        document: ViewerDocument,
+        destination: vscode.Uri,
+        _token: vscode.CancellationToken
+    ): Promise<void> {
+        await this.writeFromWebview(document, destination);
+    }
+
+    async revertCustomDocument(document: ViewerDocument, _token: vscode.CancellationToken): Promise<void> {
+        const panel = this.panels.get(document.uri.toString());
+        if (!panel) return;
+        const fileName = path.basename(document.uri.fsPath);
+        const fileExtension = path.extname(document.uri.fsPath).toLowerCase().substring(1);
+        // Re-send the original content; the webview re-renders from scratch.
+        await this.sendInit(panel, document, fileName, fileExtension, STREAMED_EXTENSIONS.has(fileExtension));
+    }
+
+    async backupCustomDocument(
+        _document: ViewerDocument,
+        context: vscode.CustomDocumentBackupContext,
+        _token: vscode.CancellationToken
+    ): Promise<vscode.CustomDocumentBackup> {
+        // Minimal backup: VS Code will prompt to save on exit if there are unsaved edits.
+        return { id: context.destination.toString(), delete: () => {} };
+    }
+
+    /** Ask the webview for the current document bytes, then write them to `target`. */
+    private writeFromWebview(document: ViewerDocument, target: vscode.Uri): Promise<void> {
+        const key = document.uri.toString();
+        const panel = this.panels.get(key);
+        if (!panel) return Promise.resolve();
+
+        return new Promise<void>((resolve, reject) => {
+            const timer = setTimeout(() => {
+                this.pendingSaves.delete(key);
+                reject(new Error('Save timed out — the viewer did not return document data.'));
+            }, 15000);
+
+            this.pendingSaves.set(key, async (data: Uint8Array) => {
+                clearTimeout(timer);
                 try {
-                    const data = new Uint8Array(message.data);
-                    await vscode.workspace.fs.writeFile(document.uri, data);
-                    vscode.window.setStatusBarMessage('Document saved successfully.', 3000);
-                } catch (e: any) {
-                    vscode.window.showErrorMessage('Failed to save document: ' + e.message);
+                    await vscode.workspace.fs.writeFile(target, data);
+                    resolve();
+                } catch (e) {
+                    reject(e as Error);
                 }
-            }
+            });
+
+            panel.webview.postMessage({ type: 'requestSave' });
         });
     }
 
     private getHtmlForWebview(webview: vscode.Webview): string {
         const extensionUri = this.context.extensionUri;
+        const asset = (...p: string[]) =>
+            webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'src', 'webview', ...p));
 
-        // Get URIs for local resources in src/webview
-        const styleUri = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'src', 'webview', 'viewer.css'));
-        const scriptUri = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'src', 'webview', 'viewer.js'));
-        const exceljsUri = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'src', 'webview', 'libs', 'exceljs.min.js'));
-        const xlsxUri = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'src', 'webview', 'libs', 'xlsx.full.min.js'));
-        const pdfUri = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'src', 'webview', 'libs', 'pdf.min.js'));
-        const pdfWorkerUri = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'src', 'webview', 'libs', 'pdf.worker.min.js'));
-        const docxUri = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'src', 'webview', 'libs', 'docx-preview.min.js'));
-        const jszipUri = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'src', 'webview', 'libs', 'jszip.min.js'));
-        const markedUri = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'src', 'webview', 'libs', 'marked.min.js'));
-        const html2pdfUri = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'src', 'webview', 'libs', 'html2pdf.bundle.min.js'));
-        const htmlDocxUri = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'src', 'webview', 'libs', 'html-docx.js'));
+        const styleUri = asset('viewer.css');
+        const scriptUri = asset('viewer.js');
+        const exceljsUri = asset('libs', 'exceljs.min.js');
+        const xlsxUri = asset('libs', 'xlsx.full.min.js');
+        const pdfUri = asset('libs', 'pdf.min.js');
+        const pdfWorkerUri = asset('libs', 'pdf.worker.min.js');
+        const docxUri = asset('libs', 'docx-preview.min.js');
+        const jszipUri = asset('libs', 'jszip.min.js');
+        const markedUri = asset('libs', 'marked.min.js');
+        const html2pdfUri = asset('libs', 'html2pdf.bundle.min.js');
+        const htmlDocxUri = asset('libs', 'html-docx.js');
 
-        // We can inject stylesheet and script URIs into the HTML file.
-        // Let's create a robust template.
-        const nonce = Date.now().toString();
+        const nonce = crypto.randomBytes(16).toString('base64');
         const cspSource = webview.cspSource;
+        const csp = [
+            `default-src 'none'`,
+            `img-src ${cspSource} data: blob:`,
+            `media-src ${cspSource} blob:`,
+            `style-src ${cspSource} 'unsafe-inline'`,
+            // 'unsafe-eval' is required by pdf.js / exceljs; inline scripts are nonce-gated.
+            `script-src ${cspSource} 'nonce-${nonce}' 'unsafe-eval'`,
+            `worker-src ${cspSource} blob:`,
+            `font-src ${cspSource}`,
+            `connect-src ${cspSource} data: blob:`,
+        ].join('; ');
+
         return `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${cspSource} data: blob:; style-src ${cspSource} 'unsafe-inline'; script-src ${cspSource} 'unsafe-inline' 'unsafe-eval'; connect-src ${cspSource} data: blob:;">
+    <meta http-equiv="Content-Security-Policy" content="${csp}">
     <title>Ultimate Document Viewer</title>
-    <!-- Modern Tailwind-like HSL colors, Inter font, custom layouts -->
     <link rel="stylesheet" href="${styleUri}?v=${nonce}">
-    
-    <script>
+
+    <script nonce="${nonce}">
         // Global error handler for debugging
         window.addEventListener('error', function(e) {
             console.error("Webview uncaught error:", e);
@@ -114,7 +250,6 @@ export class UltimateViewerProvider implements vscode.CustomReadonlyEditorProvid
             if (errDiv && errMsg) {
                 if (loaderDiv) loaderDiv.classList.add('hidden');
                 errDiv.classList.remove('hidden');
-                // Hide other panes
                 document.querySelectorAll('.viewer-pane').forEach(p => {
                     if (p.id !== 'error-pane') p.classList.add('hidden');
                 });
@@ -122,30 +257,26 @@ export class UltimateViewerProvider implements vscode.CustomReadonlyEditorProvid
             }
         });
     </script>
-    
+
     <!-- Render libraries (loaded locally from webview assets) -->
-    <!-- JSZip (Zip archives) -->
-    <script src="${jszipUri}"></script>
-    <!-- PDF.js (Mozilla PDF viewer) -->
-    <script src="${pdfUri}"></script>
-    <script>
-        // Set worker path for PDF.js safely
+    <script nonce="${nonce}" src="${jszipUri}"></script>
+    <script nonce="${nonce}" src="${pdfUri}"></script>
+    <script nonce="${nonce}">
         try {
             pdfjsLib.GlobalWorkerOptions.workerSrc = '${pdfWorkerUri}';
         } catch (e) {
             console.error("PDF.js worker setup failed:", e);
         }
     </script>
-    <script src="${exceljsUri}"></script>
-    <script src="${xlsxUri}"></script>
-    <script src="${docxUri}"></script>
-    <script src="${markedUri}"></script>
-    <script src="${html2pdfUri}"></script>
-    <script src="${htmlDocxUri}"></script>
+    <script nonce="${nonce}" src="${exceljsUri}"></script>
+    <script nonce="${nonce}" src="${xlsxUri}"></script>
+    <script nonce="${nonce}" src="${docxUri}"></script>
+    <script nonce="${nonce}" src="${markedUri}"></script>
+    <script nonce="${nonce}" src="${html2pdfUri}"></script>
+    <script nonce="${nonce}" src="${htmlDocxUri}"></script>
 </head>
 <body>
     <div id="app-container">
-        <!-- Header status bar -->
         <header id="viewer-header">
             <div class="file-info">
                 <span class="file-icon" id="file-icon-badge">📄</span>
@@ -158,16 +289,13 @@ export class UltimateViewerProvider implements vscode.CustomReadonlyEditorProvid
             </div>
         </header>
 
-        <!-- Main rendering viewport -->
         <main id="viewer-body">
             <div id="loader" class="center-content">
                 <div class="spinner"></div>
                 <p>Loading files into view...</p>
             </div>
 
-            <!-- Viewer Containers -->
             <div id="spreadsheet-viewer" class="viewer-pane hidden">
-                <!-- Sheets Formatting Toolbar -->
                 <div id="spreadsheet-toolbar" class="toolbar-container">
                     <div class="toolbar-group">
                         <button id="tb-undo" class="tb-btn" title="Undo (Ctrl+Z)">↶</button>
@@ -247,19 +375,16 @@ export class UltimateViewerProvider implements vscode.CustomReadonlyEditorProvid
                     </div>
                 </div>
 
-                <!-- Google Sheets Formula Bar -->
                 <div id="formula-bar">
                     <div id="formula-cell-indicator" title="Active Cell">A1</div>
                     <div class="formula-fx-symbol">fx</div>
                     <input type="text" id="formula-input" placeholder="Enter text or formula...">
                 </div>
 
-                <!-- Spreadsheet Grid container -->
                 <div id="spreadsheet-grid-container">
                     <table id="spreadsheet-table"></table>
                 </div>
 
-                <!-- Spreadsheet Bottom status/tabs bar -->
                 <div id="spreadsheet-bottom-bar">
                     <div id="sheet-tabs" class="tab-bar"></div>
                     <div id="spreadsheet-status-stats">
@@ -285,7 +410,6 @@ export class UltimateViewerProvider implements vscode.CustomReadonlyEditorProvid
             </div>
 
             <div id="docx-viewer" class="viewer-pane hidden">
-                <!-- DOCX Formatting Toolbar -->
                 <div id="docx-toolbar" class="toolbar-container hidden">
                     <div class="toolbar-group">
                         <button id="docx-tb-undo" class="tb-btn" title="Undo (Ctrl+Z)">↶</button>
@@ -346,14 +470,12 @@ export class UltimateViewerProvider implements vscode.CustomReadonlyEditorProvid
                         <button id="docx-tb-list-check" class="tb-btn" title="Numbered List">1. List</button>
                     </div>
                 </div>
-                <!-- DOCX Container wrapper for scrolling -->
                 <div id="docx-container-wrapper">
                     <div id="docx-container"></div>
                 </div>
             </div>
 
             <div id="markdown-viewer" class="viewer-pane hidden">
-                <!-- Markdown Formatting Toolbar -->
                 <div id="markdown-toolbar" class="toolbar-container hidden">
                     <div class="toolbar-group">
                         <button id="md-tb-undo" class="tb-btn" title="Undo (Ctrl+Z)">↶</button>
@@ -413,6 +535,10 @@ export class UltimateViewerProvider implements vscode.CustomReadonlyEditorProvid
                 </div>
             </div>
 
+            <div id="image-viewer" class="viewer-pane hidden center-content">
+                <img id="image-preview" src="" alt="Image preview" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+            </div>
+
             <div id="error-pane" class="viewer-pane hidden center-content">
                 <div class="error-card">
                     <span class="error-icon">⚠️</span>
@@ -423,8 +549,7 @@ export class UltimateViewerProvider implements vscode.CustomReadonlyEditorProvid
         </main>
     </div>
 
-    <!-- Main webview logic script -->
-    <script src="${scriptUri}?v=${nonce}"></script>
+    <script nonce="${nonce}" src="${scriptUri}?v=${nonce}"></script>
 </body>
 </html>`;
     }
