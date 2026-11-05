@@ -1,11 +1,11 @@
 {
   "name": "ultimate-viewer",
-  "displayName": "PDF, CSV, XLSX, DOCX, ZIP, Markdown & Media Viewer",
+  "displayName": "Ultimate Viewer: PDF, Spreadsheet, Word, Markdown & Media",
   "description": "Open and edit PDF, spreadsheet, Word, ZIP, Markdown, and media files directly inside VS Code and Antigravity IDE.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "musfiqurtuhin",
   "engines": {
-    "vscode": "^1.75.0"
+    "vscode": "^1.85.0"
   },
   "categories": [
     "Visualization",
@@ -33,10 +33,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/musfiqurtuhin/ultimate-viewer.git"
+    "url": "https://github.com/MusfiqurTuhin/ultimate-viewer.git"
   },
   "bugs": {
-    "url": "https://github.com/musfiqurtuhin/ultimate-viewer/issues"
+    "url": "https://github.com/MusfiqurTuhin/ultimate-viewer/issues"
   },
   "license": "MIT",
   "main": "./dist/extension.js",
@@ -113,21 +113,94 @@
         ],
         "priority": "default"
       }
-    ]
+    ],
+    "commands": [
+      {
+        "command": "ultimateViewer.openWith",
+        "title": "Open With Ultimate Viewer",
+        "category": "Ultimate Viewer"
+      },
+      {
+        "command": "ultimateViewer.openAsText",
+        "title": "Open as Text",
+        "category": "Ultimate Viewer"
+      },
+      {
+        "command": "ultimateViewer.showLog",
+        "title": "Show Log",
+        "category": "Ultimate Viewer"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "ultimateViewer.openWith",
+          "group": "navigation@99"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Ultimate Viewer",
+      "properties": {
+        "ultimateViewer.maxFileSizeMB": {
+          "type": "number",
+          "default": 100,
+          "minimum": 1,
+          "maximum": 1024,
+          "description": "Largest document (in MB) the viewer will load. Larger files show a message instead. Audio, video and images are streamed and not limited."
+        },
+        "ultimateViewer.allowEditing": {
+          "type": "boolean",
+          "default": true,
+          "description": "Allow editing and saving spreadsheets, Word documents and Markdown. Turn off for a read-only viewer."
+        },
+        "ultimateViewer.confirmLossySave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ask before overwriting a Word or Excel file, because saving rebuilds the file and can drop features the viewer does not support."
+        }
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "node esbuild.js --minify",
     "compile": "node esbuild.js",
-    "watch": "node esbuild.js --watch"
+    "watch": "node esbuild.js --watch",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src test scripts",
+    "test": "vitest run",
+    "libs:verify": "node scripts/verify-libs.mjs",
+    "libs:update": "node scripts/verify-libs.mjs --write",
+    "package": "vsce package --no-dependencies",
+    "check": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run libs:verify && pnpm run compile"
   },
   "devDependencies": {
-    "@types/node": "^18.11.18",
-    "@types/vscode": "^1.75.0",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^20.19.43",
+    "@types/vscode": "^1.85.0",
     "@typescript-eslint/eslint-plugin": "^8.61.1",
     "@typescript-eslint/parser": "^8.61.1",
-    "esbuild": "^0.17.11",
+    "@vscode/vsce": "^4.1.0",
+    "dompurify": "^3.4.17",
+    "esbuild": "^0.28.2",
     "eslint": "^10.5.0",
+    "jsdom": "^31.0.0",
+    "jszip": "3.10.1",
+    "marked": "15.0.12",
     "prettier": "^3.8.4",
-    "typescript": "^4.9.5"
-  }
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.72.1",
+    "vitest": "^5.1.0"
+  },
+  "homepage": "https://github.com/MusfiqurTuhin/ultimate-viewer#readme",
+  "qna": "https://github.com/MusfiqurTuhin/ultimate-viewer/issues",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": true
+    }
+  },
+  "packageManager": "pnpm@9.15.9"
 }

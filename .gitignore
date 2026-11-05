@@ -3,4 +3,8 @@ dist/
 .vscode-test/
 *.vsix
 .DS_Store
-scripts/
+scripts/*.local
+.env*
+*.pem
+*.key
+*secret*

@@ -2,14 +2,34 @@ import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
+  { ignores: ['dist/**', 'node_modules/**', 'src/webview/libs/**', '*.vsix'] },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    rules: {
-      '@typescript-eslint/no-unused-vars': 'warn',
-      '@typescript-eslint/no-explicit-any': 'warn',
-      'no-constant-condition': 'warn'
+    files: ['src/webview/**/*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: {
+        window: 'readonly', document: 'readonly', self: 'readonly', console: 'readonly',
+        module: 'readonly', setTimeout: 'readonly', clearTimeout: 'readonly', atob: 'readonly',
+        TextEncoder: 'readonly', TextDecoder: 'readonly', Blob: 'readonly', URL: 'readonly',
+        DOMParser: 'readonly', XMLSerializer: 'readonly', FileReader: 'readonly', Image: 'readonly',
+        requestAnimationFrame: 'readonly', getComputedStyle: 'readonly', navigator: 'readonly',
+        acquireVsCodeApi: 'readonly', marked: 'readonly', DOMPurify: 'readonly', UVMarkdown: 'readonly',
+        pdfjsLib: 'readonly', ExcelJS: 'readonly', XLSX: 'readonly', docx: 'readonly', JSZip: 'readonly',
+        html2pdf: 'readonly', htmlDocx: 'readonly', Node: 'readonly', Event: 'readonly',
+        MouseEvent: 'readonly', alert: 'readonly', confirm: 'readonly', prompt: 'readonly',
+        requestIdleCallback: 'readonly', Uint8Array: 'readonly', HTMLElement: 'readonly',
+      },
     },
-    ignores: ['dist/**', 'out/**', 'node_modules/**', 'src/webview/libs/**', 'scripts/**']
+    rules: { 'no-unused-vars': 'warn', 'no-empty': 'warn', 'no-prototype-builtins': 'warn' },
+  },
+  { files: ['scripts/**', 'esbuild.js', 'test/**'], languageOptions: { globals: { Buffer: 'readonly', TextEncoder: 'readonly', TextDecoder: 'readonly', setTimeout: 'readonly', process: 'readonly', console: 'readonly', require: 'readonly', module: 'readonly', __dirname: 'readonly' } } },
+  {
+    rules: {
+      '@typescript-eslint/no-unused-vars': 'error',
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-require-imports': 'off',
+    },
   }
 );
