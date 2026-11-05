@@ -8,17 +8,17 @@ import { chromium } from 'playwright-core';
 export const root = join(fileURLToPath(new URL('../..', import.meta.url)));
 const web = join(root, 'src', 'webview');
 const e2e = join(root, 'test', 'e2e');
-const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.pdf': 'application/pdf' };
+const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.pdf': 'application/pdf', '.png': 'image/png', '.mp4': 'video/mp4' };
 
 export async function start() {
   const server = createServer(async (req, res) => {
     const path = normalize(new URL(req.url, 'http://x').pathname);
     let file;
     if (path === '/harness.html') file = join(e2e, 'harness.html');
-    else if (path.startsWith('/samples/')) file = join(e2e, path);
+    else if (path.startsWith('/samples/')) file = process.env.UV_SAMPLES ? join(process.env.UV_SAMPLES, path.slice('/samples/'.length)) : join(e2e, path);
     else if (path === '/axe.js') file = join(root, 'node_modules', 'axe-core', 'axe.min.js');
     else file = join(web, path);
-    if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
+    if (!file.startsWith(root) && !(process.env.UV_SAMPLES && file.startsWith(process.env.UV_SAMPLES))) { res.writeHead(403).end(); return; }
     try {
       res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' }).end(await readFile(file));
     } catch { res.writeHead(404).end(); }
