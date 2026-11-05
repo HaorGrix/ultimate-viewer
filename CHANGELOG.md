@@ -5,6 +5,42 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-11-06
+
+### Security
+- Markdown is sanitised with DOMPurify before display. Scripts, event handlers, frames, forms and inline styles are removed.
+- Archive entry names are shown as text. A crafted name could previously inject markup.
+- The webview can no longer read files next to the open document, except for streamed audio, video and images.
+- `unsafe-eval` is now allowed only for PDF and spreadsheet files.
+- Messages from the webview are validated for shape and size.
+- SheetJS upgraded from 0.18.5 to 0.20.3, which fixes known prototype-pollution and denial-of-service advisories.
+- Added `SECURITY.md`, a library manifest with SHA-256 hashes, and a CI check that fails on unrecorded changes.
+
+### Fixed
+- In-page Markdown links (`[text](#heading)`) now jump to the heading. Duplicate headings get `-1`, `-2` suffixes.
+- `.markdown` files can now be edited, like `.md`.
+- Spreadsheet edits no longer rewrite the file on every keystroke. They mark the file as changed, and it is written on Save.
+- Two quick saves no longer cause a 15-second hang.
+- Unsaved edits now survive a crash or window close (hot exit backup).
+- Saves no longer copy the file through a JavaScript array.
+
+### Added
+- Settings: `maxFileSizeMB`, `allowEditing`, `confirmLossySave`.
+- Commands: Open With Ultimate Viewer, Open as Text, Show Log; Explorer context menu entry.
+- A "Ultimate Viewer" output channel replaces console logging.
+- A clear message when a document is larger than the size limit.
+- A confirmation before overwriting Word and Excel files, because saving rebuilds them.
+- Read-only mode hides every editing control.
+- Unit tests, a jsdom test that runs the real viewer against hostile files, and CI that type-checks, lints, tests, audits and packages.
+- Release workflow that checks the tag against `package.json` and the changelog, then attaches the `.vsix` to a GitHub release.
+
+### Changed
+- `.xls` files are read-only (they were saved as XLSX content under an `.xls` name).
+- Minimum VS Code version is 1.85.
+- Switched to pnpm; TypeScript 5.9, current esbuild and ESLint configuration.
+- Webview markup moved to `src/webview/body.html`.
+- Removed unused code.
+
 ## [0.2.0] - 2026-06-27
 
 ### Fixed

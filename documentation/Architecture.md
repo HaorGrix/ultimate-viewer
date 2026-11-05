@@ -1,12 +1,38 @@
 # Architecture
 
-The Ultimate Document Viewer uses the VS Code Custom Editor API to provide a seamless viewing experience.
+The extension registers one Custom Editor (`ultimateViewer.preview`) for the supported file types.
 
-## Components
+## Extension host (`src/`)
 
-1. **Extension Host (\`src/extension.ts\`)**: Activates the extension and registers \`UltimateViewerProvider\`.
-2. **Custom Editor Provider (\`src/viewerProvider.ts\`)**: Handles file resolution, reading, saving, and generating the HTML webview container. It loads libraries dynamically based on the file extension.
-3. **Webview UI (\`src/webview/viewer.js\` & \`viewer.css\`)**: The frontend logic that renders the files using specific third-party libraries (PDF.js, ExcelJS, etc.). It communicates with the extension host to request saves or initialization.
+- `extension.ts`: activation, commands (`openWith`, `openAsText`, `showLog`).
+- `viewerProvider.ts`: the editor provider. Opens documents, sends file bytes to the webview, handles save, Save As, revert and backup.
+- `html.ts`: builds the webview page. The markup is `src/webview/body.html`. The Content Security Policy is built per file type.
+- `messages.ts`: validates every message coming from the webview.
+- `saveCoordinator.ts`: asks the webview for the document bytes. Requests for one document run one at a time and time out after 15 seconds.
+- `formats.ts`: which extensions stream, which are editable, which saves rebuild the file.
+- `settings.ts`, `logger.ts`: configuration and the "Ultimate Viewer" output channel.
+
+## Webview (`src/webview/`)
+
+- `viewer.js`: the viewers (spreadsheet, PDF, Word, Markdown, archive, media, image). Plain script.
+- `md.js`: Markdown rendering. Adds GitHub-style heading ids, sanitises the output, resolves `#anchor` clicks.
+- `libs/`: vendored browser libraries, recorded in `MANIFEST.json`.
+
+## Data flow
+
+1. The webview posts `ready`. The host replies with `init`: base64 bytes (or a streaming URL for media and images), `readOnly`, and the file type.
+2. Edits post `contentChanged`, which marks the document dirty in VS Code. Nothing is written yet.
+3. On Save, VS Code calls `saveCustomDocument`. The host posts `requestSave`, the webview answers with `save` and an `ArrayBuffer`, and the host writes it.
+4. For hot exit, `backupCustomDocument` runs the same request and writes the bytes to the backup file. On restart the backup is loaded and the document opens dirty.
+
+## Saving rebuilds some formats
+
+Word documents are rebuilt from the visible HTML, and workbooks are rewritten by ExcelJS. Both can drop features the viewer cannot show, so the first save asks for confirmation (`ultimateViewer.confirmLossySave`). `.xls` is read-only.
 
 ## Security
-A strict Content Security Policy (CSP) is implemented in the Webview HTML. Scripts and styles can only be loaded from the extension's local directory, preventing cross-site scripting (XSS) from malicious files.
+
+See `SECURITY.md`.
+
+## Tests
+
+`pnpm run test` runs Vitest: Markdown rendering, message validation, the save coordinator, and the real `viewer.js` booted in jsdom against hostile Markdown and archive names.
