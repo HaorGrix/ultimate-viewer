@@ -57,6 +57,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PDFs stream from their URL, so large PDFs are no longer copied through the extension host.
 - Local and remote files stream; files on virtual file systems are sent as bytes.
 
+### Added (any file, any editor)
+- Files opened from chat panels and AI agents (Claude Code, Antigravity's agent, Copilot Chat and others) open in the viewer even when the panel asks for a plain text editor. A binary file forced into a text tab, or Markdown opened through the text API, is handed to the viewer in the same tab. Your own `workbench.editorAssociations` always win, "Open as Text" is respected, and `ultimateViewer.openFromChatsAndAgents` turns it off.
+- "Ultimate Viewer (any file)" appears under "Reopen With" for every file type.
+- The viewer chooses by content, not by name. A renamed, damaged, empty or unknown file shows a preview (text, JSON or a hex dump) with buttons to open it as text, in another app or in its folder. No file ends in a "Failed to load" page.
+- New formats: PowerPoint (`.pptx`), legacy Excel (`.xls`), OpenDocument (`.odt`, `.ods`, `.odp`), RTF, EPUB, email (`.eml`), `.tar`, `.tgz` and `.gz`, and `.ico` and `.avif` images.
+- Markdown: syntax-highlighted code, maths (KaTeX), diagrams (Mermaid), a contents sidebar, front matter, safe external links. All offline, all sanitised, all following the editor theme. These libraries load only for Markdown files.
+- Image viewer: zoom, pan, fit, keyboard control and photo details (EXIF).
+- PDF: outline navigation and page rotation.
+
 ### Changed (colour system)
 - Full colour redesign. Every colour is now a token taken from the editor's own theme, from the document header and footer to table cells, code blocks, search highlights and PDF thumbnails. Any theme in any VS Code based editor works, and the viewer follows live theme changes with no reload.
 - Accessibility guard: the important colour pairs are measured against WCAG 2.2 AA (4.5:1 for text, 3:1 for interface parts) and any pair a theme leaves too weak is corrected automatically, by the smallest shift toward black or white.

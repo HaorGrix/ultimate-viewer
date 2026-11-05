@@ -38,9 +38,20 @@
     }
     btnAppearance.addEventListener('click', () => setPageAppearance(!document.body.classList.contains('page-match-theme')));
 
-    UVTheme.watch(document, () => paintCellColors());
+    // The rich renderer needs libraries that only Markdown pages load (see html.ts); other pages use the plain one.
+    const richMarkdown = typeof hljs !== 'undefined' && typeof katex !== 'undefined' && typeof mermaid !== 'undefined' && window.UVMarkdownRich
+        ? UVMarkdown.createRichRenderer({ marked, DOMPurify, hljs, katex, mermaid }, { openLink: (url) => vscode.postMessage({ type: 'openLink', url }) })
+        : null;
+    let markdownContainerEl = null;
+    let markdownToc = null;
+
+    UVTheme.watch(document, () => {
+        paintCellColors();
+        if (richMarkdown && markdownContainerEl) richMarkdown.rerenderDiagrams(markdownContainerEl);
+    });
 
     const renderMarkdownSafe = UVMarkdown.createRenderer(marked, DOMPurify);
+
 
     // Sends document bytes to the host as a transferable ArrayBuffer (no Array.from copy).
     function postSave(bytes) {
@@ -2022,6 +2033,36 @@
     // ==========================================
     // 6. Markdown Viewer Logic
     // ==========================================
+    /** Draws the Markdown preview: highlighting, maths, diagrams and a contents sidebar when the rich libraries are loaded. */
+    async function paintMarkdown(text) {
+        const container = document.getElementById('markdown-container');
+        markdownContainerEl = container;
+        if (!richMarkdown) {
+            container.innerHTML = renderMarkdownSafe(text);
+            return;
+        }
+        let layout = container.parentElement;
+        if (!layout.classList.contains('uv-md-layout')) {
+            layout = document.createElement('div');
+            layout.className = 'uv-md-layout';
+            container.parentElement.insertBefore(layout, container);
+            layout.appendChild(container);
+            container.classList.add('uv-md-content');
+        }
+        if (markdownToc) {
+            markdownToc.destroy();
+            markdownToc.element.remove();
+            markdownToc = null;
+        }
+        const result = richMarkdown.render(text);
+        container.innerHTML = result.html;
+        if (result.headings.length > 1) {
+            markdownToc = UVMarkdownToc.createToc(document, result.headings, { container, scrollRoot: document.getElementById('markdown-body-wrapper') });
+            layout.prepend(markdownToc.element);
+        }
+        await richMarkdown.enhance(container);
+    }
+
     async function renderMarkdown() {
         try {
             if (!fileData.bytes) throw new Error("No file content loaded");
@@ -2030,12 +2071,12 @@
             const container = document.getElementById('markdown-container');
             mdRawText = text;
             mdEditor.value = text;
-            container.innerHTML = renderMarkdownSafe(text);
             if (!container.dataset.anchorsBound) {
                 UVMarkdown.bindAnchorLinks(container);
                 container.dataset.anchorsBound = '1';
             }
             showPane(markdownPane);
+            await paintMarkdown(text);
         } catch (err) {
             console.error('Markdown load error:', err);
             throw new Error('Failed to render Markdown: ' + err.message, { cause: err });
@@ -2070,7 +2111,7 @@
             } else {
                 // Switch to preview mode
                 mdRawText = mdEditor.value;
-                mdContainer.innerHTML = renderMarkdownSafe(mdRawText);
+                void paintMarkdown(mdRawText);
                 mdEditor.classList.add('hidden');
                 mdContainer.classList.remove('hidden');
                 if (toolbar) toolbar.classList.add('hidden');

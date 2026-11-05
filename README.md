@@ -2,18 +2,19 @@
 
 By [HaorGrix](https://haorgrix.com/), developed by [Musfiqur Tuhin](https://musfiqurtuhin.me/).
 
-Open PDF, spreadsheet, Word, Markdown, ZIP, audio, video and image files in an editor tab in VS Code, Antigravity, Cursor and VSCodium. Works on VS Code 1.75 and newer, in forks that use Open VSX, and in the browser on vscode.dev and github.dev. Everything runs offline: no network requests, no telemetry. The interface follows your theme, works with the keyboard and screen readers, and is available in English and Bengali.
+Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and image files, and more, in an editor tab in VS Code, Antigravity, Cursor and VSCodium. Works on VS Code 1.75 and newer, in forks that use Open VSX, and in the browser on vscode.dev and github.dev. Everything runs offline: no network requests, no telemetry. The interface follows your theme, works with the keyboard and screen readers, and is available in English and Bengali.
 
 ![PDF search with thumbnails](https://assets.haorgrix.com/ultimate-viewer/pdf-search.png)
 
 ## What you get
 
-- **PDF:** continuous scrolling, selectable text, search with highlighted matches (Ctrl/Cmd+F, Enter for next), page thumbnails, zoom and fit-to-width.
-- **Spreadsheets** (`.xlsx`, `.csv`, `.tsv`): formatting, formulas bar, sheet tabs, sort and filter a column, freeze the header row, 500-row pages with a "show more" button.
-- **Markdown:** sanitized preview, working `[link](#heading)` jumps, edit mode, export to PDF.
-- **ZIP:** browse and preview files inside an archive.
-- **Media and images:** streamed, so large files do not fill memory.
-- **Word** (`.docx`): preview. Editing is off by default (see below).
+- **Opens anything.** The viewer picks a viewer from the file's content. If a file cannot be shown, you get a preview and ways to open it elsewhere, never an error page. It also takes over when a chat panel or AI agent opens a file as plain text.
+- **PDF:** continuous scrolling, selectable text, search with highlights (Ctrl/Cmd+F), outline, page thumbnails, zoom, fit to width, rotate.
+- **Spreadsheets** (`.xlsx`, `.xls`, `.ods`, `.csv`, `.tsv`): formatting, formula bar, sheet tabs, sort, filter, freeze the header row, paged rows.
+- **Word** (`.docx`), **PowerPoint** (`.pptx`), **OpenDocument** (`.odt`, `.odp`), **RTF**, **EPUB**, **email** (`.eml`).
+- **Markdown:** syntax-highlighted code, maths, diagrams, contents sidebar, working `#heading` links, edit mode.
+- **Archives:** ZIP, TAR, TGZ and GZ, with a preview of the files inside.
+- **Images** (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF, SVG): zoom, pan, photo details. **Audio and video:** streamed, so large files do not fill memory.
 
 ![Spreadsheet](https://assets.haorgrix.com/ultimate-viewer/spreadsheet.png)
 

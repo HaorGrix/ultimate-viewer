@@ -27,6 +27,12 @@ export async function buildWebviewHtml(
 
     const bodyUri = vscode.Uri.joinPath(extensionUri, 'src', 'webview', 'body.html');
     const body = new TextDecoder().decode(await vscode.workspace.fs.readFile(bodyUri));
+    // Markdown pages carry extra libraries (code highlighting, maths, diagrams). Other files do not pay for them.
+    const isMarkdown = fileExtension === 'md' || fileExtension === 'markdown';
+    const richScripts = isMarkdown
+        ? [lib('highlight.min.js'), lib('katex.min.js'), lib('mermaid.min.js'), asset('mdToc.js').toString(), asset('mdRich.js').toString()]
+        : [];
+    const richStyles = isMarkdown ? [asset('libs', 'katex', 'katex.min.css').toString(), asset('mdrich.css').toString()] : [];
     const script = (uri: string): string => `<script nonce="${nonce}" src="${uri}"></script>`;
 
     return `<!DOCTYPE html>
@@ -38,6 +44,7 @@ export async function buildWebviewHtml(
     <title>Ultimate Document Viewer</title>
     <link rel="stylesheet" href="${asset('viewer.css')}?v=${nonce}">
     <link rel="stylesheet" href="${asset('pptx.css')}?v=${nonce}">
+    ${richStyles.map((href) => `<link rel="stylesheet" href="${href}">`).join('\n    ')}
 
     <script nonce="${nonce}">
         window.addEventListener('error', function (e) {
@@ -65,7 +72,9 @@ export async function buildWebviewHtml(
     ${script(lib('docx-preview.min.js'))}
     ${script(lib('marked.min.js'))}
     ${script(lib('purify.min.js'))}
+    ${richScripts.slice(0, 3).map(script).join('\n    ')}
     ${script(asset('md.js').toString())}
+    ${richScripts.slice(3).map(script).join('\n    ')}
     ${script(asset('theme.js').toString())}
     ${script(asset('i18n.js').toString())}
     ${script(asset('a11y.js').toString())}

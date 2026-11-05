@@ -138,3 +138,21 @@ test('PDF: outline navigation and rotation', async () => {
   assert.ok(Math.abs(after.w - before.h) <= 1 && Math.abs(after.h - before.w) <= 1, 'a quarter turn swaps width and height');
   assert.deepEqual(errors, []);
 });
+
+test('Markdown: code highlighting, maths, diagrams and a contents sidebar', async () => {
+  const { page, errors } = await open('file=rich.md', { width: 1400, height: 900 });
+  await page.waitForSelector('#markdown-container .katex');
+  await page.waitForSelector('#markdown-container svg');
+  assert.ok((await page.locator('#markdown-container code.hljs').count()) >= 2, 'code blocks are highlighted');
+  assert.ok((await page.locator('.uv-toc a').count()) >= 3, 'the contents sidebar lists the headings');
+  assert.equal(await page.locator('#markdown-container script').count(), 0);
+  // An external link goes to the editor, it does not navigate the page.
+  const before = page.url();
+  const link = page.locator('#markdown-container a.uv-external').first();
+  if (await link.count()) {
+    await link.click();
+    assert.equal(page.url(), before);
+    assert.ok((await page.evaluate(() => window.__sent)).includes('openLink'));
+  }
+  assert.deepEqual(errors, []);
+});

@@ -1059,3 +1059,6 @@ input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 
 #fallback-actions .tb-btn, #fallback-more { padding: 4px 12px; border: 1px solid var(--uv-border); background: transparent; color: var(--uv-fg); border-radius: 4px; }
 #fallback-actions .tb-btn:hover, #fallback-more:hover { background: var(--uv-hover); }
 #fallback-preview { margin: 0 0 12px; padding: 12px; max-height: 60vh; overflow: auto; background: var(--uv-code-bg); color: var(--uv-fg); border: 1px solid var(--uv-border); border-radius: 6px; font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.85rem; line-height: 1.5; white-space: pre; }
+
+/* The Markdown page is wider when the contents sidebar is shown. */
+#markdown-body-wrapper .uv-md-layout { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 16px; box-sizing: border-box; }
