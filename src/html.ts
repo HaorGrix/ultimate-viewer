@@ -37,6 +37,7 @@ export async function buildWebviewHtml(
     <meta http-equiv="Content-Security-Policy" content="${csp}">
     <title>Ultimate Document Viewer</title>
     <link rel="stylesheet" href="${asset('viewer.css')}?v=${nonce}">
+    <link rel="stylesheet" href="${asset('pptx.css')}?v=${nonce}">
 
     <script nonce="${nonce}">
         window.addEventListener('error', function (e) {
@@ -70,6 +71,10 @@ export async function buildWebviewHtml(
     ${script(asset('a11y.js').toString())}
     ${script(asset('pdfView.js').toString())}
     ${script(asset('imageView.js').toString())}
+    ${script(asset('formats.js').toString())}
+    ${script(asset('docView.js').toString())}
+    ${script(asset('fallbackView.js').toString())}
+    ${script(asset('pptxView.js').toString())}
     ${script(lib('html2pdf.bundle.min.js'))}
     ${script(lib('html-docx.js'))}
 </head>

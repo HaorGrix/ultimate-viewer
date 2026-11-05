@@ -73,7 +73,7 @@ export async function run(): Promise<void> {
             }
         });
 
-        for (const file of ['sales.xlsx', 'guide.md', 'project.zip', 'report.pdf']) {
+        for (const file of ['sales.xlsx', 'guide.md', 'project.zip', 'report.pdf', 'deck.pptx', 'photo.jpg', 'picture.png']) {
             g.test(`opens ${file} in the custom editor`, async () => {
                 const tab = await openWithViewer(file);
                 assert.ok(tab, `${file} opened as a custom editor tab`);

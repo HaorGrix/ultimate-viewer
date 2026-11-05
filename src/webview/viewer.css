@@ -1034,3 +1034,28 @@ input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 
 .pdf-outline-item { display: block; width: 100%; text-align: left; padding: 4px 6px; border: 0; border-radius: 4px; background: transparent; color: var(--uv-fg); font: inherit; cursor: pointer; }
 .pdf-outline-item:hover:not(:disabled) { background: var(--uv-hover); }
 .pdf-outline-item:disabled { color: var(--uv-fg-muted); cursor: default; }
+
+/* Documents (RTF, ODT, EPUB, EML) and the fallback page */
+#doc-viewer { overflow: auto; height: 100%; }
+#doc-body { max-width: 820px; margin: 0 auto; padding: 24px 32px 48px; line-height: 1.65; color: var(--uv-fg); overflow-wrap: anywhere; }
+#doc-body h1, #doc-body h2 { line-height: 1.25; }
+#doc-body .doc-meta, #doc-body .doc-empty, .doc-note { color: var(--uv-fg-muted); }
+.doc-note { margin: 0; padding: 8px 16px; background: var(--uv-surface); border-bottom: 1px solid var(--uv-border); }
+.doc-slide { margin: 0 0 20px; padding: 12px 20px; border: 1px solid var(--uv-border); border-radius: 6px; background: var(--uv-surface); }
+.doc-headers { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; }
+.doc-headers dt { color: var(--uv-fg-muted); }
+.doc-headers dd { margin: 0; }
+.doc-mail-body { white-space: pre-wrap; font: inherit; background: var(--uv-code-bg); padding: 12px; border-radius: 6px; }
+.doc-image-placeholder { color: var(--uv-fg-muted); }
+#doc-body a { color: var(--uv-link); }
+#fallback-viewer { overflow: auto; height: 100%; }
+#fallback-card { max-width: 900px; margin: 0 auto; padding: 24px 28px 48px; color: var(--uv-fg); }
+#fallback-card h2 { margin: 0 0 8px; overflow-wrap: anywhere; }
+#fallback-message { margin: 0 0 14px; color: var(--uv-fg); }
+#fallback-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0 0 16px; }
+#fallback-facts dt { color: var(--uv-fg-muted); }
+#fallback-facts dd { margin: 0; }
+#fallback-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+#fallback-actions .tb-btn, #fallback-more { padding: 4px 12px; border: 1px solid var(--uv-border); background: transparent; color: var(--uv-fg); border-radius: 4px; }
+#fallback-actions .tb-btn:hover, #fallback-more:hover { background: var(--uv-hover); }
+#fallback-preview { margin: 0 0 12px; padding: 12px; max-height: 60vh; overflow: auto; background: var(--uv-code-bg); color: var(--uv-fg); border: 1px solid var(--uv-border); border-radius: 6px; font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.85rem; line-height: 1.5; white-space: pre; }

@@ -299,10 +299,34 @@
                 </div>
             </div>
 
+            <div id="pptx-viewer" class="viewer-pane hidden">
+                <main id="pptx-root"></main>
+            </div>
+
+            <div id="doc-viewer" class="viewer-pane hidden" role="region" aria-label="Document">
+                <p id="doc-note" class="doc-note hidden" role="status"></p>
+                <article id="doc-body"></article>
+            </div>
+
+            <div id="fallback-viewer" class="viewer-pane hidden" role="region" aria-label="File preview">
+                <div id="fallback-card">
+                    <h2 id="fallback-title"></h2>
+                    <p id="fallback-message" role="status"></p>
+                    <dl id="fallback-facts"></dl>
+                    <div id="fallback-actions" role="group" aria-label="Open this file another way">
+                        <button id="fb-open-text" class="tb-btn" type="button">Open as Text</button>
+                        <button id="fb-open-external" class="tb-btn" type="button">Open with another app</button>
+                        <button id="fb-reveal" class="tb-btn" type="button">Show in folder</button>
+                    </div>
+                    <pre id="fallback-preview" tabindex="0"></pre>
+                    <button id="fallback-more" class="tb-btn hidden" type="button">Show more</button>
+                </div>
+            </div>
+
             <div id="error-pane" class="viewer-pane hidden center-content">
                 <div class="error-card">
                     <span class="error-icon">⚠️</span>
-                    <h4>Failed to load file</h4>
+                    <h4>This file can't be shown here</h4>
                     <p id="error-message"></p>
                 </div>
             </div>

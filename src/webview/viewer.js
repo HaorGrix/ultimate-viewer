@@ -42,10 +42,6 @@
 
     const renderMarkdownSafe = UVMarkdown.createRenderer(marked, DOMPurify);
 
-    function escapeHtml(value) {
-        return value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
-
     // Sends document bytes to the host as a transferable ArrayBuffer (no Array.from copy).
     function postSave(bytes) {
         const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
@@ -85,8 +81,9 @@
     const zipPane = document.getElementById('zip-viewer');
     const mediaPane = document.getElementById('media-viewer');
     const markdownPane = document.getElementById('markdown-viewer');
-    const errorPane = document.getElementById('error-pane');
-    const errorMessage = document.getElementById('error-message');
+    const pptxPane = document.getElementById('pptx-viewer');
+    const docPane = document.getElementById('doc-viewer');
+    const fallbackPane = document.getElementById('fallback-viewer');
     const mdContainer = document.getElementById('markdown-container');
     const mdEditor = document.getElementById('markdown-editor');
     const imagePane = document.getElementById('image-viewer');
@@ -235,16 +232,9 @@
         fileIconBadge.textContent = icon;
     }
 
-            function showPane(pane) {
+    function showPane(pane) {
         loader.classList.add('hidden');
-        spreadsheetPane.classList.add('hidden');
-        pdfPane.classList.add('hidden');
-        docxPane.classList.add('hidden');
-        zipPane.classList.add('hidden');
-        mediaPane.classList.add('hidden');
-        markdownPane.classList.add('hidden');
-        if (imagePane) imagePane.classList.add('hidden');
-        errorPane.classList.add('hidden');
+        document.querySelectorAll('.viewer-pane').forEach((p) => p.classList.add('hidden'));
 
         // Reset global buttons
         btnGlobalEdit.classList.add('hidden');
@@ -278,37 +268,163 @@
         pane.classList.remove('hidden');
     }
 
-    function showError(err) {
-        errorMessage.textContent = err.message || String(err);
-        showPane(errorPane);
+    // ==========================================
+    // Choosing a viewer. The file's content decides, not its name, and a file that cannot be opened with
+    // its viewer is shown as a preview instead. Nothing ends in an error page.
+    // ==========================================
+    const KIND_EXTENSION = { jpeg: 'jpg', markdown: 'md' };
+    const TEXT_KINDS = new Set(['text', 'json', 'html']);
+    const SPREADSHEET_KINDS = new Set(['xlsx', 'xls', 'ods', 'csv', 'tsv']);
+    const IMAGE_KINDS = new Set(['png', 'jpg', 'gif', 'webp', 'bmp', 'ico', 'avif', 'svg']);
+    const MEDIA_KINDS = new Set(['mp3', 'wav', 'mp4', 'mov', 'webm']);
+    const DOCUMENT_KINDS = new Set(['rtf', 'odt', 'odp', 'epub', 'eml']);
+
+    /** Works out what the file really is. Without bytes (streamed files) only the extension is known. */
+    async function detectKind() {
+        const ext = fileData.ext;
+        if (!fileData.bytes) return KIND_EXTENSION[ext] || ext;
+        const sniffed = (await UVFormats.sniff(fileData.bytes, fileData.name, JSZip)).kind;
+        const kind = KIND_EXTENSION[sniffed] || sniffed;
+        if (TEXT_KINDS.has(kind) || kind === 'svg') {
+            if (['md', 'markdown'].includes(ext)) return 'md';
+            if (ext === 'csv' || ext === 'tsv') return ext;
+            if (ext === 'svg') return 'svg';
+            return 'text';
+        }
+        if (kind === 'ole' && (ext === 'xls' || ext === 'xlsx')) return 'xls';
+        return kind;
+    }
+
+    async function renderKind(kind) {
+        if (kind === 'pdf') { fileData.ext = 'pdf'; return renderPDF(); }
+        if (SPREADSHEET_KINDS.has(kind)) { fileData.ext = kind; return renderSpreadsheet(); }
+        if (kind === 'docx') { fileData.ext = 'docx'; return renderDocx(); }
+        if (kind === 'pptx') { fileData.ext = 'pptx'; return renderPptx(); }
+        if (kind === 'md') { fileData.ext = fileData.ext === 'markdown' ? 'markdown' : 'md'; return renderMarkdown(); }
+        if (kind === 'zip') { fileData.ext = 'zip'; return renderZip(); }
+        if (kind === 'tar') { fileData.ext = 'tar'; return renderTar(fileData.bytes); }
+        if (kind === 'gzip') { fileData.ext = 'gz'; return renderGzip(); }
+        if (DOCUMENT_KINDS.has(kind)) { fileData.ext = kind; return renderDocumentKind(kind); }
+        if (IMAGE_KINDS.has(kind)) { fileData.ext = kind; return renderImage(); }
+        if (MEDIA_KINDS.has(kind)) { fileData.ext = kind; return renderMedia(); }
+        return showFallback(null, kind);
     }
 
     async function loadDocument() {
+        let kind = 'binary';
         try {
-            if (['xlsx', 'xls', 'csv', 'tsv'].includes(fileData.ext)) {
-                await renderSpreadsheet();
-            } else if (fileData.ext === 'pdf') {
-                await renderPDF();
-            } else if (fileData.ext === 'docx') {
-                await renderDocx();
-            } else if (fileData.ext === 'md' || fileData.ext === 'markdown') {
-                await renderMarkdown();
-            } else if (fileData.ext === 'zip') {
-                await renderZip();
-            } else if (['mp3', 'wav', 'mp4', 'mov', 'webm'].includes(fileData.ext)) {
-                await renderMedia();
-            } else if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg'].includes(fileData.ext)) {
-                await renderImage();
-            } else {
-                throw new Error(`Unsupported file extension: .${fileData.ext}`);
-            }
-            // Lets the host (and its tests) know the document really rendered.
+            kind = await detectKind();
+            await renderKind(kind);
             vscode.postMessage({ type: 'rendered' });
         } catch (err) {
             console.error('Error rendering document:', err);
-            showError(err);
+            await showFallback(err, kind);
             vscode.postMessage({ type: 'renderFailed', message: String((err && err.message) || err) });
         }
+    }
+
+    /** Bytes to preview: the file itself, or the start of a streamed file. */
+    async function bytesForPreview() {
+        if (fileData.bytes) return fileData.bytes;
+        if (!fileData.resourceUri) return null;
+        try {
+            const response = await fetch(fileData.resourceUri);
+            return new Uint8Array((await response.arrayBuffer()).slice(0, 1048576));
+        } catch (error) {
+            console.warn('Could not read the file for a preview:', error);
+            return null;
+        }
+    }
+
+    /**
+     * Shows what a file is and a preview of it, with ways to open it elsewhere.
+     * @param {Error|null} err why the normal viewer could not be used, or null when the file simply has no viewer
+     * @param {string} kind the detected kind
+     * @param {{preview?: boolean}} [options]
+     */
+    async function showFallback(err, kind, options) {
+        const t = UVI18n.t;
+        const info = UVFormats.describe(kind);
+        const bytes = (options && options.preview === false) ? null : await bytesForPreview();
+        const sniffed = bytes ? (await UVFormats.sniff(bytes, fileData.name, JSZip)).kind : 'binary';
+        const asText = bytes && (TEXT_KINDS.has(sniffed) || sniffed === 'svg');
+        const reason = err
+            ? t("This file could not be opened as {type}: {reason} Here is a preview instead.", { type: t(info.label), reason: String(err.message || err).replace(/\s*$/, '.').replace(/\.\.$/, '.') })
+            : null;
+        UVFallback.show(document, {
+            title: fileData.name,
+            label: t(info.label),
+            size: bytes ? bytes.length : undefined,
+            reason,
+            bytes,
+            mode: bytes ? (asText ? 'text' : 'hex') : 'none',
+            isJson: sniffed === 'json' || fileData.ext === 'json',
+            t,
+            hexDump: UVFormats.hexDump,
+            actions: {
+                openAsText: () => vscode.postMessage({ type: 'openAsText' }),
+                openExternal: () => vscode.postMessage({ type: 'openExternal' }),
+                reveal: () => vscode.postMessage({ type: 'reveal' }),
+            },
+        });
+        showPane(fallbackPane);
+    }
+
+    /** The host could not give us the file (too large, unreadable). Say so plainly and offer the other ways in. */
+    function showError(err) {
+        void showFallback(err, 'binary', { preview: false });
+    }
+
+    // ---- extra formats -------------------------------------------------
+
+    let pptxHandle = null;
+
+    async function renderPptx() {
+        if (!fileData.bytes) throw new Error('No file content loaded');
+        const root = document.getElementById('pptx-root');
+        if (pptxHandle) pptxHandle.destroy();
+        root.textContent = '';
+        showPane(pptxPane);
+        pptxHandle = await UVPptx.render(JSZip, fileData.bytes, root, { t: UVI18n.t });
+    }
+
+    function showDocumentPane(note) {
+        const noteEl = document.getElementById('doc-note');
+        noteEl.textContent = note || '';
+        noteEl.classList.toggle('hidden', !note);
+        showPane(docPane);
+    }
+
+    async function renderDocumentKind(kind) {
+        if (!fileData.bytes) throw new Error('No file content loaded');
+        const body = document.getElementById('doc-body');
+        const sanitize = (html) => DOMPurify.sanitize(html, UVMarkdown.SANITIZE_OPTIONS);
+        let parsed;
+        if (kind === 'rtf') parsed = UVFormats.parseRtf(fileData.bytes);
+        else if (kind === 'eml') parsed = UVFormats.parseEml(fileData.bytes);
+        else if (kind === 'epub') parsed = await UVFormats.parseEpub(JSZip, fileData.bytes);
+        else parsed = await UVFormats.parseOpenDocument(JSZip, fileData.bytes);
+        UVDocs.renderDocument(kind, parsed, body, { t: UVI18n.t, sanitize });
+        showDocumentPane();
+    }
+
+    async function renderTar(bytes) {
+        const entries = UVFormats.listTar(bytes);
+        if (entries.length === 0) throw new Error('The archive has no entries');
+        currentZip = UVDocs.tarAsZipLike(bytes, entries, UVFormats.readTarEntry);
+        renderZipTree();
+        showPane(zipPane);
+    }
+
+    async function renderGzip() {
+        if (!fileData.bytes) throw new Error('No file content loaded');
+        const raw = await UVFormats.gunzip(fileData.bytes);
+        const inner = (await UVFormats.sniff(raw, fileData.name.replace(/\.(gz|tgz)$/i, ''), JSZip)).kind;
+        if (inner === 'tar') return renderTar(raw);
+        fileData.bytes = raw;
+        fileData.name = fileData.name.replace(/\.(gz|tgz)$/i, '');
+        fileData.ext = fileData.name.split('.').pop().toLowerCase();
+        return renderKind(await detectKind());
     }
 
     // ==========================================
@@ -777,9 +893,19 @@
         registerToolbarListeners();
 
         if (!fileData.bytes) throw new Error("No file content loaded");
-        const buffer = fileData.bytes.buffer;
-        
+        const buffer = fileData.bytes.buffer.slice(fileData.bytes.byteOffset, fileData.bytes.byteOffset + fileData.bytes.byteLength);
+
         currentWorkbook = new ExcelJS.Workbook();
+
+        // SheetJS reads the older and OpenDocument spreadsheet formats; its values become a normal sheet.
+        const loadWithSheetJs = () => {
+            const book = XLSX.read(fileData.bytes, { type: 'array', cellDates: false });
+            book.SheetNames.forEach((name) => {
+                const rows = XLSX.utils.sheet_to_json(book.Sheets[name], { header: 1, defval: '', raw: true });
+                currentWorkbook.addWorksheet(name).addRows(rows);
+            });
+            if (currentWorkbook.worksheets.length === 0) throw new Error('The workbook has no sheets');
+        };
         
         if (fileData.ext === 'csv' || fileData.ext === 'tsv') {
             const text = new TextDecoder().decode(fileData.bytes);
@@ -791,8 +917,20 @@
             
             const ws = currentWorkbook.addWorksheet('Sheet1');
             ws.addRows(rawRows);
+        } else if (fileData.ext === 'ods') {
+            const parsed = await UVFormats.parseOpenDocument(JSZip, fileData.bytes);
+            parsed.sheets.forEach((sheet) => currentWorkbook.addWorksheet(sheet.name).addRows(sheet.rows));
+            if (currentWorkbook.worksheets.length === 0) loadWithSheetJs();
+        } else if (fileData.ext === 'xls') {
+            loadWithSheetJs();
         } else {
-            await currentWorkbook.xlsx.load(buffer);
+            try {
+                await currentWorkbook.xlsx.load(buffer);
+            } catch (error) {
+                console.warn('ExcelJS could not read the workbook, trying SheetJS:', error);
+                currentWorkbook = new ExcelJS.Workbook();
+                loadWithSheetJs();
+            }
         }
 
         renderSheetTabs();
@@ -1626,6 +1764,10 @@
     // 2. PDF Viewer Logic (see pdfView.js)
     // ==========================================
     async function renderPDF() {
+        // A PDF with no objects at all cannot be opened by any reader; say so at once instead of waiting.
+        if (fileData.bytes && !/\d+\s+\d+\s+obj\b/.test(new TextDecoder('latin1').decode(fileData.bytes.subarray(0, 524288)))) {
+            throw new Error('It has no readable pages.');
+        }
         // Streamed PDFs are read by pdf.js from their URL; others arrive as bytes.
         const source = fileData.resourceUri ? { url: fileData.resourceUri } : { data: fileData.bytes };
         if (!fileData.resourceUri && !fileData.bytes) throw new Error("No file content loaded");
@@ -1665,14 +1807,12 @@
             setTimeout(adjustDocxScale, 100);
         } catch (docxErr) {
             console.error('[UltimateViewer] docx-preview error:', docxErr);
-            // Show a friendly error inside the container rather than crashing
-            container.innerHTML = `
-                <div style="padding:32px; color: var(--ide-fg, #ccc); font-family: sans-serif;">
-                    <h3 style="color:#e06c75;">⚠️ DOCX Render Error</h3>
-                    <p style="opacity:0.8;">The document could not be fully rendered.</p>
-                    <pre style="background:var(--ide-bg, #222); padding:12px; border-radius:6px; font-size:12px; overflow:auto; white-space:pre-wrap;">${escapeHtml(String(docxErr.message || docxErr))}</pre>
-                </div>`;
-            showPane(docxPane);
+            // Show the text on its own when the full layout cannot be drawn.
+            const paragraphs = await UVDocs.docxParagraphs(JSZip, fileData.bytes).catch(() => []);
+            if (paragraphs.length === 0) throw docxErr;
+            const body = document.getElementById('doc-body');
+            UVDocs.renderDocument('rtf', { paragraphs }, body, { t: UVI18n.t, sanitize: (html) => html });
+            showDocumentPane(UVI18n.t('Showing the text only: the full layout could not be drawn.'));
         }
     }
 
@@ -1793,6 +1933,7 @@
 
         if (isVideo) {
             const video = document.createElement('video');
+            video.addEventListener('error', () => { void showFallback(new Error('The player could not play this file.'), fileData.ext); });
             video.src = mediaUrl;
             video.controls = true;
             video.autoplay = false;
@@ -1800,6 +1941,7 @@
         } else {
             // Audio
             const audio = document.createElement('audio');
+            audio.addEventListener('error', () => { void showFallback(new Error('The player could not play this file.'), fileData.ext); });
             audio.src = mediaUrl;
             audio.controls = true;
             audio.autoplay = false;
@@ -1834,6 +1976,7 @@
         img.addEventListener('load', () => {
             document.getElementById('img-size').textContent = `${img.naturalWidth} x ${img.naturalHeight}`;
         }, { once: true });
+        img.addEventListener('error', () => { void showFallback(new Error('The browser could not draw this image.'), fileData.ext); }, { once: true });
         img.src = source;
 
         document.getElementById('img-zoom-in').onclick = () => imageControls.zoomIn();

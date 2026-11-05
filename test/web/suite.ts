@@ -11,7 +11,7 @@ export async function run(): Promise<void> {
     const folder = vscode.workspace.workspaceFolders?.[0];
     if (!folder) throw new Error('no workspace folder');
 
-    for (const name of ['sales.xlsx', 'guide.md', 'project.zip', 'report.pdf']) {
+    for (const name of ['sales.xlsx', 'guide.md', 'project.zip', 'report.pdf', 'deck.pptx', 'photo.jpg']) {
         const uri = vscode.Uri.joinPath(folder.uri, name);
         const rendered = new Promise<void>((resolve, reject) => {
             const timer = setTimeout(() => reject(new Error(`${name} did not render within 30s`)), 30000);

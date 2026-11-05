@@ -19,9 +19,14 @@ export async function start() {
     else if (path === '/axe.js') file = join(root, 'node_modules', 'axe-core', 'axe.min.js');
     else file = join(web, path);
     if (!file.startsWith(root) && !(process.env.UV_SAMPLES && file.startsWith(process.env.UV_SAMPLES))) { res.writeHead(403).end(); return; }
+    let content;
     try {
-      res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' }).end(await readFile(file));
-    } catch { res.writeHead(404).end(); }
+      content = await readFile(file);
+    } catch {
+      res.writeHead(404).end();
+      return;
+    }
+    res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' }).end(content);
   }).listen(0);
   const base = `http://localhost:${server.address().port}`;
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
