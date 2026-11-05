@@ -1,6 +1,20 @@
 import { describe, it, expect } from 'vitest';
 import { parseWebviewMessage } from '../src/messages';
 
+describe('links and file actions', () => {
+    it('lets web and mail links out and refuses everything else', () => {
+        for (const url of ['https://haorgrix.com/', 'http://example.com', 'mailto:a@b.co']) {
+            expect(parseWebviewMessage({ type: 'openLink', url }, 10)).toEqual({ type: 'openLink', url });
+        }
+        for (const url of ['javascript:alert(1)', 'file:///etc/passwd', 'command:workbench.action.reloadWindow', 'vscode://x', 'not a url', 7, 'https://' + 'a'.repeat(3000)]) {
+            expect(parseWebviewMessage({ type: 'openLink', url }, 10)).toBeNull();
+        }
+    });
+    it('accepts the three file actions', () => {
+        for (const type of ['openAsText', 'openExternal', 'reveal']) expect(parseWebviewMessage({ type }, 10)).toEqual({ type });
+    });
+});
+
 describe('parseWebviewMessage', () => {
     it('accepts simple messages', () => {
         expect(parseWebviewMessage({ type: 'ready' }, 10)).toEqual({ type: 'ready' });

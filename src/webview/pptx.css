@@ -1,0 +1,95 @@
+/* PowerPoint viewer. Slide cards are paper-like (colours come from the file); all chrome uses the --uv-* tokens. */
+.uv-pptx {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 16px;
+    color: var(--uv-fg);
+    background: var(--uv-bg);
+}
+
+.uv-pptx-item {
+    width: 100%;
+    max-width: 960px;
+}
+
+.uv-pptx-slide {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    container-type: inline-size;
+    background: #ffffff;
+    color: #000000;
+    border: 1px solid var(--uv-border);
+    box-sizing: border-box;
+}
+
+.uv-pptx-shape {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+}
+
+.uv-pptx-para {
+    margin: 0;
+}
+
+.uv-pptx-picture {
+    object-fit: fill;
+}
+
+.uv-pptx-table-wrap {
+    overflow: hidden;
+}
+
+.uv-pptx-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.uv-pptx-table td {
+    border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    padding: 0.3em 0.5em;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.uv-pptx-unsupported {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 8px;
+    text-align: center;
+    background: var(--uv-surface);
+    color: var(--uv-fg);
+    border: 1px dashed var(--uv-border);
+    font-size: 0.875rem;
+}
+
+.uv-pptx-failed {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--uv-surface);
+}
+
+.uv-pptx-notes {
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: var(--uv-surface);
+    color: var(--uv-fg);
+    border: 1px solid var(--uv-border);
+}
+
+.uv-pptx-notes summary {
+    cursor: pointer;
+    color: var(--uv-fg-muted);
+}
+
+.uv-pptx-notes p {
+    margin: 8px 0 0;
+}

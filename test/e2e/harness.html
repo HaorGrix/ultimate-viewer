@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <title>Viewer harness</title>
 <link rel="stylesheet" href="/viewer.css">
+<link rel="stylesheet" href="/pptx.css">
 <script src="/libs/jszip.min.js"></script>
 <script src="/libs/pdf.min.js"></script>
 <script>window.__pdfWorkerSrc = '/libs/pdf.worker.min.js';</script>
@@ -18,6 +19,7 @@
 <script src="/a11y.js"></script>
 <script src="/pdfView.js"></script>
 <script src="/imageView.js"></script>
+<script src="/pptxView.js"></script>
 <script src="/libs/html2pdf.bundle.min.js"></script>
 <script src="/libs/html-docx.js"></script>
 <style>html, body { margin: 0; height: 100%; }</style>
@@ -48,6 +50,14 @@
       for (const [k, v] of Object.entries(vars || {})) root.style.setProperty('--vscode-' + k, v);
     };
     if (params.get('themeJson')) { const t = JSON.parse(params.get('themeJson')); window.__setTheme(t.cls, t.vars); }
+    if (params.get('pptx') === '1') {
+      document.body.innerHTML = '<main id="pptx-root"></main>';
+      UVTheme.watch(document);
+      fetch('/samples/' + file).then((r) => r.arrayBuffer()).then((buf) =>
+        UVPptx.render(JSZip, new Uint8Array(buf), document.getElementById('pptx-root'), { t: UVI18n.t })
+      ).then((view) => { window.__pptx = view; }, (e) => { window.__pptxError = e.message; });
+      return;
+    }
     const s = document.createElement('script');
     s.src = '/viewer.js';
     document.body.appendChild(s);

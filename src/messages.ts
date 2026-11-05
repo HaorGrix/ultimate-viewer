@@ -4,12 +4,26 @@ export type WebviewMessage =
     | { type: 'contentChanged' }
     | { type: 'saveRequested' }
     | { type: 'rendered' }
+    | { type: 'openAsText' }
+    | { type: 'openExternal' }
+    | { type: 'reveal' }
+    | { type: 'openLink'; url: string }
     | { type: 'log'; level: 'warn' | 'error'; message: string }
     | { type: 'renderFailed'; message: string }
     | { type: 'save'; data: Uint8Array }
     | { type: 'error'; message: string };
 
 const MAX_ERROR_LENGTH = 500;
+
+/** Only web and mail links may leave the viewer. Anything else (file:, javascript:, command:) is refused. */
+export function isSafeLink(url: string): boolean {
+    try {
+        const parsed = new URL(url);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:' || parsed.protocol === 'mailto:';
+    } catch {
+        return false;
+    }
+}
 
 function toBytes(value: unknown): Uint8Array | null {
     if (value instanceof ArrayBuffer) return new Uint8Array(value);
@@ -32,7 +46,14 @@ export function parseWebviewMessage(raw: unknown, maxBytes: number): WebviewMess
         case 'contentChanged':
         case 'saveRequested':
         case 'rendered':
+        case 'openAsText':
+        case 'openExternal':
+        case 'reveal':
             return { type: message.type };
+        case 'openLink': {
+            if (typeof message.url !== 'string' || message.url.length > 2048) return null;
+            return isSafeLink(message.url) ? { type: 'openLink', url: message.url } : null;
+        }
         case 'save': {
             const data = toBytes(message.data);
             if (!data || data.byteLength > maxBytes) return null;

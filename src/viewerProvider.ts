@@ -115,6 +115,18 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                 case 'log':
                     if (message.level === 'warn') this.logger.warn(`[webview] ${message.message}`); else this.logger.error(`[webview] ${message.message}`);
                     break;
+                case 'openAsText':
+                    await vscode.commands.executeCommand('ultimateViewer.openAsText', document.uri);
+                    break;
+                case 'openExternal':
+                    await vscode.env.openExternal(document.uri);
+                    break;
+                case 'reveal':
+                    await vscode.commands.executeCommand('revealFileInOS', document.uri);
+                    break;
+                case 'openLink':
+                    await vscode.env.openExternal(vscode.Uri.parse(message.url));
+                    break;
                 case 'rendered':
                     this._onDidRender.fire({ uri: document.uri, ok: true });
                     break;
