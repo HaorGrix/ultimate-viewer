@@ -102,5 +102,16 @@
         });
     }
 
-    return { slugify, createSlugger, createRenderer, findAnchorTarget, bindAnchorLinks, ID_PREFIX, SANITIZE_OPTIONS };
+    /**
+     * Creates the rich renderer (highlighting, maths, diagrams, table of contents data). It lives in mdRich.js,
+     * which must be loaded before this is called; see that file for the options and the returned API.
+     * @param {object} libs { marked, DOMPurify, hljs, katex, mermaid }
+     * @param {object} [deps] { openLink }
+     */
+    function createRichRenderer(libs, deps) {
+        const rich = typeof module === 'object' && module.exports ? require('./mdRich.js') : self.UVMarkdownRich;
+        return rich.createRichRenderer(libs, deps);
+    }
+
+    return { slugify, createSlugger, createRenderer, createRichRenderer, findAnchorTarget, bindAnchorLinks, ID_PREFIX, SANITIZE_OPTIONS };
 });

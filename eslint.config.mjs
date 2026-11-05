@@ -18,14 +18,14 @@ export default tseslint.config(
         acquireVsCodeApi: 'readonly', marked: 'readonly', DOMPurify: 'readonly', UVMarkdown: 'readonly',
         fetch: 'readonly', IntersectionObserver: 'readonly', MutationObserver: 'readonly', Option: 'readonly', UVI18n: "readonly", UVTheme: "readonly", UVImage: "readonly", UVFormats: "readonly", UVDocs: "readonly", UVFallback: "readonly", UVPptx: "readonly", UVA11y: "readonly", UVPdf: "readonly",
         pdfjsLib: 'readonly', ExcelJS: 'readonly', XLSX: 'readonly', docx: 'readonly', JSZip: 'readonly',
-        html2pdf: 'readonly', htmlDocx: 'readonly', Node: 'readonly', Event: 'readonly',
+        html2pdf: 'readonly', require: 'readonly', UVMarkdownRich: 'readonly', UVMarkdownToc: 'readonly', katex: 'readonly', hljs: 'readonly', mermaid: 'readonly', htmlDocx: 'readonly', Node: 'readonly', Event: 'readonly',
         MouseEvent: 'readonly', alert: 'readonly', confirm: 'readonly', prompt: 'readonly',
         requestIdleCallback: 'readonly', Uint8Array: 'readonly', DecompressionStream: 'readonly', UVFormats: 'readonly', HTMLElement: 'readonly',
       },
     },
     rules: { 'no-unused-vars': 'warn', 'no-empty': 'warn', 'no-prototype-builtins': 'warn' },
   },
-  { files: ['scripts/**', 'esbuild.js', 'test/**'], languageOptions: { globals: { window: 'readonly', UVTheme: 'readonly', URL: 'readonly', document: 'readonly', getComputedStyle: 'readonly', Buffer: 'readonly', TextEncoder: 'readonly', TextDecoder: 'readonly', setTimeout: 'readonly', process: 'readonly', console: 'readonly', require: 'readonly', module: 'readonly', __dirname: 'readonly' } } },
+  { files: ['scripts/**', 'esbuild.js', 'test/**'], languageOptions: { globals: { window: 'readonly', UVTheme: 'readonly', URL: 'readonly', URLSearchParams: 'readonly', document: 'readonly', getComputedStyle: 'readonly', Buffer: 'readonly', TextEncoder: 'readonly', TextDecoder: 'readonly', setTimeout: 'readonly', process: 'readonly', console: 'readonly', require: 'readonly', module: 'readonly', __dirname: 'readonly' } } },
   {
     rules: {
       '@typescript-eslint/no-unused-vars': 'error',
