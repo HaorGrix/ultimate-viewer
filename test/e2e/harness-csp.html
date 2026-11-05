@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'nonce-uvharness'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'">
+<title>Viewer harness (webview policy)</title>
+<link rel="stylesheet" href="/viewer.css">
+<link rel="stylesheet" href="/mdrich.css">
+<link rel="stylesheet" href="/libs/katex/katex.min.css">
+<script src="/libs/marked.min.js"></script>
+<script src="/libs/purify.min.js"></script>
+<script src="/libs/highlight.min.js"></script>
+<script src="/libs/katex.min.js"></script>
+<script src="/libs/mermaid.min.js"></script>
+<script src="/md.js"></script>
+<script src="/mdToc.js"></script>
+<script src="/mdRich.js"></script>
+<script src="/theme.js"></script>
+<script src="/i18n.js"></script>
+<style>html, body { margin: 0; height: 100%; }</style>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div class="uv-md-layout" id="layout"><article id="markdown-container" class="markdown-body uv-md-content"></article></div>
+<script nonce="uvharness">
+  const params = new URLSearchParams(location.search);
+  window.__opened = [];
+  window.__violations = [];
+  // The probe below breaks the policy on purpose; its one report is not counted, any later eval report is.
+  let probeReports = 1;
+  document.addEventListener('securitypolicyviolation', (e) => {
+    if (e.blockedURI === 'eval' && probeReports > 0) { probeReports -= 1; return; }
+    window.__violations.push(e.violatedDirective + ' ' + e.blockedURI);
+  });
+  try { new Function('return 1')(); window.__evalBlocked = false; } catch { window.__evalBlocked = true; }
+  window.__setTheme = (cls, vars) => {
+    document.body.className = cls || '';
+    const root = document.documentElement;
+    root.removeAttribute('style');
+    for (const [k, v] of Object.entries(vars || {})) root.style.setProperty('--vscode-' + k, v);
+  };
+  if (params.get('themeJson')) { const t = JSON.parse(params.get('themeJson')); window.__setTheme(t.cls, t.vars); }
+  UVI18n.setLanguage(params.get('lang') || 'en');
+  const rich = UVMarkdown.createRichRenderer(
+    { marked, DOMPurify, hljs, katex, mermaid },
+    { openLink: (url) => window.__opened.push(url) });
+  const container = document.getElementById('markdown-container');
+  window.__rendered = false;
+  window.__rerendered = 0;
+  // The policy has no connect-src, so the test injects the document text as window.__markdown.
+  Promise.resolve(window.__markdown).then(async (text) => {
+    const result = rich.render(text);
+    container.innerHTML = result.html;
+    const toc = UVMarkdownToc.createToc(document, result.headings, { container });
+    document.getElementById('layout').prepend(toc.element);
+    UVTheme.watch(document, () => { window.__rerendered += 1; rich.rerenderDiagrams(container); });
+    await rich.enhance(container);
+    window.__rendered = true;
+  });
+</script>
+</body>
+</html>
