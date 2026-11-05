@@ -24,6 +24,8 @@ jobs:
       - run: pnpm audit --audit-level high
       - name: Browser tests (real viewer in Chrome)
         run: pnpm run e2e
+      - name: Browser-based VS Code tests (web build)
+        run: pnpm run test:web
       - name: VS Code integration tests
         run: xvfb-run -a pnpm run test:integration
       - name: Package

@@ -8,6 +8,8 @@ pnpm run check      # typecheck, lint, tests, library integrity, build
 pnpm run watch      # rebuild on change; press F5 in VS Code to launch the extension
 pnpm run e2e        # real viewer in Chrome (needs Google Chrome)
 pnpm run test:integration  # real VS Code window (downloads VS Code once)
+pnpm run test:web          # the web build in a browser-based VS Code
+pnpm run test:integration:old  # the oldest supported editor (1.75)
 pnpm run package    # produce a .vsix
 ```
 

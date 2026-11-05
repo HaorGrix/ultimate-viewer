@@ -53,7 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added (compatibility)
 - Runs on editors from VS Code 1.75 up to the current release. Editors older than 1.85 show a one-time, dismissible notice suggesting an update.
-- Browser build entry point for vscode.dev and github.dev (`dist/web/extension.js`). It compiles, but it has not been run in a browser editor yet, so it is not advertised.
+- Web build for vscode.dev and github.dev (`dist/web/extension.js`), tested in a real browser-based VS Code: all four tested formats open and render from a virtual file system.
 - PDFs stream from their URL, so large PDFs are no longer copied through the extension host.
 - Local and remote files stream; files on virtual file systems are sent as bytes.
 
