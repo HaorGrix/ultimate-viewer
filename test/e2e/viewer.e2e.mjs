@@ -102,3 +102,39 @@ test('Read-only mode hides editing controls', async () => {
   await page.waitForSelector('#cell-2-3');
   assert.equal(await page.isVisible('#global-tb-save'), false);
 });
+
+test('Image: zoom, fit, details and keyboard', async () => {
+  const { page, errors } = await open('file=photo.jpg');
+  await page.waitForSelector('#img-stage img');
+  await page.waitForFunction(() => document.getElementById('img-size').textContent.includes('640'));
+  const before = await page.textContent('#img-zoom-level');
+  await page.click('#img-zoom-in');
+  assert.notEqual(await page.textContent('#img-zoom-level'), before);
+  await page.click('#img-actual');
+  assert.equal(await page.textContent('#img-zoom-level'), '100%');
+  await page.focus('#img-stage');
+  await page.keyboard.press('+');
+  assert.notEqual(await page.textContent('#img-zoom-level'), '100%');
+  await page.keyboard.press('0');
+  await page.click('#img-details-toggle');
+  await page.waitForFunction(() => document.getElementById('img-details').textContent.includes('Test Camera 1'));
+  assert.equal(await page.getAttribute('#img-details-toggle', 'aria-pressed'), 'true');
+  assert.deepEqual(errors, []);
+});
+
+test('PDF: outline navigation and rotation', async () => {
+  const { page, errors } = await open('file=report.pdf');
+  await page.waitForSelector('#pdf-pages .textLayer');
+  await page.waitForSelector('#pdf-outline-toggle:not(.hidden)');
+  await page.click('#pdf-outline-toggle');
+  assert.equal(await page.locator('#pdf-outline .pdf-outline-item').count(), 3);
+  await page.click('#pdf-outline .pdf-outline-item >> nth=2');
+  await page.waitForFunction(() => document.getElementById('pdf-page-input').value === '3');
+
+  const before = await page.$eval('.pdf-page', (el) => ({ w: el.clientWidth, h: el.clientHeight }));
+  await page.click('#pdf-rotate');
+  await page.waitForFunction((b) => { const el = document.querySelector('.pdf-page'); return el.clientWidth !== b.w; }, before);
+  const after = await page.$eval('.pdf-page', (el) => ({ w: el.clientWidth, h: el.clientHeight }));
+  assert.ok(Math.abs(after.w - before.h) <= 1 && Math.abs(after.h - before.w) <= 1, 'a quarter turn swaps width and height');
+  assert.deepEqual(errors, []);
+});

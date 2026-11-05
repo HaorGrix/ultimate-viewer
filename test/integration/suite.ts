@@ -30,6 +30,33 @@ async function openWithViewer(name: string): Promise<vscode.Tab | undefined> {
     });
 }
 
+
+type TabKind = 'viewer' | 'text' | 'none';
+
+function tabKind(name: string): TabKind {
+    for (const tab of vscode.window.tabGroups.all.flatMap((g) => g.tabs)) {
+        const input = tab.input as { viewType?: string; uri?: vscode.Uri } | undefined;
+        if (!input?.uri?.fsPath.endsWith(name)) continue;
+        if (input instanceof vscode.TabInputText) return 'text';
+        if (input.viewType === VIEW_TYPE) return 'viewer';
+    }
+    return 'none';
+}
+
+async function waitForKind(name: string, wanted: TabKind, ms = 8000): Promise<TabKind> {
+    const end = Date.now() + ms;
+    let kind = tabKind(name);
+    while (kind !== wanted && Date.now() < end) {
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        kind = tabKind(name);
+    }
+    return kind;
+}
+
+async function closeAll(): Promise<void> {
+    await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+}
+
 export async function run(): Promise<void> {
     const mocha = new Mocha({ ui: 'tdd', timeout: 60000, color: true });
     mocha.suite.emit('pre-require', global, 'suite', mocha);
@@ -54,12 +81,52 @@ export async function run(): Promise<void> {
             });
         }
 
+
+        g.suite('Files opened by chat panels and agents', () => {
+            const uri = (name: string): vscode.Uri => vscode.Uri.file(path.join(SAMPLES, name));
+
+            g.test('vscode.open lands in the viewer', async () => {
+                await closeAll();
+                await vscode.commands.executeCommand('vscode.open', uri('sales.xlsx'));
+                assert.strictEqual(await waitForKind('sales.xlsx', 'viewer'), 'viewer');
+            });
+
+            g.test('a binary file forced into a text tab is handed to the viewer', async () => {
+                await closeAll();
+                await vscode.commands.executeCommand('vscode.openWith', uri('report.pdf'), 'default');
+                assert.strictEqual(await waitForKind('report.pdf', 'viewer'), 'viewer');
+                assert.notStrictEqual(tabKind('report.pdf'), 'text');
+            });
+
+            g.test('Markdown opened through the text API is handed to the viewer', async () => {
+                await closeAll();
+                const doc = await vscode.workspace.openTextDocument(uri('guide.md'));
+                await vscode.window.showTextDocument(doc);
+                assert.strictEqual(await waitForKind('guide.md', 'viewer'), 'viewer');
+            });
+
+            g.test('Open as Text keeps the text editor', async () => {
+                await closeAll();
+                await vscode.commands.executeCommand('ultimateViewer.openAsText', uri('guide.md'));
+                await new Promise((resolve) => setTimeout(resolve, 2500));
+                assert.strictEqual(tabKind('guide.md'), 'text');
+            });
+
+            g.test('Reopen With offers the viewer for any file, for example a .json', async () => {
+                await closeAll();
+                await vscode.commands.executeCommand('vscode.openWith', uri('../../../package.json'), 'ultimateViewer.any');
+                const kinds = vscode.window.tabGroups.all.flatMap((gr) => gr.tabs).map((t) => (t.input as { viewType?: string })?.viewType);
+                assert.ok(kinds.includes('ultimateViewer.any'));
+            });
+        });
+
         g.test('exposes its settings with the documented defaults', () => {
             const config = vscode.workspace.getConfiguration('ultimateViewer');
             assert.strictEqual(config.get('maxFileSizeMB'), 100);
             assert.strictEqual(config.get('allowEditing'), true);
             assert.strictEqual(config.get('confirmLossySave'), true);
             assert.strictEqual(config.get('editWordDocuments'), false);
+            assert.strictEqual(config.get('openFromChatsAndAgents'), true);
         });
     });
 

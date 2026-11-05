@@ -69,6 +69,7 @@ export async function buildWebviewHtml(
     ${script(asset('i18n.js').toString())}
     ${script(asset('a11y.js').toString())}
     ${script(asset('pdfView.js').toString())}
+    ${script(asset('imageView.js').toString())}
     ${script(lib('html2pdf.bundle.min.js'))}
     ${script(lib('html-docx.js'))}
 </head>

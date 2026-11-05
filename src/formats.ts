@@ -1,7 +1,7 @@
 /** Extensions rendered by streaming a webview resource URI (no base64 in memory). */
 export const STREAMED_EXTENSIONS: ReadonlySet<string> = new Set([
     'mp3', 'wav', 'mp4', 'mov', 'webm',
-    'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg',
+    'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg', 'ico', 'avif',
     // pdf.js reads the file itself from this URL, so big PDFs are never copied through the extension host.
     'pdf',
 ]);

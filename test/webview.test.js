@@ -24,6 +24,7 @@ function boot() {
     window.eval(read('i18n.js'));
     window.eval(read('a11y.js'));
     window.eval(read('pdfView.js'));
+    window.eval(read('imageView.js'));
     window.eval(read('viewer.js'));
     const init = (fileName, bytes) => window.dispatchEvent(new window.MessageEvent('message', {
         data: { type: 'init', fileName, fileExtension: fileName.split('.').pop(), fileBase64: Buffer.from(bytes).toString('base64') },

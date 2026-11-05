@@ -1,7 +1,8 @@
 import * as vscode from 'vscode';
 import { notifyIfEditorIsOld } from './compat';
 import { Logger } from './logger';
-import { RenderResult, UltimateViewerProvider, VIEW_TYPE } from './viewerProvider';
+import { TabTakeover } from './takeover';
+import { RenderResult, UltimateViewerProvider, VIEW_TYPE, VIEW_TYPES } from './viewerProvider';
 
 export interface ExtensionApi {
     onDidRender: vscode.Event<RenderResult>;
@@ -15,9 +16,11 @@ function activeUri(): vscode.Uri | undefined {
 export function activate(context: vscode.ExtensionContext): ExtensionApi {
     const logger = new Logger();
     const { disposable, provider } = UltimateViewerProvider.register(context, logger);
+    const takeover = new TabTakeover(VIEW_TYPES, VIEW_TYPE, logger);
     context.subscriptions.push(
         logger,
         disposable,
+        takeover,
         vscode.commands.registerCommand('ultimateViewer.openWith', async (resource?: vscode.Uri) => {
             const uri = resource ?? activeUri();
             if (!uri) {
@@ -32,6 +35,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
                 void vscode.window.showInformationMessage(vscode.l10n.t('Open a file first.'));
                 return;
             }
+            takeover.exemptFromTakeover(uri);
             await vscode.commands.executeCommand('vscode.openWith', uri, 'default');
         }),
         vscode.commands.registerCommand('ultimateViewer.showLog', () => logger.show())

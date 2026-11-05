@@ -130,6 +130,7 @@
 
             <div id="pdf-viewer" class="viewer-pane hidden" role="region" aria-label="PDF document">
                 <div class="pdf-controls" role="toolbar" aria-label="PDF controls">
+                    <button id="pdf-outline-toggle" class="tb-btn hidden" title="Show outline" aria-pressed="false" aria-controls="pdf-outline"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M8 12h12M12 18h8"/></svg></button>
                     <button id="pdf-thumbs-toggle" class="tb-btn" title="Show page thumbnails" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="8" rx="1"/><rect x="3" y="13" width="7" height="8" rx="1"/><path d="M14 5h7M14 9h7M14 15h7M14 19h7"/></svg></button>
                     <button id="pdf-prev" class="tb-btn" title="Previous page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
                     <input id="pdf-page-input" class="tb-input" type="number" min="1" value="1" title="Page number" aria-label="Page number">
@@ -140,6 +141,7 @@
                     <span id="pdf-zoom-level" class="pdf-total" aria-live="polite">100%</span>
                     <button id="pdf-zoom-in" class="tb-btn" title="Zoom In"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
                     <button id="pdf-fit" class="tb-btn" title="Fit to width">Fit</button>
+                    <button id="pdf-rotate" class="tb-btn" title="Rotate page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
                     <span class="toolbar-separator" role="separator"></span>
                     <input id="pdf-search-input" class="tb-input pdf-search" type="search" placeholder="Search in document..." title="Search in document" aria-label="Search in document">
                     <button id="pdf-search-prev" class="tb-btn" title="Previous match"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button>
@@ -147,6 +149,7 @@
                     <span id="pdf-search-status" class="pdf-total" role="status" aria-live="polite"></span>
                 </div>
                 <div id="pdf-body">
+                    <nav id="pdf-outline" class="hidden" aria-label="Outline"></nav>
                     <nav id="pdf-thumbs" class="hidden" aria-label="Page thumbnails"></nav>
                     <div id="pdf-pages" tabindex="0" aria-label="PDF pages"></div>
                 </div>
@@ -278,8 +281,22 @@
                 </div>
             </div>
 
-            <div id="image-viewer" class="viewer-pane hidden center-content">
-                <img id="image-preview" src="" alt="Image preview" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+            <div id="image-viewer" class="viewer-pane hidden" role="region" aria-label="Image preview">
+                <div class="pdf-controls" role="toolbar" aria-label="Image controls">
+                    <button id="img-zoom-out" class="tb-btn" title="Zoom Out"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button>
+                    <span id="img-zoom-level" class="pdf-total" aria-live="polite">100%</span>
+                    <button id="img-zoom-in" class="tb-btn" title="Zoom In"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
+                    <button id="img-fit" class="tb-btn" title="Fit to window">Fit</button>
+                    <button id="img-actual" class="tb-btn" title="Actual size">1:1</button>
+                    <span id="img-size" class="pdf-total"></span>
+                    <button id="img-details-toggle" class="tb-btn" title="Show photo details" aria-pressed="false" aria-controls="img-details">Details</button>
+                </div>
+                <div id="img-body">
+                    <div id="img-stage" tabindex="0" aria-label="Image preview">
+                        <img id="image-preview" src="" alt="Image preview">
+                    </div>
+                    <aside id="img-details" class="hidden" aria-label="Photo details"></aside>
+                </div>
             </div>
 
             <div id="error-pane" class="viewer-pane hidden center-content">

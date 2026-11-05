@@ -113,9 +113,55 @@
           },
           {
             "filenamePattern": "*.svg"
+          },
+          {
+            "filenamePattern": "*.pptx"
+          },
+          {
+            "filenamePattern": "*.odt"
+          },
+          {
+            "filenamePattern": "*.ods"
+          },
+          {
+            "filenamePattern": "*.odp"
+          },
+          {
+            "filenamePattern": "*.rtf"
+          },
+          {
+            "filenamePattern": "*.epub"
+          },
+          {
+            "filenamePattern": "*.eml"
+          },
+          {
+            "filenamePattern": "*.tar"
+          },
+          {
+            "filenamePattern": "*.gz"
+          },
+          {
+            "filenamePattern": "*.tgz"
+          },
+          {
+            "filenamePattern": "*.ico"
+          },
+          {
+            "filenamePattern": "*.avif"
           }
         ],
         "priority": "default"
+      },
+      {
+        "viewType": "ultimateViewer.any",
+        "displayName": "Ultimate Viewer (any file)",
+        "selector": [
+          {
+            "filenamePattern": "*"
+          }
+        ],
+        "priority": "option"
       }
     ],
     "commands": [
@@ -167,6 +213,11 @@
           "type": "boolean",
           "default": false,
           "description": "%config.editWordDocuments%"
+        },
+        "ultimateViewer.openFromChatsAndAgents": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.openFromChatsAndAgents%"
         }
       }
     }

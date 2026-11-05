@@ -1009,3 +1009,28 @@ body.page-match-theme[data-uv-scheme="dark"] #docx-container section.docx img { 
 
 input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 1; }
 .tb-btn.active, .tb-btn[aria-pressed="true"] { color: var(--uv-fg); }
+
+/* Image viewer */
+#image-viewer { display: flex; flex-direction: column; height: 100%; }
+#img-body { display: flex; flex: 1; min-height: 0; }
+#img-stage { flex: 1; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none;
+    background-color: var(--uv-bg);
+    background-image: linear-gradient(45deg, var(--uv-gridline) 25%, transparent 25%), linear-gradient(-45deg, var(--uv-gridline) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--uv-gridline) 75%), linear-gradient(-45deg, transparent 75%, var(--uv-gridline) 75%);
+    background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0; }
+#img-stage.dragging { cursor: grabbing; }
+#img-stage img { max-width: none; max-height: none; transform-origin: center center; user-select: none; -webkit-user-drag: none; image-rendering: auto; }
+#img-details { width: 260px; flex-shrink: 0; overflow-y: auto; padding: 12px 14px; background: var(--uv-surface); border-left: 1px solid var(--uv-border); }
+#img-details.hidden { display: none; }
+#img-details dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; }
+#img-details dt { color: var(--uv-fg-muted); }
+#img-details dd { margin: 0; overflow-wrap: anywhere; }
+
+/* PDF outline */
+#pdf-outline { width: 220px; flex-shrink: 0; overflow: auto; padding: 8px; border-right: 1px solid var(--uv-border); background: var(--uv-surface); }
+#pdf-outline.hidden { display: none; }
+#pdf-outline ul { list-style: none; margin: 0; padding-left: 12px; }
+#pdf-outline > ul { padding-left: 0; }
+.pdf-outline-item { display: block; width: 100%; text-align: left; padding: 4px 6px; border: 0; border-radius: 4px; background: transparent; color: var(--uv-fg); font: inherit; cursor: pointer; }
+.pdf-outline-item:hover:not(:disabled) { background: var(--uv-hover); }
+.pdf-outline-item:disabled { color: var(--uv-fg-muted); cursor: default; }

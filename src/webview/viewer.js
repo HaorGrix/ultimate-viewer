@@ -1815,18 +1815,67 @@
         showPane(mediaPane);
     }
 
+    let imageControls = null;
+
     function renderImage() {
         const img = document.getElementById('image-preview');
-        if (fileData.resourceUri) {
-            img.src = fileData.resourceUri;
-        } else if (fileData.bytes) {
-            const blob = new Blob([fileData.bytes], { type: getImageMimeType(fileData.ext) });
-            img.src = URL.createObjectURL(blob);
-        } else {
-            throw new Error("No image content loaded");
-        }
+        const stage = document.getElementById('img-stage');
+        const source = fileData.resourceUri
+            ? fileData.resourceUri
+            : fileData.bytes
+                ? URL.createObjectURL(new Blob([fileData.bytes], { type: getImageMimeType(fileData.ext) }))
+                : null;
+        if (!source) throw new Error("No image content loaded");
+
         showPane(imagePane);
+        if (imageControls) imageControls.destroy();
+        const zoomLabel = document.getElementById('img-zoom-level');
+        imageControls = UVImage.attach(stage, img, (zoom) => { zoomLabel.textContent = Math.round(zoom * 100) + '%'; });
+        img.addEventListener('load', () => {
+            document.getElementById('img-size').textContent = `${img.naturalWidth} x ${img.naturalHeight}`;
+        }, { once: true });
+        img.src = source;
+
+        document.getElementById('img-zoom-in').onclick = () => imageControls.zoomIn();
+        document.getElementById('img-zoom-out').onclick = () => imageControls.zoomOut();
+        document.getElementById('img-fit').onclick = () => imageControls.fit();
+        document.getElementById('img-actual').onclick = () => imageControls.actual();
+        const toggle = document.getElementById('img-details-toggle');
+        const panel = document.getElementById('img-details');
+        toggle.onclick = async () => {
+            const show = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !show);
+            toggle.setAttribute('aria-pressed', String(show));
+            if (show) await fillImageDetails(panel, img);
+        };
+        stage.focus({ preventScroll: true });
     }
+
+    async function fillImageDetails(panel, img) {
+        panel.textContent = '';
+        const rows = [[UVI18n.t('Format'), fileData.ext.toUpperCase()], [UVI18n.t('Dimensions'), `${img.naturalWidth} x ${img.naturalHeight}`]];
+        let bytes = fileData.bytes;
+        if (!bytes && fileData.resourceUri && ['jpg', 'jpeg'].includes(fileData.ext)) {
+            try {
+                const response = await fetch(fileData.resourceUri);
+                bytes = new Uint8Array((await response.arrayBuffer()).slice(0, 262144));
+            } catch (error) {
+                console.warn('Could not read the photo details:', error);
+            }
+        }
+        if (bytes) UVImage.formatExif(UVImage.readExif(bytes)).forEach(([label, value]) => rows.push([UVI18n.t(label), value]));
+        if (rows.length === 2 && ['jpg', 'jpeg'].includes(fileData.ext)) rows.push([UVI18n.t('Camera'), UVI18n.t('No photo details in this file')]);
+        const list = document.createElement('dl');
+        rows.forEach(([label, value]) => {
+            const dt = document.createElement('dt');
+            dt.textContent = label;
+            const dd = document.createElement('dd');
+            dd.textContent = value;
+            list.append(dt, dd);
+        });
+        panel.appendChild(list);
+    }
+
     // ==========================================
     // 6. Markdown Viewer Logic
     // ==========================================

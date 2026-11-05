@@ -57,6 +57,8 @@
         let matchIndex = -1;
         let renderObserver = null;
         let thumbObserver = null;
+        let rotation = 0;
+        const outlineEl = $('pdf-outline');
 
         function setScale(next) {
             scale = Math.min(4, Math.max(0.25, next));
@@ -72,15 +74,17 @@
 
         async function fitWidth() {
             const first = await pdf.getPage(1);
-            const unscaled = first.getViewport({ scale: 1 }).width;
+            const base = first.getViewport({ scale: 1 });
+            const unscaled = rotation % 180 === 0 ? base.width : base.height;
             setScale((pagesEl.clientWidth - 48) / unscaled);
         }
 
         function sizeWrap(entry) {
-            const vp = entry.baseViewport.clone ? entry.baseViewport.clone({ scale }) : entry.baseViewport;
-            entry.viewport = vp;
-            entry.wrap.style.width = Math.floor(vp.width) + 'px';
-            entry.wrap.style.height = Math.floor(vp.height) + 'px';
+            const turned = rotation % 180 !== 0;
+            const width = (turned ? entry.baseViewport.height : entry.baseViewport.width) * scale;
+            const height = (turned ? entry.baseViewport.width : entry.baseViewport.height) * scale;
+            entry.wrap.style.width = Math.floor(width) + 'px';
+            entry.wrap.style.height = Math.floor(height) + 'px';
         }
 
         function clearPage(entry) {
@@ -101,9 +105,8 @@
             entry.rendering = true;
             try {
                 const page = await pdf.getPage(entry.num);
-                const viewport = page.getViewport({ scale });
-                entry.baseViewport = page.getViewport({ scale: 1 });
-                entry.viewport = viewport;
+                const viewport = page.getViewport({ scale, rotation: (page.rotate + rotation) % 360 });
+                entry.baseViewport = page.getViewport({ scale: 1, rotation: page.rotate });
                 entry.wrap.style.width = Math.floor(viewport.width) + 'px';
                 entry.wrap.style.height = Math.floor(viewport.height) + 'px';
 
@@ -250,13 +253,69 @@
         async function drawThumb(button) {
             const num = Number(button.dataset.page);
             const page = await pdf.getPage(num);
-            const viewport = page.getViewport({ scale: 0.2 });
+            const viewport = page.getViewport({ scale: 0.2, rotation: (page.rotate + rotation) % 360 });
             const canvas = document.createElement('canvas');
             canvas.width = Math.floor(viewport.width);
             canvas.height = Math.floor(viewport.height);
             canvas.setAttribute('aria-hidden', 'true');
             button.insertBefore(canvas, button.firstChild);
             await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+        }
+
+        // ---- outline and rotation ---------------------------------------
+
+        async function goToDestination(dest) {
+            try {
+                const resolved = typeof dest === 'string' ? await pdf.getDestination(dest) : dest;
+                if (!Array.isArray(resolved) || resolved.length === 0) return;
+                const target = resolved[0];
+                const index = typeof target === 'object' && target !== null ? await pdf.getPageIndex(target) : Number(target);
+                goTo(index + 1, true);
+            } catch (error) {
+                console.warn('Outline entry could not be followed:', error);
+            }
+        }
+
+        function buildOutlineList(items, level) {
+            const list = document.createElement('ul');
+            list.setAttribute('role', level === 0 ? 'tree' : 'group');
+            if (level === 0) list.setAttribute('aria-label', t('Outline'));
+            for (const item of items) {
+                const li = document.createElement('li');
+                li.setAttribute('role', 'treeitem');
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'pdf-outline-item';
+                button.textContent = item.title || t('Untitled');
+                if (item.dest) button.addEventListener('click', () => { void goToDestination(item.dest); });
+                else button.disabled = true;
+                li.appendChild(button);
+                if (item.items && item.items.length > 0 && level < 6) li.appendChild(buildOutlineList(item.items, level + 1));
+                list.appendChild(li);
+            }
+            return list;
+        }
+
+        async function setupOutline() {
+            const toggle = $('pdf-outline-toggle');
+            let outline = null;
+            try { outline = await pdf.getOutline(); } catch (error) { console.warn('Outline could not be read:', error); }
+            if (!outline || outline.length === 0) { toggle.classList.add('hidden'); return; }
+            toggle.classList.remove('hidden');
+            outlineEl.textContent = '';
+            outlineEl.appendChild(buildOutlineList(outline, 0));
+            toggle.onclick = () => {
+                const show = outlineEl.classList.contains('hidden');
+                outlineEl.classList.toggle('hidden', !show);
+                toggle.setAttribute('aria-pressed', String(show));
+            };
+        }
+
+        function rotate() {
+            rotation = (rotation + 90) % 360;
+            thumbsEl.textContent = '';
+            if (!thumbsEl.classList.contains('hidden')) buildThumbs();
+            layout();
         }
 
         function toggleThumbs() {
@@ -278,6 +337,7 @@
             $('pdf-zoom-in').onclick = () => stepZoom(1);
             $('pdf-zoom-out').onclick = () => stepZoom(-1);
             $('pdf-fit').onclick = () => { fitWidth(); };
+            $('pdf-rotate').onclick = rotate;
             $('pdf-thumbs-toggle').onclick = toggleThumbs;
             $('pdf-search-next').onclick = () => showMatch(matchIndex + 1);
             $('pdf-search-prev').onclick = () => showMatch(matchIndex - 1);
@@ -345,6 +405,7 @@
             }
             zoomLabel.textContent = '100%';
             bind();
+            await setupOutline();
             setCurrent(1);
             return { pageCount: pdf.numPages, destroy() { document.removeEventListener('keydown', onKey); pdf.destroy(); } };
         });

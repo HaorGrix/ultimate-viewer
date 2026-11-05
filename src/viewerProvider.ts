@@ -8,6 +8,9 @@ import { SaveCoordinator } from './saveCoordinator';
 import { readSettings } from './settings';
 
 export const VIEW_TYPE = 'ultimateViewer.preview';
+/** Offered for any file through "Reopen With"; never the default. */
+export const ANY_VIEW_TYPE = 'ultimateViewer.any';
+export const VIEW_TYPES: readonly string[] = [VIEW_TYPE, ANY_VIEW_TYPE];
 
 export interface RenderResult {
     readonly uri: vscode.Uri;
@@ -28,11 +31,14 @@ class ViewerDocument implements vscode.CustomDocument {
 export class UltimateViewerProvider implements vscode.CustomEditorProvider<ViewerDocument> {
     static register(context: vscode.ExtensionContext, logger: Logger): { disposable: vscode.Disposable; provider: UltimateViewerProvider } {
         const provider = new UltimateViewerProvider(context, logger);
-        const disposable = vscode.window.registerCustomEditorProvider(VIEW_TYPE, provider, {
+        const options = {
             // Hidden tabs keep their state only for formats that hold edits in the page.
             webviewOptions: { retainContextWhenHidden: true },
             supportsMultipleEditorsPerDocument: false,
-        });
+        };
+        const disposable = vscode.Disposable.from(
+            ...VIEW_TYPES.map((viewType) => vscode.window.registerCustomEditorProvider(viewType, provider, options)),
+        );
         return { disposable, provider };
     }
 
