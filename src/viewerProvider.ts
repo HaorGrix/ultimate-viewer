@@ -8,6 +8,12 @@ import { readSettings } from './settings';
 
 export const VIEW_TYPE = 'ultimateViewer.preview';
 
+export interface RenderResult {
+    readonly uri: vscode.Uri;
+    readonly ok: boolean;
+    readonly message?: string;
+}
+
 class ViewerDocument implements vscode.CustomDocument {
     constructor(
         readonly uri: vscode.Uri,
@@ -19,18 +25,23 @@ class ViewerDocument implements vscode.CustomDocument {
 }
 
 export class UltimateViewerProvider implements vscode.CustomEditorProvider<ViewerDocument> {
-    static register(context: vscode.ExtensionContext, logger: Logger): vscode.Disposable {
+    static register(context: vscode.ExtensionContext, logger: Logger): { disposable: vscode.Disposable; provider: UltimateViewerProvider } {
         const provider = new UltimateViewerProvider(context, logger);
-        return vscode.window.registerCustomEditorProvider(VIEW_TYPE, provider, {
+        const disposable = vscode.window.registerCustomEditorProvider(VIEW_TYPE, provider, {
             // Hidden tabs keep their state only for formats that hold edits in the page.
             webviewOptions: { retainContextWhenHidden: true },
             supportsMultipleEditorsPerDocument: false,
         });
+        return { disposable, provider };
     }
 
     private readonly _onDidChangeCustomDocument =
         new vscode.EventEmitter<vscode.CustomDocumentEditEvent<ViewerDocument>>();
     readonly onDidChangeCustomDocument = this._onDidChangeCustomDocument.event;
+
+    private readonly _onDidRender = new vscode.EventEmitter<RenderResult>();
+    /** Fires when a viewer finished (or failed) rendering its document. Used by the tests. */
+    readonly onDidRender = this._onDidRender.event;
 
     private readonly panels = new Map<string, vscode.WebviewPanel>();
     private readonly saves = new SaveCoordinator();
@@ -93,6 +104,16 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                     if (!this.saves.deliver(key, message.data)) {
                         this.logger.warn(`Ignored an unrequested save payload for ${fileName}.`);
                     }
+                    break;
+                case 'log':
+                    if (message.level === 'warn') this.logger.warn(`[webview] ${message.message}`); else this.logger.error(`[webview] ${message.message}`);
+                    break;
+                case 'rendered':
+                    this._onDidRender.fire({ uri: document.uri, ok: true });
+                    break;
+                case 'renderFailed':
+                    this.logger.error(`${fileName} failed to render: ${message.message}`);
+                    this._onDidRender.fire({ uri: document.uri, ok: false, message: message.message });
                     break;
                 case 'error':
                     this.logger.error(`${fileName}: ${message.message}`);
@@ -222,7 +243,8 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                 return;
             }
             const bytes = await vscode.workspace.fs.readFile(source);
-            payload.fileBytes = bytes;
+            // Base64 is the one encoding every VS Code based host delivers intact.
+            payload.fileBase64 = Buffer.from(bytes).toString('base64');
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
             this.logger.error(`Failed to read ${fileName}:`, error);

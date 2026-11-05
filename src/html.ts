@@ -58,7 +58,7 @@ export function buildWebviewHtml(
     ${script(lib('jszip.min.js'))}
     ${script(lib('pdf.min.js'))}
     <script nonce="${nonce}">
-        try { pdfjsLib.GlobalWorkerOptions.workerSrc = '${lib('pdf.worker.min.js')}'; } catch (e) { console.error('PDF.js worker setup failed:', e); }
+        window.__pdfWorkerSrc = '${lib('pdf.worker.min.js')}';
     </script>
     ${script(lib('exceljs.min.js'))}
     ${script(lib('xlsx.full.min.js'))}

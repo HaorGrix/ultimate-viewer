@@ -2,6 +2,19 @@
 (function() {
     const vscode = acquireVsCodeApi();
 
+    // Forward warnings and errors from the page to the host's "Ultimate Viewer" log: webview consoles are
+    // otherwise hidden, which makes field problems hard to diagnose.
+    ['warn', 'error'].forEach((level) => {
+        const original = console[level].bind(console);
+        console[level] = (...args) => {
+            original(...args);
+            try {
+                vscode.postMessage({ type: 'log', level, message: args.map((a) => (a && a.stack) || String(a)).join(' ') });
+            } catch { /* logging must never break the viewer */ }
+        };
+    });
+    window.addEventListener('unhandledrejection', (e) => console.error('Unhandled rejection:', e.reason));
+
     const renderMarkdownSafe = UVMarkdown.createRenderer(marked, DOMPurify);
 
     function escapeHtml(value) {
@@ -81,7 +94,7 @@
                 if (message.resourceUri) {
                     // Large media/images are streamed directly by URL (no base64 in memory).
                     fileData.resourceUri = message.resourceUri;
-                } else if (message.fileBytes && message.fileBytes.byteLength > 0) {
+                } else if (message.fileBytes && message.fileBytes.byteLength > 0 && !message.fileBase64) {
                     // Sent as binary: no base64 inflation and no decode loop.
                     fileData.bytes = message.fileBytes instanceof Uint8Array ? message.fileBytes : new Uint8Array(message.fileBytes);
                 } else if (message.fileBase64 && message.fileBase64.length > 0) {
@@ -261,9 +274,12 @@
             } else {
                 throw new Error(`Unsupported file extension: .${fileData.ext}`);
             }
+            // Lets the host (and its tests) know the document really rendered.
+            vscode.postMessage({ type: 'rendered' });
         } catch (err) {
             console.error('Error rendering document:', err);
             showError(err);
+            vscode.postMessage({ type: 'renderFailed', message: String((err && err.message) || err) });
         }
     }
 

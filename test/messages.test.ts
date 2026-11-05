@@ -6,6 +6,11 @@ describe('parseWebviewMessage', () => {
         expect(parseWebviewMessage({ type: 'ready' }, 10)).toEqual({ type: 'ready' });
         expect(parseWebviewMessage({ type: 'saveRequested' }, 10)).toEqual({ type: 'saveRequested' });
     });
+    it('accepts render reports', () => {
+        expect(parseWebviewMessage({ type: 'rendered' }, 10)).toEqual({ type: 'rendered' });
+        expect(parseWebviewMessage({ type: 'renderFailed', message: 'boom' }, 10)).toEqual({ type: 'renderFailed', message: 'boom' });
+        expect(parseWebviewMessage({ type: 'renderFailed' }, 10)).toBeNull();
+    });
     it('rejects junk', () => {
         for (const bad of [null, 'x', 5, {}, { type: 'nope' }, { type: 7 }]) {
             expect(parseWebviewMessage(bad, 10)).toBeNull();

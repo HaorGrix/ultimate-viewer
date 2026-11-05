@@ -6,10 +6,24 @@ import Mocha from 'mocha';
 const VIEW_TYPE = 'ultimateViewer.preview';
 const SAMPLES = path.resolve(__dirname, '..', '..', 'test', 'e2e', 'samples');
 
+interface Api { onDidRender: vscode.Event<{ uri: vscode.Uri; ok: boolean; message?: string }> }
+
 async function openWithViewer(name: string): Promise<vscode.Tab | undefined> {
+    const ext = vscode.extensions.all.find((e) => e.id.endsWith('.ultimate-viewer'));
+    const api = (await ext?.activate()) as Api;
     const uri = vscode.Uri.file(path.join(SAMPLES, name));
+    // The webview reports back once the document is on screen. A load error fails the test.
+    const rendered = new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error(`${name} did not render within 20s`)), 20000);
+        const sub = api.onDidRender((r) => {
+            if (!r.uri.fsPath.endsWith(name)) return;
+            clearTimeout(timer);
+            sub.dispose();
+            if (r.ok) resolve(); else reject(new Error(`${name} failed to render: ${r.message}`));
+        });
+    });
     await vscode.commands.executeCommand('vscode.openWith', uri, VIEW_TYPE);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await rendered;
     return vscode.window.tabGroups.all.flatMap((g) => g.tabs).find((t) => {
         const input = t.input as { viewType?: string; uri?: vscode.Uri } | undefined;
         return input?.viewType === VIEW_TYPE && input.uri?.fsPath.endsWith(name);

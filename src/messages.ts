@@ -3,6 +3,9 @@ export type WebviewMessage =
     | { type: 'ready' }
     | { type: 'contentChanged' }
     | { type: 'saveRequested' }
+    | { type: 'rendered' }
+    | { type: 'log'; level: 'warn' | 'error'; message: string }
+    | { type: 'renderFailed'; message: string }
     | { type: 'save'; data: Uint8Array }
     | { type: 'error'; message: string };
 
@@ -28,15 +31,20 @@ export function parseWebviewMessage(raw: unknown, maxBytes: number): WebviewMess
         case 'ready':
         case 'contentChanged':
         case 'saveRequested':
+        case 'rendered':
             return { type: message.type };
         case 'save': {
             const data = toBytes(message.data);
             if (!data || data.byteLength > maxBytes) return null;
             return { type: 'save', data };
         }
-        case 'error':
+        case 'log':
             if (typeof message.message !== 'string') return null;
-            return { type: 'error', message: message.message.slice(0, MAX_ERROR_LENGTH) };
+            return { type: 'log', level: message.level === 'warn' ? 'warn' : 'error', message: message.message.slice(0, MAX_ERROR_LENGTH) };
+        case 'error':
+        case 'renderFailed':
+            if (typeof message.message !== 'string') return null;
+            return { type: message.type, message: message.message.slice(0, MAX_ERROR_LENGTH) };
         default:
             return null;
     }

@@ -1,17 +1,22 @@
 import * as vscode from 'vscode';
 import { Logger } from './logger';
-import { UltimateViewerProvider, VIEW_TYPE } from './viewerProvider';
+import { RenderResult, UltimateViewerProvider, VIEW_TYPE } from './viewerProvider';
+
+export interface ExtensionApi {
+    onDidRender: vscode.Event<RenderResult>;
+}
 
 function activeUri(): vscode.Uri | undefined {
     const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input as { uri?: vscode.Uri } | undefined;
     return input?.uri ?? vscode.window.activeTextEditor?.document.uri;
 }
 
-export function activate(context: vscode.ExtensionContext): void {
+export function activate(context: vscode.ExtensionContext): ExtensionApi {
     const logger = new Logger();
+    const { disposable, provider } = UltimateViewerProvider.register(context, logger);
     context.subscriptions.push(
         logger,
-        UltimateViewerProvider.register(context, logger),
+        disposable,
         vscode.commands.registerCommand('ultimateViewer.openWith', async (resource?: vscode.Uri) => {
             const uri = resource ?? activeUri();
             if (!uri) {
@@ -31,6 +36,7 @@ export function activate(context: vscode.ExtensionContext): void {
         vscode.commands.registerCommand('ultimateViewer.showLog', () => logger.show())
     );
     logger.info('Ultimate Viewer activated.');
+    return { onDidRender: provider.onDidRender };
 }
 
 export function deactivate(): void {}

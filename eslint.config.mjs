@@ -16,7 +16,7 @@ export default tseslint.config(
         DOMParser: 'readonly', XMLSerializer: 'readonly', FileReader: 'readonly', Image: 'readonly',
         requestAnimationFrame: 'readonly', getComputedStyle: 'readonly', navigator: 'readonly',
         acquireVsCodeApi: 'readonly', marked: 'readonly', DOMPurify: 'readonly', UVMarkdown: 'readonly',
-        IntersectionObserver: 'readonly', MutationObserver: 'readonly', Option: 'readonly', UVI18n: "readonly", UVA11y: "readonly", UVPdf: "readonly",
+        fetch: 'readonly', IntersectionObserver: 'readonly', MutationObserver: 'readonly', Option: 'readonly', UVI18n: "readonly", UVA11y: "readonly", UVPdf: "readonly",
         pdfjsLib: 'readonly', ExcelJS: 'readonly', XLSX: 'readonly', docx: 'readonly', JSZip: 'readonly',
         html2pdf: 'readonly', htmlDocx: 'readonly', Node: 'readonly', Event: 'readonly',
         MouseEvent: 'readonly', alert: 'readonly', confirm: 'readonly', prompt: 'readonly',
