@@ -986,3 +986,8 @@ body.vscode-high-contrast-light {
 
 .toolbar-container { flex-wrap: wrap; row-gap: 4px; height: auto; min-height: 36px; overflow-x: visible; }
 .toolbar-group { flex-wrap: wrap; }
+
+/* PDF toolbar buttons are neutral like the other toolbars; only the primary action uses the accent. */
+.pdf-controls .tb-btn { background: transparent; color: var(--fg-color); border: 1px solid transparent; }
+.pdf-controls .tb-btn:hover { background: var(--hover-bg); border-color: var(--border-color); }
+.pdf-controls .tb-btn[aria-pressed="true"] { background: var(--active-bg); }
