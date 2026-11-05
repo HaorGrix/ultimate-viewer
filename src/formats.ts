@@ -2,7 +2,14 @@
 export const STREAMED_EXTENSIONS: ReadonlySet<string> = new Set([
     'mp3', 'wav', 'mp4', 'mov', 'webm',
     'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg',
+    // pdf.js reads the file itself from this URL, so big PDFs are never copied through the extension host.
+    'pdf',
 ]);
+
+/** Only local and remote-workspace files can be streamed; virtual file systems are sent as bytes. */
+export function canStream(extension: string, scheme: string): boolean {
+    return STREAMED_EXTENSIONS.has(extension) && (scheme === 'file' || scheme === 'vscode-remote');
+}
 
 /** Formats the viewer can write back without changing their type. */
 export const EDITABLE_EXTENSIONS: ReadonlySet<string> = new Set([

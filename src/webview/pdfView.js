@@ -36,7 +36,8 @@
         return hit;
     }
 
-    function open(pdfjsLib, bytes, deps) {
+    /** @param source {{ data: Uint8Array } | { url: string }} */
+    function open(pdfjsLib, source, deps) {
         const t = deps.t;
         const $ = (id) => document.getElementById(id);
         const pagesEl = $('pdf-pages');
@@ -303,9 +304,9 @@
         // Webviews cannot start a worker straight from a vscode-resource URL, so the worker script is
         // fetched and started from a blob URL (allowed by the page's worker-src policy).
         async function prepareWorker() {
-            const source = window.__pdfWorkerSrc;
-            if (!source || pdfjsLib.GlobalWorkerOptions.workerSrc) return;
-            const text = await (await fetch(source)).text();
+            const workerScript = window.__pdfWorkerSrc;
+            if (!workerScript || pdfjsLib.GlobalWorkerOptions.workerSrc) return;
+            const text = await (await fetch(workerScript)).text();
             pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([text], { type: 'text/javascript' }));
         }
 
@@ -317,7 +318,7 @@
         }
 
         return prepareWorker().then(() => withTimeout(
-            pdfjsLib.getDocument({ data: bytes }).promise, 20000,
+            pdfjsLib.getDocument(source).promise, 20000,
             'The PDF engine did not start. Reopen the file, or check the Ultimate Viewer log.',
         )).then(async (doc) => {
             pdf = doc;

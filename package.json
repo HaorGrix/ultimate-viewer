@@ -5,7 +5,7 @@
   "version": "0.3.0",
   "publisher": "haorgrix",
   "engines": {
-    "vscode": "^1.85.0"
+    "vscode": "^1.75.0"
   },
   "categories": [
     "Visualization",
@@ -167,6 +167,19 @@
           "type": "boolean",
           "default": false,
           "description": "%config.editWordDocuments%"
+        },
+        "ultimateViewer.pageAppearance": {
+          "type": "string",
+          "enum": [
+            "original",
+            "match-theme"
+          ],
+          "default": "original",
+          "enumDescriptions": [
+            "%config.pageAppearance.original%",
+            "%config.pageAppearance.match%"
+          ],
+          "description": "%config.pageAppearance%"
         }
       }
     }
@@ -182,25 +195,27 @@
     "libs:update": "node scripts/verify-libs.mjs --write",
     "package": "vsce package --no-dependencies",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run libs:verify && pnpm run compile",
-    "e2e": "node --test test/e2e/viewer.e2e.mjs",
-    "test:integration": "tsc -p tsconfig.integration.json && node dist-test/integration/runTest.js"
+    "e2e": "node --test test/e2e/viewer.e2e.mjs test/e2e/themes.e2e.mjs",
+    "test:integration": "tsc -p tsconfig.integration.json && node dist-test/integration/runTest.js",
+    "test:integration:old": "ULTIMATE_VIEWER_TEST_VSCODE=1.75.0 pnpm run test:integration"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/mocha": "^10.0.10",
     "@types/node": "^20.19.43",
-    "@types/vscode": "^1.85.0",
+    "@types/vscode": "1.75.0",
     "@typescript-eslint/eslint-plugin": "^8.61.1",
     "@typescript-eslint/parser": "^8.61.1",
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.1.0",
+    "axe-core": "^4.14.0",
     "dompurify": "^3.4.17",
     "esbuild": "^0.28.2",
     "eslint": "^10.5.0",
     "jsdom": "^31.0.0",
     "jszip": "3.10.1",
     "marked": "15.0.12",
-    "mocha": "^12.0.3",
+    "mocha": "^10.8.2",
     "playwright-core": "^1.64.1",
     "prettier": "^3.8.4",
     "typescript": "^5.9.3",
@@ -222,5 +237,6 @@
   "author": {
     "name": "HaorGrix",
     "url": "https://haorgrix.com/"
-  }
+  },
+  "browser": "./dist/web/extension.js"
 }

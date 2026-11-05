@@ -15,6 +15,31 @@
     });
     window.addEventListener('unhandledrejection', (e) => console.error('Unhandled rejection:', e.reason));
 
+    // Cell text colours depend on the theme (an author's black text vanishes on a dark theme), so they are
+    // recomputed on every render and every theme change.
+    function paintCellColors(scope) {
+        const themeBg = UVTheme.readToken(document, '--uv-bg') || UVTheme.WHITE;
+        (scope || document).querySelectorAll('#spreadsheet-table td').forEach((td) => {
+            const fill = td.dataset.fill ? UVTheme.parseColor(td.dataset.fill) : null;
+            const font = td.dataset.font ? UVTheme.parseColor(td.dataset.font) : null;
+            const color = UVTheme.cellTextColor(font, fill, themeBg);
+            td.style.color = color ? UVTheme.toCss(color) : '';
+        });
+    }
+
+    const btnAppearance = document.getElementById('global-tb-appearance');
+
+    function setPageAppearance(match) {
+        document.body.classList.toggle('page-match-theme', match);
+        btnAppearance.setAttribute('aria-pressed', String(match));
+        const label = UVI18n.t(match ? 'Original colours' : 'Match theme colours');
+        btnAppearance.title = label;
+        btnAppearance.setAttribute('aria-label', label);
+    }
+    btnAppearance.addEventListener('click', () => setPageAppearance(!document.body.classList.contains('page-match-theme')));
+
+    UVTheme.watch(document, () => paintCellColors());
+
     const renderMarkdownSafe = UVMarkdown.createRenderer(marked, DOMPurify);
 
     function escapeHtml(value) {
@@ -86,6 +111,7 @@
                 document.body.classList.toggle('read-only', fileData.readOnly);
                 fileData.resourceUri = null;
 
+                setPageAppearance(message.pageAppearance === 'match-theme');
                 UVI18n.setLanguage(message.language);
                 document.documentElement.lang = UVI18n.pick(message.language);
                 UVA11y.apply(document.body);
@@ -242,6 +268,8 @@
             btnGlobalSave.classList.remove('hidden');
         }
 
+        // Only PDF and Word pages have a fixed (white) page colour that can be matched to the theme.
+        if (pane === pdfPane || pane === docxPane) btnAppearance.classList.remove('hidden');
         if (fileData.readOnly) {
             btnGlobalEdit.classList.add('hidden');
             btnGlobalSave.classList.add('hidden');
@@ -1069,6 +1097,7 @@
                     const color = cell.fill.fgColor;
                     if (color && color.argb) {
                         td.style.backgroundColor = argbToHex(color.argb);
+                        td.dataset.fill = argbToHex(color.argb);
                     }
                 }
 
@@ -1080,6 +1109,7 @@
                     if (cell.font.size) td.style.fontSize = cell.font.size + 'pt';
                     if (cell.font.color && cell.font.color.argb) {
                         td.style.color = argbToHex(cell.font.color.argb);
+                        td.dataset.font = argbToHex(cell.font.color.argb);
                     }
                     if (cell.font.name) td.style.fontFamily = cell.font.name;
                 }
@@ -1146,6 +1176,7 @@
         }
 
         renderRowFooter(worksheet, maxRow, renderMaxRow);
+        paintCellColors(table);
         applyViewState();
 
         for (let c = 1; c <= maxCol; c++) {
@@ -1595,10 +1626,12 @@
     // 2. PDF Viewer Logic (see pdfView.js)
     // ==========================================
     async function renderPDF() {
-        if (!fileData.bytes) throw new Error("No file content loaded");
+        // Streamed PDFs are read by pdf.js from their URL; others arrive as bytes.
+        const source = fileData.resourceUri ? { url: fileData.resourceUri } : { data: fileData.bytes };
+        if (!fileData.resourceUri && !fileData.bytes) throw new Error("No file content loaded");
         // The pane must be visible first so page sizes and fit-to-width can be measured.
         showPane(pdfPane);
-        await UVPdf.open(pdfjsLib, fileData.bytes, { t: UVI18n.t });
+        await UVPdf.open(pdfjsLib, source, { t: UVI18n.t });
     }
 
     // ==========================================

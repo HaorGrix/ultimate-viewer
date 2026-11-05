@@ -1,25 +1,69 @@
 /* Custom CSS for Ultimate Document Viewer */
 
-:root {
-    /* Base IDE theme variables */
-    --ide-bg: var(--vscode-editor-background, #1e1e1e);
-    --ide-fg: var(--vscode-editor-foreground, #cccccc);
-    --ide-header-bg: var(--vscode-editorWidget-background, var(--vscode-sideBar-background, #252526));
-    --ide-border-color: var(--vscode-panel-border, var(--vscode-editorGroup-border, #444444));
-    --ide-accent: var(--vscode-button-background, #0e639c);
+/* ==========================================================================
+   Colour system.
+   Every colour is a token (--uv-*) taken from the editor's own theme (--vscode-*), so any theme in any
+   VS Code based editor works and follows live theme changes. The fallbacks after each variable are the
+   HaorGrix palette (ink #12323a, cyan #29abe2, flame #ef9a3d); they apply only where an editor supplies
+   no theme. theme.js checks the important pairs against WCAG contrast (4.5:1 text, 3:1 interface parts)
+   and corrects any pair a theme leaves too weak.
+   ========================================================================== */
+body {
+    /* Page */
+    --uv-bg: var(--vscode-editor-background, #0b2026);
+    --uv-fg: var(--vscode-editor-foreground, #fbfbfa);
+    --uv-fg-muted: var(--vscode-descriptionForeground, color-mix(in srgb, var(--uv-fg) 72%, var(--uv-bg)));
+    --uv-surface: var(--vscode-editorWidget-background, color-mix(in srgb, var(--uv-bg) 90%, var(--uv-fg)));
+    --uv-border: var(--vscode-contrastBorder, var(--vscode-editorWidget-border, var(--vscode-panel-border, color-mix(in srgb, var(--uv-bg) 70%, var(--uv-fg)))));
+    --uv-gridline: color-mix(in srgb, var(--uv-bg) 84%, var(--uv-fg));
+    /* Document header and footer */
+    --uv-header-bg: var(--vscode-editorGroupHeader-tabsBackground, var(--vscode-titleBar-activeBackground, var(--uv-surface)));
+    --uv-header-fg: var(--vscode-tab-activeForeground, var(--vscode-titleBar-activeForeground, var(--uv-fg)));
+    --uv-footer-bg: var(--vscode-statusBar-background, var(--uv-surface));
+    --uv-footer-fg: var(--vscode-statusBar-foreground, var(--uv-fg));
+    /* Interaction */
+    --uv-accent: var(--vscode-button-background, #29abe2);
+    --uv-on-accent: var(--vscode-button-foreground, #0b2026);
+    --uv-link: var(--vscode-textLink-foreground, #5fd0f5);
+    --uv-focus: var(--vscode-focusBorder, #ef9a3d);
+    --uv-hover: var(--vscode-list-hoverBackground, color-mix(in srgb, var(--uv-bg) 88%, var(--uv-fg)));
+    --uv-selected: var(--vscode-list-activeSelectionBackground, color-mix(in srgb, var(--uv-bg) 78%, var(--uv-accent)));
+    --uv-on-selected: var(--vscode-list-activeSelectionForeground, var(--uv-fg));
+    --uv-selection: var(--vscode-editor-selectionBackground, color-mix(in srgb, var(--uv-accent) 35%, transparent));
+    --uv-input-bg: var(--vscode-input-background, var(--uv-bg));
+    --uv-input-fg: var(--vscode-input-foreground, var(--uv-fg));
+    --uv-input-border: var(--vscode-input-border, var(--uv-border));
+    /* Content */
+    --uv-code-bg: var(--vscode-textCodeBlock-background, color-mix(in srgb, var(--uv-bg) 90%, var(--uv-fg)));
+    --uv-quote-border: var(--vscode-textBlockQuote-border, var(--uv-border));
+    --uv-error: var(--vscode-errorForeground, #f48771);
+    --uv-hit: var(--vscode-editor-findMatchHighlightBackground, rgba(239, 154, 61, 0.45));
+    --uv-hit-current: var(--vscode-editor-findMatchBackground, rgba(237, 90, 42, 0.7));
+    --uv-match-row: color-mix(in srgb, var(--uv-bg) 85%, #ef9a3d);
+    --uv-shadow: rgba(0, 0, 0, 0.35);
 
-    /* Document Theme Variables (Light) */
-    --doc-bg: #ffffff;
-    --doc-fg: #333333;
-    --doc-header-bg: #f8f9fa;
-    --doc-border: #e0e0e0;
-    --doc-accent: #1a73e8;
-    --doc-accent-fg: #ffffff;
-    --doc-hover: #f1f3f4;
-    --doc-active: #e8f0fe;
-    
+    /* Older variable names used throughout this file point at the tokens. */
+    --ide-bg: var(--uv-bg);
+    --ide-fg: var(--uv-fg);
+    --ide-header-bg: var(--uv-header-bg);
+    --ide-border-color: var(--uv-border);
+    --ide-accent: var(--uv-accent);
+    --doc-bg: var(--uv-bg);
+    --doc-fg: var(--uv-fg);
+    --doc-header-bg: var(--uv-surface);
+    --doc-border: var(--uv-border);
+    --doc-accent: var(--uv-accent);
+    --doc-accent-fg: var(--uv-on-accent);
+    --doc-hover: var(--uv-hover);
+    --doc-active: var(--uv-selected);
     --font-family: Inter, Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
 }
+
+body.vscode-high-contrast,
+body.vscode-high-contrast-light {
+    --uv-focus: var(--vscode-contrastActiveBorder, #f38518);
+}
+
 
 body {
     background-color: var(--ide-bg);
@@ -41,7 +85,8 @@ body {
 
 /* Header style */
 #viewer-header {
-    background-color: var(--ide-header-bg);
+    background-color: var(--uv-header-bg);
+    color: var(--uv-header-fg);
     border-bottom: 1px solid var(--ide-border-color);
     padding: 8px 16px;
     display: flex;
@@ -255,7 +300,7 @@ body {
 
 #formula-cell-indicator {
     font-weight: 600;
-    color: var(--accent-color);
+    color: var(--uv-link);
     font-size: 0.8rem;
     padding: 2px 8px;
     border-right: 1px solid var(--border-color);
@@ -269,7 +314,7 @@ body {
     font-family: "Times New Roman", serif;
     font-weight: bold;
     font-size: 0.95rem;
-    color: #999999;
+    color: var(--uv-fg-muted);
     margin: 0 10px;
     user-select: none;
 }
@@ -339,7 +384,7 @@ body {
 /* Row Number & Corner Cells */
 #spreadsheet-table td.row-num-col, #spreadsheet-table th.col-hdr-corner {
     background-color: var(--header-bg);
-    color: #808080;
+    color: var(--uv-fg-muted);
     text-align: center;
     width: 40px;
     min-width: 40px;
@@ -372,7 +417,7 @@ body {
 }
 
 #spreadsheet-table tr.match-row td {
-    background-color: #fffde7 !important;
+    background-color: var(--uv-match-row) !important;
 }
 
 /* Drag to Resize Handlers */
@@ -407,7 +452,8 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background-color: var(--header-bg);
+    background-color: var(--uv-footer-bg);
+    color: var(--uv-footer-fg);
     border-top: 1px solid var(--border-color);
     height: 32px;
     flex-shrink: 0;
@@ -432,7 +478,7 @@ body {
     border-top-left-radius: 4px;
     border-top-right-radius: 4px;
     background-color: var(--header-bg);
-    color: #808080;
+    color: var(--uv-fg-muted);
     user-select: none;
     height: 18px;
     display: flex;
@@ -442,7 +488,7 @@ body {
 
 .tab.active {
     background-color: var(--bg-color);
-    color: var(--accent-color);
+    color: var(--uv-fg);
     font-weight: 600;
     border-top: 2px solid var(--accent-color);
     height: 20px;
@@ -453,7 +499,7 @@ body {
     gap: 12px;
     align-items: center;
     font-size: 0.75rem;
-    color: #808080;
+    color: var(--uv-footer-fg);
 }
 
 .status-stat-item {
@@ -695,7 +741,7 @@ body {
     text-align: center;
     padding: 32px;
     background-color: var(--header-bg);
-    border: 1px solid #f44336;
+    border: 1px solid var(--uv-error);
     border-radius: 8px;
     max-width: 400px;
 }
@@ -708,7 +754,7 @@ body {
 
 .error-card h4 {
     margin: 0 0 8px 0;
-    color: #ff6b6b;
+    color: var(--uv-error);
     font-size: 1.1rem;
 }
 
@@ -732,7 +778,7 @@ body {
     border-radius: 5px;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: #bbbbbb;
+    background: var(--uv-fg-muted);
 }
 
 /* Markdown Viewer Styles */
@@ -805,8 +851,8 @@ body {
 }
 .markdown-body blockquote {
     padding: 0 1em;
-    color: #6a737d;
-    border-left: 0.25em solid #dfe2e5;
+    color: var(--uv-fg-muted);
+    border-left: 0.25em solid var(--uv-quote-border);
 }
 #markdown-editor {
     flex-grow: 1;
@@ -874,10 +920,10 @@ body {
 
 /* Polishing selection color for contenteditable */
 #docx-container[contenteditable="true"]::selection {
-    background-color: var(--vscode-editor-selectionBackground, rgba(14, 99, 156, 0.3));
+    background-color: var(--uv-selection);
 }
 #docx-container[contenteditable="true"] *::selection {
-    background-color: var(--vscode-editor-selectionBackground, rgba(14, 99, 156, 0.3));
+    background-color: var(--uv-selection);
 }
 
 /* Read-only mode: hide every editing control. */
@@ -886,52 +932,7 @@ body.read-only #spreadsheet-toolbar .toolbar-group:not(:last-child),
 body.read-only #spreadsheet-toolbar .toolbar-separator { display: none; }
 body.read-only #formula-input { pointer-events: none; }
 
-/* ==========================================================================
-   Theme and accessibility layer.
-   Colours follow the user's VS Code theme. The accent comes from the HaorGrix
-   palette (cyan #29abe2 / #0a7aa3, flame #ef9a3d for focus), chosen so text on
-   the accent meets WCAG AA (7.6:1 dark, 5.2:1 light).
-   ========================================================================== */
-body {
-    --uv-accent: #29abe2;
-    --uv-accent-fg: #0b2026;
-    --uv-accent-text: #5fd0f5;
-    --uv-focus: var(--vscode-focusBorder, #ef9a3d);
-    --uv-hit: rgba(239, 154, 61, 0.45);
-    --uv-hit-current: rgba(237, 90, 42, 0.65);
-    --doc-bg: var(--vscode-editor-background, #0b2026);
-    --doc-fg: var(--vscode-editor-foreground, #fbfbfa);
-    --doc-header-bg: var(--vscode-editorWidget-background, #12323a);
-    --doc-border: var(--vscode-panel-border, #2f525c);
-    --doc-accent: var(--uv-accent);
-    --doc-accent-fg: var(--uv-accent-fg);
-    --doc-hover: var(--vscode-list-hoverBackground, #1d4a55);
-    --doc-active: var(--vscode-list-activeSelectionBackground, #1d4a55);
-    --ide-accent: var(--uv-accent);
-}
-
-body.vscode-light {
-    --uv-accent: #0a7aa3;
-    --uv-accent-fg: #ffffff;
-    --uv-accent-text: #0a7aa3;
-    --uv-hit: rgba(239, 154, 61, 0.55);
-    --doc-bg: var(--vscode-editor-background, #fbfbfa);
-    --doc-fg: var(--vscode-editor-foreground, #12323a);
-    --doc-header-bg: var(--vscode-editorWidget-background, #eef3f3);
-    --doc-border: var(--vscode-panel-border, #dfe7e7);
-    --doc-hover: var(--vscode-list-hoverBackground, #e3f3fb);
-    --doc-active: var(--vscode-list-activeSelectionBackground, #e3f3fb);
-}
-
-body.vscode-high-contrast,
-body.vscode-high-contrast-light {
-    --uv-accent: var(--vscode-button-background, #ffffff);
-    --uv-accent-fg: var(--vscode-button-foreground, #000000);
-    --uv-focus: var(--vscode-contrastActiveBorder, #f38518);
-    --doc-border: var(--vscode-contrastBorder, #6fc3df);
-}
-
-.markdown-body a { color: var(--vscode-textLink-foreground, var(--uv-accent-text)); }
+.markdown-body a { color: var(--uv-link); }
 .markdown-body code, .markdown-body pre { background-color: var(--header-bg); color: var(--fg-color); }
 
 :focus-visible {
@@ -942,12 +943,12 @@ body.vscode-high-contrast-light {
 
 .tb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 28px; min-height: 28px; cursor: pointer; }
 .tb-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.tb-primary { background-color: var(--uv-accent); color: var(--uv-accent-fg); border-color: transparent; font-weight: 600; }
+.tb-primary { background-color: var(--uv-accent); color: var(--uv-on-accent); border-color: transparent; font-weight: 600; }
 .tb-btn[aria-pressed="true"], .tb-btn.active { box-shadow: inset 0 -2px 0 var(--uv-accent); }
 .ic { width: 16px; height: 16px; flex-shrink: 0; }
 .tb-input {
     min-height: 26px; padding: 2px 8px; box-sizing: border-box; border-radius: 4px;
-    border: 1px solid var(--border-color); background: var(--bg-color); color: var(--fg-color); font: inherit;
+    border: 1px solid var(--uv-input-border); background: var(--uv-input-bg); color: var(--uv-input-fg); font: inherit;
 }
 #pdf-page-input { width: 56px; text-align: center; }
 .pdf-search { width: 180px; }
@@ -962,7 +963,7 @@ body.vscode-high-contrast-light {
 .pdf-thumb { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--fg-color); cursor: pointer; min-height: 60px; }
 .pdf-thumb[aria-current="page"] { border-color: var(--uv-accent); background: var(--active-bg); }
 .pdf-thumb canvas { max-width: 100%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
-#pdf-pages { flex: 1; overflow: auto; padding: 12px 0; background: color-mix(in srgb, var(--bg-color) 88%, #808080); }
+#pdf-pages { flex: 1; overflow: auto; padding: 12px 0; background: color-mix(in srgb, var(--uv-bg) 86%, var(--uv-fg)); }
 .pdf-page { position: relative; margin: 0 auto 14px; background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45); }
 .pdf-page canvas { display: block; }
 .textLayer { position: absolute; inset: 0; overflow: hidden; line-height: 1; text-size-adjust: none; }
@@ -991,3 +992,20 @@ body.vscode-high-contrast-light {
 .pdf-controls .tb-btn { background: transparent; color: var(--fg-color); border: 1px solid transparent; }
 .pdf-controls .tb-btn:hover { background: var(--hover-bg); border-color: var(--border-color); }
 .pdf-controls .tb-btn[aria-pressed="true"] { background: var(--active-bg); }
+
+/* Header actions and footer text always use the header and footer colours. */
+#viewer-header .file-info h3, #viewer-header .tb-btn:not(.tb-primary) { color: var(--uv-header-fg); }
+#viewer-header .tb-btn:not(.tb-primary) { border: 1px solid var(--uv-border); background: transparent; }
+#viewer-header .tb-btn:not(.tb-primary):hover { background: var(--uv-hover); }
+#spreadsheet-bottom-bar .tab { color: var(--uv-footer-fg); }
+.pdf-thumb[aria-current="page"] { border-color: var(--uv-accent); }
+
+/* Page appearance. PDF and Word pages are white by design; "match theme" recolours them to suit a dark theme. */
+body.page-match-theme[data-uv-scheme="dark"] .pdf-page { background: var(--uv-bg); }
+body.page-match-theme[data-uv-scheme="dark"] .pdf-page canvas,
+body.page-match-theme[data-uv-scheme="dark"] .pdf-thumb canvas { filter: invert(0.9) hue-rotate(180deg); }
+body.page-match-theme[data-uv-scheme="dark"] #docx-container section.docx { filter: invert(0.9) hue-rotate(180deg); }
+body.page-match-theme[data-uv-scheme="dark"] #docx-container section.docx img { filter: invert(1) hue-rotate(180deg); }
+
+input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 1; }
+.tb-btn.active, .tb-btn[aria-pressed="true"] { color: var(--uv-fg); }

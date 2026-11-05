@@ -2,7 +2,7 @@
 
 By [HaorGrix](https://haorgrix.com/), developed by [Musfiqur Tuhin](https://musfiqurtuhin.me/).
 
-Open PDF, spreadsheet, Word, Markdown, ZIP, audio, video and image files in an editor tab in VS Code, Antigravity, Cursor and VSCodium. Everything runs offline: no network requests, no telemetry. The interface follows your theme, works with the keyboard and screen readers, and is available in English and Bengali.
+Open PDF, spreadsheet, Word, Markdown, ZIP, audio, video and image files in an editor tab in VS Code, Antigravity, Cursor and VSCodium. Works on VS Code 1.75 and newer, in forks that use Open VSX, and in the browser on vscode.dev and github.dev. Everything runs offline: no network requests, no telemetry. The interface follows your theme, works with the keyboard and screen readers, and is available in English and Bengali.
 
 ![PDF search with thumbnails](https://assets.haorgrix.com/ultimate-viewer/pdf-search.png)
 
@@ -43,10 +43,15 @@ Saving a Word or Excel file rebuilds it from what the viewer shows. Features it 
 | `ultimateViewer.allowEditing` | true | Turn off for a read-only viewer. |
 | `ultimateViewer.confirmLossySave` | true | Ask before overwriting Word and Excel files. |
 | `ultimateViewer.editWordDocuments` | false | Allow editing Word documents. |
+| `ultimateViewer.pageAppearance` | original | `match-theme` recolours PDF and Word pages for dark themes. |
 
 ## Commands
 
 **Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Show Log**.
+
+## Themes
+
+Colours come from your editor's theme, so every theme works, light, dark or high contrast, and the viewer changes with it the moment you switch. The document header and footer, spreadsheet cells, Markdown, code blocks, search highlights and thumbnails all follow it. If a theme leaves a combination too hard to read, the viewer corrects it to meet WCAG AA contrast. PDF and Word pages stay white by default; the **Theme** button (or `ultimateViewer.pageAppearance`) recolours them to suit a dark theme.
 
 ## Accessibility
 

@@ -1,31 +1,34 @@
 const esbuild = require("esbuild");
-const path = require("path");
-const fs = require("fs");
 
 const args = process.argv.slice(2);
 const isWatch = args.includes("--watch");
 const isMinify = args.includes("--minify");
 
-async function run() {
-  const ctx = await esbuild.context({
-    entryPoints: ["src/extension.ts"],
-    bundle: true,
-    outfile: "dist/extension.js",
-    external: ["vscode"],
-    format: "cjs",
-    platform: "node",
-    minify: isMinify,
-    sourcemap: !isMinify,
-  });
+const shared = {
+  entryPoints: ["src/extension.ts"],
+  bundle: true,
+  format: "cjs",
+  minify: isMinify,
+  sourcemap: !isMinify,
+  logLevel: "warning",
+};
 
+// One source, two builds: Node extension host (desktop) and web worker (vscode.dev, github.dev).
+const targets = [
+  { ...shared, outfile: "dist/extension.js", platform: "node", external: ["vscode"] },
+  { ...shared, outfile: "dist/web/extension.js", platform: "browser", external: ["vscode", "crypto"], target: "es2020" },
+];
+
+async function run() {
+  const contexts = await Promise.all(targets.map((t) => esbuild.context(t)));
   if (isWatch) {
-    await ctx.watch();
+    await Promise.all(contexts.map((c) => c.watch()));
     console.log("Watching for changes...");
-  } else {
-    await ctx.rebuild();
-    await ctx.dispose();
-    console.log("Build completed successfully.");
+    return;
   }
+  await Promise.all(contexts.map((c) => c.rebuild()));
+  await Promise.all(contexts.map((c) => c.dispose()));
+  console.log("Build completed successfully.");
 }
 
 run().catch((e) => {

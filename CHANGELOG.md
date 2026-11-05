@@ -51,9 +51,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Library versions recorded in the manifest: pdf.js 3.4.120, ExcelJS 4.4.0.
 - Publisher changed to `haorgrix`.
 
+### Added (compatibility)
+- Runs on editors from VS Code 1.75 up to the current release. Editors older than 1.85 show a one-time, dismissible notice suggesting an update.
+- Web build for vscode.dev and github.dev: the same package carries a browser entry point (`dist/web/extension.js`).
+- PDFs stream from their URL, so large PDFs are no longer copied through the extension host.
+- Local and remote files stream; files on virtual file systems are sent as bytes.
+
+### Changed (colour system)
+- Full colour redesign. Every colour is now a token taken from the editor's own theme, from the document header and footer to table cells, code blocks, search highlights and PDF thumbnails. Any theme in any VS Code based editor works, and the viewer follows live theme changes with no reload.
+- Accessibility guard: the important colour pairs are measured against WCAG 2.2 AA (4.5:1 for text, 3:1 for interface parts) and any pair a theme leaves too weak is corrected automatically, by the smallest shift toward black or white.
+- Spreadsheet text colours adapt to the theme: an author's black text no longer disappears on a dark theme, and a filled cell with no text colour gets black or white to suit the fill.
+- New setting `ultimateViewer.pageAppearance` and a toolbar button to recolour PDF and Word pages to suit a dark theme.
+- Tested against 13 palettes (Dark+, Light+, Monokai, Solarized Light and Dark, Dracula, Nord, GitHub Light, Tokyo Night, High Contrast, High Contrast Light, an unreadable stress theme, and no theme) with an automated axe-core contrast audit on every format.
+
 ### Changed
 - `.xls` files are read-only (they were saved as XLSX content under an `.xls` name).
-- Minimum VS Code version is 1.85.
+- Minimum VS Code version is 1.75.
 - Switched to pnpm; TypeScript 5.9, current esbuild and ESLint configuration.
 - Webview markup moved to `src/webview/body.html`.
 - Removed unused code.

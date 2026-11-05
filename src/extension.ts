@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { notifyIfEditorIsOld } from './compat';
 import { Logger } from './logger';
 import { RenderResult, UltimateViewerProvider, VIEW_TYPE } from './viewerProvider';
 
@@ -35,7 +36,8 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
         }),
         vscode.commands.registerCommand('ultimateViewer.showLog', () => logger.show())
     );
-    logger.info('Ultimate Viewer activated.');
+    logger.info(`Ultimate Viewer activated on editor ${vscode.version}.`);
+    void notifyIfEditorIsOld(context);
     return { onDidRender: provider.onDidRender };
 }
 

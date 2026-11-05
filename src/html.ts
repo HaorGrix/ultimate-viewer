@@ -1,19 +1,18 @@
 import * as vscode from 'vscode';
-import * as crypto from 'crypto';
-import * as fs from 'fs';
+import { makeNonce } from './encoding';
 import { needsEval } from './formats';
 
 /** Builds the webview document. The body markup lives in webview/body.html. */
-export function buildWebviewHtml(
+export async function buildWebviewHtml(
     extensionUri: vscode.Uri,
     webview: vscode.Webview,
     fileExtension: string
-): string {
+): Promise<string> {
     const asset = (...parts: string[]): vscode.Uri =>
         webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'src', 'webview', ...parts));
     const lib = (name: string): string => asset('libs', name).toString();
 
-    const nonce = crypto.randomBytes(16).toString('base64');
+    const nonce = await makeNonce();
     const csp = [
         `default-src 'none'`,
         `img-src ${webview.cspSource} data: blob:`,
@@ -26,8 +25,8 @@ export function buildWebviewHtml(
         `connect-src ${webview.cspSource} data: blob:`,
     ].join('; ');
 
-    const bodyPath = vscode.Uri.joinPath(extensionUri, 'src', 'webview', 'body.html').fsPath;
-    const body = fs.readFileSync(bodyPath, 'utf8');
+    const bodyUri = vscode.Uri.joinPath(extensionUri, 'src', 'webview', 'body.html');
+    const body = new TextDecoder().decode(await vscode.workspace.fs.readFile(bodyUri));
     const script = (uri: string): string => `<script nonce="${nonce}" src="${uri}"></script>`;
 
     return `<!DOCTYPE html>
@@ -66,6 +65,7 @@ export function buildWebviewHtml(
     ${script(lib('marked.min.js'))}
     ${script(lib('purify.min.js'))}
     ${script(asset('md.js').toString())}
+    ${script(asset('theme.js').toString())}
     ${script(asset('i18n.js').toString())}
     ${script(asset('a11y.js').toString())}
     ${script(asset('pdfView.js').toString())}

@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
+import { toBase64 } from './encoding';
 import { buildWebviewHtml } from './html';
-import { LOSSY_EXTENSIONS, STREAMED_EXTENSIONS, extensionOf, isEditable } from './formats';
+import { LOSSY_EXTENSIONS, canStream, extensionOf, isEditable } from './formats';
 import { Logger } from './logger';
 import { parseWebviewMessage } from './messages';
 import { SaveCoordinator } from './saveCoordinator';
@@ -63,7 +64,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         const key = document.uri.toString();
         const fileName = document.uri.path.split('/').pop() ?? document.uri.path;
         const extension = extensionOf(fileName);
-        const streamed = STREAMED_EXTENSIONS.has(extension);
+        const streamed = canStream(extension, document.uri.scheme);
 
         this.panels.set(key, panel);
         panel.onDidDispose(() => {
@@ -81,7 +82,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                 ...(streamed ? [vscode.Uri.joinPath(document.uri, '..')] : []),
             ],
         };
-        panel.webview.html = buildWebviewHtml(this.context.extensionUri, panel.webview, extension);
+        panel.webview.html = await buildWebviewHtml(this.context.extensionUri, panel.webview, extension);
 
         panel.webview.onDidReceiveMessage(async (raw: unknown) => {
             const settings = readSettings();
@@ -136,7 +137,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         if (!panel) return;
         const fileName = document.uri.path.split('/').pop() ?? document.uri.path;
         const extension = extensionOf(fileName);
-        await this.sendInit(panel, document, fileName, extension, STREAMED_EXTENSIONS.has(extension), true);
+        await this.sendInit(panel, document, fileName, extension, canStream(extension, document.uri.scheme), true);
     }
 
     async backupCustomDocument(
@@ -224,6 +225,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             fileExtension: extension,
             readOnly: !isEditable(extension, settings),
             language: vscode.env.language,
+            pageAppearance: settings.pageAppearance,
         };
 
         if (streamed) {
@@ -244,7 +246,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             }
             const bytes = await vscode.workspace.fs.readFile(source);
             // Base64 is the one encoding every VS Code based host delivers intact.
-            payload.fileBase64 = Buffer.from(bytes).toString('base64');
+            payload.fileBase64 = toBase64(bytes);
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
             this.logger.error(`Failed to read ${fileName}:`, error);

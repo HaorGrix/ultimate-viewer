@@ -20,6 +20,7 @@ function boot() {
     window.TextDecoder = TextDecoder;
     for (const lib of ['jszip.min.js', 'marked.min.js', 'purify.min.js']) window.eval(read('libs', lib));
     window.eval(read('md.js'));
+    window.eval(read('theme.js'));
     window.eval(read('i18n.js'));
     window.eval(read('a11y.js'));
     window.eval(read('pdfView.js'));

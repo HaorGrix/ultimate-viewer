@@ -27,6 +27,6 @@ export class Logger implements vscode.Disposable {
     private write(level: string, message: string): void {
         const line = `${new Date().toISOString()} ${level} ${message}`;
         this.channel.appendLine(line);
-        if (process.env.ULTIMATE_VIEWER_DEBUG) console.log(`[ultimate-viewer] ${line}`);
+        if (typeof process !== 'undefined' && process.env.ULTIMATE_VIEWER_DEBUG) console.log(`[ultimate-viewer] ${line}`);
     }
 }

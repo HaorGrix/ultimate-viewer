@@ -8,5 +8,8 @@
   "config.maxFileSizeMB": "Largest document (in MB) the viewer will load. Larger files show a message instead. Audio, video and images are streamed and not limited.",
   "config.allowEditing": "Allow editing and saving spreadsheets and Markdown. Turn off for a read-only viewer.",
   "config.confirmLossySave": "Ask before overwriting a Word or Excel file, because saving rebuilds the file and can drop features the viewer does not support.",
-  "config.editWordDocuments": "Allow editing Word documents. Off by default: saving rebuilds the file from the visible content and can lose headers, footers and tracked changes."
+  "config.editWordDocuments": "Allow editing Word documents. Off by default: saving rebuilds the file from the visible content and can lose headers, footers and tracked changes.",
+  "config.pageAppearance": "How PDF and Word pages are coloured in a dark theme.",
+  "config.pageAppearance.original": "Keep the document's own colours (white pages).",
+  "config.pageAppearance.match": "Recolour pages to suit the dark theme. Images inside pages are recoloured too in PDFs."
 }

@@ -1,41 +1,12 @@
 // Drives the real webview in Chrome. Run with: pnpm run e2e (needs Google Chrome installed).
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright-core';
+import { start } from './helpers.mjs';
 
-const root = join(fileURLToPath(new URL('../..', import.meta.url)));
-const web = join(root, 'src', 'webview');
-const e2e = join(root, 'test', 'e2e');
-const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.pdf': 'application/pdf' };
-
-let server, browser, base;
-
-before(async () => {
-  server = createServer(async (req, res) => {
-    const path = normalize(new URL(req.url, 'http://x').pathname);
-    const file = path === '/harness.html' ? join(e2e, 'harness.html') : path.startsWith('/samples/') ? join(e2e, path) : join(web, path);
-    if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
-    try {
-      res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' }).end(await readFile(file));
-    } catch { res.writeHead(404).end(); }
-  }).listen(0);
-  base = `http://localhost:${server.address().port}`;
-  browser = await chromium.launch({ channel: 'chrome', headless: true });
-});
-
-after(async () => { await browser?.close(); server?.close(); });
-
-async function open(query, viewport = { width: 1280, height: 760 }) {
-  const page = await browser.newPage({ viewport });
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${base}/harness.html?${query}`);
-  return { page, errors };
-}
+let env;
+before(async () => { env = await start(); });
+after(async () => { await env?.stop(); });
+const open = (query, viewport) => env.open(query, viewport);
 
 test('PDF: renders every page, selectable text, search highlights, thumbnails, zoom', async () => {
   const { page, errors } = await open('file=report.pdf');
@@ -59,6 +30,13 @@ test('PDF: renders every page, selectable text, search highlights, thumbnails, z
 
   await page.click('#pdf-zoom-in');
   assert.notEqual(await page.textContent('#pdf-zoom-level'), '100%');
+  assert.deepEqual(errors, []);
+});
+
+test('PDF: streams from a URL instead of receiving bytes', async () => {
+  const { page, errors } = await open('file=report.pdf&stream=1');
+  await page.waitForSelector('#pdf-pages .textLayer');
+  assert.equal(await page.textContent('#pdf-page-total'), '/ 3');
   assert.deepEqual(errors, []);
 });
 
