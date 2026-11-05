@@ -1062,15 +1062,35 @@
         }
         tabContainer.style.display = 'flex';
 
+        const tabs = [];
+        const select = (index, focus) => {
+            tabs.forEach((t, i) => {
+                t.classList.toggle('active', i === index);
+                t.setAttribute('aria-selected', String(i === index));
+                t.tabIndex = i === index ? 0 : -1;
+            });
+            if (focus) tabs[index].focus();
+            loadSheet(index);
+        };
         currentWorkbook.worksheets.forEach((sheet, index) => {
             const tab = document.createElement('div');
             tab.className = `tab ${index === currentSheetIndex ? 'active' : ''}`;
             tab.textContent = sheet.name;
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-                loadSheet(index);
+            tab.setAttribute('role', 'tab');
+            tab.setAttribute('aria-selected', String(index === currentSheetIndex));
+            tab.tabIndex = index === currentSheetIndex ? 0 : -1;
+            tab.addEventListener('click', () => select(index, false));
+            tab.addEventListener('keydown', (event) => {
+                const last = tabs.length - 1;
+                if (event.key === 'Enter' || event.key === ' ') select(index, true);
+                else if (event.key === 'ArrowRight') select(index === last ? 0 : index + 1, true);
+                else if (event.key === 'ArrowLeft') select(index === 0 ? last : index - 1, true);
+                else if (event.key === 'Home') select(0, true);
+                else if (event.key === 'End') select(last, true);
+                else return;
+                event.preventDefault();
             });
+            tabs.push(tab);
             tabContainer.appendChild(tab);
         });
     }
@@ -1164,6 +1184,10 @@
         const headerRow = document.createElement('tr');
         const cornerHeader = document.createElement('th');
         cornerHeader.className = 'col-hdr-corner';
+        const cornerLabel = document.createElement('span');
+        cornerLabel.className = 'uv-visually-hidden';
+        cornerLabel.textContent = UVI18n.t('Row numbers');
+        cornerHeader.appendChild(cornerLabel);
         headerRow.appendChild(cornerHeader);
 
         for (let c = 1; c <= maxCol; c++) {
@@ -1857,12 +1881,19 @@
             } else {
                 // Get filename relative to parents
                 const basename = name.split('/').pop() || name;
-                li.append('📄 ', Object.assign(document.createElement('span'), { textContent: basename }));
+                // A real button, so the keyboard and screen readers can reach every file.
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'tree-item';
+                button.append('📄 ', Object.assign(document.createElement('span'), { textContent: basename }));
+                button.title = name;
                 li.style.paddingLeft = `${(name.split('/').length - 1) * 12 + 6}px`;
+                li.appendChild(button);
 
-                li.addEventListener('click', () => {
-                    document.querySelectorAll('#zip-tree li').forEach(el => el.classList.remove('active'));
+                button.addEventListener('click', () => {
+                    document.querySelectorAll('#zip-tree li').forEach((el) => { el.classList.remove('active'); el.firstElementChild?.removeAttribute('aria-current'); });
                     li.classList.add('active');
+                    button.setAttribute('aria-current', 'true');
                     previewZipFile(name);
                 });
             }

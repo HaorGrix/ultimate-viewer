@@ -33,7 +33,7 @@
         set('#sheet-search-results', { role: 'status', 'aria-live': 'polite' });
         set('#loader', { role: 'status', 'aria-live': 'polite' });
         set('#error-pane', { role: 'alert' });
-        set('#zip-tree', { role: 'tree', 'aria-label': 'Archive Contents' });
+        set('#zip-tree', { 'aria-label': 'Archive Contents' });
         set('#image-preview', { alt: 'Image preview' });
         rootEl.querySelectorAll('.toolbar-separator').forEach((el) => el.setAttribute('role', 'separator'));
         rootEl.querySelectorAll('.tb-toggle').forEach((el) => {

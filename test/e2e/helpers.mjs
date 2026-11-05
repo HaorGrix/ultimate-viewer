@@ -1,7 +1,7 @@
 // Shared by the browser tests: a static server for the webview files and a Chrome launcher.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
@@ -11,14 +11,15 @@ const e2e = join(root, 'test', 'e2e');
 const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.pdf': 'application/pdf', '.png': 'image/png', '.mp4': 'video/mp4' };
 
 export async function start() {
+  const samples = process.env.UV_SAMPLES ? resolve(process.env.UV_SAMPLES) : null;
   const server = createServer(async (req, res) => {
     const path = normalize(new URL(req.url, 'http://x').pathname);
     let file;
     if (path === '/harness.html') file = join(e2e, 'harness.html');
-    else if (path.startsWith('/samples/')) file = process.env.UV_SAMPLES ? join(process.env.UV_SAMPLES, path.slice('/samples/'.length)) : join(e2e, path);
+    else if (path.startsWith('/samples/')) file = samples ? join(samples, path.slice('/samples/'.length)) : join(e2e, path);
     else if (path === '/axe.js') file = join(root, 'node_modules', 'axe-core', 'axe.min.js');
     else file = join(web, path);
-    if (!file.startsWith(root) && !(process.env.UV_SAMPLES && file.startsWith(process.env.UV_SAMPLES))) { res.writeHead(403).end(); return; }
+    if (!file.startsWith(root) && !(samples && file.startsWith(samples + '/'))) { res.writeHead(403).end(); return; }
     let content;
     try {
       content = await readFile(file);

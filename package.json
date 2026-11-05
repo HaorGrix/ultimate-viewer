@@ -236,7 +236,8 @@
     "e2e": "node --test test/e2e/viewer.e2e.mjs test/e2e/themes.e2e.mjs test/e2e/formats.e2e.mjs test/e2e/pptx.e2e.mjs test/e2e/mdrich.e2e.mjs",
     "test:integration": "tsc -p tsconfig.integration.json && node dist-test/integration/runTest.js",
     "test:integration:old": "ULTIMATE_VIEWER_TEST_VSCODE=1.75.0 pnpm run test:integration",
-    "test:web": "node -e \"require('esbuild').buildSync({entryPoints:['test/web/suite.ts'],bundle:true,outfile:'dist-test/web/suite.js',platform:'browser',format:'cjs',external:['vscode'],target:'es2020'})\" && vscode-test-web --browser=chromium --headless --quality=stable --extensionDevelopmentPath=. --extensionTestsPath=dist-test/web/suite.js test/e2e/samples"
+    "test:web": "node -e \"require('esbuild').buildSync({entryPoints:['test/web/suite.ts'],bundle:true,outfile:'dist-test/web/suite.js',platform:'browser',format:'cjs',external:['vscode'],target:'es2020'})\" && vscode-test-web --browser=chromium --headless --quality=stable --extensionDevelopmentPath=. --extensionTestsPath=dist-test/web/suite.js test/e2e/samples",
+    "audit:a11y": "node test/e2e/audit-all.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

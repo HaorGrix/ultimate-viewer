@@ -991,7 +991,7 @@ body.read-only #formula-input { pointer-events: none; }
 /* PDF toolbar buttons are neutral like the other toolbars; only the primary action uses the accent. */
 .pdf-controls .tb-btn { background: transparent; color: var(--fg-color); border: 1px solid transparent; }
 .pdf-controls .tb-btn:hover { background: var(--hover-bg); border-color: var(--border-color); }
-.pdf-controls .tb-btn[aria-pressed="true"] { background: var(--active-bg); }
+.pdf-controls .tb-btn[aria-pressed="true"] { background: var(--uv-selected); color: var(--uv-on-selected); }
 
 /* Header actions and footer text always use the header and footer colours. */
 #viewer-header .file-info h3, #viewer-header .tb-btn:not(.tb-primary) { color: var(--uv-header-fg); }
@@ -1062,3 +1062,9 @@ input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 
 
 /* The Markdown page is wider when the contents sidebar is shown. */
 #markdown-body-wrapper .uv-md-layout { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 16px; box-sizing: border-box; }
+
+.uv-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The primary button keeps its accent colours in every state (this must stay after the generic pressed-state rule). */
+.tb-btn.tb-primary, .tb-btn.tb-primary.active, .tb-btn.tb-primary[aria-pressed="true"] { background-color: var(--uv-accent); color: var(--uv-on-accent); }
+.tree-view li > button.tree-item { display: block; width: 100%; padding: 4px 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.tree-view li.active > button.tree-item { color: inherit; }

@@ -1,0 +1,98 @@
+// Accessibility audit of every file type in every theme, with the main interactive states open.
+// Usage: UV_SAMPLES=<folder of sample files> node test/e2e/audit-all.mjs [--json out.json]
+// Optional filters: UV_THEMES="Dark+|Light+"  UV_FILES="a.pdf|b.xlsx"  UV_WORKERS=4
+// Exits 1 when any WCAG 2.2 A/AA or best-practice rule is violated, or a file opens in the wrong viewer.
+import { readdir, writeFile } from 'node:fs/promises';
+import { start } from './helpers.mjs';
+import { THEMES } from './themes.mjs';
+import { EXTRA_THEMES } from './themes-extra.mjs';
+
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
+const ALL = { ...THEMES, ...EXTRA_THEMES };
+const jsonOut = process.argv.includes('--json') ? process.argv[process.argv.indexOf('--json') + 1] : null;
+const only = (name) => (process.env[name] ? new Set(process.env[name].split('|')) : null);
+const onlyThemes = only('UV_THEMES');
+const onlyFiles = only('UV_FILES');
+const workers = Number(process.env.UV_WORKERS || 4);
+const files = (await readdir(process.env.UV_SAMPLES)).filter((f) => !f.startsWith('.') && (!onlyFiles || onlyFiles.has(f))).sort();
+const wait = (f) => /\.md$/.test(f) ? 3200 : /\.pptx$/.test(f) ? 2200 : /\.pdf$/.test(f) ? 2000 : /\.docx$/.test(f) ? 1800 : /\.(mp4|mov|webm|mp3|wav)$/.test(f) ? 1500 : /\.(xlsx|xls|ods|csv|tsv)$/.test(f) ? 1000 : 800;
+
+// Files that are meant to show the preview page. Any other file showing it means the viewer failed.
+const EXPECTED_FALLBACK = new Set(['config.json', 'notes.txt', 'mystery.bin', 'damaged.pdf', 'renamed.xlsx', 'server.log.gz']);
+
+/** Interactions that open the parts of the interface a plain load does not show. */
+const STATES = {
+  'report.pdf': [['thumbnails+outline+search', async (p) => {
+    await p.click('#pdf-thumbs-toggle');
+    if (await p.isVisible('#pdf-outline-toggle')) await p.click('#pdf-outline-toggle');
+    await p.fill('#pdf-search-input', 'revenue'); await p.press('#pdf-search-input', 'Enter'); await p.waitForTimeout(800);
+  }]],
+  'photo.jpg': [['details panel', async (p) => { await p.click('#img-details-toggle'); await p.waitForTimeout(400); }]],
+  'sales.xlsx': [['filter and sort', async (p) => { await p.click('#cell-2-3'); await p.fill('#tb-filter-input', 'a'); await p.click('#tb-sort-desc'); await p.waitForTimeout(300); }]],
+  'guide.md': [['edit mode', async (p) => { await p.click('#global-tb-edit'); await p.waitForTimeout(400); }]],
+  'deck.pptx': [['match theme', async (p) => { await p.click('#global-tb-appearance').catch(() => {}); await p.waitForTimeout(300); }]],
+};
+
+const env = await start();
+const findings = new Map();
+const note = (id, impact, help, theme, file, state, why) => {
+  if (!findings.has(id)) findings.set(id, { id, impact, help, cases: [] });
+  findings.get(id).cases.push({ theme, file, state, nodes: [{ target: file, why }] });
+};
+
+const jobs = [];
+for (const [theme, def] of Object.entries(ALL)) {
+  if (theme.startsWith('Pathological') || (onlyThemes && !onlyThemes.has(theme))) continue;
+  for (const file of files) {
+    jobs.push({ theme, def, file, state: 'loaded', act: null });
+    for (const [state, act] of STATES[file] || []) jobs.push({ theme, def, file, state, act });
+  }
+}
+const total = jobs.length;
+let done = 0;
+
+async function worker() {
+  while (jobs.length) {
+    const job = jobs.shift();
+    const { page } = await env.open(`file=${job.file}&themeJson=${encodeURIComponent(JSON.stringify(job.def))}`, { width: 1280, height: 800 });
+    try {
+      // Wait for the viewer to report that it finished, then let animations and diagrams settle.
+      await page.waitForFunction(() => window.__sent && (window.__sent.includes('rendered') || window.__sent.includes('renderFailed')), null, { timeout: 45000 }).catch(() => {});
+      await page.waitForTimeout(wait(job.file) / 2);
+      const onFallback = await page.isVisible('#fallback-viewer');
+      if (onFallback !== EXPECTED_FALLBACK.has(job.file)) {
+        note('unexpected-view', 'critical', 'The file did not open in the expected viewer', job.theme, job.file, job.state, onFallback ? 'showed the preview page' : 'was expected to show the preview page');
+        continue;
+      }
+      if (job.act) {
+        try { await job.act(page); } catch (error) {
+          const where = await page.evaluate(() => JSON.stringify({ sent: window.__sent, panes: [...document.querySelectorAll('.viewer-pane')].filter((e) => !e.classList.contains('hidden')).map((e) => e.id) })).catch(() => 'page gone');
+          note('state-unreachable', 'serious', 'An interactive state could not be opened', job.theme, job.file, job.state, `${where} ${String(error.message).split('\n')[0]}`);
+          continue;
+        }
+      }
+      await page.addScriptTag({ url: `${env.base}/axe.js` });
+      const violations = await page.evaluate(async (tags) => {
+        const r = await window.axe.run(document, { runOnly: { type: 'tag', values: tags } });
+        return r.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.slice(0, 3).map((n) => ({ target: n.target.join(' '), html: n.html.slice(0, 140), why: (n.any[0] || n.all[0] || n.none[0] || {}).message })) }));
+      }, TAGS);
+      for (const v of violations) {
+        if (!findings.has(v.id)) findings.set(v.id, { id: v.id, impact: v.impact, help: v.help, cases: [] });
+        findings.get(v.id).cases.push({ theme: job.theme, file: job.file, state: job.state, nodes: v.nodes });
+      }
+    } finally { await page.close(); }
+    if (++done % 50 === 0) console.log(`${done} pages audited`);
+  }
+}
+await Promise.all(Array.from({ length: workers }, () => worker()));
+await env.stop();
+
+const list = [...findings.values()];
+console.log(`\nAudited ${total} pages (${onlyThemes ? onlyThemes.size : Object.keys(ALL).length - 1} themes x ${files.length} files plus states).`);
+if (list.length === 0) console.log('GREEN: no accessibility violations.');
+for (const f of list) {
+  console.log(`\n[${f.impact}] ${f.id}: ${f.help} (${f.cases.length} pages)`);
+  for (const c of f.cases.slice(0, 4)) console.log(`   ${c.theme} / ${c.file} / ${c.state}: ${c.nodes[0].target}  ${c.nodes[0].why || ''}`.slice(0, 240));
+}
+if (jsonOut) await writeFile(jsonOut, JSON.stringify(list, null, 2));
+process.exit(list.length === 0 ? 0 : 1);

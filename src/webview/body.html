@@ -113,7 +113,7 @@
                     <input type="text" id="formula-input" placeholder="Enter text or formula...">
                 </div>
 
-                <div id="spreadsheet-grid-container">
+                <div id="spreadsheet-grid-container" tabindex="0" role="region" aria-label="Spreadsheet grid">
                     <table id="spreadsheet-table"></table>
                 </div>
 
@@ -251,7 +251,7 @@
                 </div>
                 <div id="markdown-body-wrapper">
                     <div id="markdown-container" class="markdown-body"></div>
-                    <textarea id="markdown-editor" class="hidden"></textarea>
+                    <textarea id="markdown-editor" class="hidden" aria-label="Markdown editor" spellcheck="false"></textarea>
                 </div>
             </div>
 
@@ -300,7 +300,7 @@
             </div>
 
             <div id="pptx-viewer" class="viewer-pane hidden">
-                <main id="pptx-root"></main>
+                <div id="pptx-root"></div>
             </div>
 
             <div id="doc-viewer" class="viewer-pane hidden" role="region" aria-label="Document">

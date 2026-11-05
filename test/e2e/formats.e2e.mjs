@@ -145,7 +145,7 @@ test('tar, tgz and gzip open as archives or previews', async () => {
     const { page } = await open(file);
     await page.waitForSelector('#zip-tree li');
     assert.match(await page.textContent('#zip-tree'), /readme\.txt/);
-    await page.click('#zip-tree li >> nth=-1');
+    await page.click('#zip-tree li button >> nth=-1');
     await page.waitForFunction(() => document.getElementById('zip-code-block').textContent.includes('hello from inside'));
     await page.close();
   }
