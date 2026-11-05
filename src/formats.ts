@@ -1,0 +1,25 @@
+/** Extensions rendered by streaming a webview resource URI (no base64 in memory). */
+export const STREAMED_EXTENSIONS: ReadonlySet<string> = new Set([
+    'mp3', 'wav', 'mp4', 'mov', 'webm',
+    'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg',
+]);
+
+/** Formats the viewer can write back without changing their type. */
+export const EDITABLE_EXTENSIONS: ReadonlySet<string> = new Set([
+    'xlsx', 'csv', 'tsv', 'md', 'markdown', 'docx',
+]);
+
+/** Formats where saving re-creates the file from what is on screen. */
+export const LOSSY_EXTENSIONS: ReadonlySet<string> = new Set(['docx', 'xlsx']);
+
+/** Formats whose rendering libraries need 'unsafe-eval' (pdf.js, ExcelJS). */
+const EVAL_EXTENSIONS: ReadonlySet<string> = new Set(['pdf', 'xlsx', 'xls', 'csv', 'tsv']);
+
+export function needsEval(extension: string): boolean {
+    return EVAL_EXTENSIONS.has(extension);
+}
+
+export function extensionOf(fileName: string): string {
+    const dot = fileName.lastIndexOf('.');
+    return dot < 0 ? '' : fileName.slice(dot + 1).toLowerCase();
+}

@@ -5,6 +5,9 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: write
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -12,26 +15,35 @@ jobs:
       OPEN_VSX_TOKEN: ${{ secrets.OPEN_VSX_TOKEN }}
       VSCE_TOKEN: ${{ secrets.VSCE_TOKEN }}
     steps:
-    - uses: actions/checkout@v4
-    - name: Use Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: 20.x
-    - run: npm ci
-    - run: npm run compile
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
 
-    # Publish to Open VSX (skipped when the token secret is not configured)
-    - name: Publish to Open VSX
-      if: ${{ env.OPEN_VSX_TOKEN != '' }}
-      uses: HaaLeo/publish-vscode-extension@v1
-      with:
-        pat: ${{ secrets.OPEN_VSX_TOKEN }}
-        registryUrl: https://open-vsx.org
+      - name: Tag must match package.json and CHANGELOG
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package.json version ${version}" >&2
+            exit 1
+          fi
+          grep -q "^## \[${version}\]" CHANGELOG.md || { echo "CHANGELOG.md has no entry for ${version}" >&2; exit 1; }
 
-    # Publish to VS Code Marketplace (skipped when the token secret is not configured)
-    - name: Publish to Visual Studio Marketplace
-      if: ${{ env.VSCE_TOKEN != '' }}
-      uses: HaaLeo/publish-vscode-extension@v1
-      with:
-        pat: ${{ secrets.VSCE_TOKEN }}
-        registryUrl: https://marketplace.visualstudio.com
+      - run: pnpm run check
+      - run: pnpm run package
+
+      - name: Publish to Open VSX
+        if: ${{ env.OPEN_VSX_TOKEN != '' }}
+        run: pnpm dlx ovsx publish --no-dependencies *.vsix -p "$OPEN_VSX_TOKEN"
+
+      - name: Publish to Visual Studio Marketplace
+        if: ${{ env.VSCE_TOKEN != '' }}
+        run: pnpm exec vsce publish --no-dependencies --packagePath *.vsix -p "$VSCE_TOKEN"
+
+      - name: Attach the package to a GitHub release
+        run: gh release create "${GITHUB_REF_NAME}" *.vsix --title "${GITHUB_REF_NAME}" --notes-file <(awk "/^## \[${GITHUB_REF_NAME#v}\]/{f=1;next} /^## \[/{f=0} f" CHANGELOG.md)
+        env:
+          GH_TOKEN: ${{ github.token }}
