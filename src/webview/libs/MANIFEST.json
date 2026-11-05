@@ -1,0 +1,75 @@
+{
+  "note": "Vendored browser libraries. Run `pnpm run libs:update` after changing one on purpose; CI fails on any unrecorded change.",
+  "libraries": {
+    "docx-preview.min.js": {
+      "name": "docx-preview",
+      "version": "unknown (see file header)",
+      "license": "Apache-2.0",
+      "source": "https://github.com/VolodymyrBaydalka/docxjs",
+      "sha256": "ffebfdef0e05f323ffc3aba92edcc1176298a89c8875328bdc192fa89978e07f"
+    },
+    "exceljs.min.js": {
+      "name": "exceljs",
+      "version": "build 19-10-2023",
+      "license": "MIT",
+      "source": "https://github.com/exceljs/exceljs",
+      "sha256": "7e49da68588e250dbb8bba190d2caa8ab3787cc0284bda1d8b2f805c4df742c9"
+    },
+    "html-docx.js": {
+      "name": "html-docx-js",
+      "version": "unknown",
+      "license": "MIT",
+      "source": "https://github.com/evidenceprime/html-docx-js",
+      "sha256": "fd3277a33db519c6c0ba6cf2ae26cbe0d1593df98f7431e987224c4001034b1a"
+    },
+    "html2pdf.bundle.min.js": {
+      "name": "html2pdf.js",
+      "version": "unknown (bundles html2canvas and jsPDF)",
+      "license": "MIT",
+      "source": "https://github.com/eKoopmans/html2pdf.js",
+      "sha256": "85e6ee9ce246e3ae4424313f7e46a5ed860a28d757811de8dc9c43f306049d65"
+    },
+    "jszip.min.js": {
+      "name": "jszip",
+      "version": "3.10.1",
+      "license": "MIT OR GPL-3.0-or-later",
+      "source": "https://www.npmjs.com/package/jszip",
+      "sha256": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e"
+    },
+    "marked.min.js": {
+      "name": "marked",
+      "version": "15.0.12",
+      "license": "MIT",
+      "source": "https://www.npmjs.com/package/marked",
+      "sha256": "3e7e7d7feb3e5d58cb6c804f68ab5c24cc7e5eb6270fd6e5cbb9124739217d0c"
+    },
+    "pdf.min.js": {
+      "name": "pdfjs-dist",
+      "version": "unknown (see file header)",
+      "license": "Apache-2.0",
+      "source": "https://github.com/mozilla/pdf.js",
+      "sha256": "519415484a0c6c9f36ff7b858ede2660e4d55472089ad929eeedcbe8b307ebf6"
+    },
+    "pdf.worker.min.js": {
+      "name": "pdfjs-dist worker",
+      "version": "unknown (see file header)",
+      "license": "Apache-2.0",
+      "source": "https://github.com/mozilla/pdf.js",
+      "sha256": "e6a7f30b71ca739ee2738c2ada7e120390b3c6faa3f3d4aa172bb6ece586eab1"
+    },
+    "purify.min.js": {
+      "name": "dompurify",
+      "version": "3.4.17",
+      "license": "Apache-2.0 OR MPL-2.0",
+      "source": "https://www.npmjs.com/package/dompurify",
+      "sha256": "cd37898f9782adf54820c413191b5691803f0f137c799d6edcfd38523b4c2c31"
+    },
+    "xlsx.full.min.js": {
+      "name": "SheetJS CE",
+      "version": "0.20.3",
+      "license": "Apache-2.0",
+      "source": "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
+      "sha256": "cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41"
+    }
+  }
+}

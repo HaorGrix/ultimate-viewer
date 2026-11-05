@@ -1,0 +1,106 @@
+/* Markdown rendering: GitHub-style heading ids plus HTML sanitisation.
+ * Loaded in the webview as a classic script (exposes window.UVMarkdown) and in
+ * Node tests through module.exports. */
+(function (root, factory) {
+    if (typeof module === 'object' && module.exports) {
+        module.exports = factory();
+    } else {
+        root.UVMarkdown = factory();
+    }
+})(typeof self !== 'undefined' ? self : this, function () {
+    'use strict';
+
+    /** GitHub-compatible slug: lowercase, drop punctuation, spaces to hyphens. */
+    function slugify(text) {
+        return String(text)
+            .trim()
+            .toLowerCase()
+            .replace(/<[^>]*>/g, '')
+            .replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '')
+            .replace(/\s/g, '-');
+    }
+
+    /** Returns a function that yields unique ids, adding -1, -2 ... to repeats. */
+    function createSlugger() {
+        const seen = new Map();
+        return function unique(text) {
+            const base = slugify(text);
+            const count = seen.get(base);
+            if (count === undefined) {
+                seen.set(base, 0);
+                return base;
+            }
+            let n = count + 1;
+            let candidate = base + '-' + n;
+            while (seen.has(candidate)) {
+                n += 1;
+                candidate = base + '-' + n;
+            }
+            seen.set(base, n);
+            seen.set(candidate, 0);
+            return candidate;
+        };
+    }
+
+    const SANITIZE_OPTIONS = {
+        USE_PROFILES: { html: true },
+        FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'iframe', 'object', 'embed'],
+        FORBID_ATTR: ['style'],
+        ADD_ATTR: ['id'],
+        ALLOW_DATA_ATTR: false,
+        // Prefixes ids with "user-content-" so a heading named "title" cannot clobber document.title.
+        SANITIZE_NAMED_PROPS: true,
+    };
+
+    /**
+     * @param {{ Marked: new (...a: any[]) => any }} markedLib   the marked module / global
+     * @param {{ sanitize: (html: string, cfg: object) => string }} purifier  DOMPurify instance
+     * @returns {(markdown: string) => string} renderer producing safe HTML
+     */
+    function createRenderer(markedLib, purifier) {
+        return function render(markdown) {
+            const slug = createSlugger();
+            const instance = new markedLib.Marked({
+                gfm: true,
+                renderer: {
+                    heading(token) {
+                        const inner = this.parser.parseInline(token.tokens);
+                        const id = slug(token.text);
+                        return '<h' + token.depth + ' id="' + id + '">' + inner + '</h' + token.depth + '>\n';
+                    },
+                },
+            });
+            return purifier.sanitize(instance.parse(markdown), SANITIZE_OPTIONS);
+        };
+    }
+
+    const ID_PREFIX = 'user-content-';
+
+    /** Finds the element a "#fragment" link points at inside `container`. */
+    function findAnchorTarget(container, fragment) {
+        let name = fragment;
+        try { name = decodeURIComponent(fragment); } catch { /* keep raw fragment */ }
+        const wanted = [ID_PREFIX + name, ID_PREFIX + name.toLowerCase()];
+        const nodes = container.querySelectorAll('[id]');
+        for (const want of wanted) {
+            for (const node of nodes) {
+                if (node.id === want) return node;
+            }
+        }
+        return null;
+    }
+
+    /** Makes in-page "#heading" links scroll to their heading inside `container`. */
+    function bindAnchorLinks(container) {
+        container.addEventListener('click', function (event) {
+            const link = event.target && event.target.closest ? event.target.closest('a[href^="#"]') : null;
+            if (!link) return;
+            event.preventDefault();
+            const fragment = link.getAttribute('href').slice(1);
+            const target = fragment ? findAnchorTarget(container, fragment) : null;
+            if (target) target.scrollIntoView({ block: 'start' });
+        });
+    }
+
+    return { slugify, createSlugger, createRenderer, findAnchorTarget, bindAnchorLinks, ID_PREFIX, SANITIZE_OPTIONS };
+});

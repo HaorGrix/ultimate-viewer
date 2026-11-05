@@ -2,6 +2,18 @@
 (function() {
     const vscode = acquireVsCodeApi();
 
+    const renderMarkdownSafe = UVMarkdown.createRenderer(marked, DOMPurify);
+
+    function escapeHtml(value) {
+        return value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // Sends document bytes to the host as a transferable ArrayBuffer (no Array.from copy).
+    function postSave(bytes) {
+        const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+        vscode.postMessage({ type: 'save', data: buffer }, [buffer]);
+    }
+
     // ==========================================
     // XML DOMParser Patch for malformed DOCX files
     // DOCX files often contain unclosed tags or unescaped characters that Word ignores 
@@ -25,7 +37,6 @@
     const loader = document.getElementById('loader');
     const fileNameTitle = document.getElementById('file-name-title');
     const fileIconBadge = document.getElementById('file-icon-badge');
-    const toolbarActions = document.getElementById('toolbar-actions');
     const btnGlobalEdit = document.getElementById('global-tb-edit');
     const btnGlobalSave = document.getElementById('global-tb-save');
     const btnGlobalPdf = document.getElementById('global-tb-pdf');
@@ -58,6 +69,8 @@
                 fileData.name = message.fileName;
                 fileData.ext = message.fileExtension;
                 fileData.bytes = null;
+                fileData.readOnly = Boolean(message.readOnly);
+                document.body.classList.toggle('read-only', fileData.readOnly);
                 fileData.resourceUri = null;
 
                 if (message.resourceUri) {
@@ -134,17 +147,17 @@
         try {
             if (['xlsx', 'xls', 'csv', 'tsv'].includes(fileData.ext)) {
                 // Correct per-type serialization (CSV/TSV as text, xlsx as binary).
-                await saveWorkbookDirectly();
+                await serializeAndPostWorkbook();
             } else if (fileData.ext === 'md' || fileData.ext === 'markdown') {
                 const textToSave = isMdEditing ? mdEditor.value : mdRawText;
                 const data = new TextEncoder().encode(textToSave);
-                vscode.postMessage({ type: 'save', data: Array.from(data) });
+                postSave(data);
             } else if (fileData.ext === 'docx') {
                 const container = document.getElementById('docx-container');
                 const xhtmlContent = cleanHtmlToXhtml(container.innerHTML);
                 const docxBlob = htmlDocx.asBlob(xhtmlContent);
                 const arrayBuffer = await docxBlob.arrayBuffer();
-                vscode.postMessage({ type: 'save', data: Array.from(new Uint8Array(arrayBuffer)) });
+                postSave(new Uint8Array(arrayBuffer));
             }
             // pdf / zip / media / image are read-only — nothing to save.
         } catch (err) {
@@ -208,6 +221,11 @@
             btnGlobalSave.classList.remove('hidden');
         }
 
+        if (fileData.readOnly) {
+            btnGlobalEdit.classList.add('hidden');
+            btnGlobalSave.classList.add('hidden');
+        }
+
         pane.classList.remove('hidden');
     }
 
@@ -255,7 +273,6 @@
     let isSelectingRange = false;
     let undoStack = [];
     let redoStack = [];
-    let sortDirection = {};
 
     // DOM Elements - Toolbar & Formula Bar
     let tbUndo, tbRedo, tbFontFamily, tbFontSize, tbBold, tbItalic, tbUnderline, tbStrike;
@@ -413,7 +430,7 @@
             pushUndoState();
             ws.spliceRows(activeRow + 1, 0, []);
             renderExcelJSGrid(ws);
-            saveWorkbookDirectly();
+            markWorkbookDirty();
         };
 
         if (tbDelRow) tbDelRow.onclick = () => {
@@ -423,7 +440,7 @@
             activeRow = Math.max(1, activeRow - 1);
             startSelectionRow = activeRow; endSelectionRow = activeRow;
             renderExcelJSGrid(ws);
-            saveWorkbookDirectly();
+            markWorkbookDirty();
         };
 
         if (tbAddCol) tbAddCol.onclick = () => {
@@ -431,7 +448,7 @@
             pushUndoState();
             ws.spliceColumns(activeCol + 1, 0, []);
             renderExcelJSGrid(ws);
-            saveWorkbookDirectly();
+            markWorkbookDirty();
         };
 
         if (tbDelCol) tbDelCol.onclick = () => {
@@ -441,11 +458,11 @@
             activeCol = Math.max(1, activeCol - 1);
             startSelectionCol = activeCol; endSelectionCol = activeCol;
             renderExcelJSGrid(ws);
-            saveWorkbookDirectly();
+            markWorkbookDirty();
         };
 
         if (formulaInput) formulaInput.onkeydown = (e) => {
-            if (e.key === 'Enter') {
+            if (e.key === 'Enter' && !fileData.readOnly) {
                 const newVal = formulaInput.value;
                 const ws = currentWorkbook.worksheets[currentSheetIndex];
                 const cell = ws.getRow(activeRow).getCell(activeCol);
@@ -463,7 +480,7 @@
                 }
                 
                 renderExcelJSGrid(ws);
-                saveWorkbookDirectly();
+                markWorkbookDirty();
                 formulaInput.blur();
             }
         };
@@ -559,13 +576,14 @@
                         moveActiveCell(0, e.shiftKey ? -1 : 1);
                         handled = true;
                         break;
-                    case 'Enter':
+                    case 'Enter': {
                         const activeTd = document.getElementById(`cell-${activeRow}-${activeCol}`);
-                        if (activeTd) {
+                        if (activeTd && !fileData.readOnly) {
                             startCellEdit(activeTd, activeRow, activeCol);
                         }
                         handled = true;
                         break;
+                    }
                     case 'Backspace':
                     case 'Delete':
                         clearActiveCells();
@@ -599,7 +617,7 @@
         }
         
         renderExcelJSGrid(worksheet);
-        saveWorkbookDirectly();
+        markWorkbookDirty();
     }
 
     function mergeSelectedRange() {
@@ -628,7 +646,7 @@
                 worksheet.mergeCells(rangeStr);
             }
             renderExcelJSGrid(worksheet);
-            saveWorkbookDirectly();
+            markWorkbookDirty();
         } catch (err) {
             console.error("Merge/Unmerge failed:", err);
         }
@@ -656,7 +674,7 @@
             
             const ws = currentWorkbook.worksheets[currentSheetIndex];
             renderExcelJSGrid(ws);
-            saveWorkbookDirectly();
+            markWorkbookDirty();
         } catch (e) {
             console.error("Undo failed:", e);
         }
@@ -673,7 +691,7 @@
             
             const ws = currentWorkbook.worksheets[currentSheetIndex];
             renderExcelJSGrid(ws);
-            saveWorkbookDirectly();
+            markWorkbookDirty();
         } catch (e) {
             console.error("Redo failed:", e);
         }
@@ -987,6 +1005,7 @@
                 });
 
                 td.addEventListener('dblclick', () => {
+                    if (fileData.readOnly) return;
                     startCellEdit(td, rIndex, cIndex);
                 });
 
@@ -1036,7 +1055,7 @@
         function onMouseUp() {
             document.removeEventListener('mousemove', onMouseMove);
             document.removeEventListener('mouseup', onMouseUp);
-            saveWorkbookDirectly();
+            markWorkbookDirty();
         }
 
         document.addEventListener('mousemove', onMouseMove);
@@ -1061,7 +1080,7 @@
         function onMouseUp() {
             document.removeEventListener('mousemove', onMouseMove);
             document.removeEventListener('mouseup', onMouseUp);
-            saveWorkbookDirectly();
+            markWorkbookDirty();
         }
 
         document.addEventListener('mousemove', onMouseMove);
@@ -1229,7 +1248,7 @@
         td.innerHTML = '';
         td.textContent = newVal;
         
-        saveWorkbookDirectly();
+        markWorkbookDirty();
         renderExcelJSGrid(worksheet);
     }
 
@@ -1240,7 +1259,12 @@
         td.innerHTML = td.dataset.originalHtml || '';
     }
 
-    async function saveWorkbookDirectly() {
+    // Edits only mark the document dirty; bytes are produced when the host asks for a save.
+    function markWorkbookDirty() {
+        vscode.postMessage({ type: 'contentChanged' });
+    }
+
+    async function serializeAndPostWorkbook() {
         if (!currentWorkbook) return;
         try {
             const worksheet = currentWorkbook.worksheets[currentSheetIndex];
@@ -1259,12 +1283,10 @@
                 outBuffer = await currentWorkbook.xlsx.writeBuffer();
             }
             
-            vscode.postMessage({
-                type: 'save',
-                data: Array.from(new Uint8Array(outBuffer))
-            });
+            postSave(new Uint8Array(outBuffer));
         } catch (err) {
             console.error("Save failed:", err);
+            vscode.postMessage({ type: 'error', message: 'Save failed: ' + err.message });
         }
     }
 
@@ -1379,7 +1401,7 @@
         }
 
         renderExcelJSGrid(worksheet);
-        saveWorkbookDirectly();
+        markWorkbookDirty();
     }
 
     function getColLetter(colIdx) {
@@ -1390,34 +1412,6 @@
             temp = Math.floor(temp / 26) - 1;
         }
         return letter;
-    }
-
-    function sortTableColumn(colIndex) {
-        if (!currentWorkbook) return;
-        const table = document.getElementById('spreadsheet-table');
-        const rows = Array.from(table.rows).slice(1);
-        
-        const dir = sortDirection[colIndex] === 'asc' ? 'desc' : 'asc';
-        sortDirection = {};
-        sortDirection[colIndex] = dir;
-
-        rows.sort((trA, trB) => {
-            const cellA = trA.querySelector(`td[data-col="${colIndex + 1}"]`)?.textContent.trim() || '';
-            const cellB = trB.querySelector(`td[data-col="${colIndex + 1}"]`)?.textContent.trim() || '';
-
-            const valA = isNaN(cellA) || cellA === '' ? cellA : parseFloat(cellA);
-            const valB = isNaN(cellB) || cellB === '' ? cellB : parseFloat(cellB);
-
-            if (valA < valB) return dir === 'asc' ? -1 : 1;
-            if (valA > valB) return dir === 'asc' ? 1 : -1;
-            return 0;
-        });
-
-        rows.forEach((tr, newIdx) => {
-            const rowNumCol = tr.querySelector('.row-num-col');
-            if (rowNumCol) rowNumCol.textContent = newIdx + 1;
-            table.appendChild(tr);
-        });
     }
 
     function setupSpreadsheetSearch() {
@@ -1600,7 +1594,7 @@
                 <div style="padding:32px; color: var(--ide-fg, #ccc); font-family: sans-serif;">
                     <h3 style="color:#e06c75;">⚠️ DOCX Render Error</h3>
                     <p style="opacity:0.8;">The document could not be fully rendered.</p>
-                    <pre style="background:var(--ide-bg, #222); padding:12px; border-radius:6px; font-size:12px; overflow:auto; white-space:pre-wrap;">${String(docxErr.message || docxErr)}</pre>
+                    <pre style="background:var(--ide-bg, #222); padding:12px; border-radius:6px; font-size:12px; overflow:auto; white-space:pre-wrap;">${escapeHtml(String(docxErr.message || docxErr))}</pre>
                 </div>`;
             showPane(docxPane);
         }
@@ -1632,11 +1626,11 @@
             
             // Add folder/file icons
             if (fileObj.dir) {
-                li.innerHTML = `📁 <span class="tree-folder">${name}</span>`;
+                li.append('📁 ', Object.assign(document.createElement('span'), { className: 'tree-folder', textContent: name }));
             } else {
                 // Get filename relative to parents
                 const basename = name.split('/').pop() || name;
-                li.innerHTML = `📄 <span>${basename}</span>`;
+                li.append('📄 ', Object.assign(document.createElement('span'), { textContent: basename }));
                 li.style.paddingLeft = `${(name.split('/').length - 1) * 12 + 6}px`;
 
                 li.addEventListener('click', () => {
@@ -1768,11 +1762,15 @@
             const container = document.getElementById('markdown-container');
             mdRawText = text;
             mdEditor.value = text;
-            container.innerHTML = marked.parse(text);
+            container.innerHTML = renderMarkdownSafe(text);
+            if (!container.dataset.anchorsBound) {
+                UVMarkdown.bindAnchorLinks(container);
+                container.dataset.anchorsBound = '1';
+            }
             showPane(markdownPane);
         } catch (err) {
             console.error('Markdown load error:', err);
-            throw new Error('Failed to render Markdown: ' + err.message);
+            throw new Error('Failed to render Markdown: ' + err.message, { cause: err });
         }
     }
 
@@ -1783,7 +1781,7 @@
     let mdRawText = '';
 
     btnGlobalEdit.addEventListener('click', () => {
-        if (fileData.ext === 'md') {
+        if (fileData.ext === 'md' || fileData.ext === 'markdown') {
             isMdEditing = !isMdEditing;
             const toolbar = document.getElementById('markdown-toolbar');
             if (isMdEditing) {
@@ -1804,7 +1802,7 @@
             } else {
                 // Switch to preview mode
                 mdRawText = mdEditor.value;
-                mdContainer.innerHTML = marked.parse(mdRawText);
+                mdContainer.innerHTML = renderMarkdownSafe(mdRawText);
                 mdEditor.classList.add('hidden');
                 mdContainer.classList.remove('hidden');
                 if (toolbar) toolbar.classList.add('hidden');
@@ -1853,10 +1851,9 @@
         }
     }
 
-    btnGlobalSave.addEventListener('click', async () => {
-        btnGlobalSave.textContent = 'Saving...';
-        await performSave();
-        setTimeout(() => btnGlobalSave.textContent = 'Save', 1000);
+    // Save goes through VS Code so the dirty marker, backups and Save As stay in sync.
+    btnGlobalSave.addEventListener('click', () => {
+        vscode.postMessage({ type: 'saveRequested' });
     });
 
     // DOCX Editing States and Stacks

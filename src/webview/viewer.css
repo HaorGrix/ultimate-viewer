@@ -878,3 +878,9 @@ body {
 #docx-container[contenteditable="true"] *::selection {
     background-color: var(--vscode-editor-selectionBackground, rgba(14, 99, 156, 0.3));
 }
+
+/* Read-only mode: hide every editing control. */
+body.read-only .toolbar-container:not(#spreadsheet-toolbar) { display: none; }
+body.read-only #spreadsheet-toolbar .toolbar-group:not(:last-child),
+body.read-only #spreadsheet-toolbar .toolbar-separator { display: none; }
+body.read-only #formula-input { pointer-events: none; }
