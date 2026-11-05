@@ -6,7 +6,8 @@ async function main(): Promise<void> {
     await runTests({
         extensionDevelopmentPath: root,
         extensionTestsPath: path.resolve(root, 'dist-test', 'integration', 'suite.js'),
-        launchArgs: [path.resolve(root, 'test', 'e2e', 'samples'), '--disable-extensions', '--disable-workspace-trust'],
+        // A short user-data-dir keeps VS Code's IPC socket path under the 103 character limit.
+        launchArgs: [path.resolve(root, 'test', 'e2e', 'samples'), '--user-data-dir=/tmp/uv-vscode-ud', '--disable-extensions', '--disable-workspace-trust'],
     });
 }
 
