@@ -2,7 +2,7 @@
 
 By [HaorGrix](https://haorgrix.com/), developed by [Musfiqur Tuhin](https://musfiqurtuhin.me/).
 
-Open PDF, spreadsheet, Word, Markdown, ZIP, audio, video and image files in an editor tab in VS Code, Antigravity, Cursor and VSCodium. Works on VS Code 1.75 and newer, in forks that use Open VSX, and in the browser on vscode.dev and github.dev. Everything runs offline: no network requests, no telemetry. The interface follows your theme, works with the keyboard and screen readers, and is available in English and Bengali.
+Open PDF, spreadsheet, Word, Markdown, ZIP, audio, video and image files in an editor tab in VS Code, Antigravity, Cursor and VSCodium. Works on VS Code 1.75 and newer and in forks that use Open VSX. Everything runs offline: no network requests, no telemetry. The interface follows your theme, works with the keyboard and screen readers, and is available in English and Bengali.
 
 ![PDF search with thumbnails](https://assets.haorgrix.com/ultimate-viewer/pdf-search.png)
 
