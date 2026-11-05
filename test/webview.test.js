@@ -20,6 +20,9 @@ function boot() {
     window.TextDecoder = TextDecoder;
     for (const lib of ['jszip.min.js', 'marked.min.js', 'purify.min.js']) window.eval(read('libs', lib));
     window.eval(read('md.js'));
+    window.eval(read('i18n.js'));
+    window.eval(read('a11y.js'));
+    window.eval(read('pdfView.js'));
     window.eval(read('viewer.js'));
     const init = (fileName, bytes) => window.dispatchEvent(new window.MessageEvent('message', {
         data: { type: 'init', fileName, fileExtension: fileName.split('.').pop(), fileBase64: Buffer.from(bytes).toString('base64') },
@@ -63,6 +66,38 @@ describe('viewer.js in a DOM', () => {
         expect(tree.querySelector('b')).toBeNull();
         expect(tree.textContent).toContain('<img src=x');
         expect(window.pwned).toBeUndefined();
+    });
+
+    it('accepts binary file bytes as well as base64', async () => {
+        const { window } = boot();
+        window.dispatchEvent(new window.MessageEvent('message', {
+            data: { type: 'init', fileName: 'b.md', fileExtension: 'md', fileBytes: new window.Uint8Array(Buffer.from('# Binary')) },
+        }));
+        await settle();
+        expect(window.document.getElementById('markdown-container').innerHTML).toContain('Binary');
+    });
+
+    it('names every icon-only button and marks landmarks', async () => {
+        const { window, init } = boot();
+        init('doc.md', '# x');
+        await settle();
+        const unnamed = Array.from(window.document.querySelectorAll('button')).filter(
+            (b) => !(b.textContent || '').trim() && !b.getAttribute('aria-label'),
+        );
+        expect(unnamed.map((b) => b.id)).toEqual([]);
+        expect(window.document.querySelector('#viewer-header').getAttribute('role')).toBe('banner');
+        expect(window.document.querySelector('#spreadsheet-toolbar').getAttribute('role')).toBe('toolbar');
+    });
+
+    it('translates the interface to Bengali when asked', async () => {
+        const { window } = boot();
+        window.dispatchEvent(new window.MessageEvent('message', {
+            data: { type: 'init', fileName: 'b.md', fileExtension: 'md', language: 'bn', fileBytes: new window.Uint8Array(Buffer.from('# x')) },
+        }));
+        await settle();
+        expect(window.document.documentElement.lang).toBe('bn');
+        expect(window.document.getElementById('global-tb-save').title).toBe('নথি সংরক্ষণ করুন');
+        expect(window.document.getElementById('global-tb-save').textContent).toBe('সংরক্ষণ');
     });
 
     it('hides edit controls in read-only mode', async () => {

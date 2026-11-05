@@ -15,7 +15,7 @@ export function activate(context: vscode.ExtensionContext): void {
         vscode.commands.registerCommand('ultimateViewer.openWith', async (resource?: vscode.Uri) => {
             const uri = resource ?? activeUri();
             if (!uri) {
-                void vscode.window.showInformationMessage('Open a file first.');
+                void vscode.window.showInformationMessage(vscode.l10n.t('Open a file first.'));
                 return;
             }
             await vscode.commands.executeCommand('vscode.openWith', uri, VIEW_TYPE);
@@ -23,7 +23,7 @@ export function activate(context: vscode.ExtensionContext): void {
         vscode.commands.registerCommand('ultimateViewer.openAsText', async (resource?: vscode.Uri) => {
             const uri = resource ?? activeUri();
             if (!uri) {
-                void vscode.window.showInformationMessage('Open a file first.');
+                void vscode.window.showInformationMessage(vscode.l10n.t('Open a file first.'));
                 return;
             }
             await vscode.commands.executeCommand('vscode.openWith', uri, 'default');

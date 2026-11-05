@@ -16,6 +16,7 @@ export default tseslint.config(
         DOMParser: 'readonly', XMLSerializer: 'readonly', FileReader: 'readonly', Image: 'readonly',
         requestAnimationFrame: 'readonly', getComputedStyle: 'readonly', navigator: 'readonly',
         acquireVsCodeApi: 'readonly', marked: 'readonly', DOMPurify: 'readonly', UVMarkdown: 'readonly',
+        IntersectionObserver: 'readonly', MutationObserver: 'readonly', Option: 'readonly', UVI18n: "readonly", UVA11y: "readonly", UVPdf: "readonly",
         pdfjsLib: 'readonly', ExcelJS: 'readonly', XLSX: 'readonly', docx: 'readonly', JSZip: 'readonly',
         html2pdf: 'readonly', htmlDocx: 'readonly', Node: 'readonly', Event: 'readonly',
         MouseEvent: 'readonly', alert: 'readonly', confirm: 'readonly', prompt: 'readonly',
@@ -24,7 +25,7 @@ export default tseslint.config(
     },
     rules: { 'no-unused-vars': 'warn', 'no-empty': 'warn', 'no-prototype-builtins': 'warn' },
   },
-  { files: ['scripts/**', 'esbuild.js', 'test/**'], languageOptions: { globals: { Buffer: 'readonly', TextEncoder: 'readonly', TextDecoder: 'readonly', setTimeout: 'readonly', process: 'readonly', console: 'readonly', require: 'readonly', module: 'readonly', __dirname: 'readonly' } } },
+  { files: ['scripts/**', 'esbuild.js', 'test/**'], languageOptions: { globals: { URL: 'readonly', document: 'readonly', getComputedStyle: 'readonly', Buffer: 'readonly', TextEncoder: 'readonly', TextDecoder: 'readonly', setTimeout: 'readonly', process: 'readonly', console: 'readonly', require: 'readonly', module: 'readonly', __dirname: 'readonly' } } },
   {
     rules: {
       '@typescript-eslint/no-unused-vars': 'error',

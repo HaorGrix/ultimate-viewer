@@ -6,6 +6,8 @@ Requirements: Node 22 and pnpm 9 (`corepack enable`).
 pnpm install
 pnpm run check      # typecheck, lint, tests, library integrity, build
 pnpm run watch      # rebuild on change; press F5 in VS Code to launch the extension
+pnpm run e2e        # real viewer in Chrome (needs Google Chrome)
+pnpm run test:integration  # real VS Code window (downloads VS Code once)
 pnpm run package    # produce a .vsix
 ```
 

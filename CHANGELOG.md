@@ -34,6 +34,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Unit tests, a jsdom test that runs the real viewer against hostile files, and CI that type-checks, lints, tests, audits and packages.
 - Release workflow that checks the tag against `package.json` and the changelog, then attaches the `.vsix` to a GitHub release.
 
+### Added (since the first 0.3.0 draft)
+- PDF viewer rewritten: continuous scrolling with lazy rendering, selectable text, search with highlights and Ctrl/Cmd+F, page thumbnails, zoom, fit to width, page-number box.
+- Spreadsheet: sort, filter and freeze the header row (view only, never changes the file); rows load in pages of 500 with a "show more" button instead of silently stopping at 500.
+- Interface follows the VS Code theme (light, dark, high contrast) with the HaorGrix palette as accent; Markdown no longer renders as a white page in dark themes.
+- Accessibility: names for every icon button, landmark and grid roles, live regions for status, visible focus, reduced-motion and forced-colors support.
+- Bengali interface (viewer, settings, commands and messages).
+- Word editing is off by default (`ultimateViewer.editWordDocuments`).
+- Files are sent to the viewer as binary instead of base64.
+- End-to-end tests in Chrome (`pnpm run e2e`).
+
+### Fixed (since the first 0.3.0 draft)
+- The selected spreadsheet cell no longer repaints its fill, so white-on-dark header text stays readable.
+- The font-size box showed 8 for cells without an explicit size; it now shows the real size and adds fonts the list lacked.
+- Toolbar no longer clips on narrow windows; it wraps.
+- Library versions recorded in the manifest: pdf.js 3.4.120, ExcelJS 4.4.0.
+- Publisher changed to `haorgrix`.
+
 ### Changed
 - `.xls` files are read-only (they were saved as XLSX content under an `.xls` name).
 - Minimum VS Code version is 1.85.

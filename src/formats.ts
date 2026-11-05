@@ -15,6 +15,12 @@ export const LOSSY_EXTENSIONS: ReadonlySet<string> = new Set(['docx', 'xlsx']);
 /** Formats whose rendering libraries need 'unsafe-eval' (pdf.js, ExcelJS). */
 const EVAL_EXTENSIONS: ReadonlySet<string> = new Set(['pdf', 'xlsx', 'xls', 'csv', 'tsv']);
 
+/** Extensions that may be edited and saved for the given settings. */
+export function isEditable(extension: string, settings: { allowEditing: boolean; editWordDocuments: boolean }): boolean {
+    if (!settings.allowEditing || !EDITABLE_EXTENSIONS.has(extension)) return false;
+    return extension !== 'docx' || settings.editWordDocuments;
+}
+
 export function needsEval(extension: string): boolean {
     return EVAL_EXTENSIONS.has(extension);
 }

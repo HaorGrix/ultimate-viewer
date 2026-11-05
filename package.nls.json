@@ -1,0 +1,12 @@
+{
+  "displayName": "Ultimate Viewer: PDF, Spreadsheet, Word, Markdown & Media",
+  "description": "Open PDF, spreadsheet, Word, Markdown, ZIP, audio, video and image files in an editor tab, offline. Search PDFs, sort and filter sheets, safe Markdown.",
+  "category": "Ultimate Viewer",
+  "ultimateViewer.openWith.title": "Open With Ultimate Viewer",
+  "ultimateViewer.openAsText.title": "Open as Text",
+  "ultimateViewer.showLog.title": "Show Log",
+  "config.maxFileSizeMB": "Largest document (in MB) the viewer will load. Larger files show a message instead. Audio, video and images are streamed and not limited.",
+  "config.allowEditing": "Allow editing and saving spreadsheets and Markdown. Turn off for a read-only viewer.",
+  "config.confirmLossySave": "Ask before overwriting a Word or Excel file, because saving rebuilds the file and can drop features the viewer does not support.",
+  "config.editWordDocuments": "Allow editing Word documents. Off by default: saving rebuilds the file from the visible content and can lose headers, footers and tracked changes."
+}

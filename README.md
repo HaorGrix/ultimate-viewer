@@ -1,22 +1,39 @@
 # Ultimate Viewer
 
-Open PDF, spreadsheet, Word, Markdown, ZIP, audio, video and image files in an editor tab in VS Code, Antigravity, Cursor and VSCodium. Everything runs offline; the extension makes no network requests and collects no telemetry.
+By [HaorGrix](https://haorgrix.com/), developed by [Musfiqur Tuhin](https://musfiqurtuhin.me/).
 
-![VS Code](https://img.shields.io/badge/VS%20Code-%5E1.85.0-blue) ![License](https://img.shields.io/badge/license-MIT-green)
+Open PDF, spreadsheet, Word, Markdown, ZIP, audio, video and image files in an editor tab in VS Code, Antigravity, Cursor and VSCodium. Everything runs offline: no network requests, no telemetry. The interface follows your theme, works with the keyboard and screen readers, and is available in English and Bengali.
+
+![PDF search with thumbnails](https://assets.haorgrix.com/ultimate-viewer/pdf-search.png)
+
+## What you get
+
+- **PDF:** continuous scrolling, selectable text, search with highlighted matches (Ctrl/Cmd+F, Enter for next), page thumbnails, zoom and fit-to-width.
+- **Spreadsheets** (`.xlsx`, `.csv`, `.tsv`): formatting, formulas bar, sheet tabs, sort and filter a column, freeze the header row, 500-row pages with a "show more" button.
+- **Markdown:** sanitized preview, working `[link](#heading)` jumps, edit mode, export to PDF.
+- **ZIP:** browse and preview files inside an archive.
+- **Media and images:** streamed, so large files do not fill memory.
+- **Word** (`.docx`): preview. Editing is off by default (see below).
+
+![Spreadsheet](https://assets.haorgrix.com/ultimate-viewer/spreadsheet.png)
 
 ## Formats
 
 | Format | Open | Edit and save |
 |---|---|---|
-| `.xlsx`, `.csv`, `.tsv` | yes | yes (cells, formatting, rows, columns, merge) |
+| `.xlsx`, `.csv`, `.tsv` | yes | yes |
 | `.xls` | yes | no, read-only |
-| `.docx` | yes | basic text editing |
-| `.md`, `.markdown` | yes, with working `#heading` links | yes |
+| `.docx` | yes | opt-in (`ultimateViewer.editWordDocuments`) |
+| `.md`, `.markdown` | yes | yes |
 | `.pdf`, `.zip` | yes | no |
 | `.mp3`, `.wav`, `.mp4`, `.mov`, `.webm` | yes, streamed | no |
 | `.png`, `.jpg`, `.gif`, `.webp`, `.bmp`, `.svg` | yes, streamed | no |
 
-Saving a Word or Excel file rebuilds it from what the viewer shows. Features it cannot display (tracked changes, headers and footers, charts, pivot tables, macros) can be lost, so the extension asks before overwriting. Keep a copy of important originals, or use Save As.
+Saving a Word or Excel file rebuilds it from what the viewer shows. Features it cannot display (tracked changes, headers and footers, charts, pivot tables, macros) can be lost, so the extension asks before overwriting. Use Save As for important originals.
+
+| Light and dark | Bengali |
+|---|---|
+| ![Markdown, light theme](https://assets.haorgrix.com/ultimate-viewer/markdown-light.png) | ![Bengali interface](https://assets.haorgrix.com/ultimate-viewer/bengali.png) |
 
 ## Settings
 
@@ -25,21 +42,24 @@ Saving a Word or Excel file rebuilds it from what the viewer shows. Features it 
 | `ultimateViewer.maxFileSizeMB` | 100 | Largest document to load. Media and images are streamed. |
 | `ultimateViewer.allowEditing` | true | Turn off for a read-only viewer. |
 | `ultimateViewer.confirmLossySave` | true | Ask before overwriting Word and Excel files. |
+| `ultimateViewer.editWordDocuments` | false | Allow editing Word documents. |
 
 ## Commands
 
-- **Ultimate Viewer: Open With Ultimate Viewer** (also in the Explorer menu)
-- **Ultimate Viewer: Open as Text**
-- **Ultimate Viewer: Show Log**
+**Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Show Log**.
+
+## Accessibility
+
+Every control has a name, the spreadsheet is exposed as a grid, focus is always visible, status changes are announced, motion respects "reduce motion", and colours follow your theme including high contrast. Text on the accent colour meets WCAG AA contrast. Report problems in the issue tracker.
 
 ## Security
 
-Documents are treated as hostile. See [SECURITY.md](SECURITY.md) for what is sanitised, what the webview can reach and how to report a problem.
+Documents are treated as hostile. See [SECURITY.md](SECURITY.md).
 
 ## Development
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [documentation/Architecture.md](documentation/Architecture.md).
 
-## Credits
+## Licence
 
-Designed and maintained by [Musfiqur Tuhin](https://musfiqurtuhin.me/), in partnership with [Haorgrix](https://haorgrix.com/). MIT licence, see [LICENSE](LICENSE). Third-party libraries and their licences are listed in `src/webview/libs/MANIFEST.json`.
+MIT. Third-party libraries and their licences are listed in `src/webview/libs/MANIFEST.json`.

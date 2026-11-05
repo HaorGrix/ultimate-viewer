@@ -1,9 +1,9 @@
 {
   "name": "ultimate-viewer",
-  "displayName": "Ultimate Viewer: PDF, Spreadsheet, Word, Markdown & Media",
-  "description": "Open and edit PDF, spreadsheet, Word, ZIP, Markdown, and media files directly inside VS Code and Antigravity IDE.",
+  "displayName": "%displayName%",
+  "description": "%description%",
   "version": "0.3.0",
-  "publisher": "musfiqurtuhin",
+  "publisher": "haorgrix",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -12,23 +12,27 @@
     "Other"
   ],
   "keywords": [
-    "pdf viewer",
+    "accessible",
+    "bengali",
     "csv viewer",
-    "xlsx viewer",
-    "docx viewer",
-    "zip viewer",
-    "markdown viewer",
-    "media viewer",
-    "spreadsheet editor",
-    "office viewer",
-    "file preview",
     "custom editor",
     "document viewer",
-    "universal viewer"
+    "docx viewer",
+    "file preview",
+    "markdown viewer",
+    "media viewer",
+    "office viewer",
+    "pdf search",
+    "pdf viewer",
+    "sort and filter",
+    "spreadsheet editor",
+    "universal viewer",
+    "xlsx viewer",
+    "zip viewer"
   ],
   "icon": "icon.png",
   "galleryBanner": {
-    "color": "#1e1e1e",
+    "color": "#12323a",
     "theme": "dark"
   },
   "repository": {
@@ -117,18 +121,18 @@
     "commands": [
       {
         "command": "ultimateViewer.openWith",
-        "title": "Open With Ultimate Viewer",
-        "category": "Ultimate Viewer"
+        "title": "%ultimateViewer.openWith.title%",
+        "category": "%category%"
       },
       {
         "command": "ultimateViewer.openAsText",
-        "title": "Open as Text",
-        "category": "Ultimate Viewer"
+        "title": "%ultimateViewer.openAsText.title%",
+        "category": "%category%"
       },
       {
         "command": "ultimateViewer.showLog",
-        "title": "Show Log",
-        "category": "Ultimate Viewer"
+        "title": "%ultimateViewer.showLog.title%",
+        "category": "%category%"
       }
     ],
     "menus": {
@@ -140,24 +144,29 @@
       ]
     },
     "configuration": {
-      "title": "Ultimate Viewer",
+      "title": "%category%",
       "properties": {
         "ultimateViewer.maxFileSizeMB": {
           "type": "number",
           "default": 100,
           "minimum": 1,
           "maximum": 1024,
-          "description": "Largest document (in MB) the viewer will load. Larger files show a message instead. Audio, video and images are streamed and not limited."
+          "description": "%config.maxFileSizeMB%"
         },
         "ultimateViewer.allowEditing": {
           "type": "boolean",
           "default": true,
-          "description": "Allow editing and saving spreadsheets, Word documents and Markdown. Turn off for a read-only viewer."
+          "description": "%config.allowEditing%"
         },
         "ultimateViewer.confirmLossySave": {
           "type": "boolean",
           "default": true,
-          "description": "Ask before overwriting a Word or Excel file, because saving rebuilds the file and can drop features the viewer does not support."
+          "description": "%config.confirmLossySave%"
+        },
+        "ultimateViewer.editWordDocuments": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.editWordDocuments%"
         }
       }
     }
@@ -172,14 +181,18 @@
     "libs:verify": "node scripts/verify-libs.mjs",
     "libs:update": "node scripts/verify-libs.mjs --write",
     "package": "vsce package --no-dependencies",
-    "check": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run libs:verify && pnpm run compile"
+    "check": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run libs:verify && pnpm run compile",
+    "e2e": "node --test test/e2e/viewer.e2e.mjs",
+    "test:integration": "tsc -p tsconfig.integration.json && node dist-test/integration/runTest.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/mocha": "^10.0.10",
     "@types/node": "^20.19.43",
     "@types/vscode": "^1.85.0",
     "@typescript-eslint/eslint-plugin": "^8.61.1",
     "@typescript-eslint/parser": "^8.61.1",
+    "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.1.0",
     "dompurify": "^3.4.17",
     "esbuild": "^0.28.2",
@@ -187,12 +200,14 @@
     "jsdom": "^31.0.0",
     "jszip": "3.10.1",
     "marked": "15.0.12",
+    "mocha": "^12.0.3",
+    "playwright-core": "^1.64.1",
     "prettier": "^3.8.4",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.72.1",
     "vitest": "^5.1.0"
   },
-  "homepage": "https://github.com/MusfiqurTuhin/ultimate-viewer#readme",
+  "homepage": "https://haorgrix.com/",
   "qna": "https://github.com/MusfiqurTuhin/ultimate-viewer/issues",
   "capabilities": {
     "untrustedWorkspaces": {
@@ -202,5 +217,10 @@
       "supported": true
     }
   },
-  "packageManager": "pnpm@9.15.9"
+  "packageManager": "pnpm@9.15.9",
+  "l10n": "./l10n",
+  "author": {
+    "name": "HaorGrix",
+    "url": "https://haorgrix.com/"
+  }
 }

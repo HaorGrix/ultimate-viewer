@@ -8,3 +8,5 @@ scripts/*.local
 *.pem
 *.key
 *secret*
+dist-test/
+.vscode-test/

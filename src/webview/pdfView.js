@@ -1,0 +1,334 @@
+/* PDF viewer: continuous scrolling, selectable text, search with highlights, thumbnails, zoom.
+ * Loaded as a classic script (window.UVPdf). Needs pdf.js 3.x (window.pdfjsLib). */
+(function (root, factory) {
+    if (typeof module === 'object' && module.exports) module.exports = factory();
+    else root.UVPdf = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+    'use strict';
+
+    const ZOOM_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
+    const MAX_SEARCH_MATCHES = 5000;
+
+    /** Finds every case-insensitive occurrence of `needle` in `haystack`. Returns [start, end) pairs. */
+    function findAll(haystack, needle) {
+        const out = [];
+        if (!needle) return out;
+        const lower = haystack.toLowerCase();
+        const target = needle.toLowerCase();
+        let from = 0;
+        for (;;) {
+            const at = lower.indexOf(target, from);
+            if (at === -1 || out.length >= MAX_SEARCH_MATCHES) break;
+            out.push([at, at + target.length]);
+            from = at + Math.max(target.length, 1);
+        }
+        return out;
+    }
+
+    /** Maps a [start, end) character range of the joined page text to the text items it touches. */
+    function itemsForRange(offsets, start, end) {
+        const hit = [];
+        for (let i = 0; i < offsets.length; i++) {
+            const itemStart = offsets[i];
+            const itemEnd = i + 1 < offsets.length ? offsets[i + 1] : Infinity;
+            if (itemStart < end && itemEnd > start) hit.push(i);
+        }
+        return hit;
+    }
+
+    function open(pdfjsLib, bytes, deps) {
+        const t = deps.t;
+        const $ = (id) => document.getElementById(id);
+        const pagesEl = $('pdf-pages');
+        const thumbsEl = $('pdf-thumbs');
+        const pageInput = $('pdf-page-input');
+        const pageTotal = $('pdf-page-total');
+        const zoomLabel = $('pdf-zoom-level');
+        const searchInput = $('pdf-search-input');
+        const searchStatus = $('pdf-search-status');
+
+        let pdf = null;
+        let scale = 1.25;
+        let current = 1;
+        const pages = [];
+        const textCache = new Map();
+        let matches = [];
+        let matchIndex = -1;
+        let renderObserver = null;
+        let thumbObserver = null;
+
+        function setScale(next) {
+            scale = Math.min(4, Math.max(0.25, next));
+            zoomLabel.textContent = Math.round((scale / 1.25) * 100) + '%';
+            layout();
+        }
+
+        function stepZoom(direction) {
+            const base = scale / 1.25;
+            const target = direction > 0 ? ZOOM_STEPS.find((s) => s > base + 0.01) : [...ZOOM_STEPS].reverse().find((s) => s < base - 0.01);
+            if (target) setScale(target * 1.25);
+        }
+
+        async function fitWidth() {
+            const first = await pdf.getPage(1);
+            const unscaled = first.getViewport({ scale: 1 }).width;
+            setScale((pagesEl.clientWidth - 48) / unscaled);
+        }
+
+        function sizeWrap(entry) {
+            const vp = entry.baseViewport.clone ? entry.baseViewport.clone({ scale }) : entry.baseViewport;
+            entry.viewport = vp;
+            entry.wrap.style.width = Math.floor(vp.width) + 'px';
+            entry.wrap.style.height = Math.floor(vp.height) + 'px';
+        }
+
+        function clearPage(entry) {
+            if (entry.task) { try { entry.task.cancel(); } catch { /* already finished */ } }
+            entry.task = null;
+            entry.rendered = false;
+            entry.wrap.querySelectorAll('canvas, .textLayer').forEach((n) => n.remove());
+        }
+
+        function layout() {
+            pages.forEach((entry) => { clearPage(entry); sizeWrap(entry); });
+            pages.forEach((entry) => renderObserver && renderObserver.observe(entry.wrap));
+            goTo(current, false);
+        }
+
+        async function renderPage(entry) {
+            if (entry.rendered || entry.rendering) return;
+            entry.rendering = true;
+            try {
+                const page = await pdf.getPage(entry.num);
+                const viewport = page.getViewport({ scale });
+                entry.baseViewport = page.getViewport({ scale: 1 });
+                entry.viewport = viewport;
+                entry.wrap.style.width = Math.floor(viewport.width) + 'px';
+                entry.wrap.style.height = Math.floor(viewport.height) + 'px';
+
+                const ratio = window.devicePixelRatio || 1;
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.floor(viewport.width * ratio);
+                canvas.height = Math.floor(viewport.height * ratio);
+                canvas.style.width = Math.floor(viewport.width) + 'px';
+                canvas.style.height = Math.floor(viewport.height) + 'px';
+                canvas.setAttribute('aria-hidden', 'true');
+                entry.wrap.appendChild(canvas);
+
+                const ctx = canvas.getContext('2d');
+                entry.task = page.render({ canvasContext: ctx, viewport, transform: ratio !== 1 ? [ratio, 0, 0, ratio, 0, 0] : null });
+                await entry.task.promise;
+
+                const layer = document.createElement('div');
+                layer.className = 'textLayer';
+                layer.style.setProperty('--scale-factor', String(viewport.scale));
+                entry.wrap.appendChild(layer);
+                entry.textDivs = [];
+                const textContent = await page.getTextContent();
+                await pdfjsLib.renderTextLayer({ textContentSource: textContent, container: layer, viewport, textDivs: entry.textDivs }).promise;
+                entry.rendered = true;
+                paintHighlights(entry);
+            } catch (error) {
+                if (!(error && error.name === 'RenderingCancelledException')) console.error('[UltimateViewer] PDF page render failed:', error);
+            } finally {
+                entry.rendering = false;
+            }
+        }
+
+        function updateCurrentFromScroll() {
+            const top = pagesEl.getBoundingClientRect().top;
+            const mid = top + pagesEl.clientHeight / 3;
+            let best = current;
+            for (const entry of pages) {
+                const rect = entry.wrap.getBoundingClientRect();
+                if (rect.top <= mid && rect.bottom >= mid) { best = entry.num; break; }
+            }
+            if (best !== current) setCurrent(best);
+        }
+
+        function setCurrent(num) {
+            current = num;
+            pageInput.value = String(num);
+            pagesEl.setAttribute('aria-label', t('Page {n} of {total}', { n: num, total: pdf.numPages }));
+            thumbsEl.querySelectorAll('button').forEach((b) => {
+                if (Number(b.dataset.page) === num) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+            });
+        }
+
+        function goTo(num, smooth) {
+            const n = Math.min(pdf.numPages, Math.max(1, Math.floor(num) || 1));
+            const entry = pages[n - 1];
+            if (!entry) return;
+            pagesEl.scrollTo({ top: entry.wrap.offsetTop - pagesEl.offsetTop - 12, behavior: smooth === false ? 'auto' : 'smooth' });
+            setCurrent(n);
+        }
+
+        // ---- search ------------------------------------------------------
+
+        async function pageText(num) {
+            if (textCache.has(num)) return textCache.get(num);
+            const page = await pdf.getPage(num);
+            const content = await page.getTextContent();
+            const offsets = [];
+            let joined = '';
+            for (const item of content.items) {
+                offsets.push(joined.length);
+                joined += item.str || '';
+            }
+            const value = { joined, offsets };
+            textCache.set(num, value);
+            return value;
+        }
+
+        function paintHighlights(entry) {
+            if (!entry.textDivs) return;
+            entry.textDivs.forEach((div) => div.classList.remove('uv-hit', 'uv-hit-current'));
+            matches.forEach((m, index) => {
+                if (m.page !== entry.num) return;
+                for (const i of m.items) {
+                    const div = entry.textDivs[i];
+                    if (div) div.classList.add(index === matchIndex ? 'uv-hit-current' : 'uv-hit');
+                }
+            });
+        }
+
+        function paintAll() { pages.forEach(paintHighlights); }
+
+        async function runSearch(query) {
+            const term = query.trim();
+            matches = [];
+            matchIndex = -1;
+            if (!term) { searchStatus.textContent = ''; paintAll(); return; }
+            for (let n = 1; n <= pdf.numPages && matches.length < MAX_SEARCH_MATCHES; n++) {
+                const { joined, offsets } = await pageText(n);
+                for (const [start, end] of findAll(joined, term)) {
+                    matches.push({ page: n, items: itemsForRange(offsets, start, end) });
+                }
+            }
+            if (matches.length === 0) { searchStatus.textContent = t('No matches'); paintAll(); return; }
+            showMatch(0);
+        }
+
+        function showMatch(index) {
+            if (matches.length === 0) return;
+            matchIndex = (index + matches.length) % matches.length;
+            const m = matches[matchIndex];
+            searchStatus.textContent = t('Match {i} of {n}', { i: matchIndex + 1, n: matches.length });
+            goTo(m.page, true);
+            renderPage(pages[m.page - 1]).then(() => paintAll());
+            paintAll();
+        }
+
+        // ---- thumbnails --------------------------------------------------
+
+        function buildThumbs() {
+            thumbsEl.textContent = '';
+            thumbObserver = new IntersectionObserver((entries) => {
+                for (const e of entries) {
+                    if (!e.isIntersecting) continue;
+                    thumbObserver.unobserve(e.target);
+                    drawThumb(e.target);
+                }
+            }, { root: thumbsEl, rootMargin: '300px' });
+            for (let n = 1; n <= pdf.numPages; n++) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'pdf-thumb';
+                button.dataset.page = String(n);
+                button.setAttribute('aria-label', t('Page {n}', { n }));
+                const label = document.createElement('span');
+                label.textContent = String(n);
+                button.appendChild(label);
+                button.addEventListener('click', () => goTo(n, true));
+                thumbsEl.appendChild(button);
+                thumbObserver.observe(button);
+            }
+            setCurrent(current);
+        }
+
+        async function drawThumb(button) {
+            const num = Number(button.dataset.page);
+            const page = await pdf.getPage(num);
+            const viewport = page.getViewport({ scale: 0.2 });
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.floor(viewport.width);
+            canvas.height = Math.floor(viewport.height);
+            canvas.setAttribute('aria-hidden', 'true');
+            button.insertBefore(canvas, button.firstChild);
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+        }
+
+        function toggleThumbs() {
+            const show = thumbsEl.classList.contains('hidden');
+            thumbsEl.classList.toggle('hidden', !show);
+            const toggle = $('pdf-thumbs-toggle');
+            toggle.setAttribute('aria-pressed', String(show));
+            const title = t(show ? 'Hide page thumbnails' : 'Show page thumbnails');
+            toggle.title = title;
+            toggle.setAttribute('aria-label', title);
+            if (show && thumbsEl.childElementCount === 0) buildThumbs();
+        }
+
+        // ---- wiring ------------------------------------------------------
+
+        function bind() {
+            $('pdf-prev').onclick = () => goTo(current - 1, true);
+            $('pdf-next').onclick = () => goTo(current + 1, true);
+            $('pdf-zoom-in').onclick = () => stepZoom(1);
+            $('pdf-zoom-out').onclick = () => stepZoom(-1);
+            $('pdf-fit').onclick = () => { fitWidth(); };
+            $('pdf-thumbs-toggle').onclick = toggleThumbs;
+            $('pdf-search-next').onclick = () => showMatch(matchIndex + 1);
+            $('pdf-search-prev').onclick = () => showMatch(matchIndex - 1);
+            pageInput.onchange = () => goTo(Number(pageInput.value), true);
+            pageInput.max = String(pdf.numPages);
+            pageTotal.textContent = '/ ' + pdf.numPages;
+            searchInput.onkeydown = (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); if (matches.length && searchInput.dataset.last === searchInput.value) showMatch(matchIndex + (e.shiftKey ? -1 : 1)); else { searchInput.dataset.last = searchInput.value; runSearch(searchInput.value); } }
+                if (e.key === 'Escape') { searchInput.value = ''; runSearch(''); pagesEl.focus(); }
+            };
+            pagesEl.onscroll = () => updateCurrentFromScroll();
+            document.addEventListener('keydown', onKey);
+        }
+
+        function onKey(e) {
+            if ($('pdf-viewer').classList.contains('hidden')) return;
+            const mod = e.ctrlKey || e.metaKey;
+            if (mod && e.key.toLowerCase() === 'f') { e.preventDefault(); searchInput.focus(); searchInput.select(); }
+            else if (mod && (e.key === '=' || e.key === '+')) { e.preventDefault(); stepZoom(1); }
+            else if (mod && e.key === '-') { e.preventDefault(); stepZoom(-1); }
+            else if (e.key === 'F3') { e.preventDefault(); showMatch(matchIndex + (e.shiftKey ? -1 : 1)); }
+        }
+
+        return pdfjsLib.getDocument({ data: bytes }).promise.then(async (doc) => {
+            pdf = doc;
+            pagesEl.textContent = '';
+            thumbsEl.textContent = '';
+            const first = await pdf.getPage(1);
+            const base = first.getViewport({ scale: 1 });
+            renderObserver = new IntersectionObserver((entries) => {
+                for (const e of entries) {
+                    if (e.isIntersecting) renderPage(pages[Number(e.target.dataset.page) - 1]);
+                }
+            }, { root: pagesEl, rootMargin: '900px 0px' });
+            for (let n = 1; n <= pdf.numPages; n++) {
+                const wrap = document.createElement('div');
+                wrap.className = 'pdf-page';
+                wrap.dataset.page = String(n);
+                wrap.setAttribute('role', 'group');
+                wrap.setAttribute('aria-label', t('Page {n}', { n }));
+                pagesEl.appendChild(wrap);
+                const entry = { num: n, wrap, baseViewport: base, viewport: null, rendered: false, rendering: false, task: null, textDivs: null };
+                pages.push(entry);
+                sizeWrap(entry);
+                renderObserver.observe(wrap);
+            }
+            zoomLabel.textContent = '100%';
+            bind();
+            setCurrent(1);
+            return { pageCount: pdf.numPages, destroy() { document.removeEventListener('keydown', onKey); pdf.destroy(); } };
+        });
+    }
+
+    return { open, findAll, itemsForRange };
+});

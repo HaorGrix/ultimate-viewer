@@ -66,6 +66,9 @@ export function buildWebviewHtml(
     ${script(lib('marked.min.js'))}
     ${script(lib('purify.min.js'))}
     ${script(asset('md.js').toString())}
+    ${script(asset('i18n.js').toString())}
+    ${script(asset('a11y.js').toString())}
+    ${script(asset('pdfView.js').toString())}
     ${script(lib('html2pdf.bundle.min.js'))}
     ${script(lib('html-docx.js'))}
 </head>

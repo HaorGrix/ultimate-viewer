@@ -1,0 +1,11 @@
+{
+  "Saving {0} files is not enabled. Check the Ultimate Viewer settings.": "{0} ফাইল সংরক্ষণ চালু নেই। Ultimate Viewer সেটিংস দেখুন।",
+  "Save cancelled.": "সংরক্ষণ বাতিল হয়েছে।",
+  "Save": "সংরক্ষণ",
+  "Save As Copy": "কপি হিসেবে সংরক্ষণ",
+  "Save over the original {0} file? {1}": "মূল {0} ফাইলের ওপর সংরক্ষণ করবেন? {1}",
+  "Word documents are rebuilt from the visible content. Headers, footers, tracked changes and some styles can be lost.": "Word নথি দৃশ্যমান বিষয়বস্তু থেকে নতুন করে তৈরি হয়। হেডার, ফুটার, ট্র্যাক করা পরিবর্তন ও কিছু স্টাইল হারাতে পারে।",
+  "Workbooks are rewritten by the viewer. Charts, pivot tables, macros and some conditional formats can be lost.": "ওয়ার্কবুক ভিউয়ার নতুন করে লেখে। চার্ট, পিভট টেবিল, ম্যাক্রো ও কিছু শর্তাধীন ফরম্যাট হারাতে পারে।",
+  "{0} is {1} MB, above the {2} MB limit. Raise \"ultimateViewer.maxFileSizeMB\" to open it.": "{0} ফাইলটি {1} MB, যা {2} MB সীমার বেশি। খুলতে \"ultimateViewer.maxFileSizeMB\" বাড়ান।",
+  "Open a file first.": "আগে একটি ফাইল খুলুন।"
+}

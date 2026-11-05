@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { buildWebviewHtml } from './html';
-import { EDITABLE_EXTENSIONS, LOSSY_EXTENSIONS, STREAMED_EXTENSIONS, extensionOf } from './formats';
+import { LOSSY_EXTENSIONS, STREAMED_EXTENSIONS, extensionOf, isEditable } from './formats';
 import { Logger } from './logger';
 import { parseWebviewMessage } from './messages';
 import { SaveCoordinator } from './saveCoordinator';
@@ -156,12 +156,12 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         const extension = extensionOf(document.uri.path);
         const settings = readSettings();
 
-        if (!EDITABLE_EXTENSIONS.has(extension) || !settings.allowEditing) {
-            throw new Error(`Saving ${extension || 'this'} files is not supported by the viewer.`);
+        if (!isEditable(extension, settings)) {
+            throw new Error(vscode.l10n.t('Saving {0} files is not enabled. Check the Ultimate Viewer settings.', extension || '?'));
         }
         if (inPlace && settings.confirmLossySave && LOSSY_EXTENSIONS.has(extension)) {
             const proceed = await this.confirmLossySave(extension);
-            if (!proceed) throw new Error('Save cancelled.');
+            if (!proceed) throw new Error(vscode.l10n.t('Save cancelled.'));
         }
 
         const bytes = await this.requestBytes(document);
@@ -171,19 +171,21 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
 
     private async confirmLossySave(extension: string): Promise<boolean> {
         const what = extension === 'docx'
-            ? 'Word documents are rebuilt from the visible content. Headers, footers, tracked changes and some styles can be lost.'
-            : 'Workbooks are rewritten by the viewer. Charts, pivot tables, macros and some conditional formats can be lost.';
+            ? vscode.l10n.t('Word documents are rebuilt from the visible content. Headers, footers, tracked changes and some styles can be lost.')
+            : vscode.l10n.t('Workbooks are rewritten by the viewer. Charts, pivot tables, macros and some conditional formats can be lost.');
+        const saveLabel = vscode.l10n.t('Save');
+        const copyLabel = vscode.l10n.t('Save As Copy');
         const choice = await vscode.window.showWarningMessage(
-            `Save over the original ${extension.toUpperCase()} file? ${what}`,
+            vscode.l10n.t('Save over the original {0} file? {1}', extension.toUpperCase(), what),
             { modal: true },
-            'Save',
-            'Save As Copy'
+            saveLabel,
+            copyLabel
         );
-        if (choice === 'Save As Copy') {
+        if (choice === copyLabel) {
             void vscode.commands.executeCommand('workbench.action.files.saveAs');
             return false;
         }
-        return choice === 'Save';
+        return choice === saveLabel;
     }
 
     private async sendInit(
@@ -199,7 +201,8 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             type: 'init',
             fileName,
             fileExtension: extension,
-            readOnly: !settings.allowEditing || !EDITABLE_EXTENSIONS.has(extension),
+            readOnly: !isEditable(extension, settings),
+            language: vscode.env.language,
         };
 
         if (streamed) {
@@ -213,13 +216,13 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             const stat = await vscode.workspace.fs.stat(source);
             if (stat.size > settings.maxFileBytes) {
                 const limit = Math.round(settings.maxFileBytes / (1024 * 1024));
-                const message = `${fileName} is ${(stat.size / (1024 * 1024)).toFixed(1)} MB, above the ${limit} MB limit. Raise "ultimateViewer.maxFileSizeMB" to open it.`;
+                const message = vscode.l10n.t('{0} is {1} MB, above the {2} MB limit. Raise "ultimateViewer.maxFileSizeMB" to open it.', fileName, (stat.size / (1024 * 1024)).toFixed(1), limit);
                 this.logger.warn(message);
                 await panel.webview.postMessage({ type: 'loadError', message });
                 return;
             }
             const bytes = await vscode.workspace.fs.readFile(source);
-            payload.fileBase64 = Buffer.from(bytes).toString('base64');
+            payload.fileBytes = bytes;
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
             this.logger.error(`Failed to read ${fileName}:`, error);

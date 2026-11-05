@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": false, "outDir": "dist-test", "rootDir": "test", "module": "commonjs", "esModuleInterop": true, "types": ["node", "mocha", "vscode"] },
+  "include": ["test/integration/**/*.ts"]
+}

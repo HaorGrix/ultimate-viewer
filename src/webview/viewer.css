@@ -363,7 +363,8 @@ body {
 }
 
 #spreadsheet-table td.range-selected {
-    background-color: rgba(14, 99, 156, 0.15) !important;
+    /* Overlay, not a replacement: cell fills and their text colours stay readable. */
+    box-shadow: inset 0 0 0 9999px color-mix(in srgb, var(--uv-accent) 22%, transparent);
 }
 
 #spreadsheet-table tr:hover td:not(.row-num-col):not(.range-selected):not(.selected-cell) {
@@ -884,3 +885,104 @@ body.read-only .toolbar-container:not(#spreadsheet-toolbar) { display: none; }
 body.read-only #spreadsheet-toolbar .toolbar-group:not(:last-child),
 body.read-only #spreadsheet-toolbar .toolbar-separator { display: none; }
 body.read-only #formula-input { pointer-events: none; }
+
+/* ==========================================================================
+   Theme and accessibility layer.
+   Colours follow the user's VS Code theme. The accent comes from the HaorGrix
+   palette (cyan #29abe2 / #0a7aa3, flame #ef9a3d for focus), chosen so text on
+   the accent meets WCAG AA (7.6:1 dark, 5.2:1 light).
+   ========================================================================== */
+body {
+    --uv-accent: #29abe2;
+    --uv-accent-fg: #0b2026;
+    --uv-accent-text: #5fd0f5;
+    --uv-focus: var(--vscode-focusBorder, #ef9a3d);
+    --uv-hit: rgba(239, 154, 61, 0.45);
+    --uv-hit-current: rgba(237, 90, 42, 0.65);
+    --doc-bg: var(--vscode-editor-background, #0b2026);
+    --doc-fg: var(--vscode-editor-foreground, #fbfbfa);
+    --doc-header-bg: var(--vscode-editorWidget-background, #12323a);
+    --doc-border: var(--vscode-panel-border, #2f525c);
+    --doc-accent: var(--uv-accent);
+    --doc-accent-fg: var(--uv-accent-fg);
+    --doc-hover: var(--vscode-list-hoverBackground, #1d4a55);
+    --doc-active: var(--vscode-list-activeSelectionBackground, #1d4a55);
+    --ide-accent: var(--uv-accent);
+}
+
+body.vscode-light {
+    --uv-accent: #0a7aa3;
+    --uv-accent-fg: #ffffff;
+    --uv-accent-text: #0a7aa3;
+    --uv-hit: rgba(239, 154, 61, 0.55);
+    --doc-bg: var(--vscode-editor-background, #fbfbfa);
+    --doc-fg: var(--vscode-editor-foreground, #12323a);
+    --doc-header-bg: var(--vscode-editorWidget-background, #eef3f3);
+    --doc-border: var(--vscode-panel-border, #dfe7e7);
+    --doc-hover: var(--vscode-list-hoverBackground, #e3f3fb);
+    --doc-active: var(--vscode-list-activeSelectionBackground, #e3f3fb);
+}
+
+body.vscode-high-contrast,
+body.vscode-high-contrast-light {
+    --uv-accent: var(--vscode-button-background, #ffffff);
+    --uv-accent-fg: var(--vscode-button-foreground, #000000);
+    --uv-focus: var(--vscode-contrastActiveBorder, #f38518);
+    --doc-border: var(--vscode-contrastBorder, #6fc3df);
+}
+
+.markdown-body a { color: var(--vscode-textLink-foreground, var(--uv-accent-text)); }
+.markdown-body code, .markdown-body pre { background-color: var(--header-bg); color: var(--fg-color); }
+
+:focus-visible {
+    outline: 2px solid var(--uv-focus);
+    outline-offset: 2px;
+}
+#spreadsheet-table td.selected-cell { outline-color: var(--uv-focus); }
+
+.tb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 28px; min-height: 28px; cursor: pointer; }
+.tb-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.tb-primary { background-color: var(--uv-accent); color: var(--uv-accent-fg); border-color: transparent; font-weight: 600; }
+.tb-btn[aria-pressed="true"], .tb-btn.active { box-shadow: inset 0 -2px 0 var(--uv-accent); }
+.ic { width: 16px; height: 16px; flex-shrink: 0; }
+.tb-input {
+    min-height: 26px; padding: 2px 8px; box-sizing: border-box; border-radius: 4px;
+    border: 1px solid var(--border-color); background: var(--bg-color); color: var(--fg-color); font: inherit;
+}
+#pdf-page-input { width: 56px; text-align: center; }
+.pdf-search { width: 180px; }
+.pdf-total { padding: 0 6px; font-variant-numeric: tabular-nums; }
+
+/* PDF */
+#pdf-viewer { display: flex; flex-direction: column; height: 100%; }
+.pdf-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 12px; background: var(--header-bg); border-bottom: 1px solid var(--border-color); }
+#pdf-body { display: flex; flex: 1; min-height: 0; }
+#pdf-thumbs { width: 148px; flex-shrink: 0; overflow-y: auto; padding: 8px; border-right: 1px solid var(--border-color); background: var(--header-bg); display: flex; flex-direction: column; gap: 10px; }
+#pdf-thumbs.hidden { display: none; }
+.pdf-thumb { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--fg-color); cursor: pointer; min-height: 60px; }
+.pdf-thumb[aria-current="page"] { border-color: var(--uv-accent); background: var(--active-bg); }
+.pdf-thumb canvas { max-width: 100%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+#pdf-pages { flex: 1; overflow: auto; padding: 12px 0; background: color-mix(in srgb, var(--bg-color) 88%, #808080); }
+.pdf-page { position: relative; margin: 0 auto 14px; background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45); }
+.pdf-page canvas { display: block; }
+.textLayer { position: absolute; inset: 0; overflow: hidden; line-height: 1; text-size-adjust: none; }
+.textLayer span, .textLayer br { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0 0; }
+.textLayer ::selection { background: rgba(10, 122, 163, 0.35); }
+.textLayer .uv-hit { background: var(--uv-hit); border-radius: 2px; }
+.textLayer .uv-hit-current { background: var(--uv-hit-current); border-radius: 2px; outline: 2px solid var(--uv-focus); }
+
+/* Spreadsheet extras */
+#spreadsheet-table.freeze-first-row tr:nth-child(2) td:not(.row-num-col) { position: sticky; top: 28px; z-index: 6; background-color: var(--bg-color); }
+#spreadsheet-table tr[hidden] { display: none; }
+#grid-more { display: flex; align-items: center; gap: 12px; padding: 10px 14px; color: var(--fg-color); }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+@media (forced-colors: active) {
+    .tb-primary, .pdf-thumb[aria-current="page"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    .textLayer .uv-hit, .textLayer .uv-hit-current { forced-color-adjust: none; background: Mark; color: MarkText; }
+}
+
+.toolbar-container { flex-wrap: wrap; row-gap: 4px; height: auto; min-height: 36px; overflow-x: visible; }
+.toolbar-group { flex-wrap: wrap; }

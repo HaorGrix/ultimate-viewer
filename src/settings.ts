@@ -5,6 +5,8 @@ export interface ViewerSettings {
     maxFileBytes: number;
     allowEditing: boolean;
     confirmLossySave: boolean;
+    /** Word documents are rebuilt from HTML on save, so editing them is opt-in. */
+    editWordDocuments: boolean;
 }
 
 export function readSettings(): ViewerSettings {
@@ -14,5 +16,6 @@ export function readSettings(): ViewerSettings {
         maxFileBytes: maxMb * 1024 * 1024,
         allowEditing: config.get<boolean>('allowEditing', true),
         confirmLossySave: config.get<boolean>('confirmLossySave', true),
+        editWordDocuments: config.get<boolean>('editWordDocuments', false),
     };
 }

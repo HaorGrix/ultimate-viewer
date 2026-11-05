@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Viewer harness</title>
+<link rel="stylesheet" href="/viewer.css">
+<script src="/libs/jszip.min.js"></script>
+<script src="/libs/pdf.min.js"></script>
+<script>pdfjsLib.GlobalWorkerOptions.workerSrc = '/libs/pdf.worker.min.js';</script>
+<script src="/libs/exceljs.min.js"></script>
+<script src="/libs/xlsx.full.min.js"></script>
+<script src="/libs/docx-preview.min.js"></script>
+<script src="/libs/marked.min.js"></script>
+<script src="/libs/purify.min.js"></script>
+<script src="/md.js"></script>
+<script src="/i18n.js"></script>
+<script src="/a11y.js"></script>
+<script src="/pdfView.js"></script>
+<script src="/libs/html2pdf.bundle.min.js"></script>
+<script src="/libs/html-docx.js"></script>
+<style>html, body { margin: 0; height: 100%; }</style>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<script>
+  const params = new URLSearchParams(location.search);
+  const file = params.get('file');
+  window.__sent = [];
+  window.acquireVsCodeApi = () => ({
+    postMessage: async (m) => {
+      window.__sent.push(m.type);
+      if (m.type !== 'ready') return;
+      const bytes = new Uint8Array(await (await fetch('/samples/' + file)).arrayBuffer());
+      window.dispatchEvent(new MessageEvent('message', {
+        data: { type: 'init', fileName: file, fileExtension: file.split('.').pop(), readOnly: params.get('readonly') === '1', language: params.get('lang') || 'en', fileBytes: bytes },
+      }));
+    },
+  });
+  fetch('/body.html').then((r) => r.text()).then((html) => {
+    document.body.innerHTML = html.replace(/^\s*<body>/, '');
+    if (params.get('theme') === 'light') document.body.classList.add('vscode-light');
+    const s = document.createElement('script');
+    s.src = '/viewer.js';
+    document.body.appendChild(s);
+  });
+</script>
+</body>
+</html>

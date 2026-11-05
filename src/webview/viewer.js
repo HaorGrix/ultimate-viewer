@@ -73,9 +73,17 @@
                 document.body.classList.toggle('read-only', fileData.readOnly);
                 fileData.resourceUri = null;
 
+                UVI18n.setLanguage(message.language);
+                document.documentElement.lang = UVI18n.pick(message.language);
+                UVA11y.apply(document.body);
+                UVI18n.translateDom(document.body);
+
                 if (message.resourceUri) {
                     // Large media/images are streamed directly by URL (no base64 in memory).
                     fileData.resourceUri = message.resourceUri;
+                } else if (message.fileBytes && message.fileBytes.byteLength > 0) {
+                    // Sent as binary: no base64 inflation and no decode loop.
+                    fileData.bytes = message.fileBytes instanceof Uint8Array ? message.fileBytes : new Uint8Array(message.fileBytes);
                 } else if (message.fileBase64 && message.fileBase64.length > 0) {
                     const binaryString = atob(message.fileBase64);
                     const len = binaryString.length;
@@ -746,7 +754,109 @@
         renderSheetTabs();
         loadSheet(0);
         setupSpreadsheetSearch();
+        setupViewTools();
         showPane(spreadsheetPane);
+        syncToolbarWithCell(currentWorkbook.worksheets[currentSheetIndex].getCell(1, 1));
+    }
+
+    // ==========================================
+    // Spreadsheet view tools: sort, filter, freeze header, load more rows.
+    // These change what is shown, never the workbook, so they cannot alter the saved file.
+    // ==========================================
+    let viewState = { sortCol: 0, sortDir: 'asc', filterCol: 0, filterText: '', frozen: false };
+
+    function cellSortKey(tr, col) {
+        const td = tr.querySelector(`td[data-col="${col}"]`);
+        const text = td ? td.textContent.trim() : '';
+        const number = Number(text.replace(/,/g, ''));
+        return text !== '' && !Number.isNaN(number) ? number : text.toLowerCase();
+    }
+
+    function applyViewState() {
+        const table = document.getElementById('spreadsheet-table');
+        if (!table) return;
+        // Row 1 is the header: it always stays on top and is never sorted or filtered away.
+        const rows = Array.from(table.querySelectorAll('tr[id^="row-"]')).filter((tr) => tr.id !== 'row-1');
+
+        rows.sort((a, b) => {
+            if (viewState.sortCol === 0) return Number(a.id.slice(4)) - Number(b.id.slice(4));
+            const ka = cellSortKey(a, viewState.sortCol);
+            const kb = cellSortKey(b, viewState.sortCol);
+            const blankA = ka === '';
+            const blankB = kb === '';
+            if (blankA !== blankB) return blankA ? 1 : -1;
+            const order = typeof ka === 'number' && typeof kb === 'number'
+                ? ka - kb
+                : String(ka).localeCompare(String(kb), undefined, { numeric: true });
+            return viewState.sortDir === 'asc' ? order : -order;
+        });
+        rows.forEach((tr) => table.appendChild(tr));
+        const headerRow = document.getElementById('row-1');
+        if (headerRow) headerRow.hidden = false;
+
+        const needle = viewState.filterText.toLowerCase();
+        let shown = 0;
+        rows.forEach((tr) => {
+            let visible = true;
+            if (needle && viewState.filterCol > 0) {
+                const td = tr.querySelector(`td[data-col="${viewState.filterCol}"]`);
+                visible = Boolean(td) && td.textContent.toLowerCase().includes(needle);
+            }
+            tr.hidden = !visible;
+            if (visible) shown++;
+        });
+
+        table.classList.toggle('freeze-first-row', viewState.frozen);
+        const freeze = document.getElementById('tb-freeze');
+        if (freeze) {
+            freeze.setAttribute('aria-pressed', String(viewState.frozen));
+            freeze.classList.toggle('active', viewState.frozen);
+        }
+        const status = document.getElementById('sheet-search-results');
+        if (status && needle) status.textContent = UVI18n.t('{count} matches', { count: shown });
+        UVA11y.applyGridRoles(table);
+    }
+
+    function renderRowFooter(worksheet, totalRows, renderedRows) {
+        const container = document.getElementById('spreadsheet-grid-container');
+        const old = document.getElementById('grid-more');
+        if (old) old.remove();
+        const actual = worksheet.actualRowCount || worksheet.rowCount || 0;
+        if (actual <= renderedRows) return;
+        const bar = document.createElement('div');
+        bar.id = 'grid-more';
+        bar.setAttribute('role', 'status');
+        const text = document.createElement('span');
+        text.textContent = UVI18n.t('Showing {shown} of {total} rows', { shown: renderedRows, total: actual });
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'tb-btn';
+        button.textContent = UVI18n.t('Show more rows');
+        button.addEventListener('click', () => {
+            rowLimit += ROW_PAGE;
+            renderExcelJSGrid(currentWorkbook.worksheets[currentSheetIndex]);
+        });
+        bar.append(text, button);
+        container.appendChild(bar);
+    }
+
+    function setupViewTools() {
+        const bind = (id, handler) => {
+            const el = document.getElementById(id);
+            if (el) el.onclick = handler;
+        };
+        bind('tb-sort-asc', () => { viewState.sortCol = activeCol; viewState.sortDir = 'asc'; applyViewState(); });
+        bind('tb-sort-desc', () => { viewState.sortCol = activeCol; viewState.sortDir = 'desc'; applyViewState(); });
+        bind('tb-sort-clear', () => { viewState.sortCol = 0; viewState.filterText = ''; const f = document.getElementById('tb-filter-input'); if (f) f.value = ''; applyViewState(); });
+        bind('tb-freeze', () => { viewState.frozen = !viewState.frozen; applyViewState(); });
+        const filter = document.getElementById('tb-filter-input');
+        if (filter) {
+            filter.oninput = () => {
+                viewState.filterCol = activeCol;
+                viewState.filterText = filter.value;
+                applyViewState();
+            };
+        }
     }
 
     function renderSheetTabs() {
@@ -774,6 +884,8 @@
 
     function loadSheet(index) {
         currentSheetIndex = index;
+        rowLimit = ROW_PAGE;
+        viewState = { sortCol: 0, sortDir: 'asc', filterCol: 0, filterText: '', frozen: viewState.frozen };
         const worksheet = currentWorkbook.worksheets[index];
         activeRow = 1;
         activeCol = 1;
@@ -814,6 +926,9 @@
         }
         return data;
     }
+
+    const ROW_PAGE = 500;
+    let rowLimit = ROW_PAGE;
 
     function renderExcelJSGrid(worksheet) {
         const table = document.getElementById('spreadsheet-table');
@@ -873,8 +988,8 @@
         }
         table.appendChild(headerRow);
 
-        // Cap rows to 500 to prevent browser freezing on large files
-        const renderMaxRow = Math.min(maxRow, 500);
+        // Rows are rendered in pages of 500 so large files stay responsive; the footer loads more.
+        const renderMaxRow = Math.min(maxRow, rowLimit);
 
         for (let rIndex = 1; rIndex <= renderMaxRow; rIndex++) {
             const row = worksheet.getRow(rIndex);
@@ -1014,6 +1129,9 @@
             table.appendChild(tr);
         }
 
+        renderRowFooter(worksheet, maxRow, renderMaxRow);
+        applyViewState();
+
         for (let c = 1; c <= maxCol; c++) {
             const th = table.querySelector(`th[data-col="${c}"]`);
             const col = worksheet.getColumn(c);
@@ -1139,14 +1257,22 @@
         formulaInput.value = valStr;
     }
 
+    // A cell can use a font or size the list does not offer; add it so the box never shows a wrong value.
+    function setSelectValue(select, value) {
+        if (!Array.from(select.options).some((o) => o.value === value)) {
+            select.add(new Option(value, value));
+        }
+        select.value = value;
+    }
+
     function syncToolbarWithCell(cell) {
         if (!cell) return;
         
         const fontName = (cell.font && cell.font.name) || 'Arial';
-        tbFontFamily.value = fontName;
-        
-        const fontSize = (cell.font && cell.font.size) || 10;
-        tbFontSize.value = String(fontSize);
+        setSelectValue(tbFontFamily, fontName);
+
+        const fontSize = (cell.font && cell.font.size) || 11;
+        setSelectValue(tbFontSize, String(Math.round(fontSize)));
         
         tbBold.classList.toggle('active', !!(cell.font && cell.font.bold));
         tbItalic.classList.toggle('active', !!(cell.font && cell.font.italic));
@@ -1329,15 +1455,15 @@
         statusSelectionInfo.textContent = selectionText;
 
         if (count > 1) {
-            statusStatCount.textContent = `Count: ${count}`;
+            statusStatCount.textContent = UVI18n.t('Count: {n}', { n: count });
             statusStatCount.classList.remove('hidden');
 
             if (numCount > 0) {
-                statusStatSum.textContent = `Sum: ${Number(sum.toFixed(3))}`;
+                statusStatSum.textContent = UVI18n.t('Sum: {n}', { n: Number(sum.toFixed(3)) });
                 statusStatSum.classList.remove('hidden');
 
                 const avg = sum / numCount;
-                statusStatAvg.textContent = `Avg: ${Number(avg.toFixed(3))}`;
+                statusStatAvg.textContent = UVI18n.t('Avg: {n}', { n: Number(avg.toFixed(3)) });
                 statusStatAvg.classList.remove('hidden');
             } else {
                 statusStatSum.classList.add('hidden');
@@ -1442,7 +1568,7 @@
             });
 
             if (query) {
-                searchResults.textContent = `${count} matches`;
+                searchResults.textContent = UVI18n.t('{count} matches', { count });
             } else {
                 searchResults.textContent = '';
             }
@@ -1450,112 +1576,13 @@
     }
 
     // ==========================================
-    // 2. PDF Viewer Logic
+    // 2. PDF Viewer Logic (see pdfView.js)
     // ==========================================
-    let pdfDoc = null;
-    let pdfPageNum = 1;
-    let pdfScale = 1.2;
-    let pdfCanvas = document.getElementById('pdf-canvas');
-    let pdfCtx = pdfCanvas.getContext('2d');
-    let isRenderingPage = false;
-    let pagePending = null;
-
     async function renderPDF() {
         if (!fileData.bytes) throw new Error("No file content loaded");
-
-        // Load document
-        pdfDoc = await pdfjsLib.getDocument({ data: fileData.bytes }).promise;
-        pdfPageNum = 1;
-        document.getElementById('pdf-page-num').textContent = `Page ${pdfPageNum} of ${pdfDoc.numPages}`;
-
-        // Setup events
-        setupPdfEvents();
-        await renderPdfPage(pdfPageNum);
+        // The pane must be visible first so page sizes and fit-to-width can be measured.
         showPane(pdfPane);
-    }
-
-    async function renderPdfPage(num) {
-        isRenderingPage = true;
-        const page = await pdfDoc.getPage(num);
-        
-        // Calculate viewport and DPI scale
-        const viewport = page.getViewport({ scale: pdfScale });
-        const outputScale = window.devicePixelRatio || 1;
-        
-        pdfCanvas.width = Math.floor(viewport.width * outputScale);
-        pdfCanvas.height = Math.floor(viewport.height * outputScale);
-        pdfCanvas.style.width = Math.floor(viewport.width) + "px";
-        pdfCanvas.style.height = Math.floor(viewport.height) + "px";
-
-        const transform = outputScale !== 1
-            ? [outputScale, 0, 0, outputScale, 0, 0]
-            : null;
-
-        // Render PDF page into canvas context
-        const renderContext = {
-            canvasContext: pdfCtx,
-            transform: transform,
-            viewport: viewport
-        };
-        
-        const renderTask = page.render(renderContext);
-        await renderTask.promise;
-        isRenderingPage = false;
-
-        if (pagePending !== null) {
-            renderPdfPage(pagePending);
-            pagePending = null;
-        }
-
-        document.getElementById('pdf-page-num').textContent = `Page ${num} of ${pdfDoc.numPages}`;
-    }
-
-    function queueRenderPage(num) {
-        if (isRenderingPage) {
-            pagePending = num;
-        } else {
-            renderPdfPage(num);
-        }
-    }
-
-    function setupPdfEvents() {
-        // Remove existing listener clones if any
-        const prevBtn = document.getElementById('pdf-prev');
-        const nextBtn = document.getElementById('pdf-next');
-        const zoomInBtn = document.getElementById('pdf-zoom-in');
-        const zoomOutBtn = document.getElementById('pdf-zoom-out');
-
-        // Reset click actions
-        if (prevBtn) {
-            prevBtn.onclick = () => {
-                if (pdfPageNum <= 1) return;
-                pdfPageNum--;
-                queueRenderPage(pdfPageNum);
-            };
-        }
-
-        if (nextBtn) {
-            nextBtn.onclick = () => {
-                if (pdfPageNum >= pdfDoc.numPages) return;
-                pdfPageNum++;
-                queueRenderPage(pdfPageNum);
-            };
-        }
-
-        if (zoomInBtn) {
-            zoomInBtn.onclick = () => {
-                pdfScale += 0.2;
-                queueRenderPage(pdfPageNum);
-            };
-        }
-
-        if (zoomOutBtn) {
-            zoomOutBtn.onclick = () => {
-                if (pdfScale <= 0.4) return;
-                pdfScale -= 0.2;
-                queueRenderPage(pdfPageNum);
-            };
-        }
+        await UVPdf.open(pdfjsLib, fileData.bytes, { t: UVI18n.t });
     }
 
     // ==========================================
@@ -1789,9 +1816,9 @@
                 mdContainer.classList.add('hidden');
                 mdEditor.classList.remove('hidden');
                 if (toolbar) toolbar.classList.remove('hidden');
-                btnGlobalEdit.textContent = 'Preview';
-                btnGlobalEdit.style.backgroundColor = 'var(--ide-accent)';
-                btnGlobalEdit.style.color = '#fff';
+                btnGlobalEdit.textContent = UVI18n.t('Preview');
+                btnGlobalEdit.classList.add('tb-primary');
+                btnGlobalEdit.setAttribute('aria-pressed', 'true');
 
                 // Seed MD Undo state
                 if (mdUndoStack.length === 0) {
@@ -1806,9 +1833,9 @@
                 mdEditor.classList.add('hidden');
                 mdContainer.classList.remove('hidden');
                 if (toolbar) toolbar.classList.add('hidden');
-                btnGlobalEdit.textContent = 'Edit';
-                btnGlobalEdit.style.backgroundColor = 'var(--ide-bg)';
-                btnGlobalEdit.style.color = 'var(--ide-fg)';
+                btnGlobalEdit.textContent = UVI18n.t('Edit');
+                btnGlobalEdit.classList.remove('tb-primary');
+                btnGlobalEdit.setAttribute('aria-pressed', 'false');
             }
         } else if (fileData.ext === 'docx') {
             const container = document.getElementById('docx-container');
@@ -1818,9 +1845,9 @@
                 container.setAttribute('contenteditable', 'true');
                 container.style.outline = '2px dashed var(--ide-accent)';
                 if (toolbar) toolbar.classList.remove('hidden');
-                btnGlobalEdit.textContent = 'Preview';
-                btnGlobalEdit.style.backgroundColor = 'var(--ide-accent)';
-                btnGlobalEdit.style.color = '#fff';
+                btnGlobalEdit.textContent = UVI18n.t('Preview');
+                btnGlobalEdit.classList.add('tb-primary');
+                btnGlobalEdit.setAttribute('aria-pressed', 'true');
 
                 // Seed DOCX Undo state
                 if (docxUndoStack.length === 0) {
@@ -1832,9 +1859,9 @@
                 container.setAttribute('contenteditable', 'false');
                 container.style.outline = 'none';
                 if (toolbar) toolbar.classList.add('hidden');
-                btnGlobalEdit.textContent = 'Edit';
-                btnGlobalEdit.style.backgroundColor = 'var(--ide-bg)';
-                btnGlobalEdit.style.color = 'var(--ide-fg)';
+                btnGlobalEdit.textContent = UVI18n.t('Edit');
+                btnGlobalEdit.classList.remove('tb-primary');
+                btnGlobalEdit.setAttribute('aria-pressed', 'false');
             }
         }
     });

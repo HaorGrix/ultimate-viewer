@@ -1,0 +1,12 @@
+{
+  "displayName": "Ultimate Viewer: PDF, স্প্রেডশিট, Word, Markdown ও মিডিয়া",
+  "description": "PDF, স্প্রেডশিট, Word, Markdown, ZIP, অডিও, ভিডিও ও ছবি অফলাইনে এডিটর ট্যাবে খুলুন। PDF-এ খুঁজুন, শিট সাজান ও ফিল্টার করুন।",
+  "category": "Ultimate Viewer",
+  "ultimateViewer.openWith.title": "Ultimate Viewer দিয়ে খুলুন",
+  "ultimateViewer.openAsText.title": "টেক্সট হিসেবে খুলুন",
+  "ultimateViewer.showLog.title": "লগ দেখান",
+  "config.maxFileSizeMB": "ভিউয়ার সর্বোচ্চ যত MB-এর নথি লোড করবে। এর চেয়ে বড় ফাইলে বার্তা দেখাবে। অডিও, ভিডিও ও ছবি স্ট্রিম হয়, তাই সীমা নেই।",
+  "config.allowEditing": "স্প্রেডশিট ও Markdown সম্পাদনা ও সংরক্ষণের অনুমতি দিন। শুধু পড়ার ভিউয়ারের জন্য বন্ধ করুন।",
+  "config.confirmLossySave": "Word বা Excel ফাইলের ওপর সংরক্ষণের আগে জিজ্ঞাসা করুন, কারণ সংরক্ষণে ফাইল নতুন করে তৈরি হয় এবং কিছু ফিচার হারাতে পারে।",
+  "config.editWordDocuments": "Word নথি সম্পাদনার অনুমতি দিন। ডিফল্টে বন্ধ: সংরক্ষণে ফাইল দৃশ্যমান বিষয়বস্তু থেকে নতুন করে তৈরি হয়, ফলে হেডার, ফুটার ও ট্র্যাক করা পরিবর্তন হারাতে পারে।"
+}
