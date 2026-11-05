@@ -20,7 +20,7 @@ export default tseslint.config(
         pdfjsLib: 'readonly', ExcelJS: 'readonly', XLSX: 'readonly', docx: 'readonly', JSZip: 'readonly',
         html2pdf: 'readonly', htmlDocx: 'readonly', Node: 'readonly', Event: 'readonly',
         MouseEvent: 'readonly', alert: 'readonly', confirm: 'readonly', prompt: 'readonly',
-        requestIdleCallback: 'readonly', Uint8Array: 'readonly', HTMLElement: 'readonly',
+        requestIdleCallback: 'readonly', Uint8Array: 'readonly', DecompressionStream: 'readonly', UVFormats: 'readonly', HTMLElement: 'readonly',
       },
     },
     rules: { 'no-unused-vars': 'warn', 'no-empty': 'warn', 'no-prototype-builtins': 'warn' },
