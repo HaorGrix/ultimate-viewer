@@ -105,6 +105,13 @@
       "license": "Apache-2.0",
       "source": "https://github.com/hpcc-systems/hpcc-js-wasm",
       "sha256": "1412c70085a5f145c226719700fc6cfc6742d474ad7d1c19e35dabe77be51de6"
+    },
+    "sql-wasm-browser.js": {
+      "name": "sql.js (SQLite compiled to WebAssembly, browser build)",
+      "version": "1.15.2 (dist/sql-wasm-browser.js from the npm package, unchanged; SQLite 3.54.0; reviewed 2026-11-08: no eval, no new Function, no importScripts; its fetch and XMLHttpRequest paths load the .wasm and are not used because the page passes the wasm bytes in)",
+      "license": "MIT",
+      "source": "https://github.com/sql-js/sql.js",
+      "sha256": "17e880ef4c40827f93ead7766ab960937259368a8341b9d231984a7d8f9fbd41"
     }
   },
   "assets": {
@@ -798,6 +805,12 @@
     },
     "pdfjs/pdf-annotations.css": {
       "sha256": "60f176ccd31020e304ee0d6290cca76dffcec73e7a1edaa95ecd9c8ac15cd622"
+    },
+    "sqljs/LICENSE": {
+      "sha256": "60a3f6e4d7b29b4321359e683b36cf198d24f58e24582070f56e6fa89d5ee2be"
+    },
+    "sqljs/sql-wasm-browser.wasm": {
+      "sha256": "0dfeecda2070b36da0cd4f6afa250af9453de528a983770f85b13d5d6b667572"
     }
   }
 }

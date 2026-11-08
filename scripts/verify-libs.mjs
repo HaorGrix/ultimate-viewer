@@ -21,7 +21,7 @@ function walk(dir) {
 }
 
 const topLevel = readdirSync(libDir).filter((f) => f.endsWith('.js') || f.endsWith('.mjs')).sort();
-const assetFiles = ['katex', 'pdfjs'].flatMap((d) => walk(join(libDir, d))).sort();
+const assetFiles = ['katex', 'pdfjs', 'sqljs'].flatMap((d) => walk(join(libDir, d))).sort();
 const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : { libraries: {} };
 manifest.assets = manifest.assets || {};
 

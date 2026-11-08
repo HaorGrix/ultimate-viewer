@@ -27,6 +27,10 @@ export default tseslint.config(
   },
   { files: ['scripts/**', 'esbuild.js', 'test/**'], languageOptions: { globals: { setImmediate: 'readonly', clearImmediate: 'readonly', atob: 'readonly', performance: 'readonly', window: 'readonly', UVTheme: 'readonly', URL: 'readonly', URLSearchParams: 'readonly', document: 'readonly', getComputedStyle: 'readonly', Buffer: 'readonly', TextEncoder: 'readonly', TextDecoder: 'readonly', setTimeout: 'readonly', process: 'readonly', console: 'readonly', require: 'readonly', module: 'readonly', __dirname: 'readonly' } } },
   {
+    files: ['src/webview/sqlite*.js'],
+    languageOptions: { globals: { Worker: 'readonly', setInterval: 'readonly', clearInterval: 'readonly', clearTimeout: 'readonly', UVSqliteCore: 'readonly', UVSqliteGrid: 'readonly', BigInt: 'readonly', Promise: 'readonly' } },
+  },
+  {
     rules: {
       '@typescript-eslint/no-unused-vars': 'error',
       '@typescript-eslint/no-explicit-any': 'error',

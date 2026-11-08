@@ -4,6 +4,7 @@
 export const BINARY_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'pdf', 'xlsx', 'xls', 'docx', 'pptx', 'odt', 'ods', 'odp', 'epub', 'zip', 'tar', 'gz', 'tgz',
     'mp3', 'wav', 'mp4', 'mov', 'webm', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'ico', 'avif',
+    'db', 'sqlite', 'sqlite3', 'db3', 's3db', 'sl3',
 ]);
 
 /** Text formats the viewer renders nicely. Handed over only when the setting allows it. */
