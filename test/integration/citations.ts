@@ -226,9 +226,10 @@ export function registerCitationTests(g: { suite: Mocha.SuiteFunction; test: Moc
             done = nextNavigation(api, 'report.pdf');
             void done.catch(() => undefined);
             await vscode.commands.executeCommand('ultimateViewer.copyLink');
+            // The clipboard belongs to the person running the test and may change under it: wait for the link itself, not for any text.
             const end = Date.now() + 10000;
             let text = '';
-            while (Date.now() < end && !text) {
+            while (Date.now() < end && !/^report\.pdf#page=2$/.test(text)) {
                 await settle(200);
                 text = await vscode.env.clipboard.readText();
             }
