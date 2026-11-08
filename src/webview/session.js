@@ -44,15 +44,16 @@
         return {
             /** @returns {void} */
             start(message) {
-                if (!message || typeof message.id !== 'string' || !message.id) throw new Error('initStart needs an id');
+                // The host numbers transfers, tests may use strings: compare ids as strings.
+                if (!message || message.id === undefined || message.id === null || String(message.id) === '') throw new Error('initStart needs an id');
                 if (!isCount(message.total, MAX_TOTAL_BYTES)) throw new Error('initStart has an invalid size');
                 if (!isCount(message.chunks, 1_000_000)) throw new Error('initStart has an invalid chunk count');
                 if (message.total > 0 && message.chunks === 0) throw new Error('initStart announces bytes but no chunks');
-                current = { id: message.id, meta: message, bytes: new Uint8Array(message.total), offset: 0, next: 0 };
+                current = { id: String(message.id), meta: message, bytes: new Uint8Array(message.total), offset: 0, next: 0 };
             },
             /** @returns {boolean} false when the chunk belongs to an abandoned file */
             chunk(message) {
-                if (!current || message.id !== current.id) return false;
+                if (!current || String(message.id) !== current.id) return false;
                 if (message.index !== current.next) throw new Error('A chunk of the file arrived out of order');
                 if (typeof message.base64 !== 'string') throw new Error('A chunk of the file has no data');
                 current.offset += decodeBase64Into(current.bytes, current.offset, message.base64, decode);
@@ -61,7 +62,7 @@
             },
             /** @returns {{ meta: object, bytes: Uint8Array } | null} null when the end belongs to an abandoned file */
             end(message) {
-                if (!current || message.id !== current.id) return null;
+                if (!current || String(message.id) !== current.id) return null;
                 const done = current;
                 current = null;
                 if (done.next !== done.meta.chunks || done.offset !== done.meta.total) {
