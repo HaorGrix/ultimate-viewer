@@ -61,6 +61,10 @@ Plain-English meanings of the technical terms used in the Ultimate Viewer docume
 
 ---
 
+**BUILD NOW, BUILD LATER, NOT BUILDING.** The three decisions recorded for every competitor gap in `Roadmap-Decisions.md`. BUILD NOW is in the current overnight release, BUILD LATER waits for a stated reason and release, NOT BUILDING is refused with a reason.
+
+---
+
 ### Release terms
 
 **Namespace.** The publisher part of an extension id on a registry (`haorgrix` in `haorgrix.ultimate-viewer`). The package's publisher field must equal the namespace of the registry it is published to.

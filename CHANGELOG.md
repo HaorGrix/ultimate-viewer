@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-08 (roadmap decisions)
+
+### Added
+- `documentation/Roadmap-Decisions.md`: a decision (build now, build later, not building) with a reason for each of the 165 feature gaps and 15 recommendations in the competitor gap analysis, plus the packages, the items that conflict with our promises, the largest items with dates, and the ideas adopted from the NewCo glossary.
+- Glossary: the three decision terms.
+
 ## [Unreleased] - 2026-11-08 (version skew)
 
 ### Fixed
