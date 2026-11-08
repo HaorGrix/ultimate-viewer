@@ -145,14 +145,6 @@
         return new Uint8Array(await subtle().decrypt({ name: 'AES-CBC', iv }, key, concat(data, pad.subarray(0, 16))));
     }
 
-    /** AES-CBC encryption without padding (the inverse of the above; used by tests and fixtures). */
-    async function aesCbcEncryptNoPad(keyBytes, iv, data) {
-        if (data.length % 16 !== 0 || iv.length !== 16) throw new CryptoError('damaged', 'The data to encrypt must be whole blocks.');
-        const key = await aesKey(keyBytes, ['encrypt', 'decrypt']);
-        const out = new Uint8Array(await subtle().encrypt({ name: 'AES-CBC', iv }, key, data));
-        return out.subarray(0, data.length);
-    }
-
     /**
      * AES-ECB decryption. CBC with a zero IV gives D(c[i]) xor c[i-1] per block, so XOR-ing each block with the
      * previous cipher block (the IV for the first) leaves D(c[i]).
@@ -329,6 +321,6 @@
 
     return {
         LIMITS, CryptoError, concat, wipe, equalBytes, utf8, utf16le, base64ToBytes, u32le, pause, hashName, HASH_BYTES,
-        digest, hmac, pbkdf2, aesCbcDecryptNoPad, aesCbcEncryptNoPad, aesEcbDecrypt, createAesEncryptor, inflateRaw,
+        digest, hmac, pbkdf2, aesCbcDecryptNoPad, aesEcbDecrypt, createAesEncryptor, inflateRaw,
     };
 });

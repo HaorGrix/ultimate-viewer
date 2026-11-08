@@ -21,15 +21,6 @@ describe('AES without padding', () => {
         }
     });
 
-    it('round-trips through the no-padding encryptor', async () => {
-        const key = new Uint8Array(randomBytes(32));
-        const iv = new Uint8Array(randomBytes(16));
-        const plain = new Uint8Array(randomBytes(64));
-        const encrypted = await C.aesCbcEncryptNoPad(key, iv, plain);
-        expect(encrypted.length).toBe(64);
-        expect(Buffer.from(await C.aesCbcDecryptNoPad(key, iv, encrypted)).equals(Buffer.from(plain))).toBe(true);
-    });
-
     it('refuses data that is not whole blocks', async () => {
         await expect(C.aesCbcDecryptNoPad(new Uint8Array(16), new Uint8Array(16), new Uint8Array(17))).rejects.toMatchObject({ code: 'damaged' });
     });

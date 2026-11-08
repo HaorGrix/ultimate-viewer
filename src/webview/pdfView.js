@@ -419,81 +419,12 @@
          * The password goes straight to pdf.js. It is never stored or logged, and the field is cleared afterwards.
          */
         function askPassword(incorrect) {
-            return new Promise((resolve) => {
-                const host = $('pdf-viewer');
-                const form = document.createElement('form');
-                form.className = 'uv-pdf-password';
-                form.setAttribute('role', 'dialog');
-                form.setAttribute('aria-modal', 'true');
-                form.setAttribute('aria-labelledby', 'uv-pdf-password-title');
-                form.setAttribute('aria-describedby', 'uv-pdf-password-help');
-                form.noValidate = true;
-                const card = document.createElement('div');
-                card.className = 'uv-pdf-password-card';
-                const title = document.createElement('h2');
-                title.id = 'uv-pdf-password-title';
-                title.textContent = t('This PDF is password-protected');
-                const help = document.createElement('p');
-                help.id = 'uv-pdf-password-help';
-                help.textContent = t('Enter the password to open it. It is used only to open this file and is never stored.');
-                const label = document.createElement('label');
-                label.setAttribute('for', 'uv-pdf-password-input');
-                label.textContent = t('Password');
-                const input = document.createElement('input');
-                input.id = 'uv-pdf-password-input';
-                input.type = 'password';
-                input.autocomplete = 'off';
-                input.spellcheck = false;
-                input.setAttribute('autocapitalize', 'off');
-                const status = document.createElement('p');
-                status.className = 'uv-pdf-password-status';
-                status.setAttribute('role', 'alert');
-                if (incorrect) status.textContent = t('The password is incorrect. Try again.');
-                const actions = document.createElement('div');
-                actions.className = 'uv-pdf-password-actions';
-                const open = document.createElement('button');
-                open.type = 'submit';
-                open.className = 'tb-btn tb-primary';
-                open.textContent = t('Open');
-                const cancel = document.createElement('button');
-                cancel.type = 'button';
-                cancel.className = 'tb-btn';
-                cancel.textContent = t('Cancel');
-                actions.append(open, cancel);
-                card.append(title, help, label, input, status, actions);
-                form.append(card);
-                host.append(form);
-
-                const finish = (value) => {
-                    input.value = '';
-                    closePrompt = null;
-                    form.remove();
-                    resolve(value);
-                };
-                closePrompt = () => finish(null);
-                form.addEventListener('submit', (event) => {
-                    event.preventDefault();
-                    if (input.value.length === 0) {
-                        status.textContent = t('Enter a password.');
-                        input.focus();
-                        return;
-                    }
-                    finish(input.value);
-                });
-                cancel.addEventListener('click', () => finish(null));
-                form.addEventListener('keydown', (event) => {
-                    if (event.key === 'Escape') {
-                        event.preventDefault();
-                        finish(null);
-                    } else if (event.key === 'Tab') {
-                        const order = [input, open, cancel];
-                        const at = order.indexOf(document.activeElement);
-                        const next = order[(at + (event.shiftKey ? order.length - 1 : 1)) % order.length];
-                        event.preventDefault();
-                        next.focus();
-                    }
-                });
-                input.focus();
+            const dialog = window.UVPasswordPrompt.create({ doc: document, host: $('pdf-viewer'), t, title: 'This PDF is password-protected', className: 'uv-pdf-password', idPrefix: 'uv-pdf-password' });
+            closePrompt = () => dialog.close();
+            return dialog.ask(incorrect ? 'The password is incorrect. Try again.' : '').then((password) => {
+                dialog.close();
+                closePrompt = null;
+                return password;
             });
         }
 

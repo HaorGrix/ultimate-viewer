@@ -9,7 +9,8 @@
  *   parts, so content.xml is unreadable bytes. Without this check they open as "This document has no text."
  * - A file with a database extension that does not start with the SQLite header is shown as such: SQLCipher files
  *   look like random bytes from the first byte.
- * PDF passwords are handled by the PDF viewer itself, which can ask for the password.
+ * PDF passwords are handled by the PDF viewer itself, which can ask for the password. For Office, OpenDocument and zip
+ * locks the shell asks for the password (passwordFlow.js) and shows these messages only when the person cancels.
  */
 (function (root, factory) {
     if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -56,7 +57,7 @@
         return {
             family: 'office',
             app,
-            message: 'This {app} is password-protected. Ultimate Viewer cannot open encrypted Office files. Open it with the app that made it, or save an unprotected copy to view it here.',
+            message: 'This {app} is password-protected and no password was entered. Reopen the file to try again, open it with the app that made it, or save an unprotected copy to view it here.',
         };
     }
 
@@ -83,7 +84,7 @@
         return {
             family: 'opendocument',
             app: 'OpenDocument file',
-            message: 'This {app} is password-protected. Ultimate Viewer cannot open encrypted OpenDocument files. Open it with LibreOffice or another app, or save an unprotected copy to view it here.',
+            message: 'This {app} is password-protected and no password was entered. Reopen the file to try again, open it with LibreOffice or another app, or save an unprotected copy to view it here.',
         };
     }
 
@@ -114,7 +115,7 @@
         return {
             family: 'zip',
             app: 'zip archive',
-            message: 'This {app} is password-protected. Ultimate Viewer cannot read the files inside an encrypted archive. Extract it with the password in another app to view the files here.',
+            message: 'This {app} is password-protected and no password was entered. Reopen the file to try again, or extract it with the password in another app to view the files here.',
         };
     }
 
