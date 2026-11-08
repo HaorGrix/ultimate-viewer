@@ -63,6 +63,19 @@ Build from the real editor, not the test page: about 15 hero screenshots (PDF wi
 - Optional later: ODF 1.4 (Argon2) passwords, HEIC (LGPL, excluded by default), RAW images, 3D models, OCR, read-aloud, right-to-left interface, file compare, Explorer thumbnails, deeper Word and PDF editing.
 - A separate paid add-on only if the owner decides on one.
 
+### 8.1 Roadmap after the first release: working with AI agents
+Details and verified findings are in [AI-Agent-Integration.md](AI-Agent-Integration.md); the evidence for demand is in [Competitor-Gap-Analysis.md](Competitor-Gap-Analysis.md). Order of work:
+1. Live refresh and Refresh button (built, in final verification).
+2. Click-to-open citations (`report.pdf#page=12`, `sales.xlsx#Sheet1!B7`).
+3. Floating "Ask AI" button on any selection (Explain, Improve, Summarize, Translate, custom), sending the text with file path and location to the agent the person chooses. Extension-based agents first (Claude Code, GitHub Copilot Chat, Kilo Code, then Cline, Roo Code, Continue, Codex); built-in agents of Cursor, Antigravity, Windsurf and Kiro after research. Three transports: direct prompt, staging document, copy as prompt.
+4. Probe script that checks agent extensions' commands for changes.
+5. Hidden-content inspector (white-on-white text, hidden sheets, comments, metadata) against prompt injection.
+6. Before-and-after review of what an agent changed.
+7. A language model tool and an MCP server so agents can read PDF, Word, Excel and PowerPoint safely.
+8. Search inside documents; rendered-page capture for agents; safe agent edit commands.
+9. The top roadmap items from the gap analysis (archive extraction, CSV dialect controls, PDF view settings, Word viewer parity, PDF page tools, hex upgrades).
+
+
 ## 9. What not to do
 - Do not publish while the audit is red or the licence is undecided.
 - Do not publish only on the Marketplace.
