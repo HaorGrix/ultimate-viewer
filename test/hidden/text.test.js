@@ -6,7 +6,7 @@ const categories = (findings) => findings.map((f) => f.category);
 
 describe('finding shape and helpers', () => {
     it('makes control and invisible characters visible and caps the excerpt at 300 characters', () => {
-        expect(Core.visible('a​b‮c\nd')).toBe('a<U+200B>b<U+202E>c\\nd');
+        expect(Core.visible('a\u200Bb\u202Ec\nd')).toBe('a<U+200B>b<U+202E>c\\nd');
         expect(Core.visible('x'.repeat(1000)).length).toBeLessThanOrEqual(300);
         expect(Core.visible('\u{E0041}')).toBe('<U+E0041>');
     });
@@ -15,13 +15,14 @@ describe('finding shape and helpers', () => {
         expect(Core.decodeTags('plain text')).toBe('');
     });
     it('every finding has the common shape', async () => {
-        const findings = await scanText('Visible​​ text ' + tag('secret') + ' ‮abc', { hidden: true });
+        const findings = await scanText('Visible\u200B\u200B text ' + tag('secret') + ' \u202Eabc', { hidden: true });
         expect(findings.length).toBeGreaterThan(2);
         for (const f of findings) {
             expect(Object.keys(f)).toEqual(expect.arrayContaining(['id', 'severity', 'category', 'where', 'location', 'summary', 'excerpt']));
             expect(['info', 'warning', 'suspicious']).toContain(f.severity);
             expect(f.excerpt.length).toBeLessThanOrEqual(300);
-            expect(f.excerpt).not.toMatch(/[\u0000-\u0008\u000B-\u001F​-‏‪-‮]/);
+            // eslint-disable-next-line no-control-regex -- an excerpt must contain no control or invisible characters
+            expect(f.excerpt).not.toMatch(/[\u0000-\u0008\u000B-\u001F\u200B-\u200F\u202A-\u202E]/);
             expect(typeof f.location).toBe('object');
         }
     });
@@ -29,27 +30,27 @@ describe('finding shape and helpers', () => {
 
 describe('invisible and zero-width characters', () => {
     it('reports a short run as a warning and a long zero-width run as suspicious (it can encode data)', async () => {
-        const short = await scanText('a​​b');
+        const short = await scanText('a\u200B\u200Bb');
         expect(short[0]).toMatchObject({ category: 'invisible-characters', severity: 'warning' });
-        const long = await scanText('a' + '​‌​​‌​‌​'.repeat(2) + 'b');
+        const long = await scanText('a' + '\u200B\u200C\u200B\u200B\u200C\u200B\u200C\u200B'.repeat(2) + 'b');
         expect(long[0]).toMatchObject({ category: 'invisible-characters', severity: 'suspicious' });
     });
     it('rolls single invisible characters into one informational finding', async () => {
-        const findings = await scanText('one​two three⁠four five­six');
+        const findings = await scanText('one\u200Btwo three\u2060four five\u00ADsix');
         expect(findings).toHaveLength(1);
         expect(findings[0]).toMatchObject({ severity: 'info' });
         expect(findings[0].summary).toMatch(/3 separate/);
     });
     it('does not flag a leading byte order mark, directional marks, or joiners in Bengali, Arabic or emoji text', async () => {
-        expect(await scanText('﻿plain')).toEqual([]);
-        expect(await scanText('‏abc‎')).toEqual([]);
-        expect(await scanText('ক্রিয়া‌পদ')).toEqual([]);
-        expect(await scanText('می‌خواهم')).toEqual([]);
-        expect(await scanText('👨‍👩‍👧')).toEqual([]);
-        expect(categories(await scanText('ab‍cd'))).toContain('invisible-characters');
+        expect(await scanText('\uFEFFplain')).toEqual([]);
+        expect(await scanText('\u200Fabc\u200E')).toEqual([]);
+        expect(await scanText('ক্রিয়া\u200Cপদ')).toEqual([]);
+        expect(await scanText('می\u200Cخواهم')).toEqual([]);
+        expect(await scanText('👨\u200D👩\u200D👧')).toEqual([]);
+        expect(categories(await scanText('ab\u200Dcd'))).toContain('invisible-characters');
     });
     it('reports the location by line and column', async () => {
-        const [f] = await scanText('line one\nline two​​ here');
+        const [f] = await scanText('line one\nline two\u200B\u200B here');
         expect(f.where).toBe('Line 2, column 9');
         expect(f.location).toMatchObject({ line: 2 });
     });
@@ -70,9 +71,9 @@ describe('Unicode tag characters (ASCII smuggling)', () => {
 
 describe('text direction controls (Trojan Source)', () => {
     it('marks an override as suspicious and a balanced embedding as information', async () => {
-        const [o] = await scanText('access = "user‮ ⁦// admin⁩"');
+        const [o] = await scanText('access = "user\u202E \u2066// admin\u2069"');
         expect(o).toMatchObject({ category: 'bidi-controls', severity: 'suspicious' });
-        const balanced = await scanText('text ⁧אב⁩ more');
+        const balanced = await scanText('text \u2067אב\u2069 more');
         expect(balanced[0]).toMatchObject({ category: 'bidi-controls', severity: 'info' });
     });
     it('does not flag ordinary Hebrew or Arabic text without controls', async () => {

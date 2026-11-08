@@ -19,5 +19,9 @@
   "config.autoRefresh": "What an open viewer does when its file changes on disk, for example when an AI agent rewrites it. The Refresh button always reloads from disk.",
   "config.autoRefresh.always": "Reload at once, even if you have unsaved edits (they are discarded).",
   "config.autoRefresh.unlessEdited": "Reload at once, unless you have unsaved edits. Then a banner lets you choose.",
-  "config.autoRefresh.off": "Never reload on its own. Use the Refresh button."
+  "config.autoRefresh.off": "Never reload on its own. Use the Refresh button.",
+  "config.hiddenContent.autoScan": "What the hidden-content check does after a file opens. It finds content a person cannot see (hidden text, comments, scripts, invisible characters) and wording aimed at AI agents. Everything runs on this computer. The Hidden button on the toolbar always opens the full list.",
+  "config.hiddenContent.autoScan.badge": "Scan after the file is drawn and show only a count on the Hidden button.",
+  "config.hiddenContent.autoScan.banner": "Scan after the file is drawn, show the count, and show a banner when something suspicious is found.",
+  "config.hiddenContent.autoScan.off": "Do not scan on its own. The Hidden button scans when you ask."
 }

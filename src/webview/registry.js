@@ -31,7 +31,7 @@
  *   t(key, vars) translation through UVI18n
  *   postMessage(message)  message to the extension host (validated there)
  *   postSave(bytes)       sends document bytes to the host as a save answer
- *   settings     { language, pageAppearance } from the latest init
+ *   settings     { language, pageAppearance, hiddenAutoScan } from the latest init
  *   showFallback(err, kind, options)  shows the preview page instead of the viewer
  *   showDocumentPane(note)            shows the plain document pane (used when a richer viewer cannot draw the file)
  *   detectKind() / renderAs(kind)     detect again or hand the file to another viewer (used by .gz)

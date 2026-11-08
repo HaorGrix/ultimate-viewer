@@ -680,6 +680,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             editLimitMb: plan.editLimitMb,
             language: vscode.env.language,
             pageAppearance: settings.pageAppearance,
+            hiddenAutoScan: settings.hiddenContentAutoScan,
             onDisk: document.uri.scheme !== 'untitled',
             ...(reload ? { reload: true } : {}),
             ...(document.hexMode ? { viewer: 'hex' } : {}),

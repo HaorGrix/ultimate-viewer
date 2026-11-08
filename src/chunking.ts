@@ -7,6 +7,8 @@ export interface InitHeader {
     readonly readOnly: boolean;
     readonly language: string;
     readonly pageAppearance: string;
+    /** The hidden-content setting: 'off', 'badge' or 'banner'. */
+    readonly hiddenAutoScan?: string;
     /** True when this replaces the content of a document the page already shows (a refresh), not a new document. */
     readonly reload?: boolean;
     /** False for a file that has no place on disk (untitled), so the page hides Refresh. */

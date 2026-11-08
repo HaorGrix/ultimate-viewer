@@ -416,6 +416,21 @@
           ],
           "default": "unlessEdited",
           "description": "%config.autoRefresh%"
+        },
+        "ultimateViewer.hiddenContent.autoScan": {
+          "type": "string",
+          "enum": [
+            "badge",
+            "banner",
+            "off"
+          ],
+          "enumDescriptions": [
+            "%config.hiddenContent.autoScan.badge%",
+            "%config.hiddenContent.autoScan.banner%",
+            "%config.hiddenContent.autoScan.off%"
+          ],
+          "default": "badge",
+          "description": "%config.hiddenContent.autoScan%"
         }
       }
     }

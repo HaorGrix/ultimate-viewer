@@ -89,7 +89,7 @@ describe('view state message', () => {
 describe('exportFile', () => {
     const data = new Uint8Array([1, 2, 3]);
     it('accepts a bare file name with the right extension for each format', () => {
-        for (const format of ['html', 'pdf', 'docx', 'csv', 'json']) {
+        for (const format of ['html', 'pdf', 'docx', 'csv', 'json', 'md']) {
             expect(parseWebviewMessage({ type: 'exportFile', name: `notes.${format}`, format, data }, 10)).toEqual({ type: 'exportFile', name: `notes.${format}`, format, data });
         }
         expect(parseWebviewMessage({ type: 'exportFile', name: 'বাংলা নোট.docx', format: 'docx', data }, 10)).not.toBeNull();

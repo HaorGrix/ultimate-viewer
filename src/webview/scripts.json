@@ -1,5 +1,5 @@
 {
-  "styles": ["viewer.css", "pptx.css", "formatsExtra.css", "libs/pdfjs/pdf-annotations.css", "pdfAnnotate.css", "sqliteView.css", "dataView.css", "hexNotebook.css"],
+  "styles": ["viewer.css", "hiddenView.css", "pptx.css", "formatsExtra.css", "libs/pdfjs/pdf-annotations.css", "pdfAnnotate.css", "sqliteView.css", "dataView.css", "hexNotebook.css"],
   "richStyles": ["libs/katex/katex.min.css", "mdrich.css"],
   "preLibs": ["libs/jszip.min.js", "libs/fzstd.js", "pdfPolyfills.js"],
   "libs": ["libs/exceljs.min.js", "libs/xlsx.full.min.js", "libs/docx-preview.min.js", "libs/marked.min.js", "libs/purify.min.js"],
@@ -20,7 +20,10 @@
     "archiveCore.js", "archiveBackend.js", "zipView.js", "sqliteCore.js", "sqliteGrid.js", "sqliteView.js", "mediaView.js",
     "builtinViewers.js", "imgFormats.js", "rasterView.js", "fontCore.js", "fontView.js", "drawioCore.js", "drawioView.js",
     "dataFormat.js", "avroReader.js", "dataSources.js", "dataView.js", "hexCore.js", "hexView.js", "notebookCore.js",
-    "notebookView.js", "session.js", "pageRaster.js", "printCore.js", "printUi.js", "printProviders.js"
+    "notebookView.js", "session.js", "pageRaster.js", "printCore.js", "printUi.js", "printProviders.js",
+    "hidden/core.js", "hidden/instructionPatterns.js", "hidden/textScan.js", "hidden/xmlLite.js", "hidden/mdLinks.js", "hidden/markupScan.js", "hidden/ooxmlShared.js",
+    "hidden/wordScan.js", "hidden/excelScan.js", "hidden/pptxScan.js", "hidden/pdfScan.js", "hidden/archiveScan.js", "hidden/imageScan.js", "hidden/sqliteScan.js",
+    "hidden/index.js", "hidden/report.js", "hidden/model.js", "hiddenUi.js"
   ],
   "tailLibs": ["libs/html2pdf.bundle.min.js"],
   "viewer": "viewer.js"

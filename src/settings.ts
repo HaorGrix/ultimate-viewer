@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { type AutoRefreshMode, parseAutoRefreshMode } from './liveRefresh';
+import { type HiddenAutoScanMode, parseHiddenAutoScan } from './hiddenContent';
 
 export interface ViewerSettings {
     /** Largest non-streamed file the viewer will load, in bytes. */
@@ -12,6 +13,8 @@ export interface ViewerSettings {
     pageAppearance: 'original' | 'match-theme';
     /** What an open viewer does when its file changes on disk. */
     autoRefresh: AutoRefreshMode;
+    /** Whether and how the hidden-content inspector scans a file once it is drawn. */
+    hiddenContentAutoScan: HiddenAutoScanMode;
 }
 
 export function readSettings(): ViewerSettings {
@@ -24,5 +27,6 @@ export function readSettings(): ViewerSettings {
         editWordDocuments: config.get<boolean>('editWordDocuments', false),
         pageAppearance: config.get<'original' | 'match-theme'>('pageAppearance', 'original'),
         autoRefresh: parseAutoRefreshMode(config.get<string>('autoRefresh')),
+        hiddenContentAutoScan: parseHiddenAutoScan(config.get<string>('hiddenContent.autoScan')),
     };
 }
