@@ -103,3 +103,11 @@ We run an axe audit over 26 themes and every sample file with their interactive 
 - **What is still unknown.** Whether this can happen to a person who sends text to an agent and then opens a file. It has not been seen outside the test window. To reproduce: `ULTIMATE_VIEWER_TEST_GREP="allowAutoRun on, Kilo|vscode.open with a fragment opens a CSV at that cell" pnpm run test:integration` with the citations suite registered after Ask AI.
 - **Lesson.** `ULTIMATE_VIEWER_TEST_GREP` runs one suite or test; a regular expression with `|` runs a pair. Bisecting by pairs found the cause's neighbourhood in minutes where reading logs did not.
 
+
+## 5. Agent tools (2026-11-08)
+- **Check the path before touching the disk.** If the root check runs after `realpath`, the error for a missing file differs from the error for a forbidden one and an agent can probe which files exist. Both now return the same refusal.
+- **Prefix checks lie.** `/work/ws-evil` starts with `/work/ws`. Compare with `path.relative`, never `startsWith` on the string.
+- **The MCP spec changed shape.** Revision 2026-07-28 drops the `initialize` handshake. A server written for 2025-11-25 and earlier is a legacy-era server; say so in the docs.
+- **Keep document text out of anything structured.** The JSON info part is built from validated numbers; the next-range hint is rebuilt from digits taken from the extractor's warning, so a document cannot write it.
+- **`pnpm exec vitest` runs files in parallel and a spawned server on stdout may print help text.** The test client must ignore non-JSON lines.
+- **VS Code 1.145 exposes `vscode.lm.tools` and `invokeTool`; a call without a chat invocation token is the right model of "no confirmation was shown".**

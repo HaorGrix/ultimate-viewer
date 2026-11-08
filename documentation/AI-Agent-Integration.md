@@ -85,7 +85,7 @@ The hidden-content inspector (Overview, "Hidden content inspector") is shipped a
 5. Built-in agents of Cursor, Antigravity, Windsurf and Kiro (research each; clipboard until then).
 6. Hidden-content inspector (built, see Overview; the Ask AI warning in section 7a comes with step 3).
 7. Before-and-after review of agent changes.
-8. A language model tool and an MCP server so agents can read documents safely (needs a version of the parsers that runs without a window).
+8. A language model tool and an MCP server so agents can read documents safely (needs a version of the parsers that runs without a window). **Implemented 2026-11-08**: see [Agent-Tools.md](Agent-Tools.md).
 9. Cross-document search and rendered-page capture for agents.
 
 ## 9. Open questions

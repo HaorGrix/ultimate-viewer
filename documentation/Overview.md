@@ -213,6 +213,8 @@ All of them are read only. Sorting and filtering exist only for files of at most
 | `ultimateViewer.extract.maxCharacters` | 400000 | Most characters of document text one headless extraction returns (for AI tools; section 11) |
 | `ultimateViewer.extract.timeoutSeconds` | 30 | Seconds one extraction may run before it is stopped |
 | `ultimateViewer.extract.includeComments` | true | Include comments and tracked changes in extracted text, marked as such |
+| `ultimateViewer.agentTools.enabled` | true | Editor language model tools that let agents read documents (section 12) |
+| `ultimateViewer.agentTools.mcpAutoRegister` | false | Offer the MCP document reader to the editor's own agent for the open folders |
 | `ultimateViewer.ai.enabled` | true | Show the Ask AI toolbar on a selection (section 4.2). Off turns the whole feature off |
 | `ultimateViewer.ai.defaultTarget` | empty | The AI target used last. Set after each send |
 | `ultimateViewer.ai.confirmBeforeSend` | true | Show exactly what will be sent, and to which target, on the first send of a session |
@@ -562,7 +564,11 @@ Agents edit files all the time but cannot read PDF, Word, Excel or PowerPoint. T
 - **Limits.** 100 MB per file, 400,000 characters per call, 30 seconds per extraction, 2,000 pages, 100,000 rows per sheet, 10,000 archive entries, 1 GiB declared uncompressed size, 64 MiB per entry and a compression ratio of 1000:1. Going over a size or count limit part-way gives a partial result marked `truncated`, with a sentence that says how to read the rest.
 - **Hostile input.** Every file is treated as an attack: zip bombs, entity expansion, deep nesting, huge sheets, truncated and random files and path-traversal names are all tests, each ending in a typed error or a bounded partial result inside the deadline. Passwords are never tried: protected PDF, Office, OpenDocument and zip files return `password-required`.
 - **Privacy.** Nothing leaves the machine. The extractor makes no network call and starts no process (a test replaces the network and process functions with throwing stubs and runs the extractors). Text for a model is wrapped as untrusted content with a standard header and footer.
-- **Not wired yet.** There is no command, tool or MCP server on top of this yet. For now it is reached through the developer CLI (`node scripts/extract-cli.mjs <file>`, see Setup.md) and through `ExtractService` in code.
+- **Wired to agents.** Editor language model tools and a stdio MCP server sit on top of it (section 12). The developer CLI (`node scripts/extract-cli.mjs <file>`, see Setup.md) and `ExtractService` remain for code.
+
+## 12. Agent tools (language model tools and MCP server)
+
+AI agents in editors cannot read PDF, Word, Excel or PowerPoint. Three read-only tools fix that: describe a document, read it (capped, with a next-part hint), read one part (pages, sheet and range, slides, archive entry, table and rows, lines). They are offered two ways: as editor language model tools (desktop only, setting `ultimateViewer.agentTools.enabled`, default on) and as an MCP server, `dist/mcp/server.js`, started with `--root <folder>` for each folder it may read. Paths are resolved through symbolic links and must lie inside an allowed folder; in the editor a path outside the workspace asks the person first, in the server it is always refused. Everything returned is wrapped as untrusted content. Commands: **Copy MCP Server Configuration** (snippets for Claude Code, Claude Desktop, VS Code, Cursor, Cline, Roo Code, Continue, Kiro, Antigravity, Windsurf and a generic one, each marked verified or not) and **Show Agent Tools Status**. Setting `ultimateViewer.agentTools.mcpAutoRegister` (default off) offers the server to the editor's own agent. Full detail, schemas, security model and what was not verified: [Agent-Tools.md](Agent-Tools.md).
 
 ## See also
 

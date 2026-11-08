@@ -124,3 +124,8 @@ These words carry the wrong promise and should not appear in our documents, inte
 - **Location.** A place inside a file: a page, a cell, a line, a slide, a heading, a byte offset, an archive entry, a table row or a paragraph. It is written after a `#` in a link (`report.pdf#page=12`).
 - **URI fragment.** The part of a web address or file address after the `#`. Editors keep it on a file's address, which is how a link can say "open this file at page 12".
 - **URI handler.** A hook that lets an extension answer a `vscode://` address, for example `vscode://haorgrix.ultimate-viewer/open?file=report.pdf&page=12`.
+
+- **Language model tool.** A function an editor's AI chat can call, registered by an extension. Ultimate Viewer's tools let the chat read documents.
+- **MCP (Model Context Protocol).** An open protocol by which an AI client starts a small program and calls its tools. Ultimate Viewer's server speaks it over standard input and output.
+- **Root (MCP server).** A folder the MCP server may read, given with `--root`. Paths are resolved through symbolic links and must end up inside a root.
+- **Hidden-content extension point.** The place in the tool runner where a scanner for invisible document content can be plugged in later.

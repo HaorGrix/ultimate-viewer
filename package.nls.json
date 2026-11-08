@@ -44,5 +44,16 @@
   "config.hiddenContent.autoScan": "What the hidden-content check does after a file opens. It finds content a person cannot see (hidden text, comments, scripts, invisible characters) and wording aimed at AI agents. Everything runs on this computer. The Hidden button on the toolbar always opens the full list.",
   "config.hiddenContent.autoScan.badge": "Scan after the file is drawn and show only a count on the Hidden button.",
   "config.hiddenContent.autoScan.banner": "Scan after the file is drawn, show the count, and show a banner when something suspicious is found.",
-  "config.hiddenContent.autoScan.off": "Do not scan on its own. The Hidden button scans when you ask."
+  "config.hiddenContent.autoScan.off": "Do not scan on its own. The Hidden button scans when you ask.",
+  "ultimateViewer.copyMcpConfig.title": "Copy MCP Server Configuration",
+  "ultimateViewer.showAgentToolsStatus.title": "Show Agent Tools Status",
+  "config.agentTools.enabled": "Let AI agents read PDF, Word, Excel, PowerPoint and other documents through language model tools (describe, read, read part). Files outside the open workspace need your confirmation. Everything an agent receives is marked as untrusted data.",
+  "config.agentTools.mcpAutoRegister": "Offer the Ultimate Viewer document reader to the editor as an MCP server for the open workspace folders, so the editor agent can use it without any configuration. Off by default; nothing starts until you turn it on.",
+  "mcp.provider.label": "Ultimate Viewer document reader",
+  "tool.describeDocument.displayName": "Describe a document",
+  "tool.describeDocument.userDescription": "Show the structure of a document (pages, sheets, slides, files in an archive, tables) without reading its text.",
+  "tool.readDocument.displayName": "Read a document",
+  "tool.readDocument.userDescription": "Read the text of a PDF, Word, Excel, PowerPoint or other document that an AI agent cannot open as text.",
+  "tool.readDocumentPart.displayName": "Read part of a document",
+  "tool.readDocumentPart.userDescription": "Read one piece of a document: a page range, sheet or cell range, slide range, archive entry, database table or line range."
 }

@@ -28,7 +28,7 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 - **Images** (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF, SVG, TIFF, PSD, ICNS): zoom, pan, photo details. TIFF has a page switcher, PSD shows the merged image and a layer list, ICNS has a size picker. **Audio and video:** streamed, so large files do not fill memory.
 - **Links to a place.** Open a file at a page, cell, line, slide, heading, byte offset, archive entry or table row from a link such as `report.pdf#page=12`, `sales.xlsx#Sheet1!B7` or `guide.md:40` (in chat, Markdown, logs and the terminal), the `vscode://haorgrix.ultimate-viewer/open` link or the **Open File at a Place** command. **Copy Link to This Place** (`Ctrl+Alt+L`) makes one. Files outside the workspace always ask first. See [documentation/Overview.md](documentation/Overview.md) section 4.2.
 - **Fonts** (TTF, OTF, WOFF, WOFF2, TTC): specimen with editable text, size, weight and variable axes, glyph grid, character map, names, licence, metrics, scripts and OpenType features.
-- **Readable by AI agents (in development).** A headless reader (`src/extract/`) turns PDF, Word, Excel, PowerPoint and about 30 other formats into text and structure, in pieces, offline, with hostile-file limits. Language model tools and an MCP server will be built on it; see `documentation/Extract-API.md`.
+- **Readable by AI agents.** A headless reader (`src/extract/`) turns PDF, Word, Excel, PowerPoint and about 30 other formats into text and structure, in pieces, offline, with hostile-file limits. Editor language model tools and a stdio MCP server (`dist/mcp/server.js`) give agents three read-only tools (describe, read, read part), limited to folders you allow and marked as untrusted data. Desktop only. See `documentation/Agent-Tools.md`.
 - **Draw.io diagrams** (`.drawio`, `.dio`, `.drawio.xml`): pages, zoom, pan, search and export of the current page as SVG, drawn offline by the viewer's own renderer.
 
 ![Spreadsheet](https://assets.haorgrix.com/ultimate-viewer/spreadsheet.png)
@@ -73,6 +73,8 @@ Saving a Word or Excel file rebuilds it from what the viewer shows. Features it 
 | `ultimateViewer.bengaliFont` | notoSerif | Font for Bengali text: `notoSerif` (bundled Noto Serif Bengali, so conjuncts and vowel signs render correctly on every machine) or `editor` (your own fonts). |
 | `ultimateViewer.extract.maxCharacters` | 400000 | Most characters one headless extraction returns. |
 | `ultimateViewer.extract.timeoutSeconds` | 30 | Seconds one extraction may run. |
+| `ultimateViewer.agentTools.enabled` | true | Let AI agents read documents through editor language model tools. |
+| `ultimateViewer.agentTools.mcpAutoRegister` | false | Offer the MCP document reader to the editor's agent. |
 | `ultimateViewer.extract.includeComments` | true | Include comments and tracked changes in extracted text, marked as such. |
 | `ultimateViewer.hiddenContent.autoScan` | badge | The hidden-content check after a file opens: `badge` (count on the Hidden button), `banner` (also a banner for suspicious findings) or `off`. |
 | `ultimateViewer.autoRefresh` | unlessEdited | What an open viewer does when its file changes on disk (an agent rewrote it): `always`, `unlessEdited` or `off`. |

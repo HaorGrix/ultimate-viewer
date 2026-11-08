@@ -44,7 +44,7 @@ describe('web build exclusion', () => {
         const walk = (dir: string): void => {
             for (const f of readdirSync(dir)) {
                 const p = join(dir, f);
-                if (statSync(p).isDirectory()) { if (!p.endsWith(join('src', 'extract')) && !p.endsWith(join('src', 'webview'))) walk(p); } else if (p.endsWith('.ts') && /from '\.\/extract|from '\.\.\/extract|extract\/index/.test(readFileSync(p, 'utf8'))) offenders.push(p);
+                if (statSync(p).isDirectory()) { if (!['extract', 'webview', 'agent', 'mcp'].some((d) => p.endsWith(join('src', d)))) walk(p); } else if (p.endsWith('.ts') && /from '\.\/extract|from '\.\.\/extract|extract\/index/.test(readFileSync(p, 'utf8'))) offenders.push(p);
             }
         };
         walk(join(ROOT, 'src'));

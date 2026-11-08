@@ -279,6 +279,10 @@ Pure scanners in `src/webview/hidden/` (each a UMD module, so Node tests load th
 
 Security: the scanners read bytes only. They run no code from the file, never use the network, decompress only with a cap (4 KB input slices, output limited), read zip central directories without expanding entries, and treat every parse as untrusted: depth, node, object and finding limits everywhere, with tests that feed truncated, overwritten and random bytes to each scanner.
 
+### Agent tools
+
+`src/agent/` and `src/mcp/` put the extraction core in front of agents. Layers: `agent/toolSpecs.ts` (one definition of the tools, strict input parsing, descriptions for both surfaces), `agent/pathPolicy.ts` (realpath-based root check, no vscode import), `agent/toolRunner.ts` (validate, apply the policy, call `ExtractService`, wrap with `untrusted()`, shape errors and the JSON info part; no vscode import), `agent/mcpConfig.ts` (client snippets). Two front ends: `agent/vscode/*` (language model tools, MCP definition provider, the two commands; bundled to `dist/agent/register.js` and loaded at run time by `src/agentLoader.ts` on desktop only, so the web bundle never contains it) and `mcp/*` (`protocol.ts` is a transport-free JSON-RPC server, `lines.ts` a size-capped line splitter, `args.ts`, `main.ts` the stdio entry bundled to `dist/mcp/server.js`). `package.json` `languageModelTools` is generated from `toolSpecs.ts` and a test compares them. See [Agent-Tools.md](Agent-Tools.md).
+
 ## Security
 
 See `SECURITY.md`.

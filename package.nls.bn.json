@@ -44,5 +44,16 @@
   "config.hiddenContent.autoScan": "ফাইল খোলার পর লুকানো-বিষয়বস্তু পরীক্ষা কী করবে। এটি এমন বিষয়বস্তু খোঁজে যা মানুষ দেখতে পায় না (লুকানো লেখা, মন্তব্য, স্ক্রিপ্ট, অদৃশ্য অক্ষর) এবং AI এজেন্টের উদ্দেশ্যে লেখা বাক্য। সবকিছু এই কম্পিউটারেই চলে। টুলবারের Hidden বোতাম সবসময় পূর্ণ তালিকা খোলে।",
   "config.hiddenContent.autoScan.badge": "ফাইল আঁকার পর স্ক্যান করুন এবং Hidden বোতামে শুধু সংখ্যা দেখান।",
   "config.hiddenContent.autoScan.banner": "ফাইল আঁকার পর স্ক্যান করুন, সংখ্যা দেখান, এবং সন্দেহজনক কিছু পেলে একটি ব্যানার দেখান।",
-  "config.hiddenContent.autoScan.off": "নিজে থেকে স্ক্যান করবে না। আপনি চাইলে Hidden বোতাম স্ক্যান করবে।"
+  "config.hiddenContent.autoScan.off": "নিজে থেকে স্ক্যান করবে না। আপনি চাইলে Hidden বোতাম স্ক্যান করবে।",
+  "ultimateViewer.copyMcpConfig.title": "MCP সার্ভারের কনফিগারেশন কপি করুন",
+  "ultimateViewer.showAgentToolsStatus.title": "এজেন্ট টুলের অবস্থা দেখান",
+  "config.agentTools.enabled": "AI এজেন্টকে ল্যাঙ্গুয়েজ মডেল টুলের (বর্ণনা, পড়া, অংশ পড়া) মাধ্যমে PDF, Word, Excel, PowerPoint ও অন্যান্য নথি পড়তে দিন। খোলা ওয়ার্কস্পেসের বাইরের ফাইলের জন্য আপনার নিশ্চিতকরণ লাগে। এজেন্ট যা পায় তার সবকিছু অবিশ্বস্ত ডেটা হিসেবে চিহ্নিত থাকে।",
+  "config.agentTools.mcpAutoRegister": "খোলা ওয়ার্কস্পেস ফোল্ডারগুলোর জন্য Ultimate Viewer নথি পাঠককে MCP সার্ভার হিসেবে এডিটরকে দিন, যাতে এডিটরের এজেন্ট কোনো কনফিগারেশন ছাড়াই ব্যবহার করতে পারে। ডিফল্টে বন্ধ; আপনি চালু না করা পর্যন্ত কিছুই শুরু হয় না।",
+  "mcp.provider.label": "Ultimate Viewer নথি পাঠক",
+  "tool.describeDocument.displayName": "নথির বর্ণনা",
+  "tool.describeDocument.userDescription": "নথির লেখা না পড়ে তার গঠন (পাতা, শিট, স্লাইড, আর্কাইভের ফাইল, টেবিল) দেখান।",
+  "tool.readDocument.displayName": "নথি পড়ুন",
+  "tool.readDocument.userDescription": "PDF, Word, Excel, PowerPoint বা অন্য যে নথি AI এজেন্ট লেখা হিসেবে খুলতে পারে না তার লেখা পড়ুন।",
+  "tool.readDocumentPart.displayName": "নথির একটি অংশ পড়ুন",
+  "tool.readDocumentPart.userDescription": "নথির একটি অংশ পড়ুন: পাতার পরিসর, শিট বা ঘরের পরিসর, স্লাইডের পরিসর, আর্কাইভের এন্ট্রি, ডেটাবেস টেবিল বা লাইনের পরিসর।"
 }

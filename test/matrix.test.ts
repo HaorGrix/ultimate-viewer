@@ -116,6 +116,8 @@ describe('settings defaults in package.json', () => {
         expect(p['ultimateViewer.links.enabled'].default).toBe(true);
         expect(p['ultimateViewer.links.copyFormat'].default).toBe('path');
         expect(p['ultimateViewer.hiddenContent.autoScan'].default).toBe('badge');
-        expect(Object.keys(p)).toHaveLength(20);
+        expect(p['ultimateViewer.agentTools.enabled'].default).toBe(true);
+        expect(p['ultimateViewer.agentTools.mcpAutoRegister'].default).toBe(false);
+        expect(Object.keys(p)).toHaveLength(22);
     });
 });

@@ -1,6 +1,8 @@
 import * as vscode from 'vscode';
+import { loadAgentTools } from './agentLoader';
 import { notifyIfEditorIsOld } from './compat';
 import { CitationService } from './citations';
+import type { AgentToolsHandle } from './agent/vscode/entry';
 import { Logger } from './logger';
 import { TabTakeover } from './takeover';
 import { RenderResult, UltimateViewerProvider, VIEW_TYPE, VIEW_TYPES } from './viewerProvider';
@@ -8,7 +10,7 @@ import { RenderResult, UltimateViewerProvider, VIEW_TYPE, VIEW_TYPES } from './v
 export interface ExtensionApi {
     onDidRender: vscode.Event<RenderResult>;
     /** Present only when the test runner sets ULTIMATE_VIEWER_TESTING=1, so other extensions cannot inject messages. */
-    testing?: UltimateViewerProvider['testing'] & { ai: UltimateViewerProvider['ai']; citations: CitationService['testing'] };
+    testing?: UltimateViewerProvider['testing'] & { ai: UltimateViewerProvider['ai']; citations: CitationService['testing']; agentTools?: AgentToolsHandle['tools'] };
 }
 
 function activeUri(): vscode.Uri | undefined {
@@ -70,9 +72,10 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
         vscode.commands.registerCommand('ultimateViewer.showAiTargets', () => provider.ai.showTargets()),
         vscode.commands.registerCommand('ultimateViewer.showLog', () => logger.show())
     );
+    const agentTools = loadAgentTools(context, logger);
     logger.info(`Ultimate Viewer activated on editor ${vscode.version}.`);
     void notifyIfEditorIsOld(context);
-    return { onDidRender: provider.onDidRender, ...(typeof process !== 'undefined' && process.env.ULTIMATE_VIEWER_TESTING === '1' ? { testing: { ...provider.testing, ai: provider.ai, citations: citations.testing } } : {}) };
+    return { onDidRender: provider.onDidRender, ...(typeof process !== 'undefined' && process.env.ULTIMATE_VIEWER_TESTING === '1' ? { testing: { ...provider.testing, ai: provider.ai, citations: citations.testing, agentTools: agentTools?.tools } } : {}) };
 }
 
 /** Removes the temporary print copies; VS Code waits for the promise. */
