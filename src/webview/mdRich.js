@@ -5,15 +5,16 @@
 (function (root, factory) {
     if (typeof module === 'object' && module.exports) {
         module.exports = factory(
-            () => require('./md.js'), () => require('./mdToc.js'), () => require('./theme.js'), () => require('./i18n.js'));
+            () => require('./md.js'), () => require('./mdToc.js'), () => require('./theme.js'), () => require('./i18n.js'), () => require('./mdGraphviz.js'));
     } else {
-        root.UVMarkdownRich = factory(() => root.UVMarkdown, () => root.UVMarkdownToc, () => root.UVTheme, () => root.UVI18n);
+        root.UVMarkdownRich = factory(() => root.UVMarkdown, () => root.UVMarkdownToc, () => root.UVTheme, () => root.UVI18n, () => root.UVGraphviz);
     }
-})(typeof self !== 'undefined' ? self : this, function (markdown, toc, theme, i18n) {
+})(typeof self !== 'undefined' ? self : this, function (markdown, toc, theme, i18n, graphvizModule) {
     'use strict';
 
     const MATH_OPTIONS = { output: 'htmlAndMathml', trust: false, throwOnError: false, strict: 'ignore', maxSize: 50, maxExpand: 200 };
     const DIAGRAM_CLASS = 'uv-mermaid';
+    const GRAPH_CLASS = 'uv-graphviz';
     const DIAGRAM_ID_PREFIX = 'user-content-uv-mmd-';
     const HIGHLIGHT_TOKENS = ['keyword', 'string', 'number', 'comment', 'title'];
     // Properties KaTeX writes into style attributes for spacing and rules; nothing else survives sanitising.
@@ -232,7 +233,7 @@
 
     /**
      * Creates the rich Markdown renderer.
-     * @param {{ marked: object, DOMPurify: object, hljs?: object, katex?: object, mermaid?: object }} libs the browser libraries; a missing optional one turns its feature into plain code
+     * @param {{ marked: object, DOMPurify: object, hljs?: object, katex?: object, mermaid?: object, graphviz?: { render: (dot: string) => Promise<string> } }} libs the browser libraries; a missing optional one turns its feature into plain code
      * @param {{ openLink?: (url: string) => void }} [deps] `openLink` receives external http(s) URLs the user clicked
      * @returns {{
      *   render: (markdown: string) => { html: string, headings: { id: string, text: string, depth: number }[], frontMatter: object | null, hasMermaid: boolean },
@@ -242,6 +243,9 @@
      */
     function createRichRenderer(libs, deps) {
         const { marked, DOMPurify: purifier, hljs, katex, mermaid } = libs;
+        // The DOT engine is optional: an explicit one from the caller, else the shared one the page loaded (mdGraphviz.js).
+        const dotModule = graphvizModule();
+        const dotEngine = libs.graphviz || (dotModule && dotModule.shared) || null;
         const options = deps || {};
         const sources = new WeakMap();
         const bound = new WeakSet();
@@ -267,6 +271,13 @@
                     if (name === 'math' && math) return '<div class="uv-math">' + math.renderMath(token.text, true) + '</div>\n';
                     if (name === 'mermaid' && mermaid) {
                         return '<div class="' + DIAGRAM_CLASS + '"><pre><code>' + escapeHtml(token.text) + '</code></pre></div>\n';
+                    }
+                    if (dotEngine && dotModule && dotModule.isGraphvizLanguage(name)) {
+                        return '<div class="' + GRAPH_CLASS + '"><pre><code>' + escapeHtml(token.text) + '</code></pre></div>\n';
+                    }
+                    if (name === 'plantuml' || name === 'puml') {
+                        return '<div class="uv-plantuml uv-unsupported" role="note"><p>' + escapeHtml(i18n().t('PlantUML diagrams are not drawn: PlantUML needs Java or a server, and this viewer never uses the network.')) +
+                            '</p><pre><code>' + escapeHtml(token.text) + '</code></pre></div>\n';
                     }
                     return highlight(token.text, token.lang) || false;
                 },
@@ -363,7 +374,43 @@
             }
         }
 
-        async function drawAll(container) {
+        async function drawGraph(box, source) {
+            const doc = box.ownerDocument;
+            try {
+                const svg = await dotEngine.render(source);
+                const wrapper = doc.createElement('div');
+                wrapper.className = 'uv-graphviz-figure';
+                wrapper.setAttribute('role', 'img');
+                wrapper.setAttribute('aria-label', i18n().t('Diagram'));
+                wrapper.innerHTML = dotModule.sanitizeSvg(purifier, svg);
+                box.classList.remove('uv-mermaid-failed');
+                box.replaceChildren(wrapper);
+            } catch (error) {
+                const message = error && error.message ? String(error.message) : String(error);
+                const code = doc.createElement('pre');
+                const inner = doc.createElement('code');
+                inner.textContent = source;
+                code.appendChild(inner);
+                box.replaceChildren(code);
+                showDiagramError(box, message);
+            }
+        }
+
+        async function drawGraphs(container) {
+            if (!dotEngine) return;
+            for (const box of Array.from(container.querySelectorAll('.' + GRAPH_CLASS))) {
+                if (box.querySelector('.uv-graphviz-figure')) continue;
+                if (!sources.has(box)) {
+                    const code = box.querySelector('pre code');
+                    if (!code) continue;
+                    sources.set(box, code.textContent);
+                }
+                await drawGraph(box, sources.get(box));
+            }
+        }
+
+        async function drawAll(container, forExport) {
+            await drawGraphs(container);
             if (!mermaid) return;
             const boxes = Array.from(container.querySelectorAll('.' + DIAGRAM_CLASS));
             if (!boxes.length) return;
@@ -372,7 +419,8 @@
             mermaid.initialize({
                 startOnLoad: false, securityLevel: 'strict', theme: 'base', logLevel: 'fatal',
                 suppressErrorRendering: true, htmlLabels: false, flowchart: { htmlLabels: false },
-                themeVariables: diagramTheme(doc),
+                // Exports go on white pages, so they use Mermaid's own light theme instead of the editor's colours.
+                ...(forExport ? { theme: 'default' } : { themeVariables: diagramTheme(doc) }),
             });
             for (const box of boxes) {
                 if (!sources.has(box)) {
@@ -414,7 +462,21 @@
             await drawAll(container);
         }
 
-        return { render, enhance, rerenderDiagrams };
+        /**
+         * Renders `source` into a detached element with every diagram drawn in the light palette, for export.
+         * @param {string} source Markdown text
+         * @param {Document} doc
+         * @returns {Promise<HTMLElement>}
+         */
+        async function renderForExport(source, doc) {
+            const host = doc.createElement('div');
+            host.className = 'markdown-body';
+            host.innerHTML = render(source).html;
+            await drawAll(host, true);
+            return host;
+        }
+
+        return { render, enhance, rerenderDiagrams, renderForExport };
     }
 
     return { createRichRenderer, adaptCodeColors, diagramTheme };
