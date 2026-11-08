@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `documentation/Editor-Compatibility.md`: 30 editors and environments with a status each (3 verified, 12 expected, 7 partial, 5 unknown, 3 not supported), the API features needed, local versus remote execution, Antigravity facts read from the installed app, platform notes, and a 10-step checklist for testing a new editor.
 
+## [Unreleased] - 2026-11-09 (theme documentation)
+
+### Added
+- `documentation/Themes-Reference.md`: how the viewer follows the editor theme, the 27-pair contrast guard and its algorithm, every `--uv-*` token, all 27 tested themes with colours, contrast before and after the guard and audit results, page appearance modes, fixed (unthemed) colours, high contrast and forced colours behaviour, how to test a new theme, and known gaps.
+
 ## [Unreleased] - 2026-11-08 (agent tools)
 
 ### Added

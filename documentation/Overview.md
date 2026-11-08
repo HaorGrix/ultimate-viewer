@@ -583,6 +583,8 @@ AI agents in editors cannot read PDF, Word, Excel or PowerPoint. Three read-only
 - [AI-Agent-Integration.md](AI-Agent-Integration.md): how Ultimate Viewer will work with AI agents (plan and verified findings).
 - [Open-VSX-Namespace-Claim.md](Open-VSX-Namespace-Claim.md): how to remove the "not a verified publisher" warning (issue text and DNS record, ready to use).
 - [Editor-Compatibility.md](Editor-Compatibility.md): every editor and environment, status of each, install steps, and how to test a new one.
+
+- [Themes-Reference.md](Themes-Reference.md): how the viewer follows the editor theme, the contrast guard, every tested theme with its numbers, and how to test a new theme.
 - [Glossary.md](Glossary.md): plain-English meanings of the technical terms used in these documents.
 - [Learnings.md](Learnings.md): technical and process lessons from building 0.3.0.
 - [Market-Research.md](Market-Research.md): competitors, price, maintenance and positioning (data from 2026-11-08).
