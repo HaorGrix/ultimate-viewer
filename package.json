@@ -484,6 +484,11 @@
             "additionalProperties": false
           },
           "description": "%config.ai.customTargets%"
+        },
+        "ultimateViewer.ai.allowAutoRun": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.ai.allowAutoRun%"
         }
       }
     }

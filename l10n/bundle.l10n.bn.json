@@ -27,5 +27,12 @@
   "Ask AI failed: {0}": "AI-কে জিজ্ঞাসা ব্যর্থ হয়েছে: {0}",
   "Ask AI is turned off in the settings (ultimateViewer.ai.enabled).": "সেটিংসে AI-কে জিজ্ঞাসা বন্ধ করা আছে (ultimateViewer.ai.enabled)।",
   "Unknown target \"{0}\".": "অজানা টার্গেট \"{0}\"।",
-  "Could not list the AI targets: {0}": "AI টার্গেটের তালিকা দেখানো যায়নি: {0}"
+  "Could not list the AI targets: {0}": "AI টার্গেটের তালিকা দেখানো যায়নি: {0}",
+  "This route starts {0} working at once, so it is off. Turn on \"ultimateViewer.ai.allowAutoRun\" to use it.": "এই রুট {0}-কে সঙ্গে সঙ্গে কাজ শুরু করায়, তাই এটি বন্ধ। ব্যবহার করতে \"ultimateViewer.ai.allowAutoRun\" চালু করুন।",
+  "Cancelled: this route starts {0} working at once.": "বাতিল: এই রুট {0}-কে সঙ্গে সঙ্গে কাজ শুরু করায়।",
+  "The prompt is too long for {0} to take through a link ({1} of {2} characters).": "প্রম্পট লিঙ্কের মাধ্যমে {0}-এ দেওয়ার জন্য অনেক লম্বা ({2} অক্ষরের মধ্যে {1})।",
+  "The editor did not open the link for {0}.": "{0}-এর লিঙ্কটি এডিটর খোলেনি।",
+  "The link for {0} failed: {1}": "{0}-এর লিঙ্ক ব্যর্থ হয়েছে: {1}",
+  "This starts {0} working at once, and it may run tools. Continue?": "এটি {0}-কে সঙ্গে সঙ্গে কাজ শুরু করাবে এবং এটি টুল চালাতে পারে। এগিয়ে যাবেন?",
+  "Continue": "এগিয়ে যান"
 }

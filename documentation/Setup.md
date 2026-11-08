@@ -21,6 +21,7 @@ Run from source: open the folder in VS Code and press F5.
 | `ultimateViewer.ai.defaultTarget` | empty | The AI target used last (set automatically). |
 | `ultimateViewer.ai.confirmBeforeSend` | true | Show what will be sent before the first send of a session. |
 | `ultimateViewer.ai.maxChars` | 20000 | Most characters of a selection that are sent (500 to 200000). |
+| `ultimateViewer.ai.allowAutoRun` | false | Allow routes that make an agent start working at once. Off: the prompt is only filled into the agent's input |
 | `ultimateViewer.ai.customTargets` | empty | Your own AI targets: `{ id, label, command, args }` with `{prompt}`, `{text}`, `{path}`, `{relativePath}`, `{location}`, `{task}` in `args`. |
 
 ## Ask AI

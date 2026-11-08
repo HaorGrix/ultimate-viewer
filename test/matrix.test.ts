@@ -107,6 +107,7 @@ describe('settings defaults in package.json', () => {
         expect(p['ultimateViewer.ai.confirmBeforeSend'].default).toBe(true);
         expect(p['ultimateViewer.ai.maxChars'].default).toBe(20000);
         expect(p['ultimateViewer.ai.customTargets'].default).toEqual([]);
-        expect(Object.keys(p)).toHaveLength(12);
+        expect(p['ultimateViewer.ai.allowAutoRun'].default).toBe(false);
+        expect(Object.keys(p)).toHaveLength(13);
     });
 });

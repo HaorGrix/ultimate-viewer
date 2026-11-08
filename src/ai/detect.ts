@@ -1,5 +1,4 @@
 import type { AiTarget, TransportKind, TransportSpec } from './targets';
-import { stagingCommand } from './targets';
 
 /** What detection needs from the editor. The real one is built from the `vscode` module, tests pass a fake. */
 export interface DetectEnv {
@@ -9,6 +8,8 @@ export interface DetectEnv {
     extensionVersion(id: string): string | undefined;
     /** Every registered command id (vscode.commands.getCommands(true)). */
     commands: ReadonlySet<string>;
+    /** The setting ultimateViewer.ai.allowAutoRun. */
+    allowAutoRun?: boolean;
 }
 
 export interface TargetStatus {
@@ -23,15 +24,11 @@ export interface TargetStatus {
 
 function usable(spec: TransportSpec, env: DetectEnv): boolean {
     if (spec.kind === 'clipboard') return true;
+    if (spec.fillOnly === false && !env.allowAutoRun) return false;
+    if (spec.kind === 'uri') return true;
     if (spec.kind === 'command') return spec.command !== undefined && env.commands.has(spec.command);
-    const commands = [spec.command, ...Object.values(spec.whenActionMaps ?? {})].filter((c): c is string => typeof c === 'string');
+    const commands = [spec.command, ...Object.entries(spec.whenActionMaps ?? {}).filter(([action]) => env.allowAutoRun || !spec.autoRun?.includes(action)).map(([, c]) => c)].filter((c): c is string => typeof c === 'string');
     return commands.some((c) => env.commands.has(c));
-}
-
-/** True when a staging transport has a command for this action that exists. */
-export function stagingAvailableFor(spec: TransportSpec, action: Parameters<typeof stagingCommand>[1], env: DetectEnv): boolean {
-    const command = stagingCommand(spec, action);
-    return command !== undefined && env.commands.has(command);
 }
 
 /**
@@ -77,7 +74,7 @@ export function detectTargets(targets: readonly AiTarget[], env: DetectEnv): Tar
         const hasAgentTransport = target.transport.some((spec) => spec.kind !== 'clipboard');
         if (hasAgentTransport && !transports.some((kind) => kind !== 'clipboard')) {
             if (available) {
-                const missing = target.transport.filter((s) => s.kind !== 'clipboard').map((s) => s.command).join(', ');
+                const missing = target.transport.filter((s) => s.kind !== 'clipboard').map((s) => s.command ?? s.urlTemplate).join(', ');
                 reasons.push(`None of its commands are registered (${missing}); only the clipboard works. ${target.custom ? 'Check the command id in the setting and that the extension providing it is enabled.' : ''}`.trim());
             }
             available = false;

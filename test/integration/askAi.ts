@@ -77,11 +77,11 @@ export function registerAskAiSuite(g: Tdd, shared: Shared): void {
         g.setup(async () => {
             fake.reset();
             api.testing.ai.setTargetsForTesting(shippedRegistry(root));
-            for (const key of ['enabled', 'defaultTarget', 'confirmBeforeSend', 'maxChars', 'customTargets']) await config().update(key, undefined, vscode.ConfigurationTarget.Global);
+            for (const key of ['enabled', 'defaultTarget', 'confirmBeforeSend', 'maxChars', 'customTargets', 'allowAutoRun']) await config().update(key, undefined, vscode.ConfigurationTarget.Global);
         });
         g.teardown(async () => {
             api.testing.ai.setTargetsForTesting(undefined);
-            for (const key of ['enabled', 'defaultTarget', 'maxChars', 'customTargets']) await config().update(key, undefined, vscode.ConfigurationTarget.Global);
+            for (const key of ['enabled', 'defaultTarget', 'maxChars', 'customTargets', 'allowAutoRun']) await config().update(key, undefined, vscode.ConfigurationTarget.Global);
         });
 
         g.test('lists the targets the editor really has, with the relative path from the document URI', async () => {
@@ -127,7 +127,7 @@ export function registerAskAiSuite(g: Tdd, shared: Shared): void {
             assert.strictEqual(reply.transport, 'staging');
             assert.strictEqual(fake.calls.length, 1);
             const [call] = fake.calls;
-            assert.strictEqual(call.command, 'kilo-code.new.explainCode');
+            assert.strictEqual(call.command, 'kilo-code.new.addToContext', 'the fill-only command, not the one that starts a task');
             assert.strictEqual(call.editor, true);
             assert.strictEqual(call.scheme, 'ultimateviewer-context');
             assert.strictEqual(call.allSelected, true);
@@ -135,15 +135,26 @@ export function registerAskAiSuite(g: Tdd, shared: Shared): void {
             assert.strictEqual(stagedTabs(), 0, 'the staging tab is closed');
         });
 
-        g.test('staging maps each action to its command', async () => {
+        g.test('staging fills only by default: every action adds the selection, none starts a task', async () => {
             const seen: string[] = [];
             for (const action of ['explain', 'improve', 'summarize', 'translate']) {
                 const reply = await ask(action, 'kilo-code', 'text ' + action, {}, action === 'translate' ? { prompt: 'English' } : {});
                 assert.strictEqual(reply.ok, true, reply.message);
                 seen.push(fake.calls[fake.calls.length - 1].command);
             }
-            assert.deepStrictEqual(seen, ['kilo-code.new.explainCode', 'kilo-code.new.improveCode', 'kilo-code.new.addToContext', 'kilo-code.new.addToContext']);
+            assert.deepStrictEqual(seen, Array(4).fill('kilo-code.new.addToContext'));
             assert.strictEqual(stagedTabs(), 0);
+        });
+
+        g.test('with ultimateViewer.ai.allowAutoRun on, Kilo Code Explain and Improve use the commands that start a task', async () => {
+            await config().update('allowAutoRun', true, vscode.ConfigurationTarget.Global);
+            const seen: string[] = [];
+            for (const action of ['explain', 'improve', 'summarize']) {
+                const reply = await ask(action, 'kilo-code', 'text');
+                assert.strictEqual(reply.ok, true, reply.message);
+                seen.push(fake.calls[fake.calls.length - 1].command);
+            }
+            assert.deepStrictEqual(seen, ['kilo-code.new.explainCode', 'kilo-code.new.improveCode', 'kilo-code.new.addToContext']);
         });
 
         g.test('falls back from a missing direct command to staging, then to the clipboard', async () => {
@@ -151,6 +162,7 @@ export function registerAskAiSuite(g: Tdd, shared: Shared): void {
             const claude = registry.find((t) => t.id === 'claude-code');
             assert.ok(claude);
             claude.transport[0].command = 'uvtest.not.registered';
+            claude.transport = claude.transport.filter((t) => t.kind !== 'uri');
             api.testing.ai.setTargetsForTesting(registry);
             const staged = await ask('explain', 'claude-code', 'fallback text');
             assert.strictEqual(staged.transport, 'staging');

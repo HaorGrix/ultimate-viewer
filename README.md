@@ -74,6 +74,7 @@ Saving a Word or Excel file rebuilds it from what the viewer shows. Features it 
 | `ultimateViewer.ai.defaultTarget` | empty | The AI target used last. |
 | `ultimateViewer.ai.confirmBeforeSend` | true | Show what will be sent before the first send of a session. |
 | `ultimateViewer.ai.maxChars` | 20000 | Most characters of a selection that are sent. |
+| `ultimateViewer.ai.allowAutoRun` | false | Allow AI routes that start the agent working at once. |
 | `ultimateViewer.ai.customTargets` | empty | Your own AI targets (a command and arguments). |
 
 ## Commands

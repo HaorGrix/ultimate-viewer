@@ -26,5 +26,6 @@
   "config.ai.defaultTarget": "The AI agent used last. Set automatically after each send; clear it to start from the first detected agent.",
   "config.ai.confirmBeforeSend": "Show exactly what will be sent, and to which agent, the first time you send in a session.",
   "config.ai.maxChars": "Most characters of a selection that are sent to an agent (500 to 200000). Longer selections are cut at a line or word boundary and the prompt says so.",
-  "config.ai.customTargets": "Your own AI targets: a command to run with arguments. In args, use {prompt}, {text}, {path}, {relativePath}, {location} and {task}; null becomes undefined."
+  "config.ai.customTargets": "Your own AI targets: a command to run with arguments. In args, use {prompt}, {text}, {path}, {relativePath}, {location} and {task}; null becomes undefined.",
+  "config.ai.allowAutoRun": "Allow Ask AI routes that make an agent start working at once (a task URI, an explain or fix command). Off by default: the prompt is only filled into the agent's input and you press Enter."
 }

@@ -215,6 +215,7 @@ All of them are read only. Sorting and filtering exist only for files of at most
 | `ultimateViewer.ai.defaultTarget` | empty | The AI target used last. Set after each send |
 | `ultimateViewer.ai.confirmBeforeSend` | true | Show exactly what will be sent, and to which target, on the first send of a session |
 | `ultimateViewer.ai.maxChars` | 20000 | Most characters of a selection that are sent (500 to 200000). Longer text is cut at a line or word and the prompt says so |
+| `ultimateViewer.ai.allowAutoRun` | false | Allow routes that make an agent start working at once. Off: the prompt is only filled into the agent's input |
 | `ultimateViewer.ai.customTargets` | empty list | Your own targets: `{ id, label, command, args }` (section 4.2) |
 
 Commands: **Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Print** (also `Ctrl+P` / `Cmd+P` while a viewer tab is active), **Refresh** (also `Ctrl+Alt+R` / `Cmd+Alt+R` while a viewer tab is active, a button in the editor title bar and a Refresh button in the viewer toolbar), **Ask AI About Selection** (`Alt+Shift+A` while a viewer tab is active), **Show AI Targets**, **Show Log**.
@@ -259,14 +260,21 @@ Task: <what you asked for>
 - **Your own target.** `ultimateViewer.ai.customTargets` takes a list of `{ "id": "my-agent", "label": "My agent", "command": "my.extension.ask", "args": ["{prompt}"] }`. In `args`, `{prompt}`, `{text}`, `{path}`, `{relativePath}`, `{location}` and `{task}` are filled in, and `null` becomes `undefined`. The target is shown as `custom.<id>`. If the command does not exist the target is marked unavailable, **Show AI Targets** says why, and a send falls back to the clipboard with the same reason.
 - **Privacy.** No network call and no telemetry from Ultimate Viewer. The excerpt is never written to disk (the staging document lives in memory and is closed in a `finally` block). The log holds the target, action, transport and size, never the text. What the agent does with the prompt is the agent's own policy.
 
-Agents and what is known (details and the unverified parts are in `AI-Agent-Integration.md`):
+Fill only by default: every shipped route puts the prompt in the agent's input and you press Enter. Some agents have routes that start work at once (Cline's task link, Kilo Code's explain and improve commands, Roo Code's accept command, Continue's quick action, Amazon Q's explain and fix commands). Those are refused unless `ultimateViewer.ai.allowAutoRun` is on, and even then a warning asks first. For Kilo Code the default Explain and Improve therefore add the selection and you type the task.
 
-| Target | How it is reached | Status |
+Agents and what is known (research in `AI-Agent-Targets.md`, design status in `AI-Agent-Integration.md`; all read in agent code or vendor documents, none run against the real agent):
+
+| Target | How it is reached | Notes |
 |---|---|---|
-| Claude Code | `claude-vscode.primaryEditor.open` with `(undefined, prompt)`, then staging with `claude-vscode.insertAtMention`, then clipboard | Command read in installed code. Whether the prompt is sent at once or only filled in is not verified |
-| GitHub Copilot Chat | `workbench.action.chat.open` with `{ query, isPartialQuery: true }`, so you press Enter | Read in installed code, not run against the real agent |
-| Kilo Code | staging, with `explainCode` for Explain, `improveCode` for Improve and `addToContext` otherwise | Read in installed code, not run against the real agent |
-| Gemini CLI companion | clipboard only (no command accepts context) | Marked as such |
+| Claude Code | `claude-vscode.primaryEditor.open(undefined, prompt)`, then the link `<scheme>://anthropic.claude-code/open?prompt=`, then staging with `insertAtMention`, then clipboard | Fills the input, does not submit (vendor documents) |
+| GitHub Copilot Chat | `workbench.action.chat.open({ query, isPartialQuery: true, mode: "ask" })` | Fills only; an editor command, so its shape depends on the editor version |
+| Kilo Code | staging with `addToContext` | Fill only; explain and improve commands only with allowAutoRun |
+| Cline | staging with `cline.addToChat` | Its task link starts work at once: allowAutoRun and a warning |
+| Roo Code | `roo-cline.addToContext(path, prompt, startLine, endLine)`, then staging | Needs no text editor; fills only |
+| Continue, Amazon Q, Gemini Code Assist, Sourcegraph Cody | staging (`focusContinueInputWithoutClear`, `sendToPrompt`, `addSnippetToContext`, `mention.selection`) | Cody is only partly traced |
+| Antigravity | `antigravity.addContext([{ type: "text", text }])` | Found by editor name and command; fills only |
+| Cursor | link `cursor://anysphere.cursor-deeplink/prompt?text=` | Never auto-runs; limit 10,000 characters after encoding, longer goes to the clipboard |
+| Codex, Kimi Code, Augment, Tabnine, Codeium, Qodo Gen, Blackbox, Gemini CLI companion, Windsurf, Kiro, Trae | clipboard | No route accepts an excerpt, or the agent rejects a virtual document |
 | Copy as prompt | clipboard | Always available |
 
 ## 5. Which editors it works in

@@ -6,6 +6,8 @@ export interface AiSettings {
     /** The id of the target used last, or '' for none. */
     defaultTarget: string;
     confirmBeforeSend: boolean;
+    /** Allow routes that start the agent working at once (default false: fill the agent's input only). */
+    allowAutoRun: boolean;
     maxChars: number;
     /** The raw setting; targets.ts validates it. */
     customTargets: unknown;
@@ -19,6 +21,7 @@ export function readAiSettings(): AiSettings {
         enabled: config.get<boolean>('enabled', true),
         defaultTarget: config.get<string>('defaultTarget', ''),
         confirmBeforeSend: config.get<boolean>('confirmBeforeSend', true),
+        allowAutoRun: config.get<boolean>('allowAutoRun', false),
         maxChars: clampMaxChars(config.get<number>('maxChars', DEFAULT_MAX_CHARS)),
         customTargets: config.get<unknown>('customTargets', []),
     };

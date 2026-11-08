@@ -1,10 +1,14 @@
 import type { AiAction } from '../webview/aiContext';
 import registry from './targets.json';
 
-export type TransportKind = 'command' | 'staging' | 'clipboard';
+export type TransportKind = 'command' | 'staging' | 'uri' | 'clipboard';
 
 /** The values an argument template may use: `{prompt}` is the whole prompt, the others are its parts. */
-export const PLACEHOLDERS = ['prompt', 'text', 'path', 'relativePath', 'location', 'task'] as const;
+export const PLACEHOLDERS = ['prompt', 'text', 'path', 'relativePath', 'location', 'task', 'startLine', 'endLine'] as const;
+/** Placeholders that fill a whole-string argument as a number (Roo Code takes line numbers). */
+const NUMERIC: readonly string[] = ['startLine', 'endLine'];
+/** Placeholders a URI template may use, besides the ones above. */
+export const URI_PLACEHOLDERS = ['uriScheme', 'promptEncoded'] as const;
 export type Placeholder = (typeof PLACEHOLDERS)[number];
 export type PlaceholderValues = Record<Placeholder, string>;
 
@@ -19,6 +23,14 @@ export interface TransportSpec {
     args?: ArgTemplate[];
     /** Staging only: the command to run for each action, with `default` for the others. Falls back to `command`. */
     whenActionMaps?: Record<string, string>;
+    /** Staging only: actions in `whenActionMaps` whose command starts work at once. They are used only when `ultimateViewer.ai.allowAutoRun` is on; otherwise `default` is used. */
+    autoRun?: string[];
+    /** URI only: the address to open, with {uriScheme} and {promptEncoded}. */
+    urlTemplate?: string;
+    /** URI only: the vendor's limit on the encoded prompt; a longer prompt skips this transport. */
+    maxEncodedLength?: number;
+    /** False when the route starts the agent working at once instead of filling its input. Such a route needs `ultimateViewer.ai.allowAutoRun` and a confirmation. Default true. */
+    fillOnly?: boolean;
 }
 
 export interface AiTarget {
@@ -44,7 +56,8 @@ export interface TargetProblem {
 
 const ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 const COMMAND_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/;
-const KINDS: readonly string[] = ['command', 'staging', 'clipboard'];
+const KINDS: readonly string[] = ['command', 'staging', 'uri', 'clipboard'];
+const BLOCKED_SCHEMES = ['http', 'https', 'file', 'command', 'javascript', 'data', 'vscode-remote', 'mailto'];
 const PLACEHOLDER_PATTERN = /\{([A-Za-z]+)\}/g;
 export const CUSTOM_PREFIX = 'custom.';
 
@@ -76,7 +89,24 @@ function parseTransport(raw: unknown, where: string): TransportSpec {
     const kind = raw.kind;
     if (typeof kind !== 'string' || !KINDS.includes(kind)) throw new Error(`${where}: transport kind must be one of ${KINDS.join(', ')}`);
     const spec: TransportSpec = { kind: kind as TransportKind };
-    if (kind !== 'clipboard') {
+    if (raw.fillOnly !== undefined) {
+        if (typeof raw.fillOnly !== 'boolean') throw new Error(`${where}: "fillOnly" must be true or false`);
+        spec.fillOnly = raw.fillOnly;
+    }
+    if (kind === 'uri') {
+        const template = raw.urlTemplate;
+        const scheme = typeof template === 'string' ? /^(\{uriScheme\}|[a-z][a-z0-9+.-]*):\/\//.exec(template)?.[1] : undefined;
+        if (typeof template !== 'string' || !scheme || template.length > 500) throw new Error(`${where}: a uri transport needs a "urlTemplate" such as {uriScheme}://publisher.name/open?prompt={promptEncoded}`);
+        if (BLOCKED_SCHEMES.includes(scheme)) throw new Error(`${where}: the scheme "${scheme}" is not allowed in a uri transport`);
+        const unknownUri = Array.from(template.matchAll(PLACEHOLDER_PATTERN)).map((m) => m[1]).filter((n) => !(URI_PLACEHOLDERS as readonly string[]).includes(n));
+        if (unknownUri.length) throw new Error(`${where}: unknown placeholder {${unknownUri[0]}} in urlTemplate. Use {uriScheme} and {promptEncoded}.`);
+        spec.urlTemplate = template;
+        if (raw.maxEncodedLength !== undefined) {
+            if (typeof raw.maxEncodedLength !== 'number' || !Number.isInteger(raw.maxEncodedLength) || raw.maxEncodedLength < 100) throw new Error(`${where}: "maxEncodedLength" must be a whole number of at least 100`);
+            spec.maxEncodedLength = raw.maxEncodedLength;
+        }
+    }
+    if (kind === 'command' || kind === 'staging') {
         if (typeof raw.command !== 'string' || !COMMAND_PATTERN.test(raw.command)) throw new Error(`${where}: a ${kind} transport needs a valid "command"`);
         spec.command = raw.command;
     }
@@ -86,6 +116,10 @@ function parseTransport(raw: unknown, where: string): TransportSpec {
         const unknown = unknownPlaceholders(raw.args);
         if (unknown.size) throw new Error(`${where}: unknown placeholder ${Array.from(unknown).map((u) => `{${u}}`).join(', ')}. Use ${PLACEHOLDERS.map((p) => `{${p}}`).join(', ')}.`);
         spec.args = raw.args as ArgTemplate[];
+    }
+    if (raw.autoRun !== undefined) {
+        if (kind !== 'staging' || !isStringArray(raw.autoRun)) throw new Error(`${where}: only a staging transport takes "autoRun", a list of action names`);
+        spec.autoRun = raw.autoRun;
     }
     if (raw.whenActionMaps !== undefined) {
         if (kind !== 'staging') throw new Error(`${where}: only a staging transport takes "whenActionMaps"`);
@@ -201,15 +235,21 @@ export function loadTargets(customRaw: unknown): LoadedTargets {
 }
 
 /** The command a staging transport runs for an action. */
-export function stagingCommand(spec: TransportSpec, action: AiAction): string | undefined {
-    return spec.whenActionMaps?.[action] ?? spec.whenActionMaps?.default ?? spec.command;
+export function stagingCommand(spec: TransportSpec, action: AiAction, allowAutoRun = false): string | undefined {
+    const mapped = spec.autoRun?.includes(action) && !allowAutoRun ? undefined : spec.whenActionMaps?.[action];
+    return mapped ?? spec.whenActionMaps?.default ?? spec.command;
 }
+
+/** True when the route starts the agent working at once instead of only filling its input. */
+export const startsWork = (spec: TransportSpec): boolean => spec.fillOnly === false;
 
 /** Fills the placeholders of an argument template. `null` becomes `undefined`. Values are inserted as plain text, never evaluated. */
 export function expandArgs(template: ArgTemplate[] | undefined, values: PlaceholderValues): unknown[] {
     const fill = (node: ArgTemplate): unknown => {
         if (node === null) return undefined;
         if (typeof node === 'string') {
+            const whole = /^\{([A-Za-z]+)\}$/.exec(node);
+            if (whole && NUMERIC.includes(whole[1])) return Number(values[whole[1] as Placeholder]);
             return node.replace(PLACEHOLDER_PATTERN, (whole, name: string) => ((PLACEHOLDERS as readonly string[]).includes(name) ? values[name as Placeholder] : whole));
         }
         if (Array.isArray(node)) return node.map(fill);

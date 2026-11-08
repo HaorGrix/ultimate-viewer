@@ -3,38 +3,65 @@ import { detectTargets, type DetectEnv } from '../src/ai/detect';
 import { relativeToWorkspace } from '../src/ai/paths';
 import { expandArgs, loadBuiltInTargets, loadTargets, parseCustomTargets, parseRegistry, parseTarget, stagingCommand, type AiTarget, type PlaceholderValues } from '../src/ai/targets';
 
-const values: PlaceholderValues = { prompt: 'FULL', text: 'TEXT', path: '/w/a.pdf', relativePath: 'a.pdf', location: 'page 1', task: 'TASK' };
+const values: PlaceholderValues = { prompt: 'FULL', text: 'TEXT', path: '/w/a.pdf', relativePath: 'a.pdf', location: 'page 1', task: 'TASK', startLine: '3', endLine: '9' };
 
 describe('the shipped registry', () => {
     const { targets, problems } = loadBuiltInTargets();
     it('is valid and has the initial agents plus Copy as prompt', () => {
         expect(problems).toEqual([]);
-        expect(targets.map((t) => t.id)).toEqual(['claude-code', 'copilot-chat', 'kilo-code', 'gemini-cli', 'copy']);
+        const ids = targets.map((t) => t.id);
+        expect(ids.slice(0, 4)).toEqual(['claude-code', 'copilot-chat', 'kilo-code', 'gemini-cli']);
+        expect(ids.at(-1)).toBe('copy');
+        for (const id of ['cline', 'roo-code', 'continue', 'codex', 'amazon-q', 'gemini-code-assist', 'antigravity', 'cursor']) expect(ids).toContain(id);
     });
-    it('Claude Code passes (undefined, prompt) to primaryEditor.open and falls back to staging then the clipboard', () => {
+    it('Claude Code passes (undefined, prompt) to primaryEditor.open and falls back to its link, staging, then the clipboard', () => {
         const claude = targets[0];
         expect(claude.extensionId).toBe('anthropic.claude-code');
-        expect(claude.transport.map((t) => t.kind)).toEqual(['command', 'staging', 'clipboard']);
+        expect(claude.transport.map((t) => t.kind)).toEqual(['command', 'uri', 'staging', 'clipboard']);
+        expect(claude.transport[1].urlTemplate).toBe('{uriScheme}://anthropic.claude-code/open?prompt={promptEncoded}');
         expect(claude.transport[0].command).toBe('claude-vscode.primaryEditor.open');
         expect(expandArgs(claude.transport[0].args, values)).toEqual([undefined, 'FULL']);
-        expect(claude.transport[1].command).toBe('claude-vscode.insertAtMention');
-        expect(claude.verified).toBe(false);
+        expect(claude.transport[2].command).toBe('claude-vscode.insertAtMention');
+        expect(claude.verified).toBe(true);
     });
     it('Copilot Chat opens the chat with a partial query', () => {
         const copilot = targets[1];
         expect(copilot.transport[0].command).toBe('workbench.action.chat.open');
-        expect(expandArgs(copilot.transport[0].args, values)).toEqual([{ query: 'FULL', isPartialQuery: true }]);
+        expect(expandArgs(copilot.transport[0].args, values)).toEqual([{ query: 'FULL', isPartialQuery: true, mode: 'ask' }]);
     });
-    it('Kilo Code maps explain and improve to their commands and everything else to addToContext', () => {
+    it('Kilo Code fills only by default and runs explainCode and improveCode (which start a task) only when auto-run is allowed', () => {
         const kilo = targets[2].transport[0];
-        expect(stagingCommand(kilo, 'explain')).toBe('kilo-code.new.explainCode');
-        expect(stagingCommand(kilo, 'improve')).toBe('kilo-code.new.improveCode');
+        expect(stagingCommand(kilo, 'explain')).toBe('kilo-code.new.addToContext');
+        expect(stagingCommand(kilo, 'improve')).toBe('kilo-code.new.addToContext');
+        expect(stagingCommand(kilo, 'explain', true)).toBe('kilo-code.new.explainCode');
+        expect(stagingCommand(kilo, 'improve', true)).toBe('kilo-code.new.improveCode');
         expect(stagingCommand(kilo, 'summarize')).toBe('kilo-code.new.addToContext');
         expect(stagingCommand(kilo, 'ask')).toBe('kilo-code.new.addToContext');
     });
+    it('Roo Code gets path, prompt and numeric line numbers without a text editor', () => {
+        const roo = targets.find((t) => t.id === 'roo-code')!;
+        expect(expandArgs(roo.transport[0].args, values)).toEqual(['/w/a.pdf', 'FULL', 3, 9]);
+    });
+    it('Antigravity passes a text item to addContext; Cursor uses a limited deep link; Cline starts work at once so it is not fill-only', () => {
+        const anti = targets.find((t) => t.id === 'antigravity')!;
+        expect(expandArgs(anti.transport[0].args, values)).toEqual([[{ type: 'text', text: 'FULL' }]]);
+        const cursor = targets.find((t) => t.id === 'cursor')!;
+        expect(cursor.transport[0]).toMatchObject({ kind: 'uri', maxEncodedLength: 10000 });
+        const cline = targets.find((t) => t.id === 'cline')!;
+        expect(cline.transport.find((t) => t.kind === 'uri')?.fillOnly).toBe(false);
+        expect(cline.transport[0].command).toBe('cline.addToChat');
+    });
+    it('Codex and Kimi, which reject virtual documents, are clipboard only', () => {
+        for (const id of ['codex', 'kimi-code']) expect(targets.find((t) => t.id === id)!.transport.map((t) => t.kind)).toEqual(['clipboard']);
+    });
+    it('no shipped route that starts work at once is plain fill-only, and every uri template is on an allowed scheme', () => {
+        for (const t of targets) for (const spec of t.transport) {
+            if (spec.kind === 'uri') expect(spec.urlTemplate).toMatch(/^(\{uriScheme\}|cursor):\/\//);
+        }
+    });
     it('Gemini CLI is clipboard only and Copy as prompt needs no extension', () => {
-        expect(targets[3].transport.map((t) => t.kind)).toEqual(['clipboard']);
-        expect(targets[4].extensionId).toBeUndefined();
+        expect(targets.find((t) => t.id === 'gemini-cli')!.transport.map((t) => t.kind)).toEqual(['clipboard']);
+        expect(targets.find((t) => t.id === 'copy')!.extensionId).toBeUndefined();
     });
 });
 
@@ -54,6 +81,12 @@ describe('validating entries', () => {
         ['args on staging', { ...base, transport: [{ kind: 'staging', command: 'a.b', args: [] }] }],
         ['unknown placeholder', { ...base, transport: [{ kind: 'command', command: 'a.b', args: ['{secret}'] }] }],
         ['whenActionMaps on command', { ...base, transport: [{ kind: 'command', command: 'a.b', whenActionMaps: { default: 'c.d' } }] }],
+        ['uri on a blocked scheme', { ...base, transport: [{ kind: 'uri', urlTemplate: 'https://example.com/?p={promptEncoded}' }] }],
+        ['uri with unknown placeholder', { ...base, transport: [{ kind: 'uri', urlTemplate: '{uriScheme}://a.b/?p={secret}' }] }],
+        ['uri without template', { ...base, transport: [{ kind: 'uri' }] }],
+        ['uri with tiny limit', { ...base, transport: [{ kind: 'uri', urlTemplate: '{uriScheme}://a.b/?p={promptEncoded}', maxEncodedLength: 5 }] }],
+        ['autoRun on a command', { ...base, transport: [{ kind: 'command', command: 'a.b', autoRun: ['explain'] }] }],
+        ['fillOnly not boolean', { ...base, transport: [{ kind: 'command', command: 'a.b', fillOnly: 'no' }] }],
         ['non JSON args', { ...base, transport: [{ kind: 'command', command: 'a.b', args: [() => 1] }] }],
         ['appNames not strings', { ...base, appNames: [1] }],
     ])('rejects %s', (_name, raw) => {
@@ -137,18 +170,23 @@ describe('detection', () => {
         const e = env({ extensions: { 'anthropic.claude-code': '2.1.319' }, commands: ['claude-vscode.primaryEditor.open', 'claude-vscode.insertAtMention'] });
         const status = statusOf(e, 'claude-code');
         expect(status.available).toBe(true);
-        expect(status.transports).toEqual(['command', 'staging', 'clipboard']);
+        expect(status.transports).toEqual(['command', 'uri', 'staging', 'clipboard']);
         expect(status.version).toBe('2.1.319');
     });
-    it('is unavailable when the extension is installed but none of its commands exist, and says why', () => {
+    it('uses only the link when the extension is installed but none of its commands exist', () => {
         const status = statusOf(env({ extensions: { 'anthropic.claude-code': '2.1.319' } }), 'claude-code');
+        expect(status.available).toBe(true);
+        expect(status.transports).toEqual(['uri', 'clipboard']);
+    });
+    it('is unavailable, and says why, when an extension has commands only and none exist', () => {
+        const status = statusOf(env({ extensions: { 'kilocode.kilo-code': '7.8.28' } }), 'kilo-code');
         expect(status.available).toBe(false);
         expect(status.reasons.join(' ')).toMatch(/None of its commands are registered/);
     });
     it('keeps only the transports whose commands exist', () => {
         const status = statusOf(env({ extensions: { 'anthropic.claude-code': '2.1.319' }, commands: ['claude-vscode.insertAtMention'] }), 'claude-code');
         expect(status.available).toBe(true);
-        expect(status.transports).toEqual(['staging', 'clipboard']);
+        expect(status.transports).toEqual(['uri', 'staging', 'clipboard']);
     });
     it('notes an untested version without hiding the target', () => {
         const status = statusOf(env({ extensions: { 'github.copilot-chat': '9.9.9' }, commands: ['workbench.action.chat.open'] }), 'copilot-chat');
@@ -160,9 +198,22 @@ describe('detection', () => {
         expect(status.available).toBe(true);
         expect(status.transports).toEqual(['clipboard']);
     });
-    it('Kilo Code counts as present when any of its mapped commands exists', () => {
-        const status = statusOf(env({ extensions: { 'kilocode.kilo-code': '7.8.27' }, commands: ['kilo-code.new.explainCode'] }), 'kilo-code');
-        expect(status.available).toBe(true);
+    it('Kilo Code ignores its auto-run commands unless allowed', () => {
+        const only = { extensions: { 'kilocode.kilo-code': '7.8.28' }, commands: ['kilo-code.new.explainCode'] };
+        expect(statusOf(env(only), 'kilo-code').available).toBe(false);
+        expect(statusOf({ ...env(only), allowAutoRun: true }, 'kilo-code').available).toBe(true);
+        expect(statusOf(env({ extensions: only.extensions, commands: ['kilo-code.new.addToContext'] }), 'kilo-code').available).toBe(true);
+    });
+    it('Cursor is present through its deep link when the editor is Cursor, and Cline only has its task link with auto-run allowed', () => {
+        expect(statusOf(env({ app: 'Cursor' }), 'cursor')).toMatchObject({ available: true, transports: ['uri', 'clipboard'] });
+        expect(statusOf(env(), 'cursor').available).toBe(false);
+        const cline = { extensions: { 'saoudrizwan.claude-dev': '4.1.26' } };
+        expect(statusOf(env(cline), 'cline').available).toBe(false);
+        expect(statusOf({ ...env(cline), allowAutoRun: true }, 'cline').transports).toEqual(['uri', 'clipboard']);
+    });
+    it('Antigravity is found by editor name and its addContext command', () => {
+        expect(statusOf(env({ app: 'Antigravity IDE', commands: ['antigravity.addContext'] }), 'antigravity').available).toBe(true);
+        expect(statusOf(env({ app: 'Antigravity IDE' }), 'antigravity').available).toBe(false);
     });
     it('matches an editor by name for built-in agents and requires detectCommands', () => {
         const builtIn: AiTarget[] = [parseTarget({ id: 'ide-agent', label: 'IDE agent', appNames: ['Antigravity'], detectCommands: ['ide.ask'], transport: [{ kind: 'command', command: 'ide.ask', args: ['{prompt}'] }] })];

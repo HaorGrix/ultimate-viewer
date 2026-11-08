@@ -5,7 +5,7 @@ import { type AiSettings, readAiSettings, AI_SECTION } from './aiSettings';
 import { type DetectEnv, type TargetStatus, detectTargets } from './detect';
 import { relativeToWorkspace } from './paths';
 import { StagingProvider } from './staging';
-import { type AiTarget, type TargetProblem, loadTargets } from './targets';
+import { type AiTarget, type TargetProblem, type TransportKind, loadTargets } from './targets';
 import { type TransportEnv, deliver } from './transports';
 
 /** The validated `askAi` message from the page (see messages.ts). */
@@ -22,7 +22,7 @@ export interface AiTargetInfo {
     label: string;
     available: boolean;
     /** How the prompt will travel: the first transport that can run now. */
-    transport: 'command' | 'staging' | 'clipboard';
+    transport: TransportKind;
     reason: string;
 }
 
@@ -42,7 +42,7 @@ export interface AskAiReply {
     type: 'askAiResult';
     ok: boolean;
     targetId: string;
-    transport: 'command' | 'staging' | 'clipboard' | 'none';
+    transport: TransportKind | 'none';
     message: string;
 }
 
@@ -75,6 +75,7 @@ export class AiBridge implements vscode.Disposable {
                 return extension ? String((extension.packageJSON as { version?: unknown }).version ?? '') : undefined;
             },
             commands,
+            allowAutoRun: settings.allowAutoRun,
         };
         const targets = this.override ?? loaded.targets;
         return { statuses: detectTargets(targets, env), problems: loaded.problems, env };
@@ -148,6 +149,14 @@ export class AiBridge implements vscode.Disposable {
             execute: (command, args) => Promise.resolve(vscode.commands.executeCommand(command, ...args)),
             stage: (text, name) => this.staging.stage(text, name),
             copy: (text) => Promise.resolve(vscode.env.clipboard.writeText(text)),
+            openUri: (uri) => Promise.resolve(vscode.env.openExternal(vscode.Uri.parse(uri))),
+            uriScheme: vscode.env.uriScheme,
+            allowAutoRun: settings.allowAutoRun,
+            confirmAutoRun: async (label) => (await vscode.window.showWarningMessage(
+                vscode.l10n.t('This starts {0} working at once, and it may run tools. Continue?', label),
+                { modal: true },
+                vscode.l10n.t('Continue')
+            )) === vscode.l10n.t('Continue'),
             t: (text, ...args) => vscode.l10n.t(text, ...args),
         };
         const result = await deliver(status.target, {
@@ -160,6 +169,8 @@ export class AiBridge implements vscode.Disposable {
                 relativePath,
                 location: describeLocation(context.kind, context.location),
                 task,
+                startLine: String(Number(context.location.startLine) || 1),
+                endLine: String(Number(context.location.endLine) || (context.text.split('\n').length)),
             },
             stagingName: fileName,
         }, env);
