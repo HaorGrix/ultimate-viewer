@@ -363,8 +363,12 @@
         const bytes = (options && options.preview === false) ? null : await bytesForPreview();
         const sniffed = bytes ? (await UVFormats.sniff(bytes, fileData.name, JSZip)).kind : 'binary';
         const asText = bytes && (TEXT_KINDS.has(sniffed) || sniffed === 'svg');
+        // Any viewer that notices a password (for example the legacy Excel reader) gets the same plain wording.
+        const locked = !(options && options.reasonText) && err && /password|encrypted/i.test(String(err.message || err));
         const reason = options && options.reasonText
             ? options.reasonText
+            : locked
+            ? t('This file is password-protected. Ultimate Viewer cannot open it. Open it with the app that made it, or save an unprotected copy to view it here.')
             : err
             ? t("This file could not be opened as {type}: {reason} Here is a preview instead.", { type: t(info.label), reason: String(err.message || err).replace(/\s*$/, '.').replace(/\.\.$/, '.') })
             : null;
