@@ -1,4 +1,4 @@
-/* global MessageEvent */
+/* global MessageEvent, fetch, btoa */
 // Live refresh in a real browser. The host is faked as in the other e2e files: the test rewrites the sample file,
 // then sends the same messages the real host sends (a reload init, diskStatus, reloadFailed).
 import { test, before, after } from 'node:test';
