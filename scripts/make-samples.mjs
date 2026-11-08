@@ -72,6 +72,8 @@ copyFileSync(join(root, 'test', 'e2e', 'samples', 'picture.png'), path('picture.
 save('table.csv', 'id,name,city,amount\n' + Array.from({ length: 200 }, (_, i) => `${i + 1},Person ${i + 1},"City, ${i % 9}",${(i * 37.5).toFixed(2)}`).join('\n') + '\n');
 save('table.tsv', 'id\tname\tcity\n' + Array.from({ length: 200 }, (_, i) => `${i + 1}\tPerson ${i + 1}\tCity ${i % 9}`).join('\n') + '\n');
 save('big.csv', 'id,name,value\n' + Array.from({ length: 50000 }, (_, i) => `${i + 1},Row ${i + 1},${(i * 1.7).toFixed(1)}`).join('\n') + '\n');
+// Over 4 MiB, so the host sends it in chunks (initStart, initChunk, initEnd) instead of one message.
+save('large-6mb.csv', 'id,name,value,note\n' + Array.from({ length: 90000 }, (_, i) => `${i + 1},Row ${i + 1},${(i * 1.7).toFixed(1)},${'x'.repeat(40)}`).join('\n') + '\n');
 
 // ------------------------------------------------------------------ Word and OpenDocument text
 const p = (text, { b = false, i = false } = {}) => `<w:p><w:r><w:rPr>${b ? '<w:b/>' : ''}${i ? '<w:i/>' : ''}</w:rPr><w:t xml:space="preserve">${text}</w:t></w:r></w:p>`;

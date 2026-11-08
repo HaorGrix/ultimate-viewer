@@ -54,15 +54,34 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             webviewOptions: { retainContextWhenHidden: false },
             supportsMultipleEditorsPerDocument: false,
         };
+        // One adapter per view type, each with its own edit event. A shared event would also reach the
+        // registration that does not own the document, and VS Code logs "No custom document found".
         const disposable = vscode.Disposable.from(
-            ...VIEW_TYPES.map((viewType) => vscode.window.registerCustomEditorProvider(viewType, provider, options)),
+            ...VIEW_TYPES.map((viewType) => vscode.window.registerCustomEditorProvider(viewType, provider.adapterFor(viewType), options)),
         );
         return { disposable, provider };
     }
 
+    private readonly editEmitters = new Map<string, vscode.EventEmitter<vscode.CustomDocumentEditEvent<ViewerDocument>>>();
+    private readonly viewTypes = new Map<string, string>();
     private readonly _onDidChangeCustomDocument =
         new vscode.EventEmitter<vscode.CustomDocumentEditEvent<ViewerDocument>>();
     readonly onDidChangeCustomDocument = this._onDidChangeCustomDocument.event;
+
+    /** The provider VS Code sees for one view type: shared behaviour, its own edit event. */
+    adapterFor(viewType: string): vscode.CustomEditorProvider<ViewerDocument> {
+        const emitter = new vscode.EventEmitter<vscode.CustomDocumentEditEvent<ViewerDocument>>();
+        this.editEmitters.set(viewType, emitter);
+        return {
+            onDidChangeCustomDocument: emitter.event,
+            openCustomDocument: (uri, openContext) => this.openCustomDocument(uri, openContext),
+            resolveCustomEditor: (document, panel) => this.resolveFor(document, panel, viewType),
+            saveCustomDocument: (document) => this.saveCustomDocument(document),
+            saveCustomDocumentAs: (document, destination) => this.saveCustomDocumentAs(document, destination),
+            revertCustomDocument: (document) => this.revertCustomDocument(document),
+            backupCustomDocument: (document, context) => this.backupCustomDocument(document, context),
+        };
+    }
 
     private readonly _onDidRender = new vscode.EventEmitter<RenderResult>();
     /** Fires when a viewer finished (or failed) rendering its document. Used by the tests. */
@@ -111,7 +130,12 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
     }
 
     async resolveCustomEditor(document: ViewerDocument, panel: vscode.WebviewPanel): Promise<void> {
+        await this.resolveFor(document, panel, VIEW_TYPE);
+    }
+
+    private async resolveFor(document: ViewerDocument, panel: vscode.WebviewPanel, viewType: string): Promise<void> {
         const key = document.uri.toString();
+        this.viewTypes.set(key, viewType);
         const fileName = document.uri.path.split('/').pop() ?? document.uri.path;
         const extension = extensionOf(fileName);
         const streamed = canStream(extension, document.uri.scheme, await this.sizeOf(document.uri));
@@ -219,7 +243,12 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         const panel = this.panels.get(key);
         if (!panel) return;
         const fileName = document.uri.path.split('/').pop() ?? document.uri.path;
-        await this.sendInit(panel, document, fileName, extensionOf(fileName), this.streamedDocuments.get(key) ?? false);
+        try {
+            await this.sendInit(panel, document, fileName, extensionOf(fileName), this.streamedDocuments.get(key) ?? false);
+        } catch (error) {
+            // Closing a changed tab and choosing not to save reverts a document whose page is already gone.
+            if (!(error instanceof Error && /disposed/i.test(error.message))) throw error;
+        }
     }
 
     async backupCustomDocument(
@@ -241,7 +270,8 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
     }
 
     private fireEdit(document: ViewerDocument, panel: vscode.WebviewPanel): void {
-        this._onDidChangeCustomDocument.fire({
+        const emitter = this.editEmitters.get(this.viewTypes.get(document.uri.toString()) ?? VIEW_TYPE) ?? this._onDidChangeCustomDocument;
+        emitter.fire({
             document,
             label: 'Edit',
             undo: async () => { await panel.webview.postMessage({ type: 'undo' }); },
