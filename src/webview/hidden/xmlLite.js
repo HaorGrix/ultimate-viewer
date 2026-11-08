@@ -88,7 +88,7 @@
         return { name, attrs, closing, selfClosing, end: text.length };
     }
 
-    function parse(text, options) {
+    function* parseSteps(text, options) {
         const o = Object.assign({ html: false, maxNodes: 400000, maxDepth: 200 }, options || {});
         const source = String(text);
         const rootNode = { name: '#root', attrs: {}, children: [], text: '', start: 0, parent: null };
@@ -114,7 +114,9 @@
         const addText = (from, to) => {
             if (to > from) current.text += decodeEntities(source.slice(from, to));
         };
+        let steps = 0;
         while (i < source.length) {
+            if ((++steps & 8191) === 0) yield;
             const lt = source.indexOf('<', i);
             if (lt < 0) { addText(i, source.length); break; }
             addText(i, lt);
@@ -166,6 +168,25 @@
         return { root: rootNode, truncated, nodes };
     }
 
+    /** Parses the whole text at once. */
+    function parse(text, options) {
+        const steps = parseSteps(text, options);
+        for (;;) {
+            const next = steps.next();
+            if (next.done) return next.value;
+        }
+    }
+
+    /** Parses the text, calling `tick` every few thousand tags so a large file does not block the page. */
+    async function parseAsync(text, options, tick) {
+        const steps = parseSteps(text, options);
+        for (;;) {
+            const next = steps.next();
+            if (next.done) return next.value;
+            if (tick) await tick();
+        }
+    }
+
     /** Visits every element and comment in document order, without recursion. `visit(node, depth)` may return false to skip the children. */
     function walk(node, visit) {
         const stack = [[node, 0]];
@@ -201,5 +222,5 @@
         return parts.join('');
     }
 
-    return { parse, walk, find, child, textOf, decodeEntities, readTag };
+    return { parse, parseAsync, walk, find, child, textOf, decodeEntities, readTag };
 });

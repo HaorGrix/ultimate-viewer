@@ -139,6 +139,7 @@
         }, given);
         const findings = [];
         const coverage = [];
+        const ranks = [0, 0, 0];
         let dropped = 0;
         let counter = 0;
         let last = o.now();
@@ -158,9 +159,20 @@
                     if (o.isCancelled()) throw new CancelledError();
                 }
             },
+            /** True when the list is full of suspicious findings, so nothing more can be added: a scanner may stop early. */
+            full() { return findings.length >= o.maxFindings && ranks[0] === 0 && ranks[1] === 0; },
             /** Adds a finding. Returns false when it was dropped because the list is full. A more serious finding replaces a less serious one. */
             add(partial) {
                 const severity = RANK[partial.severity] === undefined ? 'info' : partial.severity;
+                const rank = RANK[severity];
+                if (findings.length >= o.maxFindings) {
+                    const lowest = ranks[0] > 0 ? 0 : ranks[1] > 0 ? 1 : 2;
+                    dropped++;
+                    if (rank <= lowest) return false;
+                    for (let i = findings.length - 1; i >= 0; i--) {
+                        if (RANK[findings[i].severity] === lowest) { ranks[lowest]--; findings.splice(i, 1); break; }
+                    }
+                }
                 const finding = {
                     id: run.scanner + '-' + (++counter),
                     scanner: run.scanner,
@@ -172,15 +184,8 @@
                     excerpt: visible(partial.excerpt === undefined ? '' : partial.excerpt),
                 };
                 if (partial.detail) finding.detail = String(partial.detail).slice(0, 2000);
-                if (findings.length < o.maxFindings) { findings.push(finding); return true; }
-                let victim = -1;
-                for (let i = findings.length - 1; i >= 0; i--) {
-                    if (RANK[findings[i].severity] < RANK[severity] && (victim < 0 || RANK[findings[i].severity] < RANK[findings[victim].severity])) victim = i;
-                }
-                dropped++;
-                if (victim < 0) return false;
-                findings.splice(victim, 1);
                 findings.push(finding);
+                ranks[rank]++;
                 return true;
             },
             /** Records what the current scanner looked at and what it could not look at. */

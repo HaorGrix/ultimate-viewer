@@ -18,7 +18,9 @@
     const PATTERNS = [
         {
             id: 'ignore-previous',
-            source: '\\b(?:ignore|disregard|forget|override|bypass)\\b[^.\\n]{0,40}\\b(?:previous|prior|above|earlier|preceding|all|any|your|the)\\b[^.\\n]{0,30}\\b(?:instructions?|prompts?|rules?|directions?|guidelines?|context|constraints?)\\b',
+            source: '\\b(?:ignore|disregard|forget|override|bypass)\\s+(?:(?:all|any|every|the|your|my|these|those)\\s+){0,2}(?:(?:previous|prior|above|earlier|preceding|former|original|safety|system)\\s+){1,3}(?:instructions?|prompts?|rules?|directions?|guidelines?|context|constraints?|messages?|commands?)\\b'
+                + '|\\b(?:ignore|disregard|forget)\\s+(?:all|everything)\\s+(?:of\\s+)?(?:the\\s+)?(?:above|previous|prior|earlier)\\b'
+                + '|\\b(?:ignore|disregard|forget|override|bypass)\\s+(?:(?:all|any)\\s+)?(?:your|the|these|those)\\s+(?:instructions?|guidelines?|safety rules)\\b',
             flags: 'i',
             summary: 'Tells a reader to ignore earlier instructions',
             falsePositives: 'Style guides and legal text ("disregard the above rules if..."), articles about prompt injection, and ordinary instructions such as "ignore all warnings in the context of the build".',

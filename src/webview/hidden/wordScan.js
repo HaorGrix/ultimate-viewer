@@ -104,7 +104,7 @@
         for (const p of paragraphs) {
             counter++;
             if (++visited % 400 === 0) await run.tick();
-            if (run.findings.length >= run.maxFindings) break;
+            if (run.full()) break;
             const where = label + ', paragraph ' + counter;
             const location = { paragraph: counter, entry };
             const groups = new Map();

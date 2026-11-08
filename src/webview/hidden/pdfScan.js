@@ -32,6 +32,17 @@
         return out;
     }
 
+    /** Like latin1, handing the thread back between pieces for a large file. */
+    async function latin1Async(bytes, run) {
+        const parts = [];
+        const step = 4 * 1024 * 1024;
+        for (let i = 0; i < bytes.length; i += step) {
+            parts.push(latin1(bytes.subarray(i, Math.min(bytes.length, i + step))));
+            await run.tick();
+        }
+        return parts.join('');
+    }
+
     function toBytes(str) {
         const out = new Uint8Array(str.length);
         for (let i = 0; i < str.length; i++) out[i] = str.charCodeAt(i) & 255;
@@ -161,8 +172,8 @@
     const isDict = (v) => v && v.t === 'd';
     const isName = (v, n) => v && v.t === 'n' && (n === undefined || v.v === n);
 
-    function open(bytes, libs, run) {
-        const s = latin1(bytes);
+    async function open(bytes, libs, run) {
+        const s = await latin1Async(bytes, run);
         const objects = new Map(); // number -> { value, stream: {start,end} | null, order }
         const trailers = [];
         const header = /(\d{1,10})\s+(\d{1,5})\s+obj\b/g;
@@ -170,6 +181,7 @@
         let count = 0;
         let order = 0;
         while ((m = header.exec(s)) && count++ < MAX_OBJECTS) {
+            if (count % 400 === 0) await run.tick();
             const parser = makeParser(s);
             const parsed = parser.value(header.lastIndex, 0);
             let stream = null;
@@ -246,8 +258,9 @@
     }
 
     /** Parses the objects stored inside object streams and adds them to the table. */
-    function expandObjectStreams(doc) {
+    async function expandObjectStreams(doc) {
         for (const [number, obj] of Array.from(doc.objects)) {
+            await doc.run.tick();
             if (!obj.stream || !isDict(obj.value) || !isName(obj.value.m.Type, 'ObjStm')) continue;
             const data = streamBytes(doc, { t: 'r', n: number });
             if (!data) { doc.unreadObjectStreams = (doc.unreadObjectStreams || 0) + 1; continue; }
@@ -636,9 +649,8 @@
         run.scanner = 'pdf';
         const bytes = input.bytes;
         if (!bytes || bytes.length < 8) { run.cover({ notChecked: ['the file is too short to be a PDF'] }); return; }
-        const doc = open(bytes, input.libs, run);
-        await run.tick();
-        expandObjectStreams(doc);
+        const doc = await open(bytes, input.libs, run);
+        await expandObjectStreams(doc);
         const { root, encrypt, info } = findRoot(doc);
         const gaps = [];
         const catalog = doc.dict(root);
@@ -773,7 +785,7 @@
         for (const page of pages) {
             pageNumber++;
             await run.tick();
-            if (run.findings.length >= run.maxFindings) { gaps.push('pages after ' + pageNumber + ' (the list of findings is full)'); break; }
+            if (run.full()) { gaps.push('pages after ' + pageNumber + ' (the list of findings is full)'); break; }
             const where = 'Page ' + pageNumber;
             const location = { page: pageNumber };
             if (page.d.AA) await inspectAdditional(doc, run, page.d.AA, where, location, uris);

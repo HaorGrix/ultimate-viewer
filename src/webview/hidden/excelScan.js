@@ -175,7 +175,7 @@
     async function sheetExtras(pkg, run, partName, sheetName, tailText, rels, hiddenSheet) {
         const where = (cell) => 'Sheet ' + sheetName + (cell ? ', cell ' + cell : '');
         const loc = (cell) => (cell ? { sheet: sheetName, cell } : { sheet: sheetName });
-        const tail = Xml.parse(tailText, { html: false });
+        const tail = await Xml.parseAsync(tailText, { html: false }, () => run.tick());
         for (const dv of Xml.find(tail.root, 'dataValidation')) {
             const pieces = ['errorTitle', 'error', 'promptTitle', 'prompt'].map((k) => Ox.attr(dv, k)).filter(Boolean);
             if (!pieces.length) continue;
@@ -504,7 +504,7 @@
         }
         run.cover({
             checked: ['hidden and very hidden sheets', 'hidden rows and columns that hold values', 'cell comments', 'number formats that hide values', 'macro presence', 'document properties'],
-            notChecked: ['white or tiny text from cell styles', 'cells far from the data', 'defined names and external links', 'data validation messages', 'the code in macros', 'legacy files are read through a general library, which may omit some details'],
+            notChecked: ['white or tiny text from cell styles', 'cells far from the data', 'defined names and external links', 'data validation messages', 'the code in macros', 'hidden rows in legacy files when the library does not report them', 'legacy files are read through a general library, which may omit some details'],
         });
     }
 

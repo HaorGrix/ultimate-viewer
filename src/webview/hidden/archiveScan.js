@@ -124,7 +124,7 @@
         let odd = 0;
         for (let k = 0; k < entries.length; k++) {
             const e = entries[k];
-            if (k % 5000 === 0 && k > 0 && run.findings.length >= run.maxFindings) break;
+            if (k % 5000 === 0 && k > 0 && run.full()) break;
             const name = e.name;
             const where = 'Entry "' + Core.clip(name, 120) + '"';
             const location = { entry: name };

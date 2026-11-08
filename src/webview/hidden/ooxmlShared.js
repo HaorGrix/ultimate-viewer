@@ -65,7 +65,7 @@
     async function readXml(pkg, name, run) {
         const text = await readText(pkg, name, run);
         if (text === null) return null;
-        const tree = Xml.parse(text, { html: false });
+        const tree = await Xml.parseAsync(text, { html: false }, () => run.tick());
         if (tree.truncated) run.cover({ notChecked: ['the part ' + name + ' has too many elements and was read only in part'] });
         return tree;
     }

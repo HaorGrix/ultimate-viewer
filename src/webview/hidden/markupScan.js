@@ -9,9 +9,9 @@
  *
  * Classic script (window.UVHiddenMarkup) and CommonJS for the Node tests. */
 (function (root, factory) {
-    if (typeof module === 'object' && module.exports) module.exports = factory(require('./core.js'), require('./xmlLite.js'), require('./textScan.js'));
-    else root.UVHiddenMarkup = factory(root.UVHiddenCore, root.UVHiddenXml, root.UVHiddenText);
-})(typeof self !== 'undefined' ? self : this, function (Core, Xml, Text) {
+    if (typeof module === 'object' && module.exports) module.exports = factory(require('./core.js'), require('./xmlLite.js'), require('./textScan.js'), require('./mdLinks.js'));
+    else root.UVHiddenMarkup = factory(root.UVHiddenCore, root.UVHiddenXml, root.UVHiddenText, root.UVHiddenMdLinks);
+})(typeof self !== 'undefined' ? self : this, function (Core, Xml, Text, MdLinks) {
     'use strict';
 
     const PRAGMA_COMMENT = /^\s*(?:prettier-ignore|toc|tocstop|more|markdownlint[-\w ]*|lint[-\w ]*|vale\b.*|cspell:.*|eslint-.*|<!--.*|\/?ALL-CONTRIBUTORS-LIST:.*|\/?(?:BEGIN|END)\b.*|doctoc.*|\/?(?:start|end)\b.*|-->)?\s*$/i;
@@ -127,7 +127,7 @@
         let visited = 0;
         for (const node of rows) {
             if (++visited % 2000 === 0) await run.tick();
-            if (run.findings.length >= run.maxFindings) return;
+            if (run.full()) return;
             const where = place(node.start || 0);
             if (node.name === '#comment') {
                 const body = node.text.trim();
@@ -275,11 +275,7 @@
         let m;
         while ((m = defRe.exec(masked))) defs.push({ label: m[1].trim().toLowerCase(), url: m[2].replace(/^<|>$/g, ''), title: m[3] || m[4] || m[5] || '', index: m.index });
         const stripped = masked.replace(defRe, (whole) => ' '.repeat(whole.length));
-        const used = new Set();
-        const useRe = /\[((?:[^\]\\\n]|\\.){0,300})\](?:\[((?:[^\]\\\n]|\\.){0,200})\])?/g;
-        while ((m = useRe.exec(stripped))) {
-            used.add((m[2] === undefined || m[2] === '' ? m[1] : m[2]).trim().toLowerCase());
-        }
+        const used = MdLinks.referenceLabels(stripped);
         for (const def of defs) {
             checkUrl(run, def.url, place(def.index), 'a link definition');
             if (used.has(def.label)) continue;
@@ -294,17 +290,16 @@
             });
             if (def.title) await Text.scanText(def.title, run, { where: where.where, location: where.location, hidden: true, label: 'in an unused link definition' });
         }
-        const linkRe = /(!?)\[((?:[^\]\\\n]|\\.){0,500})\]\(\s*(<[^>\n]*>|[^\s)]{1,2000})(?:\s+(?:"([^"\n]*)"|'([^'\n]*)'))?\s*\)/g;
         let count = 0;
-        while ((m = linkRe.exec(masked)) && count++ < 20000) {
-            if (count % 500 === 0) await run.tick();
-            const where = place(m.index);
-            const image = m[1] === '!';
-            const url = m[3].replace(/^<|>$/g, '');
+        for (const link of MdLinks.inlineLinks(masked)) {
+            if (++count % 500 === 0) await run.tick();
+            const where = place(link.index);
+            const image = link.image;
+            const url = link.url;
             checkUrl(run, url, where, image ? 'an image' : 'a link');
             if (image) {
-                const alt = m[2];
-                const title = m[4] || m[5] || '';
+                const alt = link.label;
+                const title = link.title;
                 for (const [label, value] of [['alt text', alt], ['title', title]]) {
                     if (!value) continue;
                     const agent = Text.matchingPatterns(value).length > 0;
@@ -321,7 +316,7 @@
                     await Text.scanText(value, run, { where: where.where, location: where.location, hidden: true, label: 'in image ' + label });
                 }
             } else {
-                const mismatch = Core.linkMismatch(m[2], url);
+                const mismatch = Core.linkMismatch(link.label, url);
                 if (mismatch) {
                     run.add({
                         severity: 'warning',
@@ -332,7 +327,7 @@
                         excerpt: url,
                     });
                 }
-                if (m[4] || m[5]) await Text.scanText(m[4] || m[5], run, { where: where.where, location: where.location, hidden: true, label: 'in a link title' });
+                if (link.title) await Text.scanText(link.title, run, { where: where.where, location: where.location, hidden: true, label: 'in a link title' });
             }
         }
     }
@@ -345,7 +340,7 @@
         const masked = maskCode(text);
         await scanFrontMatter(text, run, place);
         await scanMarkdownLinks(masked, text, run, place);
-        const tree = Xml.parse(masked, { html: true });
+        const tree = await Xml.parseAsync(masked, { html: true }, () => run.tick());
         await scanHtmlTree(tree, masked, run, {}, true);
         await Text.scanText(text, run, { hidden: false });
         run.cover({
@@ -356,7 +351,7 @@
 
     async function scanHtml(text, run) {
         run.scanner = 'html';
-        const tree = Xml.parse(text, { html: true });
+        const tree = await Xml.parseAsync(text, { html: true }, () => run.tick());
         await scanHtmlTree(tree, text, run, {}, false);
         await Text.scanText(text, run, { hidden: false, checks: [Text.invisible, Text.tags, Text.bidi, Text.homoglyphs, Text.whitespace] });
         await Text.scanText(Xml.textOf(tree.root, ['script', 'style']), run, { hidden: false, where: 'Page text', location: {}, checks: [Text.instructions] });

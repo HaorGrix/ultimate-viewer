@@ -67,7 +67,7 @@
     function invisible(text, run, context, at) {
         // The characters are listed on purpose: this finds invisible and combining characters, so the class cannot avoid them.
         // eslint-disable-next-line no-misleading-character-class
-        const re = /[\u00AD\u200B-\u200F\u2060-\u2064\u2066-\u206F\uFEFF\u180B-\u180E\u034F]+/g;
+        const re = /[\u00AD\u200B-\u200F\u2060-\u2064\u206A-\u206F\uFEFF\u180B-\u180E\u034F]+/g;
         let singles = 0;
         let first = null;
         let match;
@@ -102,7 +102,7 @@
                 excerpt: around(text, match.index, match.index + match[0].length),
                 detail: names(chars),
             });
-            if (run.capped) return;
+            if (run.full()) return;
         }
         if (singles) {
             const where = at(first.index);
@@ -139,7 +139,7 @@
                 detail: 'Tag characters (U+E0000 to U+E007F) display as nothing, yet AI models can read them as ordinary letters (ASCII smuggling).'
                     + (agent ? ' The hidden message contains instruction-like wording.' : ''),
             });
-            if (run.capped) return;
+            if (run.full()) return;
         }
     }
 
@@ -174,7 +174,7 @@
                 excerpt: around(text, match.index, match.index + match[0].length),
                 detail: override || unbalanced ? 'Known as Trojan Source: what a person sees is not what a program or a model reads.' : undefined,
             });
-            if (run.capped) return;
+            if (run.full()) return;
         }
     }
 
@@ -207,7 +207,7 @@
                 excerpt: around(text, match.index, match.index + match[0].length),
                 detail: 'Look-alike letters can disguise a word, a name or an address, or slip past a filter that matches plain Latin text.',
             });
-            if (++found >= 50 || run.capped) return;
+            if (++found >= 50 || run.full()) return;
         }
     }
 
@@ -226,7 +226,7 @@
                 summary: withLabel(context, match[0].length + ' blank characters in a row, followed by text that is pushed out of sight'),
                 excerpt: after,
             });
-            if (++found >= 25 || run.capped) return;
+            if (++found >= 25 || run.full()) return;
         }
         const blanks = new RegExp('(?:[ \\t]*\\r?\\n){' + BLANK_LINES_RUN + ',}(?=[ \\t]*[^\\s])', 'g');
         found = 0;
@@ -241,7 +241,7 @@
                 summary: withLabel(context, 'At least ' + BLANK_LINES_RUN + ' blank lines in a row, followed by text far below the rest'),
                 excerpt: after,
             });
-            if (++found >= 25 || run.capped) return;
+            if (++found >= 25 || run.full()) return;
         }
     }
 
@@ -273,25 +273,49 @@
                     excerpt: around(text, match.index, match.index + match[0].length),
                     detail: 'Pattern: ' + p.id + '. Matched wording: "' + Core.clip(match[0], 80) + '". ' + p.falsePositives,
                 });
-                if (++found >= MAX_MATCHES_PER_PATTERN || run.capped) break;
+                if (++found >= MAX_MATCHES_PER_PATTERN || run.full()) break;
             }
-            if (run.capped) return;
+            if (run.full()) return;
         }
     }
 
     // ---- entry point ----------------------------------------------------------------------
 
-    /** Runs every text check over `text`. Large text is processed in pieces with a tick between them. */
+    const CHUNK_CHARS = 131072;
+
+    /** Cuts the text into pieces of about CHUNK_CHARS at a line end (or a safe place), as { start, end } offsets. */
+    function chunks(text) {
+        const out = [];
+        let start = 0;
+        while (start < text.length) {
+            let end = Math.min(text.length, start + CHUNK_CHARS);
+            if (end < text.length) {
+                const newline = text.indexOf('\n', end);
+                end = newline >= 0 && newline - end < CHUNK_CHARS ? newline + 1 : end;
+                const code = text.charCodeAt(end - 1);
+                if (code >= 0xd800 && code <= 0xdbff) end++;
+            }
+            out.push({ start, end });
+            start = end;
+        }
+        return out;
+    }
+
+    /** Runs every text check over `text`. Large text is processed in pieces with a tick between them, so no single step blocks the page for long. */
     async function scanText(text, run, context) {
         const ctx = context || {};
         const source = String(text === undefined || text === null ? '' : text);
         if (!source) return;
         const at = place(source, ctx, Core.lineLocator(source));
         const checks = ctx.checks || [invisible, tags, bidi, homoglyphs, whitespace, instructions];
-        for (const check of checks) {
-            await run.tick();
-            check(source, run, ctx, at);
-            if (run.capped && run.findings.length >= run.maxFindings) return;
+        for (const piece of chunks(source)) {
+            const part = piece.start === 0 && piece.end === source.length ? source : source.slice(piece.start, piece.end);
+            const shifted = piece.start === 0 ? at : (offset) => at(offset + piece.start);
+            for (const check of checks) {
+                await run.tick();
+                check(part, run, ctx, shifted);
+                if (run.full()) return;
+            }
         }
     }
 
