@@ -46,3 +46,15 @@ describe('viewer registry', () => {
         expect(two.all()).toHaveLength(0);
     });
 });
+
+describe('viewer registry: navigation hooks', () => {
+    it('needs a locations list whenever a viewer can go to a place', () => {
+        const registry = createRegistry();
+        expect(() => registry.register(entry({ goTo: () => true }))).toThrow(/locations/);
+        expect(() => registry.register(entry({ goTo: () => true, locations: [] }))).toThrow(/locations/);
+        expect(() => registry.register(entry({ goTo: 'no', locations: ['page'] }))).toThrow(/locations/);
+        const ok = registry.register(entry({ goTo: () => true, locations: ['page'] }));
+        expect(ok.locations).toEqual(['page']);
+        expect(registry.register(entry({ id: 'plain', paneId: 'p2' })).goTo).toBeUndefined();
+    });
+});

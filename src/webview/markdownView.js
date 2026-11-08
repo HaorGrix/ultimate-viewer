@@ -319,6 +319,7 @@
             save: (ctx) => get(ctx).save(),
             toggleEdit: (ctx) => get(ctx).toggleEdit(),
             exportPdf: (ctx) => get(ctx).exportPdf(),
+            locations: ['line', 'heading'],
             goTo: (ctx, location) => get(ctx).goTo(location),
             currentLocation: () => (view ? view.currentLocation() : null),
             print: (ctx) => get(ctx).printLayout(),

@@ -389,6 +389,9 @@
             kinds: ['zip', 'tar', 'gzip', '7z', 'rar', 'cab', 'xz', 'bzip2', 'zstd'],
             paneId: 'zip-viewer',
             extensionFor: (kind) => ({ gzip: 'gz', bzip2: 'bz2', zstd: 'zst' }[kind] || kind),
+            locations: ['entry'],
+            goTo: (ctx, location) => (view ? view.goTo(location) : false),
+            currentLocation: () => (view ? view.currentLocation() : null),
             render: (ctx) => get(ctx).render(),
             destroy: () => view && view.destroy(),
         });

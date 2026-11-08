@@ -74,6 +74,7 @@
                 if (pdfHandle) pdfHandle.destroy();
                 pdfHandle = null;
             },
+            locations: ['page'],
             async goTo(ctx, location) {
                 if (!pdfHandle) return false;
                 const result = await pdfHandle.goToLocation(location);
@@ -100,6 +101,7 @@
                 ctx.showPane('pptx-viewer');
                 pptxHandle = await win.UVPptx.render(win.JSZip, ctx.fileData.bytes, rootEl, { t: ctx.t });
             },
+            locations: ['slide'],
             goTo(ctx, location) {
                 if (!pptxHandle) return false;
                 if (pptxHandle.goToSlide(location.slide)) return true;

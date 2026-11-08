@@ -48,6 +48,7 @@
         const sheet = () => S.currentWorkbook.worksheets[S.currentSheetIndex];
         const isText = () => S.table !== null;
         const isReadOnly = () => Boolean(fileData.readOnly) || S.truncated;
+        const isDelimited = () => fileData.ext === 'csv' || fileData.ext === 'tsv';
         const hasDocument = () => isText() || S.currentWorkbook !== null;
         const currentSource = () => (isText() ? textSource : SheetGrid.sheetSource(sheet()));
         const sheetNames = () => (isText() ? ['Sheet1'] : S.currentWorkbook.worksheets.map((w) => w.name));
@@ -656,7 +657,7 @@
             if (!hasDocument()) return false;
             const names = sheetNames();
             let index = S.currentSheetIndex;
-            if (location.sheet !== undefined && !isText()) {
+            if (location.sheet !== undefined && !isText() && !isDelimited()) {
                 index = names.indexOf(location.sheet);
                 if (index < 0) index = names.findIndex((name) => name.toLowerCase() === location.sheet.toLowerCase());
                 if (index < 0) {
@@ -689,7 +690,7 @@
         function currentLocation() {
             if (!hasDocument()) return null;
             const row = srcRow(S.activeRow);
-            if (isText()) return { row, column: S.activeCol };
+            if (isText() || isDelimited()) return { row, column: S.activeCol };
             const letters = (col) => UVLocation.columnLetters(col - 1);
             let cell = letters(S.activeCol) + row;
             const ranged = (S.endSelectionRow !== S.activeRow || S.endSelectionCol !== S.activeCol) && !grid.isViewActive();
@@ -748,6 +749,7 @@
             render: (ctx) => get(ctx).render(),
             save: (ctx) => get(ctx).save(),
             printData: (ctx, limits) => get(ctx).printData(limits),
+            locations: ['sheet', 'csv'],
             goTo: (ctx, location) => get(ctx).goTo(location),
             currentLocation: () => (view ? view.currentLocation() : null),
             destroy: () => view && view.destroy(),

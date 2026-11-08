@@ -831,6 +831,7 @@
                 view = createSqliteView(ctx, getWin());
                 await view.render();
             },
+            locations: ['table'],
             goTo: (ctx, location) => (view ? view.goTo(location) : false),
             currentLocation: () => (view ? view.currentLocation() : null),
             destroy() {

@@ -343,5 +343,5 @@
         return letters;
     }
 
-    return { parse, validate, format, kindOf, cellBounds, columnLetters, columnNumber, MAX_FRAGMENT, MAX_PATH };
+    return { parse, validate, format, kindOf, KINDS: Object.keys(KEY_SETS), cellBounds, columnLetters, columnNumber, MAX_FRAGMENT, MAX_PATH };
 });

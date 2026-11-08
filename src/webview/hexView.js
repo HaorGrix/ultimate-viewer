@@ -643,6 +643,7 @@
                 return view.render();
             },
             destroy: () => { if (view) view.destroy(); },
+            locations: ['offset'],
             goTo: (ctx, location) => (view ? view.goToLocation(location) : false),
             currentLocation: () => (view ? view.currentLocation() : null),
             captureState: () => (view ? view.captureState() : null),

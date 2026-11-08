@@ -193,6 +193,7 @@
             kinds: IMAGE_EXTENSIONS.filter((e) => e !== 'jpeg'),
             paneId: 'image-viewer',
             /** A picture has no places to go to: a link to one simply opens it. */
+            locations: getWin().UVLocation.KINDS,
             goTo: () => true,
             render: (ctx) => get(ctx).renderImage(),
             destroy: () => view && view.destroy(),

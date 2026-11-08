@@ -69,10 +69,10 @@
             const entry = deps.active();
             if (kind === 'offset' && !(entry && entry.id === 'hex')) {
                 if (!(await deps.openHex())) return false;
-                return attempt(location, 'hex-now');
+                return attempt(location, kind);
             }
             const current = deps.active();
-            if (current && typeof current.goTo === 'function') return Boolean(await current.goTo(ctx, location));
+            if (current && typeof current.goTo === 'function') return current.locations.includes(kind) ? Boolean(await current.goTo(ctx, location)) : false;
             if (!current && kind === 'line') {
                 const result = deps.fallback.goToLine(doc, location);
                 if (!result.ok && result.total > 0) say(t('Could not find line {line}. The file has {total} lines.', { line: location.line, total: result.total }));

@@ -539,6 +539,14 @@
             throw error;
         }
 
+        /** The nearest ancestor that scrolls, which bounds what is on screen. */
+        const scrollRoot = () => {
+            for (let el = container; el; el = el.parentElement) {
+                const overflow = doc.defaultView.getComputedStyle(el).overflowY;
+                if ((overflow === 'auto' || overflow === 'scroll') && el.scrollHeight > el.clientHeight) return el;
+            }
+            return doc.documentElement;
+        };
         const items = () => Array.from(container.children).filter((el) => el.classList.contains('uv-pptx-item'));
         return {
             slideCount: paths.length,
@@ -553,9 +561,9 @@
             },
             /** The one based number of the slide at the top of the screen. */
             currentSlide() {
-                const top = container.getBoundingClientRect().top;
+                const top = scrollRoot().getBoundingClientRect().top;
                 const list = items();
-                const index = list.findIndex((el) => el.getBoundingClientRect().bottom > Math.max(top, 0) + 1);
+                const index = list.findIndex((el) => el.getBoundingClientRect().bottom > top + 1);
                 return list.length ? Math.max(0, index) + 1 : 0;
             },
             destroy: release,

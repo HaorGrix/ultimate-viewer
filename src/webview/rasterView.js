@@ -482,6 +482,7 @@ self.onmessage = (e) => {
             restoreState: (state) => view && view.restore(state),
             extensionFor: (kind, current) => current,
             /** A picture has no places to go to: a link to one simply opens it. */
+            locations: getWin().UVLocation.KINDS,
             goTo: () => true,
         };
         const bytesOf = (ctx) => ctx.fileData.bytes || null;

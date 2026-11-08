@@ -38,6 +38,7 @@
         const last = endLine !== undefined ? Math.min(endLine, lineCount(text)) : line;
         const next = lineStart(text, last + 1);
         let end = next < 0 ? text.length : next - 1;
+        if (end > start && text.charCodeAt(end - 1) === 10) end -= 1;
         if (end > start && text.charCodeAt(end - 1) === 13) end -= 1;
         return { start, end: Math.max(start, end) };
     }

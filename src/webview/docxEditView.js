@@ -591,6 +591,7 @@
             render: (ctx) => get(ctx).render(),
             save: (ctx) => get(ctx).save(),
             toggleEdit: (ctx) => get(ctx).toggleEdit(),
+            locations: ['paragraph', 'heading'],
             goTo: (ctx, location) => get(ctx).goTo(location),
             currentLocation: () => (view ? view.currentLocation() : null),
             undoRedo: (kind, ctx) => get(ctx).undoRedo(kind),
