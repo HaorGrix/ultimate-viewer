@@ -18,7 +18,7 @@ export async function buildWebviewHtml(
         `img-src ${webview.cspSource} data: blob:`,
         `media-src ${webview.cspSource} blob:`,
         `style-src ${webview.cspSource} 'unsafe-inline'`,
-        // pdf.js and ExcelJS compile code at runtime; every other format runs without eval.
+        // ExcelJS compiles code at runtime; every other format runs without eval.
         `script-src ${webview.cspSource} 'nonce-${nonce}'${needsEval(fileExtension) ? " 'unsafe-eval'" : ''}`,
         `worker-src ${webview.cspSource} blob:`,
         `font-src ${webview.cspSource}`,

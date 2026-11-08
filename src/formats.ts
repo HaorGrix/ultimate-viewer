@@ -19,8 +19,8 @@ export const EDITABLE_EXTENSIONS: ReadonlySet<string> = new Set([
 /** Formats where saving re-creates the file from what is on screen. */
 export const LOSSY_EXTENSIONS: ReadonlySet<string> = new Set(['docx', 'xlsx']);
 
-/** Formats whose rendering libraries need 'unsafe-eval' (pdf.js, ExcelJS). */
-const EVAL_EXTENSIONS: ReadonlySet<string> = new Set(['pdf', 'xlsx', 'xls', 'ods', 'csv', 'tsv']);
+/** Formats whose rendering libraries need 'unsafe-eval' (ExcelJS). pdf.js runs with isEvalSupported off (CVE-2024-4367). */
+const EVAL_EXTENSIONS: ReadonlySet<string> = new Set(['xlsx', 'xls', 'ods', 'csv', 'tsv']);
 
 /** Extensions that may be edited and saved for the given settings. */
 export function isEditable(extension: string, settings: { allowEditing: boolean; editWordDocuments: boolean }): boolean {

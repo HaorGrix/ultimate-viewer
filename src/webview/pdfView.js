@@ -378,7 +378,7 @@
         }
 
         return prepareWorker().then(() => withTimeout(
-            pdfjsLib.getDocument(source).promise, 20000,
+            pdfjsLib.getDocument({ ...source, isEvalSupported: false, enableXfa: false }).promise, 20000,
             'The PDF engine did not start. Reopen the file, or check the Ultimate Viewer log.',
         )).then(async (doc) => {
             pdf = doc;
