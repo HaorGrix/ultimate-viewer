@@ -51,7 +51,8 @@ body {
 .uv-mermaid-error {
     margin: 8px 0 0;
     padding: 8px 12px;
-    color: var(--uv-error);
+    /* The error colour is not guaranteed 4.5:1 on every theme's surface, so it marks the edge and the text stays readable. */
+    color: var(--uv-fg);
     border-left: 4px solid var(--uv-error);
     background-color: var(--uv-surface);
     white-space: pre-wrap;

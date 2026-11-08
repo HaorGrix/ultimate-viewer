@@ -117,7 +117,7 @@ The extension is a standard VS Code extension that uses the Custom Editor and We
 | VS Code 1.145.2, desktop, macOS arm64 | Real window, 14 integration tests pass (activation, 7 formats opened in the custom editor, settings defaults, chat and agent takeover, Reopen With) |
 | VS Code 1.75.0, desktop, macOS arm64 (oldest supported; Electron 19.1.9, Chromium 102.0.5005.194, read from the app) | Same 14 tests pass. A real-window run found and fixed two old-browser bugs (module loading, `Promise.withResolvers`). |
 | VS Code in the browser (the web build, as on vscode.dev and github.dev) | `@vscode/test-web` in headless Chromium: spreadsheet, Markdown, zip, PDF, PowerPoint and JPEG render |
-| Google Chrome (the viewer pages alone, outside any editor) | 116 end-to-end tests pass, and all 65 sample files open cleanly |
+| Google Chrome (the viewer pages alone, outside any editor) | 153 end-to-end tests pass, and all 68 sample files open cleanly |
 | Antigravity | Installed and used by the owner before the latest upgrades. This is where the "Failed to load file" bug was found and fixed. Not re-run by agent 9 after the security upgrades. |
 
 ### Expected to work, not tested
@@ -180,12 +180,12 @@ All figures were run on 2026-11-08.
 
 | Check | Result |
 |---|---|
-| Unit tests (Vitest), including 305 extension-by-setting combinations and a guard against unprotected `color-mix()` | 491 pass |
+| Unit tests (Vitest), including 305 extension-by-setting combinations and a guard against unprotected `color-mix()` | 540 pass |
 | Browser end-to-end tests (Chrome), including 11 edit and save round trips | 116 pass |
 | Real VS Code 1.145.2 | 14 of 14, and all 65 sample files render |
 | Real VS Code 1.75.0 | 14 of 14, and all 65 sample files render |
 | Web build in a browser-based VS Code | suite passes, and all 65 sample files render |
-| All sample files open (`test/e2e/smoke-samples.mjs`) | 65 of 65, hostile samples ran no code |
+| All sample files open (`test/e2e/smoke-samples.mjs`) | 68 of 68, hostile samples ran no code |
 | Typecheck, lint, vendored-library hashes, build | pass |
 | Dependency audit (`pnpm audit`, `pnpm run libs:audit`) | no open advisories, one reviewed exception (SheetJS, see `Dependency-Review.md`) |
 

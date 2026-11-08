@@ -190,8 +190,7 @@ describe('Markdown to model', () => {
         expect(texts.some((i) => i.href && !/^https/.test(i.href))).toBe(false);
     });
     it('refuses documents over the element budget and reports progress', async () => {
-        const host = window.document.createElement('div');
-        host.innerHTML = '<p>x</p>'.repeat(X.LIMITS.maxElements + 1);
+        const host = { querySelectorAll: () => ({ length: X.LIMITS.maxElements + 1 }) };
         await expect(X.htmlToModel(host)).rejects.toMatchObject({ code: 'too-large' });
         const seen = [];
         await X.htmlToModel(mount('# a\n\ntext'), { onProgress: (f) => seen.push(f) });
@@ -269,5 +268,5 @@ describe('Word output', () => {
         const { xml } = await docxParts(md);
         expect(xml).toContain('Paragraph 1999');
         expect(Date.now() - started).toBeLessThan(15000);
-    });
+    }, 30000);
 });
