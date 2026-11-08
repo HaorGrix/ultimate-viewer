@@ -14,6 +14,7 @@ import { Buffer } from 'node:buffer';
 import JSZip from 'jszip';
 import PptxGenJS from 'pptxgenjs';
 import { formPdf, hostilePdf } from './pdf-samples.mjs';
+import { allOutputsNotebook, legacyNotebook, hostileNotebook, deepNestingNotebookText, toText as notebookText } from './notebook-samples.mjs';
 
 const require = createRequire(import.meta.url);
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -219,6 +220,19 @@ if (has('ffmpeg')) {
 
 // ------------------------------------------------------------------ binary, renamed, damaged, empty and hostile
 save('random.bin', Buffer.from(Array.from({ length: 4096 }, (_, i) => (i * 131 + (i >> 3)) % 256)));
+// Jupyter notebooks and a large binary for the hex view (16 MB: more rows than one scroll bar can address, so scaled scrolling is used).
+save('all-outputs.ipynb', notebookText(allOutputsNotebook()));
+save('legacy-v3.ipynb', notebookText(legacyNotebook()));
+save('hostile.ipynb', JSON.stringify(hostileNotebook()));
+save('deep-nesting.ipynb', deepNestingNotebookText());
+{
+  const large = Buffer.alloc(16 * 1024 * 1024);
+  let state = 0x1234abcd;
+  for (let i = 0; i < large.length; i++) { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; large[i] = state >>> 24; }
+  Buffer.from('HEXVIEW-MARKER-START').copy(large, 0);
+  Buffer.from('HEXVIEW-MARKER-END').copy(large, large.length - 32);
+  save('large.bin', large);
+}
 save('spreadsheet-renamed.dat', readFileSync(path('book.xlsx')));
 save('pdf-renamed.txt', readFileSync(path('document.pdf')));
 save('fake.xlsx', 'plain text pretending to be a spreadsheet\nsecond line\n');

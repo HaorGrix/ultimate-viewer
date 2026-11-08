@@ -40,6 +40,14 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
             takeover.exemptFromTakeover(uri);
             await vscode.commands.executeCommand('vscode.openWith', uri, 'default');
         }),
+        vscode.commands.registerCommand('ultimateViewer.openAsHex', async (resource?: vscode.Uri) => {
+            const uri = resource ?? activeUri();
+            if (!uri) {
+                void vscode.window.showInformationMessage(vscode.l10n.t('Open a file first.'));
+                return;
+            }
+            await provider.openAsHex(uri);
+        }),
         vscode.commands.registerCommand('ultimateViewer.showLog', () => logger.show())
     );
     logger.info(`Ultimate Viewer activated on editor ${vscode.version}.`);

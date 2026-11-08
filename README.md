@@ -26,6 +26,8 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 | `.xls` | yes | no, read-only |
 | `.docx` | yes | opt-in (`ultimateViewer.editWordDocuments`) |
 | `.md`, `.markdown` | yes | yes |
+| `.ipynb` | yes, drawn and never run (nbformat 3 and 4) | no |
+| Any file, as bytes | yes: hex view (button on the preview page, or **Open as Hex**) | no |
 | `.pdf` | yes | yes: highlight, text, drawing, images, form fields (saved as an incremental update) |
 | `.zip` | yes | no |
 | `.mp3`, `.wav`, `.mp4`, `.mov`, `.webm` | yes, streamed | no |
@@ -49,7 +51,7 @@ Saving a Word or Excel file rebuilds it from what the viewer shows. Features it 
 
 ## Commands
 
-**Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Show Log**.
+**Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Show Log**.
 
 ## Themes
 

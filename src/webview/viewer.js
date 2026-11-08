@@ -65,6 +65,8 @@
     let active = null;
     /** Position remembered for this file by an earlier session, applied once it is drawn. */
     let pendingState = null;
+    /** A viewer kind chosen explicitly (the hex view), by the host or the user, instead of the one the content selects. */
+    let forcedKind = null;
 
     // Sends document bytes to the host as a transferable ArrayBuffer (no Array.from copy).
     function postSave(bytes) {
@@ -159,6 +161,7 @@
         fileData.textFormat = null;
         fileData.resourceUri = null;
         pendingState = message.state || null;
+        forcedKind = message.viewer === 'hex' ? 'hex' : null;
         releaseActive();
         UVRegistry.all().forEach((entry) => { if (entry.reset) entry.reset(); });
         document.body.classList.toggle('read-only', fileData.readOnly);
@@ -219,6 +222,13 @@
             case 'initEnd':
                 receiveChunked(message);
                 break;
+            case 'setViewer':
+                // "Open as Hex" on a file that is already open: show it in the chosen viewer, or in its normal one.
+                forcedKind = message.viewer === 'hex' ? 'hex' : null;
+                if (fileData.resourceUri || (fileData.bytes && fileData.bytes.byteLength > 0)) void loadDocument();
+                // A viewer can take the bytes away (pdf.js transfers them to its worker): ask the host for the file again.
+                else if (fileData.bytes) vscode.postMessage({ type: 'ready' });
+                break;
             case 'loadError':
                 showError(new Error(message.message || 'Failed to load file'));
                 break;
@@ -262,6 +272,7 @@
         const kind = KIND_EXTENSION[sniffed] || sniffed;
         if (TEXT_KINDS.has(kind) || kind === 'svg') {
             if (['md', 'markdown'].includes(ext)) return 'md';
+            if (ext === 'ipynb') return 'ipynb';
             if (ext === 'csv' || ext === 'tsv') return ext;
             if (ext === 'svg') return 'svg';
             return 'text';
@@ -294,7 +305,7 @@
     async function loadDocument() {
         let kind = 'binary';
         try {
-            kind = await detectKind();
+            kind = forcedKind || await detectKind();
             await renderKind(kind);
             restoreSession();
             vscode.postMessage({ type: 'rendered' });
@@ -344,7 +355,11 @@
             isJson: sniffed === 'json' || fileData.ext === 'json',
             t,
             hexDump: UVFormats.hexDump,
+            canOpenHex: kind !== 'hex' && Boolean(fileData.bytes || fileData.resourceUri),
             actions: {
+                openHex: () => {
+                    renderKind('hex').then(() => vscode.postMessage({ type: 'rendered' }), (error) => showError(error));
+                },
                 openAsText: () => vscode.postMessage({ type: 'openAsText' }),
                 openExternal: () => vscode.postMessage({ type: 'openExternal' }),
                 reveal: () => vscode.postMessage({ type: 'reveal' }),

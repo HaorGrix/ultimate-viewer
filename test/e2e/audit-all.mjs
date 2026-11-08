@@ -20,7 +20,7 @@ const wait = (f) => /\.md$/.test(f) ? 3200 : /\.pptx$/.test(f) ? 2200 : /\.pdf$/
 // Files that are meant to show the preview page. Any other file showing it means the viewer failed.
 const EXPECTED_FALLBACK = new Set([
   'app.log', 'app.ts', 'config.json', 'data.xml', 'notes.txt', 'page.html', 'script.py', 'settings.yaml', 'unknown.xyz',
-  'random.bin', 'empty.txt', 'empty.pdf', 'fake.xlsx', 'truncated.xlsx', 'broken.docx', 'broken.pdf', 'broken.png', 'log.gz',
+  'random.bin', 'large.bin', 'empty.txt', 'empty.pdf', 'fake.xlsx', 'truncated.xlsx', 'broken.docx', 'broken.pdf', 'broken.png', 'log.gz',
 ]);
 
 /** Interactions that open the parts of the interface a plain load does not show. */
@@ -44,6 +44,9 @@ const STATES = {
     ['export menu open', async (p) => { await p.click('#global-tb-pdf'); await p.mouse.move(0, 500); await p.waitForTimeout(300); }],
     ['slide mode', async (p) => { await p.click('#global-tb-slides'); await p.waitForTimeout(800); }],
   ],
+  'random.bin': [['hex view', async (p) => { await p.click('#fb-open-hex'); await p.waitForSelector('#hex-grid .hex-row'); await p.waitForTimeout(300); }]],
+  'large.bin': [['hex view, scaled scrolling', async (p) => { await p.click('#fb-open-hex'); await p.waitForSelector('#hex-grid .hex-row'); await p.waitForTimeout(300); }]],
+  'all-outputs.ipynb': [['outputs collapsed', async (p) => { await p.waitForSelector('.nb-cell'); await p.click('#nb-collapse-all'); await p.waitForTimeout(200); }]],
   'deck.pptx': [['match theme', async (p) => { await p.click('#global-tb-appearance').catch(() => {}); await p.waitForTimeout(300); }]],
 };
 

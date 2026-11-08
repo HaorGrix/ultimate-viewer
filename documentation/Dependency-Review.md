@@ -16,6 +16,10 @@ Last full review: 2026-11-08. Run `pnpm audit --audit-level high` (npm tree) and
 | jszip, docx-preview, marked, DOMPurify, highlight.js, KaTeX, Mermaid | see MANIFEST.json | No open advisories in OSV. |
 | html-docx-js | 0.3.1 | Unmaintained, no newer release, no known advisory. Only used when `ultimateViewer.editWordDocuments` is on (default off), and only to write the user's own edited page out as a .docx. It never reads untrusted files. Replace it when the Word engine is decided. |
 
+## Own code instead of libraries (2026-11-08)
+
+The hex view and the notebook viewer add no dependency. The ANSI colour converter in `notebookCore.js` (SGR codes only, output as data, built into text nodes by the view) replaces `anser` 2.3.5: the logic is small, and an own converter avoids a library whose output is an HTML string. The hex view has no library at all.
+
 ## exceljs-hardened review (2026-11-08)
 
 exceljs-hardened is published by one maintainer (mateocallec), first release 2026-08-23, no npm provenance attestation. Because it ships to users, it was reviewed before adoption:

@@ -14,14 +14,14 @@ It also has a fallback for everything else. A file that no viewer recognises ope
 
 | | |
 |---|---|
-| File extensions registered | 33 (section 3) |
+| File extensions registered | 34 (section 3) |
 | Extra: open any file | yes, an optional "Ultimate Viewer (any file)" editor, plus content-based detection |
 | Editors verified in a real run | VS Code 1.145.2, VS Code 1.75.0, VS Code in the browser (section 5) |
 | Minimum editor version | VS Code 1.75 (`engines.vscode ^1.75.0`) |
 | Themes tested | 27 colour palettes, 26 in the accessibility audit (section 6) |
 | Interface languages | English and Bengali |
 | Settings | 6 |
-| Commands | 3 |
+| Commands | 4 |
 | Runtime npm dependencies | 0 (browser libraries are vendored, section 9) |
 | Package size | 5.6 MB `.vsix`, 266 files |
 
@@ -39,6 +39,7 @@ The 33 registered extensions, grouped. "Edit" means the viewer can write the fil
 | `.rtf` | Rich text | no |
 | `.epub` | E-book chapters | no |
 | `.eml` | Email headers and body | no |
+| `.ipynb` | Jupyter notebook, drawn and never run. nbformat 3 and 4. Markdown cells (sanitised, KaTeX), highlighted code, execution counts, outputs: stdout and stderr streams, text, HTML (sanitised, no scripts, no remote loads), Markdown, LaTeX, PNG, JPEG, GIF, SVG (sanitised), JSON as a tree, errors with coloured tracebacks. JavaScript and widget output is not run and says so. Outline sidebar, collapse and expand outputs, long output cut with an expand control. | no |
 | `.md`, `.markdown` | Rendered Markdown: highlighted code, maths (KaTeX), diagrams (Mermaid and Graphviz DOT), contents sidebar, working `#heading` links, edit mode, slide mode, Export menu (HTML, PDF, Word). PlantUML blocks show a notice. | yes |
 
 ### Spreadsheets and slides
@@ -75,6 +76,7 @@ The 33 registered extensions, grouped. "Edit" means the viewer can write the fil
 ### Everything else
 
 - **Open any file.** A second editor, "Ultimate Viewer (any file)", is available through "Reopen Editor With" for any extension. It is not the default, so it never takes over your normal files.
+- **Hex view.** A read-only hex viewer for any file: windowed rows (16 bytes per row, or 8 or 32), offset, hex and text columns, scaled scrolling for files up to 200 MB, go to offset (decimal, `0x1F`, `1Fh`), search for hex bytes or text (UTF-8, ASCII, UTF-16 LE and BE, optional case), next and previous match with a count that is computed in 50 ms slices with progress, a data inspector (int8 to int64 in both byte orders, float32 and float64, UTF-8 character, Unix date, bits), selection by mouse and keyboard, and copy as hex, text or a C array. Reach it with the **Open in hex view** button on the preview page (binary and unknown files), or the command **Open as Hex** for any file, including one already open in another viewer. It is never chosen by extension.
 - **Content detection.** The viewer sniffs file content, not only the name. A spreadsheet saved as `.dat` or a PDF saved as `.txt` opens in the right viewer (verified with both).
 - **Universal fallback.** Unknown, empty, damaged or binary files show a text, JSON or hex preview plus open-as-text, open-externally and reveal buttons. Verified with damaged PDF, Word and PNG files, a truncated `.xlsx`, empty files, random bytes and a text file named `.xlsx`.
 - **Chats and agents.** When an AI chat panel or agent opens a supported file as plain text, the viewer takes it over (setting `openFromChatsAndAgents`, on by default). Your own `workbench.editorAssociations` always win, and "Open as Text" exempts a file.
@@ -84,7 +86,10 @@ The 33 registered extensions, grouped. "Edit" means the viewer can write the fil
 | Limit | Value |
 |---|---|
 | Largest document loaded (setting `maxFileSizeMB`) | 100 MB. Media always streams, and PDFs and images above 32 MiB stream; streamed files are not counted. Files over 4 MiB reach the viewer in 4 MiB chunks. |
-| Hard input cap inside the readers | 200 MB |
+| Hard input cap inside the readers | 200 MB (also the hex view's limit) |
+| Notebook file size | 50 MB. At most 5,000 cells and 500 outputs per cell are drawn. |
+| Notebook images | 10 MB each and 64 MB in all, 64 megapixels by header. Text output shows 20,000 characters, then an expand control (2 million at most). HTML or SVG output over 2 MB is not drawn. JSON trees stop at 12 levels and 5,000 nodes. |
+| Hex search | 1,000,000 matches counted, then it shows "N+". Copy limit 4 MB. |
 | Entries listed in an archive | 5,000 |
 | Spreadsheet archive expansion (zip bomb guard) | 512 MB |
 | PDF engine start timeout | 20 seconds |
@@ -104,7 +109,7 @@ Spreadsheet virtual scrolling (very large sheets are paged), print and export fo
 | `ultimateViewer.openFromChatsAndAgents` | true | Take over files that chats or agents open as text |
 | `ultimateViewer.pageAppearance` | original | `match-theme` recolours PDF and Word pages for dark themes |
 
-Commands: **Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Show Log**.
+Commands: **Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Show Log**.
 
 ## 5. Which editors it works in
 

@@ -29,6 +29,8 @@ The webview has no bundler. Every file is a plain script loaded by `src/html.ts`
 - `mdExport.js`: pure export logic (HTML document, PDF page rules, rendered HTML to block model, block model to Word with `docx`). Loads in Node for tests.
 - `mdExportUi.js`: the Export menu, progress status, the three export pipelines and the Slides button.
 - `mdSlides.js`: slide splitting and the presentation dialog.
+- `hexCore.js` (pure: row formatting, windowing and scaled-scroll maths, offset parsing, chunked byte search, data inspector, copy formats) and `hexView.js` (the viewer, registry id `hex`, kind `hex`, no extensions). It is never selected by content: the preview page's **Open in hex view** button calls `renderAs('hex')`, the host's `viewer: 'hex'` init field and `setViewer` message call it for the page, and the **Open as Hex** command (`UltimateViewerProvider.openAsHex`) sets the document's `hexMode`, which `sendInit` replays after every rebuild. The viewer reports its mode with the validated `viewMode` message.
+- `notebookCore.js` (pure: nbformat 3 and 4 parsing and normalisation, representation choice, image data URL checks, ANSI converter) and `notebookView.js` (the viewer, id `notebook`, kind `ipynb`). `html.ts` loads highlight.js, KaTeX, `mdToc.js`, `mdRich.js` and `mdGraphviz.js` for `.ipynb` pages, without Mermaid or the export code. `viewer.js` maps the `.ipynb` extension to kind `ipynb` when the content is text.
 - `libs/`: vendored browser libraries, recorded in `MANIFEST.json`. `docx.iife.js` and `graphviz.esm.js` are injected on first use, not at page load.
 
 ### Adding a format
