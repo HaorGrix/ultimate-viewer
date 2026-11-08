@@ -11,7 +11,7 @@ export const SCRIPTS = [
     'fallbackView.js', 'pptxView.js', 'cellModel.js', 'sheetIO.js', 'sheetHistory.js', 'sheetGrid.js', 'spreadsheetView.js',
     'textHistory.js', 'markdownView.js', 'docxEditView.js', 'archiveCore.js', 'archiveBackend.js', 'zipView.js', 'sqliteCore.js',
     'sqliteGrid.js', 'sqliteView.js', 'mediaView.js', 'builtinViewers.js', 'imgFormats.js', 'rasterView.js', 'fontCore.js',
-    'fontView.js', 'drawioCore.js', 'drawioView.js', 'session.js',
+    'fontView.js', 'drawioCore.js', 'drawioView.js', 'session.js', 'viewer.js',
 ];
 
 /**
