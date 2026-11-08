@@ -107,6 +107,28 @@ The viewer holds the file bytes (up to `maxFileSizeMB`) and reads from them lazi
 
 The Export menu builds the file in the webview and posts `exportFile` (name, format, bytes). `viewerProvider.ts` hands it to `exportFile.ts`, which shows a Save dialog (suggesting the source folder), writes with `workspace.fs` and replies `exportSaved` or `exportCancelled`. Nothing is written without the user choosing a location.
 
+## Printing
+
+Printing was investigated first, with evidence, because it decides the design. `window.print()` is a no-op in a VS Code webview. Results (2026-11-08):
+
+| Environment | `window.print()` | Evidence |
+|---|---|---|
+| Real VS Code 1.145.2 on macOS (Electron 43.8.3, Chrome 150), a viewer tab | Returns without an error, shows nothing, and `beforeprint` never fires. A print from a hidden iframe inside the webview also does nothing. | `test:integration`-style run with a temporary probe in the page: `{"printReturned":true,"iframePrint":"returned","events":[]}` |
+| Chrome, a page in an iframe with the sandbox VS Code gives webviews (`allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads`, no `allow-modals`) | Blocked: the console says "Ignored call to 'print()'. The document is sandboxed, and the 'allow-modals' keyword is not set." No `beforeprint`. | Playwright probe against a local page |
+| The same iframe with `allow-modals` added | Works (`beforeprint` fires). Not available to an extension, because the editor owns the iframe's sandbox. | Same probe |
+| Chrome, top-level page | Works (`beforeprint` fires). | Same probe |
+| Browser build (vscode.dev, github.dev) | Not run against the real site. The webview there is the same kind of sandboxed iframe, so it is expected to be blocked in the same way. | Sandbox probe above (proxy, not the real site) |
+
+So Print never calls `window.print()`. It builds a print-ready PDF in the webview and the host gets it:
+
+1. **Source.** Each viewer gives a print source (`print(ctx)` or `printData(ctx, limits)` on its registry entry, or `printProviders.js` for the formats that need only what is on the page). A PDF prints its own bytes (the annotated bytes when it can be annotated). Everything else is a layout: `flow` (blocks that continue over pages: Markdown, documents, a sheet, text) or `pages` (ready-made pages: Word pages, one image).
+2. **Pages.** `printCore.paginate` splits a flow into A4 pages by measured block heights. A block that fits a page is never split, a heading stays with the block after it, a table continues with its header row repeated, a block taller than a page (a long code block) is cut on line boundaries. Each page is drawn with the vendored html2canvas (through html2pdf) one at a time, becomes a JPEG, and `printCore.buildPdf` writes the PDF. Memory is bounded by one page canvas at a time plus the JPEGs.
+3. **Delivery.** The webview posts `printFile` (name, bytes), validated in `src/messages.ts` (safe name ending `.pdf`, `%PDF-` header in the first 1024 bytes, size cap). `printFile.ts` writes the bytes to `os.tmpdir()/uv-print-<random>/<sanitised name>-<random>.pdf` (desktop, local window only, file mode 600) and opens it with `vscode.env.openExternal`, where the system's PDF app shows its native print dialog. The host answers `printOpened`. In the browser build, in a remote window, or if no app opens the file, the host shows the Save dialog through the same code as `exportFile` and answers `printSaved` or `printCancelled`. A failure answers `printFailed`.
+4. **Cleanup.** `printTemp.ts` tracks every copy it writes. The oldest is deleted when more than 20 exist, and `deactivate()` deletes the rest (one file and one empty folder at a time, never a recursive delete). Verified in the real editor: the temporary folder was gone after the window closed.
+5. **Entry points.** The Print button in the toolbar, `Ctrl+P` / `Cmd+P` while the viewer has focus (a keybinding in `package.json` for `activeCustomEditorId =~ /^ultimateViewer\./`, plus a key handler in the page for the browser build), and the command **Ultimate Viewer: Print** (`ultimateViewer.print`), which posts `print` to the webview.
+
+Budgets (`printCore.LIMITS`): 250 pages per print copy, 20,000 sheet rows by 60 columns, 2,000,000 characters of text, a canvas scale of 1.5 and JPEG quality 0.92. Past a budget the copy is cut and the status says "Printing stopped after N pages." Drawing costs about 1 to 2 seconds per page of text on a laptop (html2canvas); progress is shown and announced. Print copies are always on white paper (the `--uv-*` colours are redefined on the print page), and every clone goes through `UVPrintUi.makeInert` (no scripts, frames, event attributes, javascript links, remote images) before it is drawn, so a hostile document prints the same inert content the viewer shows. The Markdown PDF export uses the same pipeline, so it no longer has a page limit other than the 250-page budget.
+
 ## PDF annotation
 
 `pdfAnnotate.js` (with pure helpers in `pdfAnnotateCore.js`) adds pdf.js's annotation layer, draw layer and annotation editor layer to each rendered page and owns the toolbar. `pdfView.js` calls it at five points (render options, attach and detach a page, scale, rotation, current page). Edits live in pdf.js's annotation storage. Save asks pdf.js for an incremental update and refuses to return it unless it starts with every original byte. Scripting stays off. `libs/pdfjs/pdf-annotations.css` is derived by `scripts/make-pdf-annotation-css.mjs`. Editing PDFs are sent as bytes (not streamed) up to 100 MB; larger ones stream read-only.

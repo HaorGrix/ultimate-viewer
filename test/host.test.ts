@@ -2,6 +2,13 @@ import { describe, it, expect } from 'vitest';
 
 import { LOSSY_EXTENSIONS, MAX_PDF_EDIT_BYTES, STREAM_THRESHOLD_BYTES, canStream, isEditable } from '../src/formats';
 import { toBase64 } from '../src/encoding';
+import { hasPdfHeader, isSafeExportName, parseWebviewMessage } from '../src/messages';
+import { sanitizeTempBase } from '../src/printTemp';
+
+const core = require('../src/webview/printCore.js') as {
+    printFileName(name: string): string;
+    buildPdf(pages: Array<{ jpeg: Uint8Array; width: number; height: number }>): Uint8Array;
+};
 
 describe('canStream', () => {
     const MIB = 1024 * 1024;
@@ -54,5 +61,23 @@ describe('toBase64', () => {
             const bytes = new Uint8Array(size).map((_, i) => (i * 31) % 256);
             expect(toBase64(bytes)).toBe(Buffer.from(bytes).toString('base64'));
         }
+    });
+});
+
+describe('print hand-off between the page and the host', () => {
+    const hostile = ['report.docx', '../../etc/passwd', 'a;rm -rf ~.md', '.hidden', '', 'x'.repeat(500), 'a\u0000b.md', 'CON.txt', 'বাংলা নোট.md', 'a:b*c?.md', '\\server\\share.md'];
+    it('the host accepts every name the page produces', () => {
+        for (const name of hostile) {
+            const printed = core.printFileName(name);
+            expect(isSafeExportName(printed, 'pdf'), printed).toBe(true);
+        }
+    });
+    it('the host builds a path-safe temporary name from any name', () => {
+        for (const name of hostile) expect(sanitizeTempBase(name)).toMatch(/^[\p{L}\p{M}\p{N}._ -]+$/u);
+    });
+    it('a PDF the page writes passes the host check end to end', () => {
+        const pdf = core.buildPdf([{ jpeg: new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), width: 1, height: 1 }]);
+        expect(hasPdfHeader(pdf)).toBe(true);
+        expect(parseWebviewMessage({ type: 'printFile', name: core.printFileName('notes.md'), data: pdf }, 1_000_000)).not.toBeNull();
     });
 });

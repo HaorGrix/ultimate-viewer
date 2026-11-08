@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-08 (print)
+
+### Added
+- Print for PDF, Markdown, Word (`.docx`) and the other documents (RTF, OpenDocument text, EPUB, email), spreadsheets (the visible sheet, honouring sort and filter), images and the plain text and code preview. Reach it from the Print button, `Ctrl+P` / `Cmd+P` while a viewer tab is active, and the command **Ultimate Viewer: Print** (Bengali title included).
+- Printing works around the editor's blocked `window.print()` (verified in VS Code 1.145.2: no `beforeprint`, no dialog): the viewer draws A4 pages one at a time into a PDF, the host writes it to a private temporary file and opens it in the system PDF app. In the browser build, a remote window, or when no app opens, it shows the Save dialog. Temporary copies are tracked and deleted at the 21st copy and when the extension deactivates.
+- New `printFile` message (validated: safe `.pdf` name, `%PDF-` header, size cap) with `printOpened`, `printSaved`, `printCancelled` and `printFailed` replies, and a `print` message from the host.
+- Print budgets: 250 pages, 20,000 sheet rows by 60 columns, 2,000,000 characters of text; the copy is cut at the budget and the status says so.
+
+### Changed
+- Markdown PDF export uses the same page-by-page pipeline, so it no longer refuses documents over about 28 pages. Headings stay with the block after them, tall code blocks continue on the next page, and tables repeat their header row.
+- The e2e test for an over-long Markdown file now expects a many-page PDF instead of a refusal. Removed `pdfOptions`, `flattenColors` and `maxPdfHeightPx` from `mdExport.js`; the colour conversion moved to `printCore.js`.
+
 ## [Unreleased] - 2026-11-08 (SQLite viewer)
 
 ### Added

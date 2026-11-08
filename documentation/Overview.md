@@ -156,6 +156,7 @@ All of them are read only. Sorting and filtering exist only for files of at most
 | Database result rows shown / exported to CSV | 10,000 / 100,000 |
 | Database objects listed in the sidebar | 5,000 (1,000 drawn at a time, with a search box) |
 | Database row count shown | up to 1,000,000, then `1,000,000+` |
+| Print copy | 250 pages; sheets 20,000 rows by 60 columns; text 2,000,000 characters |
 | Database query time limit | 10 seconds by default (2, 10, 30 or 60), row counts 5 seconds, opening 120 seconds |
 
 | Archive total (sum of declared sizes, 7z, RAR, CAB, tarballs) | 1 GiB, refused above as a likely decompression bomb |
@@ -189,13 +190,13 @@ All of them are read only. Sorting and filtering exist only for files of at most
 
 ### Not built yet
 
-Spreadsheet virtual scrolling (very large sheets are paged), print and export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.heic`, `.tiff`, and better Word editing. Saving a Word or Excel file rebuilds it from what the viewer shows, so tracked changes, headers, footers, charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
+Spreadsheet virtual scrolling (very large sheets are paged), export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.heic`, `.tiff`, and better Word editing. Saving a Word or Excel file rebuilds it from what the viewer shows, so tracked changes, headers, footers, charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
 
-Spreadsheet virtual scrolling (very large sheets are paged), print and export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.7z`, `.heic` and `.heif` (the only decoder is LGPL; owner decision pending), `.drawio.png`, and better Word editing. Saving a Word or Excel file rebuilds it from what the viewer shows, so tracked changes, headers, footers, charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
+Spreadsheet virtual scrolling (very large sheets are paged), export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.7z`, `.heic` and `.heif` (the only decoder is LGPL; owner decision pending), `.drawio.png`, and better Word editing. Saving a Word or Excel file rebuilds it from what the viewer shows, so tracked changes, headers, footers, charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
 
-Spreadsheet virtual scrolling (very large sheets are paged), print and export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.7z`, `.heic`, `.tiff`, and Word editing of headers, footers, footnotes, lists, tracked changes and comments. Saving an Excel file rebuilds it from what the viewer shows, so charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
+Spreadsheet virtual scrolling (very large sheets are paged), export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.7z`, `.heic`, `.tiff`, and Word editing of headers, footers, footnotes, lists, tracked changes and comments. Saving an Excel file rebuilds it from what the viewer shows, so charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
 
-Print and export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.7z`, `.heic`, `.tiff`, and better Word editing. Saving a Word or Excel file rebuilds it from what the viewer shows, so tracked changes, headers, footers, charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
+Export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.7z`, `.heic`, `.tiff`, and better Word editing. Saving a Word or Excel file rebuilds it from what the viewer shows, so tracked changes, headers, footers, charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
 
 ## 4. Settings and commands
 
@@ -208,7 +209,7 @@ Print and export for most formats, read-aloud, right-to-left interface languages
 | `ultimateViewer.openFromChatsAndAgents` | true | Take over files that chats or agents open as text |
 | `ultimateViewer.pageAppearance` | original | `match-theme` recolours PDF and Word pages for dark themes |
 
-Commands: **Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Show Log**.
+Commands: **Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Print** (also `Ctrl+P` / `Cmd+P` while a viewer tab is active), **Show Log**.
 
 ## 5. Which editors it works in
 
@@ -340,6 +341,10 @@ The table lists 15 libraries in 16 pinned files, because pdf.js ships a main fil
 | fflate | 0.8.3 | Compressed draw.io pages, loaded on first use |
 
 The table lists 18 libraries in 19 pinned files, because pdf.js ships a main file and a worker. Each file is pinned by SHA-256 in `src/webview/libs/MANIFEST.json`, together with 230 data files (pdf.js decoders, character maps and fonts, and KaTeX fonts). CI fails if one changes unrecorded.
+
+## Printing
+
+The **Print** button (toolbar), `Ctrl+P` / `Cmd+P` and the command **Ultimate Viewer: Print** print PDF files, Markdown, Word documents (`.docx`), the other documents (RTF, OpenDocument text, EPUB, email), spreadsheets (the sheet on screen, in its current sort and filter), images (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF, SVG, TIFF, PSD, ICNS) and the text and code preview. The editor does not let a webview open the system print dialog (checked in VS Code 1.145.2), so the viewer makes a print-ready A4 PDF and the host opens it in your PDF app, where you print with the native dialog. In the browser build, or when no PDF app opens, you are asked where to save the PDF instead. Print copies are always on white paper, a hostile Markdown file prints as the same inert text it shows, and nothing is sent over the network. Large files stop at 250 pages and say so. See `documentation/Architecture.md`, "Printing", for what works where. Print strings in Bengali need native review.
 
 ## 10. Open items
 

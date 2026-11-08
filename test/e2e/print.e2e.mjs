@@ -18,7 +18,7 @@ let env;
 let dir;
 
 before(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'uv-print-'));
+  dir = await mkdtemp(join(tmpdir(), 'uv-printe2e-'));
   process.env.UV_SAMPLES = dir;
   for (const name of ['guide.md', 'report.pdf', 'picture.png', 'photo.jpg', 'sales.xlsx', 'project.zip']) await copyFile(join(root, 'test', 'e2e', 'samples', name), join(dir, name));
   const paragraph = (i) => `Paragraph ${i}. ${'The quick brown fox jumps over the lazy dog. '.repeat(6)}\n`;
