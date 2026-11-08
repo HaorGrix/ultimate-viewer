@@ -1,20 +1,24 @@
+/* global Element */
 /* Spreadsheet viewer and editor: toolbar, formula bar, selection, cell editing, undo and save.
  * The grid itself is in sheetGrid.js, cell logic in cellModel.js, reading and writing in sheetIO.js and undo in
  * sheetHistory.js. This file only wires them to the page and registers the formats with UVRegistry.
  * Loaded as a classic script (window.UVSpreadsheet). */
 (function (root, factory) {
     if (typeof module === 'object' && module.exports) {
-        module.exports = factory(require('./cellModel.js'), require('./sheetIO.js'), require('./sheetHistory.js'), require('./sheetGrid.js'));
+        module.exports = factory(require('./cellModel.js'), require('./sheetIO.js'), require('./sheetHistory.js'), require('./sheetGrid.js'), require('./sheetText.js'));
     } else {
-        root.UVSpreadsheet = factory(root.UVCells, root.UVSheetIO, root.UVSheetHistory, root.UVSheetGrid);
+        root.UVSpreadsheet = factory(root.UVCells, root.UVSheetIO, root.UVSheetHistory, root.UVSheetGrid, root.UVSheetText);
         if (root.UVRegistry) {
             root.UVSpreadsheet.registerWith(root.UVRegistry, () => ({ ExcelJS: root.ExcelJS, XLSX: root.XLSX, JSZip: root.JSZip, UVFormats: root.UVFormats }));
         }
     }
-})(typeof self !== 'undefined' ? self : this, function (Cells, SheetIO, SheetHistory, SheetGrid) {
+})(typeof self !== 'undefined' ? self : this, function (Cells, SheetIO, SheetHistory, SheetGrid, SheetText) {
     'use strict';
 
     const FORMATS = ['xlsx', 'xls', 'ods', 'csv', 'tsv'];
+    /** Most cells one command (Delete, paste, copy, a format change) touches, so a command never freezes the page. */
+    const MAX_COMMAND_CELLS = 250000;
+    const STATS_DEBOUNCE_MS = 150;
 
     /** Builds one spreadsheet viewer bound to the shared viewer context (see registry.js). */
     function createSpreadsheetView(ctx, libs) {
@@ -23,7 +27,7 @@
             currentWorkbook: null, currentSheetIndex: 0,
             activeRow: 1, activeCol: 1,
             startSelectionRow: 1, startSelectionCol: 1, endSelectionRow: 1, endSelectionCol: 1,
-            isSelectingRange: false, rowLimit: SheetGrid.ROW_PAGE,
+            isSelectingRange: false, table: null, truncated: false,
             viewState: { sortCol: 0, sortDir: 'asc', filterCol: 0, filterText: '', frozen: false },
         };
         const history = SheetHistory.createHistory();
@@ -34,10 +38,23 @@
         let tbAlignLeft, tbAlignCenter, tbAlignRight, tbWrap, tbMerge;
         let tbAddRow, tbDelRow, tbAddCol, tbDelCol;
         let formulaCellIndicator, formulaInput;
-        let statusSelectionInfo, statusStatCount, statusStatSum, statusStatAvg;
+        let statusSelectionInfo, statusStatCount, statusStatSum, statusStatAvg, statusStatMin, statusStatMax, statusViewInfo;
+        let textSource = null;
+        let statsTimer = null;
+        let statsToken = 0;
+        const slicer = SheetText.createSlicer();
 
         const $ = (id) => document.getElementById(id);
         const sheet = () => S.currentWorkbook.worksheets[S.currentSheetIndex];
+        const isText = () => S.table !== null;
+        const isReadOnly = () => Boolean(fileData.readOnly) || S.truncated;
+        const hasDocument = () => isText() || S.currentWorkbook !== null;
+        const currentSource = () => (isText() ? textSource : SheetGrid.sheetSource(sheet()));
+        const sheetNames = () => (isText() ? ['Sheet1'] : S.currentWorkbook.worksheets.map((w) => w.name));
+        const srcRow = (d) => grid.srcRow(d);
+        const say = (message) => { if (statusViewInfo) statusViewInfo.textContent = message; };
+        const FORMAT_BUTTONS = ['tb-bold', 'tb-italic', 'tb-underline', 'tb-strike', 'tb-font-family', 'tb-font-size', 'tb-text-color-btn', 'tb-fill-color-btn',
+            'tb-align-left', 'tb-align-center', 'tb-align-right', 'tb-wrap', 'tb-merge', 'tb-add-row', 'tb-del-row', 'tb-add-col', 'tb-del-col'];
         const bounds = () => Cells.selectionBounds({ startRow: S.startSelectionRow, endRow: S.endSelectionRow, startCol: S.startSelectionCol, endCol: S.endSelectionCol });
         let revision = 0;
         let savedCache = null;
@@ -58,6 +75,7 @@
             formulaCellIndicator = $('formula-cell-indicator'); formulaInput = $('formula-input');
             statusSelectionInfo = $('status-selection-info'); statusStatCount = $('status-stat-count');
             statusStatSum = $('status-stat-sum'); statusStatAvg = $('status-stat-avg');
+            statusStatMin = $('status-stat-min'); statusStatMax = $('status-stat-max'); statusViewInfo = $('status-view-info');
         }
 
         // ---- changing the workbook ------------------------------------------------------------
@@ -72,19 +90,46 @@
             return history.exec(() => {
                 const ws = sheet();
                 history.recordCells(S.currentSheetIndex, pick(ws), () => mutate(ws));
-                grid.renderGrid(ws);
-                markWorkbookDirty();
+                grid.refresh();
+                afterDataChange();
             }).catch((error) => report(error, 'Edit'));
         }
 
-        function selectionTargets(ws) {
+        /** Changes cells of a large text table. `changes` hold source rows: `{ row, col, text }`. */
+        function editText(changes) {
+            return history.exec(() => {
+                const done = [];
+                for (const change of changes) {
+                    const before = S.table.set(change.row, change.col, change.text);
+                    if (before !== change.text) done.push({ row: change.row, col: change.col, before, after: change.text });
+                }
+                if (done.length === 0) return;
+                history.recordChanges(0, done);
+                grid.refresh();
+                afterDataChange();
+            }).catch((error) => report(error, 'Edit'));
+        }
+
+        function afterDataChange() {
+            markWorkbookDirty();
+            const query = $('sheet-search-input');
+            if (query && query.value) void grid.runSearch(query.value, true);
+        }
+
+        const tooMany = () => say(ctx.t('Too many cells selected. Select fewer than {limit}.', { limit: MAX_COMMAND_CELLS }));
+
+        /** The selected cells as source positions, or null when the selection is too big for one command. */
+        function selectedCells() {
             const b = bounds();
+            if ((b.maxRow - b.minRow + 1) * (b.maxCol - b.minCol + 1) > MAX_COMMAND_CELLS) { tooMany(); return null; }
             const out = [];
-            for (let r = b.minRow; r <= b.maxRow; r++) {
-                const row = ws.getRow(r);
-                for (let c = b.minCol; c <= b.maxCol; c++) out.push({ row: r, col: c, cell: row.getCell(c) });
-            }
+            for (let r = b.minRow; r <= b.maxRow; r++) for (let c = b.minCol; c <= b.maxCol; c++) out.push({ row: srcRow(r), col: c });
             return out;
+        }
+
+        function selectionTargets(ws) {
+            const cells = selectedCells();
+            return cells ? cells.map((p) => ({ row: p.row, col: p.col, cell: ws.getRow(p.row).getCell(p.col) })) : [];
         }
 
         function applySelectionFormat(formatFn) {
@@ -97,14 +142,19 @@
             return history.exec(async () => {
                 await history.recordSnapshot(() => S.currentWorkbook.xlsx.writeBuffer());
                 const ws = sheet();
+                grid.resetView();
                 mutate(ws);
-                grid.renderGrid(ws);
-                markWorkbookDirty();
+                grid.renderGrid();
+                afterDataChange();
             }).catch((error) => report(error, 'Edit'));
         }
 
         const historyEnv = {
             applyCells(entry, direction) {
+                if (isText()) {
+                    entry.changes.forEach((change) => S.table.set(change.row, change.col, change[direction]));
+                    return;
+                }
                 const ws = S.currentWorkbook.worksheets[entry.sheet];
                 entry.changes.forEach((change) => SheetHistory.restoreCell(ws.getRow(change.row).getCell(change.col), change[direction]));
             },
@@ -114,9 +164,10 @@
 
         function runHistory(step, what) {
             return history.exec(async () => {
+                const structural = (step === history.undo ? history.peekUndo() : history.peekRedo()) === 'snapshot';
                 if (!(await step(historyEnv))) return;
-                grid.renderGrid(sheet());
-                markWorkbookDirty();
+                if (structural) { grid.resetView(); grid.renderGrid(); } else if (isText()) grid.refresh(); else grid.renderGrid();
+                afterDataChange();
             }).catch((error) => report(error, what));
         }
 
@@ -125,6 +176,7 @@
 
         function mergeSelectedRange() {
             if (!S.currentWorkbook) return;
+            if (grid.isViewActive()) { say(ctx.t('Clear the sort and filter before merging cells.')); return; }
             const b = bounds();
             if (b.minRow === b.maxRow && b.minCol === b.maxCol) return;
             const rangeStr = Cells.rangeLabel(b);
@@ -140,7 +192,12 @@
         }
 
         function clearActiveCells() {
-            if (!S.currentWorkbook || fileData.readOnly) return;
+            if (!hasDocument() || isReadOnly()) return;
+            if (isText()) {
+                const cells = selectedCells();
+                if (cells) void editText(cells.map((p) => ({ row: p.row, col: p.col, text: '' })));
+                return;
+            }
             void editCells(selectionTargets, (ws) => selectionTargets(ws).forEach((t) => { t.cell.value = null; }));
         }
 
@@ -150,7 +207,7 @@
 
         /** Flips a font flag for the selection, judged by the active cell. `off` is the value that means "not set". */
         function toggleFont(prop, isOn, off) {
-            const cell = sheet().getRow(S.activeRow).getCell(S.activeCol);
+            const cell = sheet().getRow(srcRow(S.activeRow)).getCell(S.activeCol);
             const value = isOn(cell) ? off : true;
             applySelectionFormat((c) => { c.font = { ...c.font, [prop]: value }; });
         }
@@ -198,16 +255,18 @@
             if (tbAlignRight) tbAlignRight.onclick = align('right');
 
             if (tbWrap) tbWrap.onclick = () => {
-                const cell = sheet().getRow(S.activeRow).getCell(S.activeCol);
+                const cell = sheet().getRow(srcRow(S.activeRow)).getCell(S.activeCol);
                 const wrapped = !!(cell.alignment && cell.alignment.wrapText);
                 applySelectionFormat((c) => { c.alignment = { ...c.alignment, wrapText: !wrapped }; });
             };
 
             if (tbMerge) tbMerge.onclick = () => mergeSelectedRange();
 
-            if (tbAddRow) tbAddRow.onclick = () => { void structuralEdit((ws) => ws.spliceRows(S.activeRow + 1, 0, [])); };
+            if (tbAddRow) tbAddRow.onclick = () => { const at = srcRow(S.activeRow); void structuralEdit((ws) => { S.activeRow = at; ws.spliceRows(at + 1, 0, []); }); };
             if (tbDelRow) tbDelRow.onclick = () => {
+                const at = srcRow(S.activeRow);
                 void structuralEdit((ws) => {
+                    S.activeRow = at;
                     ws.spliceRows(S.activeRow, 1);
                     S.activeRow = Math.max(1, S.activeRow - 1);
                     S.startSelectionRow = S.activeRow; S.endSelectionRow = S.activeRow;
@@ -223,19 +282,15 @@
             };
 
             if (formulaInput) formulaInput.onkeydown = (e) => {
-                if (e.key !== 'Enter' || fileData.readOnly) return;
+                if (e.key !== 'Enter' || isReadOnly()) return;
                 commitCellText(S.activeRow, S.activeCol, formulaInput.value);
                 formulaInput.blur();
             };
 
-            document.addEventListener('mouseup', () => {
-                if (S.isSelectingRange) {
-                    S.isSelectingRange = false;
-                    calculateRangeStats();
-                }
-            });
-
             document.addEventListener('keydown', onKeyDown);
+            document.addEventListener('copy', onCopy);
+            document.addEventListener('cut', onCopy);
+            document.addEventListener('paste', onPaste);
         }
 
         function onKeyDown(e) {
@@ -243,8 +298,9 @@
             const isEditing = document.querySelector('#spreadsheet-table textarea') !== null;
             const isFormulaBarFocused = document.activeElement === formulaInput;
             const isSearchFocused = document.activeElement === $('sheet-search-input');
+            const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
 
-            if (isEditing || isFormulaBarFocused || isSearchFocused) {
+            if (isEditing || isFormulaBarFocused || isSearchFocused || typing) {
                 if (e.key === 'Escape') {
                     if (isEditing) cancelCellEdit($(`cell-${S.activeRow}-${S.activeCol}`));
                     e.preventDefault();
@@ -256,16 +312,15 @@
                 return;
             }
 
+            if (!hasDocument()) return;
+            if (grid.handleNavKey(e)) { e.preventDefault(); return; }
             let handled = true;
             switch (e.key) {
-                case 'ArrowUp': moveActiveCell(-1, 0); break;
-                case 'ArrowDown': moveActiveCell(1, 0); break;
-                case 'ArrowLeft': moveActiveCell(0, -1); break;
-                case 'ArrowRight': moveActiveCell(0, 1); break;
                 case 'Tab': moveActiveCell(0, e.shiftKey ? -1 : 1); break;
                 case 'Enter': {
-                    const activeTd = $(`cell-${S.activeRow}-${S.activeCol}`);
-                    if (activeTd && !fileData.readOnly) startCellEdit(activeTd, S.activeRow, S.activeCol);
+                    grid.reveal(S.activeRow, S.activeCol);
+                    const activeTd = grid.cellEl(S.activeRow, S.activeCol);
+                    if (activeTd && !isReadOnly()) startCellEdit(activeTd, S.activeRow, S.activeCol);
                     break;
                 }
                 case 'Backspace':
@@ -278,9 +333,9 @@
         // ---- selection, formula bar, toolbar state -------------------------------------------
 
         function updateFormulaBar() {
-            if (!S.currentWorkbook) return;
-            formulaCellIndicator.textContent = Cells.getColLetter(S.activeCol - 1) + S.activeRow;
-            formulaInput.value = Cells.cellToText(sheet().getRow(S.activeRow).getCell(S.activeCol).value, 'edit');
+            if (!hasDocument() || !grid.displayRowCount()) return;
+            formulaCellIndicator.textContent = Cells.getColLetter(S.activeCol - 1) + srcRow(S.activeRow);
+            formulaInput.value = currentSource().editText(srcRow(S.activeRow), S.activeCol);
         }
 
         // A cell can use a font or size the list does not offer; add it so the box never shows a wrong value.
@@ -289,8 +344,9 @@
             select.value = value;
         }
 
-        function syncToolbarWithCell(cell) {
-            if (!cell) return;
+        function syncToolbarWithCell(found) {
+            if (!hasDocument()) return;
+            const cell = found || {};
             setSelectValue(tbFontFamily, (cell.font && cell.font.name) || 'Arial');
             setSelectValue(tbFontSize, String(Math.round((cell.font && cell.font.size) || 11)));
 
@@ -311,74 +367,142 @@
             tbWrap.classList.toggle('active', !!(cell.alignment && cell.alignment.wrapText));
         }
 
-        function calculateRangeStats() {
-            if (!S.currentWorkbook) return;
-            const b = bounds();
-            const stats = Cells.rangeStats(sheet(), b);
+        function setStat(el, text) {
+            if (!el) return;
+            el.textContent = text;
+            el.classList.toggle('hidden', text === '');
+        }
+
+        function showStats(label, stats) {
             const t = ctx.t;
-            statusSelectionInfo.textContent = `Selected: ${Cells.rangeLabel(b)}`;
-            if (stats.count > 1) {
-                statusStatCount.textContent = t('Count: {n}', { n: stats.count });
-                statusStatCount.classList.remove('hidden');
-                if (stats.numCount > 0) {
-                    statusStatSum.textContent = t('Sum: {n}', { n: Number(stats.sum.toFixed(3)) });
-                    statusStatSum.classList.remove('hidden');
-                    statusStatAvg.textContent = t('Avg: {n}', { n: Number(stats.avg.toFixed(3)) });
-                    statusStatAvg.classList.remove('hidden');
-                } else {
-                    statusStatSum.classList.add('hidden');
-                    statusStatAvg.classList.add('hidden');
-                }
+            statusSelectionInfo.textContent = t('Selected: {range}', { range: label });
+            if (!stats || stats.count <= 1) {
+                [statusStatCount, statusStatSum, statusStatAvg, statusStatMin, statusStatMax].forEach((el) => setStat(el, ''));
+                return;
+            }
+            setStat(statusStatCount, t('Count: {n}', { n: stats.count }));
+            const n = (v) => Number(v.toFixed(3));
+            if (stats.numCount > 0) {
+                setStat(statusStatSum, t('Sum: {n}', { n: n(stats.sum) }));
+                setStat(statusStatAvg, t('Avg: {n}', { n: n(stats.avg) }));
+                setStat(statusStatMin, t('Min: {n}', { n: n(stats.min) }));
+                setStat(statusStatMax, t('Max: {n}', { n: n(stats.max) }));
             } else {
-                statusStatCount.classList.add('hidden');
-                statusStatSum.classList.add('hidden');
-                statusStatAvg.classList.add('hidden');
+                [statusStatSum, statusStatAvg, statusStatMin, statusStatMax].forEach((el) => setStat(el, ''));
             }
         }
 
-        function moveActiveCell(rowDiff, colDiff) {
-            if (!S.currentWorkbook) return;
-            const ws = sheet();
-            const maxRow = Math.max(100, ws.actualRowCount || ws.rowCount);
-            const maxCol = Cells.widestRow(ws, 26);
-            S.activeRow = Math.max(1, Math.min(maxRow, S.activeRow + rowDiff));
-            S.activeCol = Math.max(1, Math.min(maxCol, S.activeCol + colDiff));
-            S.startSelectionRow = S.activeRow; S.startSelectionCol = S.activeCol;
-            S.endSelectionRow = S.activeRow; S.endSelectionCol = S.activeCol;
+        /** Updates the selection summary (count, sum, average, minimum, maximum). Big selections are counted in slices and cancelled by the next change. */
+        async function calculateRangeStats() {
+            if (!hasDocument() || !grid.displayRowCount()) return;
+            const token = ++statsToken;
+            const b = bounds();
+            const label = Cells.rangeLabel(b);
+            const source = currentSource();
+            const cells = (b.maxRow - b.minRow + 1) * (b.maxCol - b.minCol + 1);
+            if (cells > 20000) { showStats(label, null); setStat(statusStatCount, ctx.t('Calculating…')); }
+            const stats = await Cells.summarizeRange((r, c) => source.statValue(srcRow(r), c), b, { slicer, isCancelled: () => token !== statsToken });
+            if (token !== statsToken || stats.cancelled) return;
+            showStats(label, stats);
+        }
 
-            grid.updateGridHighlights();
+        function scheduleStats() {
+            if (statsTimer) clearTimeout(statsTimer);
+            statsTimer = setTimeout(() => { statsTimer = null; void calculateRangeStats().catch((error) => report(error, 'Selection summary')); }, STATS_DEBOUNCE_MS);
+        }
+
+        /** Runs after every change of the selection, from the mouse or the keyboard. */
+        function onSelectionChanged() {
             updateFormulaBar();
-            syncToolbarWithCell(ws.getRow(S.activeRow).getCell(S.activeCol));
-            const activeTd = $(`cell-${S.activeRow}-${S.activeCol}`);
-            if (activeTd) activeTd.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            syncToolbarWithCell(currentSource().style(srcRow(S.activeRow), S.activeCol));
+            statusSelectionInfo.textContent = ctx.t('Selected: {range}', { range: Cells.rangeLabel(bounds()) });
+            scheduleStats();
+        }
+
+        function moveActiveCell(rowDiff, colDiff) {
+            if (!hasDocument()) return;
+            grid.moveBy(rowDiff, colDiff, false);
+        }
+
+        // ---- copy and paste -------------------------------------------------------------------
+
+        const clipboardTarget = (e) => {
+            const pane = $('spreadsheet-viewer');
+            if (!pane || pane.classList.contains('hidden') || !hasDocument()) return false;
+            const active = document.activeElement;
+            if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return false;
+            return !(e.target instanceof Element && e.target.closest('input, textarea, select'));
+        };
+
+        function onCopy(e) {
+            if (!clipboardTarget(e) || !e.clipboardData) return;
+            const b = bounds();
+            if ((b.maxRow - b.minRow + 1) * (b.maxCol - b.minCol + 1) > MAX_COMMAND_CELLS) { tooMany(); return; }
+            const source = currentSource();
+            const rows = [];
+            for (let r = b.minRow; r <= b.maxRow; r++) {
+                const line = [];
+                for (let c = b.minCol; c <= b.maxCol; c++) line.push(source.editText(srcRow(r), c));
+                rows.push(line);
+            }
+            e.clipboardData.setData('text/plain', Cells.formatClipboard(rows));
+            e.preventDefault();
+            if (e.type === 'cut') clearActiveCells();
+        }
+
+        function onPaste(e) {
+            if (!clipboardTarget(e) || !e.clipboardData || isReadOnly()) return;
+            const text = e.clipboardData.getData('text/plain');
+            if (!text) return;
+            e.preventDefault();
+            const block = Cells.parseClipboard(text);
+            const b = bounds();
+            const height = block.length;
+            const width = block.reduce((m, row) => Math.max(m, row.length), 0);
+            if (height * width > MAX_COMMAND_CELLS) { tooMany(); return; }
+            const lastRow = grid.displayRowCount();
+            const lastCol = grid.colCount();
+            const placed = [];
+            for (let i = 0; i < height && b.minRow + i <= lastRow; i++) {
+                for (let j = 0; j < block[i].length && b.minCol + j <= lastCol; j++) placed.push({ row: srcRow(b.minRow + i), col: b.minCol + j, text: block[i][j] });
+            }
+            if (isText()) { void editText(placed); return; }
+            void editCells((ws) => placed.map((p) => ({ row: p.row, col: p.col, cell: ws.getRow(p.row).getCell(p.col) })), (ws) => {
+                placed.forEach((p) => {
+                    const cell = ws.getRow(p.row).getCell(p.col);
+                    if (p.text !== Cells.cellToText(cell.value, 'edit')) cell.value = Cells.parseCellInput(p.text, cell.value);
+                });
+            });
         }
 
         // ---- cell editing ---------------------------------------------------------------------
 
         /** Sets one cell from typed text, recording undo, unless the text is what the cell already shows. */
         function commitCellText(row, col, text) {
-            const cell = sheet().getRow(row).getCell(col);
-            const previous = cell.value;
-            if (text === Cells.cellToText(previous, 'edit')) return false;
-            void editCells((ws) => [{ row, col, cell: ws.getRow(row).getCell(col) }], (ws) => {
-                ws.getRow(row).getCell(col).value = Cells.parseCellInput(text, previous);
+            const src = srcRow(row);
+            if (text === currentSource().editText(src, col)) return false;
+            if (isText()) {
+                void editText([{ row: src, col, text }]);
+                return true;
+            }
+            const previous = sheet().getRow(src).getCell(col).value;
+            void editCells((ws) => [{ row: src, col, cell: ws.getRow(src).getCell(col) }], (ws) => {
+                ws.getRow(src).getCell(col).value = Cells.parseCellInput(text, previous);
             });
             return true;
         }
 
         function startCellEdit(td, rIndex, cIndex) {
-            if (td.querySelector('textarea')) return;
-            const cell = sheet().getRow(rIndex).getCell(cIndex);
-            td.dataset.originalHtml = td.innerHTML;
-            td.innerHTML = '';
+            if (td.querySelector('textarea') || isReadOnly()) return;
+            td.dataset.originalText = td.textContent;
+            td.textContent = '';
+            td.classList.add('sg-editing');
+            grid.setEditingRow(rIndex);
 
             const textarea = document.createElement('textarea');
-            textarea.value = Cells.cellToText(cell.value, 'edit');
-            Object.assign(textarea.style, {
-                width: '100%', height: '100%', minHeight: '45px', boxSizing: 'border-box', fontFamily: 'inherit', fontSize: 'inherit',
-                background: 'var(--vscode-input-background, #3c3c3c)', color: 'var(--vscode-input-foreground, #cccccc)',
-                border: '1px solid var(--accent-color)', borderRadius: '2px', resize: 'vertical', padding: '2px', outline: 'none',
-            });
+            textarea.value = currentSource().editText(srcRow(rIndex), cIndex);
+            textarea.className = 'sg-editor';
+            textarea.setAttribute('aria-label', ctx.t('Edit cell {cell}', { cell: Cells.getColLetter(cIndex - 1) + srcRow(rIndex) }));
             td.appendChild(textarea);
             textarea.focus();
             textarea.onblur = () => finishCellEdit(td, rIndex, cIndex);
@@ -388,98 +512,115 @@
             const textarea = td.querySelector('textarea');
             if (!textarea) return;
             const newVal = textarea.value;
+            // The editor is removed before the grid is redrawn, so its blur cannot start a second redraw.
+            td.textContent = '';
+            td.classList.remove('sg-editing');
+            grid.setEditingRow(0);
             // Nothing typed: the cell keeps its exact value (dates, rich text, links) and the file stays clean.
-            if (newVal === Cells.cellToText(sheet().getRow(rIndex).getCell(cIndex).value, 'edit')) {
-                grid.renderGrid(sheet());
+            if (newVal === currentSource().editText(srcRow(rIndex), cIndex)) {
+                grid.refresh();
                 return;
             }
-            // The editor is removed before the grid is rebuilt, so its blur cannot start a second render.
-            td.innerHTML = '';
             td.textContent = newVal;
             commitCellText(rIndex, cIndex, newVal);
         }
 
         function cancelCellEdit(td) {
-            if (!td) return;
-            if (!td.querySelector('textarea')) return;
-            td.innerHTML = td.dataset.originalHtml || '';
-        }
-
-        // ---- search ---------------------------------------------------------------------------
-
-        function setupSpreadsheetSearch() {
-            const searchInput = $('sheet-search-input');
-            const searchResults = $('sheet-search-results');
-            searchInput.oninput = () => {
-                const query = searchInput.value.toLowerCase().trim();
-                const rows = Array.from($('spreadsheet-table').rows).slice(1);
-                let count = 0;
-                rows.forEach((row) => {
-                    let match = false;
-                    row.querySelectorAll('td:not(.row-num-col)').forEach((cell) => {
-                        if (query && cell.textContent.toLowerCase().includes(query)) match = true;
-                    });
-                    row.classList.toggle('match-row', Boolean(query && match));
-                    if (query && match) count++;
-                });
-                searchResults.textContent = query ? ctx.t('{count} matches', { count }) : '';
-            };
+            if (!td || !td.querySelector('textarea')) return;
+            td.textContent = td.dataset.originalText || '';
+            td.classList.remove('sg-editing');
+            grid.setEditingRow(0);
         }
 
         // ---- the grid, wired to this view ------------------------------------------------------
 
         const grid = SheetGrid.createGrid(S, {
-            readOnly: () => fileData.readOnly,
+            source: currentSource,
+            sheetNames,
+            t: (key, vars) => ctx.t(key, vars),
+            readOnly: isReadOnly,
             startEdit: startCellEdit,
             markDirty: markWorkbookDirty,
-            onSelect(cell) {
-                updateFormulaBar();
-                syncToolbarWithCell(cell);
-            },
+            selectionChanged: onSelectionChanged,
             afterRender: updateFormulaBar,
+            status: say,
         });
 
         // ---- load and save --------------------------------------------------------------------
+
+        function setLargeMode(on) {
+            FORMAT_BUTTONS.forEach((id) => { const el = $(id); if (el) el.disabled = on; });
+            say(on ? ctx.t('Large file: formatting and row or column changes are off.') : '');
+        }
+
+        async function openLarge() {
+            ctx.showPane('spreadsheet-viewer');
+            const label = (f) => ctx.t('Reading rows… {percent}%', { percent: Math.round(f * 100) });
+            grid.showProgress(0, label(0));
+            try {
+                const opened = await SheetText.openTextTable(fileData.bytes, fileData.ext, { slicer, onProgress: (f) => grid.showProgress(f, label(f)) });
+                S.table = opened.table;
+                S.currentWorkbook = null;
+                S.truncated = opened.table.truncated;
+                textSource = SheetGrid.tableSource(opened.table);
+                fileData.textFormat = opened.textFormat;
+            } finally {
+                grid.showProgress(null);
+            }
+            setLargeMode(true);
+            if (S.truncated) say(ctx.t('Only the first {limit} rows are shown. The file is read-only.', { limit: SheetText.MAX_ROWS }));
+        }
 
         async function render() {
             querySpreadsheetDOMElements();
             registerToolbarListeners();
             if (!fileData.bytes) throw new Error('No file content loaded');
 
-            const loaded = await SheetIO.loadWorkbook(libs(), fileData.ext, fileData.bytes);
-            S.currentWorkbook = loaded.workbook;
-            S.currentSheetIndex = 0;
+            S.table = null;
+            S.truncated = false;
+            textSource = null;
             savedCache = null;
-            if (loaded.textFormat) fileData.textFormat = loaded.textFormat;
             history.clear();
+            if ((fileData.ext === 'csv' || fileData.ext === 'tsv') && fileData.bytes.length > SheetText.LARGE_TEXT_BYTES) {
+                await openLarge();
+            } else {
+                const loaded = await SheetIO.loadWorkbook(libs(), fileData.ext, fileData.bytes);
+                S.currentWorkbook = loaded.workbook;
+                if (loaded.textFormat) fileData.textFormat = loaded.textFormat;
+                setLargeMode(false);
+            }
+            S.currentSheetIndex = 0;
 
             grid.renderSheetTabs();
             grid.loadSheet(0);
-            setupSpreadsheetSearch();
             grid.setupViewTools();
             ctx.showPane('spreadsheet-viewer');
-            syncToolbarWithCell(sheet().getCell(1, 1));
+            onSelectionChanged();
         }
 
         /** Writes the document: CSV or TSV as text, workbooks as xlsx. See SheetIO.planSave for the .csv-named spreadsheet case. */
         function save() {
             return history.exec(async () => {
-                if (!S.currentWorkbook) return;
+                if (!hasDocument()) return;
                 // Saving twice without an edit in between (the host asks again for hot exit or Save As) reuses the bytes.
                 if (savedCache && savedCache.revision === revision) {
                     ctx.postSave(savedCache.bytes);
                     return;
                 }
-                const plan = SheetIO.planSave(fileData.originalExt || fileData.ext, fileData.ext, S.currentWorkbook.worksheets.length);
-                if (plan.warning) console.warn(plan.warning);
-                if (plan.format === 'refuse') throw new Error(plan.warning);
-                if (plan.format === 'none') return;
                 let bytes;
-                if (plan.format === 'xlsx') {
-                    bytes = new Uint8Array(await S.currentWorkbook.xlsx.writeBuffer());
+                if (isText()) {
+                    bytes = await S.table.toBytes(fileData.textFormat, slicer);
                 } else {
-                    const text = SheetIO.encodeDelimited(SheetIO.getAoa(sheet()), libs().XLSX, plan.format === 'tsv' ? '\t' : ',');
-                    bytes = libs().UVFormats.encodeTextFile(text, fileData.textFormat);
+                    const plan = SheetIO.planSave(fileData.originalExt || fileData.ext, fileData.ext, S.currentWorkbook.worksheets.length);
+                    if (plan.warning) console.warn(plan.warning);
+                    if (plan.format === 'refuse') throw new Error(plan.warning);
+                    if (plan.format === 'none') return;
+                    if (plan.format === 'xlsx') {
+                        bytes = new Uint8Array(await S.currentWorkbook.xlsx.writeBuffer());
+                    } else {
+                        const text = SheetIO.encodeDelimited(SheetIO.getAoa(sheet()), libs().XLSX, plan.format === 'tsv' ? '\t' : ',');
+                        bytes = libs().UVFormats.encodeTextFile(text, fileData.textFormat);
+                    }
                 }
                 savedCache = { revision, bytes };
                 ctx.postSave(bytes);
@@ -489,29 +630,33 @@
         // ---- remembered view state -----------------------------------------------------------
 
         function captureState() {
-            if (!S.currentWorkbook) return null;
+            if (!hasDocument()) return null;
             return { sheet: S.currentSheetIndex, row: S.activeRow, col: S.activeCol, endRow: S.endSelectionRow, endCol: S.endSelectionCol };
         }
 
         function restoreState(state) {
-            if (!S.currentWorkbook || !state) return;
-            const count = S.currentWorkbook.worksheets.length;
+            if (!hasDocument() || !state) return;
+            const count = sheetNames().length;
             if (Number.isInteger(state.sheet) && state.sheet >= 0 && state.sheet < count && state.sheet !== S.currentSheetIndex) {
                 grid.loadSheet(state.sheet);
                 grid.renderSheetTabs();
             }
             const int = (v, min) => (Number.isInteger(v) && v >= min ? v : min);
-            S.activeRow = int(state.row, 1); S.activeCol = int(state.col, 1);
-            S.startSelectionRow = S.activeRow; S.startSelectionCol = S.activeCol;
-            S.endSelectionRow = int(state.endRow, 1); S.endSelectionCol = int(state.endCol, 1);
-            if (S.activeRow > S.rowLimit) S.rowLimit = Math.ceil(S.activeRow / SheetGrid.ROW_PAGE) * SheetGrid.ROW_PAGE;
-            grid.renderGrid(sheet());
-            syncToolbarWithCell(sheet().getRow(S.activeRow).getCell(S.activeCol));
-            calculateRangeStats();
+            grid.moveTo(int(state.row, 1), int(state.col, 1), false);
+            S.endSelectionRow = Math.min(grid.displayRowCount(), int(state.endRow, 1));
+            S.endSelectionCol = Math.min(grid.colCount(), int(state.endCol, 1));
+            grid.updateGridHighlights();
+            calculateRangeStats().catch((error) => report(error, 'Selection summary'));
+        }
+
+        function destroy() {
+            if (statsTimer) clearTimeout(statsTimer);
+            statsToken += 1;
+            grid.destroy();
         }
 
         return {
-            render, save, captureState, restoreState,
+            render, save, captureState, restoreState, destroy,
             reset: () => history.clear(),
             undoRedo: (kind) => (kind === 'undo' ? performUndo() : performRedo()),
             themeChanged: () => grid.paintCellColors(),
@@ -533,6 +678,7 @@
             toolbar: ['save'],
             render: (ctx) => get(ctx).render(),
             save: (ctx) => get(ctx).save(),
+            destroy: () => view && view.destroy(),
             reset: () => view && view.reset(),
             undoRedo: (kind, ctx) => get(ctx).undoRedo(kind),
             themeChanged: () => view && view.themeChanged(),

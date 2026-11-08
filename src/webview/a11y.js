@@ -43,7 +43,7 @@
 
     /** Applies grid semantics to the rendered spreadsheet table. Safe to call after every re-render. */
     function applyGridRoles(table) {
-        if (!table) return;
+        if (!table || !table.rows) return;
         table.setAttribute('role', 'grid');
         const rows = Array.from(table.rows);
         rows.forEach((row, r) => {
@@ -63,7 +63,7 @@
 
     /** Re-applies grid roles whenever the table content or selection classes change. */
     function observeGrid(table) {
-        if (!table || table.dataset.a11yObserved) return null;
+        if (!table || !table.rows || table.dataset.a11yObserved) return null;
         table.dataset.a11yObserved = '1';
         let scheduled = false;
         const run = () => { scheduled = false; applyGridRoles(table); };

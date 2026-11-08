@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-08 (Spreadsheet virtualisation)
+
+### Added
+- Windowed spreadsheet grid: only the visible rows and columns are drawn (under 2,000 cells), for sheets up to 1,048,576 rows by 16,384 columns. A sheet taller than the browser's element-height cap uses scaled scrolling so the last row is reachable. Column widths, row heights and merged cells from the file are kept, including a merge that starts above the window.
+- CSV and TSV files over 1 MiB open as a text table: decoded and indexed in slices of about 30 ms with a progress bar, one 32-bit offset per row. Saving rewrites only edited rows, byte for byte elsewhere, and keeps the byte order mark, line ending and final line break. A 1,000,000-row by 10-column file opens in about 2 seconds.
+- Keyboard: Home, End, Ctrl+Home, Ctrl+End, PageUp, PageDown, Ctrl+Arrow, Shift+Arrow and Ctrl+A, with focus kept on the grid through `aria-activedescendant`. Click a column letter or row number to select it.
+- Search keeps every match, highlights them, and Enter and Shift+Enter step through them (with "Match 3 of 12").
+- Selection summary adds minimum and maximum, updates for every selection (mouse or keyboard) as a polite announcement, and counts big selections in slices.
+- Copy, cut and paste as tab-separated text. Sort and filter of large sheets run in slices with progress.
+- New modules `sheetWindow.js` (windowing maths) and `sheetText.js` (large text tables, time slicing). New end-to-end test `sheet-virtual.e2e.mjs` and unit tests.
+
+### Changed
+- The grid is built from `div` elements with grid roles instead of a `table`. The "Show more rows" paging is gone.
+- Arrow keys no longer move the cell while a toolbar field (filter, font size) has focus.
+
 ## [Unreleased] - 2026-11-08 (Markdown export and diagrams)
 
 ### Added

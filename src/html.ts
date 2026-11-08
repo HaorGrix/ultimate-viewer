@@ -96,6 +96,8 @@ export async function buildWebviewHtml(
     ${script(asset('cellModel.js').toString())}
     ${script(asset('sheetIO.js').toString())}
     ${script(asset('sheetHistory.js').toString())}
+    ${script(asset('sheetWindow.js').toString())}
+    ${script(asset('sheetText.js').toString())}
     ${script(asset('sheetGrid.js').toString())}
     ${script(asset('spreadsheetView.js').toString())}
     ${script(asset('textHistory.js').toString())}
