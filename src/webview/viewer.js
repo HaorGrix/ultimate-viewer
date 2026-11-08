@@ -312,9 +312,20 @@
         return entry.render(ctx);
     }
 
+    /** A file whose content is locked (encrypted Office or OpenDocument, an encrypted-looking database) says so and why. */
+    async function showLocked(lock) {
+        await showFallback(null, 'binary', { preview: false, label: lock.app, reasonText: UVI18n.t(lock.message, { app: UVI18n.t(lock.app) }) });
+    }
+
     async function loadDocument() {
         let kind = 'binary';
         try {
+            const lock = !forcedKind && fileData.bytes && window.UVProtection ? await UVProtection.detect(JSZip, fileData.bytes, fileData.name) : null;
+            if (lock) {
+                await showLocked(lock);
+                vscode.postMessage({ type: 'rendered' });
+                return;
+            }
             kind = forcedKind || await detectKind();
             await renderKind(kind);
             restoreSession();
@@ -352,12 +363,14 @@
         const bytes = (options && options.preview === false) ? null : await bytesForPreview();
         const sniffed = bytes ? (await UVFormats.sniff(bytes, fileData.name, JSZip)).kind : 'binary';
         const asText = bytes && (TEXT_KINDS.has(sniffed) || sniffed === 'svg');
-        const reason = err
+        const reason = options && options.reasonText
+            ? options.reasonText
+            : err
             ? t("This file could not be opened as {type}: {reason} Here is a preview instead.", { type: t(info.label), reason: String(err.message || err).replace(/\s*$/, '.').replace(/\.\.$/, '.') })
             : null;
         UVFallback.show(document, {
             title: fileData.name,
-            label: t(info.label),
+            label: options && options.label ? t(options.label) : t(info.label),
             size: bytes ? bytes.length : undefined,
             reason,
             bytes,

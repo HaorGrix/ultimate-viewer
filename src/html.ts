@@ -101,6 +101,7 @@ export async function buildWebviewHtml(
     ${script(asset('pdfView.js').toString())}
     ${script(asset('imageView.js').toString())}
     ${script(asset('formats.js').toString())}
+    ${script(asset('protection.js').toString())}
     ${script(asset('docView.js').toString())}
     ${script(asset('fallbackView.js').toString())}
     ${script(asset('pptxView.js').toString())}

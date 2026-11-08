@@ -37,7 +37,9 @@
                 if (fileData.bytes && !hasPdfObjects(fileData.bytes)) throw new Error('It has no readable pages.');
                 // Streamed PDFs are read by pdf.js from their URL; others arrive as bytes.
                 if (!fileData.resourceUri && !fileData.bytes) throw new Error('No file content loaded');
-                const source = fileData.resourceUri ? { url: fileData.resourceUri } : { data: fileData.bytes };
+                // pdf.js hands the bytes to its worker and leaves the array it was given empty, so it gets a copy: the original is
+                // still needed for the preview page when the PDF turns out to be damaged or locked.
+                const source = fileData.resourceUri ? { url: fileData.resourceUri } : { data: fileData.bytes.slice() };
                 // The pane must be visible first so page sizes and fit-to-width can be measured.
                 ctx.showPane('pdf-viewer');
                 const pdfjs = await win.__pdfjsReady;

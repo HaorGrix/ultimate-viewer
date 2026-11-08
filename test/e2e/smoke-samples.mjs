@@ -23,6 +23,7 @@ for (const file of files) {
   page.on('dialog', async (d) => { dialog = true; await d.dismiss(); });
   let pane = 'none';
   let problem = '';
+  let detail = '';
   try {
     await page.waitForFunction(
       () => [...document.querySelectorAll('.viewer-pane')].some((p) => !p.classList.contains('hidden')),
@@ -32,6 +33,10 @@ for (const file of files) {
     await page.waitForTimeout(400);
     pane = await page.evaluate(() => [...document.querySelectorAll('.viewer-pane')].filter((p) => !p.classList.contains('hidden')).map((p) => p.id).join('+'));
     const text = await page.evaluate(() => document.body.innerText);
+    detail = await page.evaluate(() => {
+      const note = document.querySelector('#fallback-message, #zip-notice, #error-message, .zip-notice, #zip-status');
+      return note && note.innerText ? note.innerText.replace(/\s+/g, ' ').trim().slice(0, 110) : '';
+    });
     if (pane.includes('error-pane')) problem = 'error pane: ' + text.slice(0, 80).replace(/\s+/g, ' ');
     else if (/failed to load/i.test(text)) problem = 'says "Failed to load"';
   } catch (error) {
@@ -40,7 +45,7 @@ for (const file of files) {
   if (!problem && errors.length) problem = 'page error: ' + errors[0].slice(0, 80);
   if (!problem && dialog) problem = 'a script dialog opened (hostile content ran)';
   if (problem) failures += 1;
-  rows.push(`${problem ? 'FAIL' : 'ok  '} ${file.padEnd(28)} ${pane.padEnd(24)} ${String(Date.now() - started).padStart(5)} ms ${problem}`);
+  rows.push(`${problem ? 'FAIL' : 'ok  '} ${file.padEnd(28)} ${pane.padEnd(24)} ${String(Date.now() - started).padStart(5)} ms ${problem || detail}`);
   await page.close().catch(() => {});
 }
 

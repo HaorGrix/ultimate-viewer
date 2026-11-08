@@ -1139,8 +1139,18 @@ input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 
 .zip-crumbs, .zip-status { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 12px; font-size: 0.8rem; border-bottom: 1px solid var(--uv-border); overflow-wrap: anywhere; }
 .zip-crumbs.hidden, .zip-status.hidden, .zip-notice.hidden { display: none; }
 .zip-notice { margin: 0; padding: 8px 12px; font-size: 0.8rem; border-bottom: 1px solid var(--uv-border); color: var(--uv-fg); background: var(--uv-code-bg); }
-.tree-meta { margin-left: auto; padding-left: 8px; font-size: 0.75rem; color: inherit; opacity: 0.85; white-space: nowrap; }
+.tree-meta { margin-left: auto; padding-left: 8px; font-size: 0.75rem; color: inherit; white-space: nowrap; }
 .tree-badge { padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; font-size: 0.7rem; white-space: nowrap; }
 .tree-view li > button.tree-item { display: flex; align-items: baseline; gap: 4px; }
 #zip-entry-note { flex-direction: column; gap: 12px; text-align: center; }
 #zip-entry-note.hidden { display: none; }
+
+/* Password prompt for a protected PDF. Colours come only from the tokens the guard keeps readable. */
+#pdf-viewer { position: relative; }
+.uv-pdf-password { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--uv-bg); }
+.uv-pdf-password-card { width: min(420px, 100%); display: flex; flex-direction: column; gap: 8px; padding: 20px; border: 1px solid var(--uv-border); border-radius: 8px; background: var(--uv-bg); color: var(--uv-fg); }
+.uv-pdf-password-card h2 { margin: 0; font-size: 1.1rem; }
+.uv-pdf-password-card p { margin: 0; font-size: 0.85rem; }
+.uv-pdf-password-card input { padding: 6px 8px; border: 1px solid var(--uv-input-border); border-radius: 4px; background: var(--uv-input-bg); color: var(--uv-input-fg); font: inherit; }
+.uv-pdf-password-status { min-height: 1.2em; color: var(--uv-error); }
+.uv-pdf-password-actions { display: flex; gap: 8px; justify-content: flex-end; }

@@ -411,17 +411,122 @@
             return { wasmUrl: base + 'wasm/', cMapUrl: base + 'cmaps/', cMapPacked: true, standardFontDataUrl: base + 'standard_fonts/', iccUrl: base + 'iccs/' };
         }
 
-        function withTimeout(promise, ms, message) {
-            return new Promise((resolve, reject) => {
-                const timer = setTimeout(() => reject(new Error(message)), ms);
-                promise.then((v) => { clearTimeout(timer); resolve(v); }, (e) => { clearTimeout(timer); reject(e); });
+        const ENGINE_TIMEOUT_MS = 20000;
+        let closePrompt = null;
+
+        /**
+         * Asks for the password of a protected PDF and resolves with it, or null when the person cancels.
+         * The password goes straight to pdf.js. It is never stored or logged, and the field is cleared afterwards.
+         */
+        function askPassword(incorrect) {
+            return new Promise((resolve) => {
+                const host = $('pdf-viewer');
+                const form = document.createElement('form');
+                form.className = 'uv-pdf-password';
+                form.setAttribute('role', 'dialog');
+                form.setAttribute('aria-modal', 'true');
+                form.setAttribute('aria-labelledby', 'uv-pdf-password-title');
+                form.setAttribute('aria-describedby', 'uv-pdf-password-help');
+                form.noValidate = true;
+                const card = document.createElement('div');
+                card.className = 'uv-pdf-password-card';
+                const title = document.createElement('h2');
+                title.id = 'uv-pdf-password-title';
+                title.textContent = t('This PDF is password-protected');
+                const help = document.createElement('p');
+                help.id = 'uv-pdf-password-help';
+                help.textContent = t('Enter the password to open it. It is used only to open this file and is never stored.');
+                const label = document.createElement('label');
+                label.setAttribute('for', 'uv-pdf-password-input');
+                label.textContent = t('Password');
+                const input = document.createElement('input');
+                input.id = 'uv-pdf-password-input';
+                input.type = 'password';
+                input.autocomplete = 'off';
+                input.spellcheck = false;
+                input.setAttribute('autocapitalize', 'off');
+                const status = document.createElement('p');
+                status.className = 'uv-pdf-password-status';
+                status.setAttribute('role', 'alert');
+                if (incorrect) status.textContent = t('The password is incorrect. Try again.');
+                const actions = document.createElement('div');
+                actions.className = 'uv-pdf-password-actions';
+                const open = document.createElement('button');
+                open.type = 'submit';
+                open.className = 'tb-btn tb-primary';
+                open.textContent = t('Open');
+                const cancel = document.createElement('button');
+                cancel.type = 'button';
+                cancel.className = 'tb-btn';
+                cancel.textContent = t('Cancel');
+                actions.append(open, cancel);
+                card.append(title, help, label, input, status, actions);
+                form.append(card);
+                host.append(form);
+
+                const finish = (value) => {
+                    input.value = '';
+                    closePrompt = null;
+                    form.remove();
+                    resolve(value);
+                };
+                closePrompt = () => finish(null);
+                form.addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    if (input.value.length === 0) {
+                        status.textContent = t('Enter a password.');
+                        input.focus();
+                        return;
+                    }
+                    finish(input.value);
+                });
+                cancel.addEventListener('click', () => finish(null));
+                form.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape') {
+                        event.preventDefault();
+                        finish(null);
+                    } else if (event.key === 'Tab') {
+                        const order = [input, open, cancel];
+                        const at = order.indexOf(document.activeElement);
+                        const next = order[(at + (event.shiftKey ? order.length - 1 : 1)) % order.length];
+                        event.preventDefault();
+                        next.focus();
+                    }
+                });
+                input.focus();
             });
         }
 
-        return prepareWorker().then(() => withTimeout(
-            pdfjsLib.getDocument({ ...source, isEvalSupported: false, enableXfa: false, ...dataUrls() }).promise, 20000,
-            'The PDF engine did not start. Reopen the file, or check the Ultimate Viewer log.',
-        )).then(async (doc) => {
+        /** Opens the document. While the person types a password the engine timer is paused. */
+        function loadDocument() {
+            const task = pdfjsLib.getDocument({ ...source, isEvalSupported: false, enableXfa: false, ...dataUrls() });
+            return new Promise((resolve, reject) => {
+                let timer = 0;
+                const arm = () => {
+                    clearTimeout(timer);
+                    timer = setTimeout(() => {
+                        reject(new Error('The PDF engine did not start. Reopen the file, or check the Ultimate Viewer log.'));
+                        task.destroy();
+                    }, ENGINE_TIMEOUT_MS);
+                };
+                arm();
+                task.onPassword = (update, reason) => {
+                    clearTimeout(timer);
+                    askPassword(reason === pdfjsLib.PasswordResponses.INCORRECT_PASSWORD).then((password) => {
+                        if (password === null) {
+                            task.destroy();
+                            reject(Object.assign(new Error('This PDF is password-protected and no password was entered.'), { code: 'password-cancelled' }));
+                            return;
+                        }
+                        arm();
+                        update(password);
+                    });
+                };
+                task.promise.then((doc) => { clearTimeout(timer); resolve(doc); }, (error) => { clearTimeout(timer); reject(error); });
+            });
+        }
+
+        return prepareWorker().then(() => loadDocument()).then(async (doc) => {
             pdf = doc;
             pagesEl.textContent = '';
             thumbsEl.textContent = '';
@@ -469,6 +574,7 @@
                 undo: () => { if (annotate) annotate.undo(); },
                 redo: () => { if (annotate) annotate.redo(); },
                 destroy() {
+                    if (closePrompt) closePrompt();
                     document.removeEventListener('keydown', onKey);
                     if (renderObserver) renderObserver.disconnect();
                     if (thumbObserver) thumbObserver.disconnect();
