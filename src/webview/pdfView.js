@@ -1,5 +1,5 @@
 /* PDF viewer: continuous scrolling, selectable text, search with highlights, thumbnails, zoom.
- * Loaded as a classic script (window.UVPdf). Needs pdf.js 3.x (window.pdfjsLib). */
+ * Loaded as a classic script (window.UVPdf). Needs pdf.js 6.x (the module namespace, passed to open). */
 (function (root, factory) {
     if (typeof module === 'object' && module.exports) module.exports = factory();
     else root.UVPdf = factory();
@@ -120,16 +120,16 @@
                 entry.wrap.appendChild(canvas);
 
                 const ctx = canvas.getContext('2d');
-                entry.task = page.render({ canvasContext: ctx, viewport, transform: ratio !== 1 ? [ratio, 0, 0, ratio, 0, 0] : null });
+                entry.task = page.render({ canvas, canvasContext: ctx, viewport, transform: ratio !== 1 ? [ratio, 0, 0, ratio, 0, 0] : null });
                 await entry.task.promise;
 
                 const layer = document.createElement('div');
                 layer.className = 'textLayer';
                 layer.style.setProperty('--scale-factor', String(viewport.scale));
                 entry.wrap.appendChild(layer);
-                entry.textDivs = [];
-                const textContent = await page.getTextContent();
-                await pdfjsLib.renderTextLayer({ textContentSource: textContent, container: layer, viewport, textDivs: entry.textDivs }).promise;
+                const textLayer = new pdfjsLib.TextLayer({ textContentSource: page.streamTextContent(), container: layer, viewport });
+                await textLayer.render();
+                entry.textDivs = textLayer.textDivs;
                 entry.rendered = true;
                 paintHighlights(entry);
             } catch (error) {
@@ -370,6 +370,13 @@
             pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([text], { type: 'text/javascript' }));
         }
 
+        // WebAssembly decoders, character maps, standard fonts and colour profiles ship inside the extension.
+        function dataUrls() {
+            const base = window.__pdfData;
+            if (!base) return {};
+            return { wasmUrl: base + 'wasm/', cMapUrl: base + 'cmaps/', cMapPacked: true, standardFontDataUrl: base + 'standard_fonts/', iccUrl: base + 'iccs/' };
+        }
+
         function withTimeout(promise, ms, message) {
             return new Promise((resolve, reject) => {
                 const timer = setTimeout(() => reject(new Error(message)), ms);
@@ -378,7 +385,7 @@
         }
 
         return prepareWorker().then(() => withTimeout(
-            pdfjsLib.getDocument({ ...source, isEvalSupported: false, enableXfa: false }).promise, 20000,
+            pdfjsLib.getDocument({ ...source, isEvalSupported: false, enableXfa: false, ...dataUrls() }).promise, 20000,
             'The PDF engine did not start. Reopen the file, or check the Ultimate Viewer log.',
         )).then(async (doc) => {
             pdf = doc;

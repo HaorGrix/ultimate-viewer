@@ -22,6 +22,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run check
       - run: pnpm audit --audit-level high
+      - run: pnpm run libs:audit
       - name: Browser tests (real viewer in Chrome)
         run: pnpm run e2e
       - name: Browser-based VS Code tests (web build)

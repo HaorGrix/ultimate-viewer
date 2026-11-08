@@ -8,7 +8,7 @@ import { chromium } from 'playwright-core';
 export const root = join(fileURLToPath(new URL('../..', import.meta.url)));
 const web = join(root, 'src', 'webview');
 const e2e = join(root, 'test', 'e2e');
-const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.pdf': 'application/pdf', '.png': 'image/png', '.mp4': 'video/mp4' };
+const types = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.html': 'text/html', '.pdf': 'application/pdf', '.png': 'image/png', '.mp4': 'video/mp4' };
 
 export async function start() {
   const samples = process.env.UV_SAMPLES ? resolve(process.env.UV_SAMPLES) : null;
@@ -27,7 +27,12 @@ export async function start() {
       res.writeHead(404).end();
       return;
     }
-    res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' }).end(content);
+    const headers = { 'content-type': types[extname(file)] ?? 'application/octet-stream' };
+    // ?csp=strict serves the page under a policy without 'unsafe-eval', like the real webview for a PDF.
+    if (path === '/harness.html' && new URL(req.url, 'http://x').searchParams.get('csp') === 'strict') {
+      headers['content-security-policy'] = "default-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' data: blob:";
+    }
+    res.writeHead(200, headers).end(content);
   }).listen(0);
   const base = `http://localhost:${server.address().port}`;
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
@@ -37,6 +42,7 @@ export async function start() {
       const page = await browser.newPage({ viewport });
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
+      page.on('console', (m) => { if (m.type() === 'error' && /Content Security Policy|violat/i.test(m.text())) errors.push(m.text()); });
       await page.goto(`${base}/harness.html?${query}`);
       return { page, errors };
     },

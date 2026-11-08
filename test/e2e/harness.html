@@ -8,8 +8,11 @@
 <link rel="stylesheet" href="/libs/katex/katex.min.css">
 <link rel="stylesheet" href="/mdrich.css">
 <script src="/libs/jszip.min.js"></script>
-<script src="/libs/pdf.min.js"></script>
-<script>window.__pdfWorkerSrc = '/libs/pdf.worker.min.js';</script>
+<script>
+window.__pdfWorkerSrc = '/libs/pdf.worker.min.mjs';
+window.__pdfData = '/libs/pdfjs/';
+window.__pdfjsReady = import('/libs/pdf.min.mjs').then(function (m) { window.pdfjsLib = m; return m; });
+</script>
 <script src="/libs/exceljs.min.js"></script>
 <script src="/libs/xlsx.full.min.js"></script>
 <script src="/libs/docx-preview.min.js"></script>

@@ -33,6 +33,14 @@ test('PDF: renders every page, selectable text, search highlights, thumbnails, z
   assert.deepEqual(errors, []);
 });
 
+test('PDF: renders under a policy without unsafe-eval (module loader, module worker, WebAssembly allowed)', async () => {
+  const { page, errors } = await open('file=report.pdf&csp=strict');
+  await page.waitForSelector('#pdf-pages .textLayer');
+  assert.equal(await page.textContent('#pdf-page-total'), '/ 3');
+  assert.ok((await page.locator('.textLayer span').count()) > 3, 'text layer has spans');
+  assert.deepEqual(errors, []);
+});
+
 test('PDF: streams from a URL instead of receiving bytes', async () => {
   const { page, errors } = await open('file=report.pdf&stream=1');
   await page.waitForSelector('#pdf-pages .textLayer');

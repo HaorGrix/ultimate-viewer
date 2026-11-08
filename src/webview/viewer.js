@@ -1810,7 +1810,8 @@
         if (!fileData.resourceUri && !fileData.bytes) throw new Error("No file content loaded");
         // The pane must be visible first so page sizes and fit-to-width can be measured.
         showPane(pdfPane);
-        await UVPdf.open(pdfjsLib, source, { t: UVI18n.t });
+        const pdfjs = await window.__pdfjsReady;
+        await UVPdf.open(pdfjs, source, { t: UVI18n.t });
     }
 
     // ==========================================

@@ -18,8 +18,8 @@ export async function buildWebviewHtml(
         `img-src ${webview.cspSource} data: blob:`,
         `media-src ${webview.cspSource} blob:`,
         `style-src ${webview.cspSource} 'unsafe-inline'`,
-        // ExcelJS compiles code at runtime; every other format runs without eval.
-        `script-src ${webview.cspSource} 'nonce-${nonce}'${needsEval(fileExtension) ? " 'unsafe-eval'" : ''}`,
+        // pdf.js decodes JPEG 2000 and JBIG2 images with WebAssembly ('wasm-unsafe-eval' allows only that, not JavaScript eval). ExcelJS compiles code at runtime; every other format runs without eval.
+        `script-src ${webview.cspSource} 'nonce-${nonce}' 'wasm-unsafe-eval'${needsEval(fileExtension) ? " 'unsafe-eval'" : ''}`,
         `worker-src ${webview.cspSource} blob:`,
         `font-src ${webview.cspSource}`,
         `connect-src ${webview.cspSource} data: blob:`,
@@ -63,9 +63,11 @@ export async function buildWebviewHtml(
     </script>
 
     ${script(lib('jszip.min.js'))}
-    ${script(lib('pdf.min.js'))}
     <script nonce="${nonce}">
-        window.__pdfWorkerSrc = '${lib('pdf.worker.min.js')}';
+        window.__pdfWorkerSrc = '${lib('pdf.worker.min.mjs')}';
+        window.__pdfData = '${asset('libs', 'pdfjs').toString()}/';
+        window.__pdfjsReady = import('${lib('pdf.min.mjs')}').then(function (m) { window.pdfjsLib = m; return m; });
+        window.__pdfjsReady.catch(function () { /* reported when a PDF is opened */ });
     </script>
     ${script(lib('exceljs.min.js'))}
     ${script(lib('xlsx.full.min.js'))}
