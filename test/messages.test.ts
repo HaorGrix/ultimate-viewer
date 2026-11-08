@@ -146,3 +146,23 @@ describe('refresh request', () => {
         expect(parseWebviewMessage({ type: 'refresh', discard: true, path: '/etc/passwd' }, 10)).toEqual({ type: 'refresh', discard: true });
     });
 });
+
+describe('place messages', () => {
+    it('accepts a valid place to copy and returns the clean location', () => {
+        expect(parseWebviewMessage({ type: 'copyLink', location: { page: 3 } }, 10)).toEqual({ type: 'copyLink', location: { page: 3 } });
+        expect(parseWebviewMessage({ type: 'copyLink', location: { sheet: 'Sales', cell: 'b7' } }, 10)).toEqual({ type: 'copyLink', location: { sheet: 'Sales', cell: 'B7' } });
+    });
+    it('refuses a place that is not valid, has extra keys or is not an object', () => {
+        for (const location of [{ page: 0 }, { page: 1, zoom: 2 }, { entry: '../x' }, { line: 'x' }, {}, [], null, 'page=1', 7, { heading: 'x'.repeat(300) }]) {
+            expect(parseWebviewMessage({ type: 'copyLink', location }, 10), JSON.stringify(location)).toBeNull();
+        }
+        expect(parseWebviewMessage({ type: 'copyLink' }, 10)).toBeNull();
+    });
+    it('accepts the answer to a navigation request and checks its id', () => {
+        expect(parseWebviewMessage({ type: 'navigated', ok: true, id: 4 }, 10)).toEqual({ type: 'navigated', ok: true, id: 4 });
+        expect(parseWebviewMessage({ type: 'navigated', ok: false }, 10)).toEqual({ type: 'navigated', ok: false });
+        for (const bad of [{ ok: 'yes' }, { ok: true, id: -1 }, { ok: true, id: 1.5 }, { ok: true, id: '4' }, {}]) {
+            expect(parseWebviewMessage({ type: 'navigated', ...bad }, 10), JSON.stringify(bad)).toBeNull();
+        }
+    });
+});

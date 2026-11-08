@@ -1,3 +1,5 @@
+import { type Location, validateLocation } from './location';
+
 /** Messages the webview may send to the extension host. Everything else is dropped. */
 export type WebviewMessage =
     | { type: 'ready' }
@@ -17,7 +19,9 @@ export type WebviewMessage =
     | { type: 'state'; state: Record<string, unknown> }
     | { type: 'exportFile'; name: string; format: ExportFormat; data: Uint8Array }
     | { type: 'printFile'; name: string; data: Uint8Array }
-    | { type: 'error'; message: string };
+    | { type: 'error'; message: string }
+    | { type: 'copyLink'; location: Location }
+    | { type: 'navigated'; ok: boolean; id?: number };
 
 /** The host tells the page that the extension's files on disk changed after the host started. The page shows a reload bar. */
 export const UPDATED_ON_DISK_MESSAGE = { type: 'updatedOnDisk' } as const;
@@ -128,6 +132,15 @@ export function parseWebviewMessage(raw: unknown, maxBytes: number): WebviewMess
             const data = toBytes(message.data);
             if (!data || data.byteLength === 0 || data.byteLength > maxBytes || !hasPdfHeader(data)) return null;
             return typeof message.name === 'string' && isSafeExportName(message.name, 'pdf') ? { type: 'printFile', name: message.name, data } : null;
+        }
+        case 'copyLink': {
+            const location = validateLocation(message.location);
+            return location ? { type: 'copyLink', location } : null;
+        }
+        case 'navigated': {
+            if (typeof message.ok !== 'boolean') return null;
+            if (message.id === undefined) return { type: 'navigated', ok: message.ok };
+            return typeof message.id === 'number' && Number.isSafeInteger(message.id) && message.id >= 0 ? { type: 'navigated', ok: message.ok, id: message.id } : null;
         }
         case 'log':
             if (typeof message.message !== 'string') return null;
