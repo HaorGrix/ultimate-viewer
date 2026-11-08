@@ -1,0 +1,27 @@
+{
+  "styles": ["viewer.css", "pptx.css", "formatsExtra.css", "libs/pdfjs/pdf-annotations.css", "pdfAnnotate.css", "sqliteView.css", "dataView.css", "hexNotebook.css"],
+  "richStyles": ["libs/katex/katex.min.css", "mdrich.css"],
+  "preLibs": ["libs/jszip.min.js", "libs/fzstd.js", "pdfPolyfills.js"],
+  "libs": ["libs/exceljs.min.js", "libs/xlsx.full.min.js", "libs/docx-preview.min.js", "libs/marked.min.js", "libs/purify.min.js"],
+  "markdown": {
+    "libs": ["libs/highlight.min.js", "libs/katex.min.js", "libs/mermaid.min.js"],
+    "scripts": ["mdToc.js", "mdRich.js", "mdGraphviz.js", "mdExport.js", "mdPdf.js", "mdSlides.js", "mdExportUi.js"]
+  },
+  "notebook": {
+    "libs": ["libs/highlight.min.js", "libs/katex.min.js"],
+    "scripts": ["mdToc.js", "mdRich.js", "mdGraphviz.js"]
+  },
+  "markdownScript": "md.js",
+  "scripts": [
+    "theme.js", "i18n.js", "skewGuard.js", "a11y.js", "registry.js", "pdfAnnotateCore.js", "pdfAnnotate.js", "passwordPrompt.js", "pdfView.js", "imageView.js",
+    "formats.js", "protection.js", "cryptoCore.js", "cryptoOffice.js", "cryptoOdf.js", "cryptoZip.js", "passwordFlow.js", "docView.js",
+    "fallbackView.js", "pptxView.js", "cellModel.js", "sheetIO.js", "sheetHistory.js", "sheetWindow.js", "sheetText.js",
+    "sheetGrid.js", "spreadsheetView.js", "textHistory.js", "markdownView.js", "docxModel.js", "docxZip.js", "docxEditView.js",
+    "archiveCore.js", "archiveBackend.js", "zipView.js", "sqliteCore.js", "sqliteGrid.js", "sqliteView.js", "mediaView.js",
+    "builtinViewers.js", "imgFormats.js", "rasterView.js", "fontCore.js", "fontView.js", "drawioCore.js", "drawioView.js",
+    "dataFormat.js", "avroReader.js", "dataSources.js", "dataView.js", "hexCore.js", "hexView.js", "notebookCore.js",
+    "notebookView.js", "session.js", "pageRaster.js", "printCore.js", "printUi.js", "printProviders.js"
+  ],
+  "tailLibs": ["libs/html2pdf.bundle.min.js"],
+  "viewer": "viewer.js"
+}

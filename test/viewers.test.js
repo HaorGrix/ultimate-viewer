@@ -1,9 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createRequire } from 'node:module';
 import JSZip from 'jszip';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { bootViewer, read, SCRIPTS } from './bootViewer.js';
+import { bootViewer } from './bootViewer.js';
 
 const require = createRequire(import.meta.url);
 const Zip = require('../src/webview/zipView.js');
@@ -219,19 +217,5 @@ describe('image controls', () => {
         expect(listeners.size).toBe(0);
         controls.setZoom(2);
         expect(controls.getZoom()).toBe(2);
-    });
-});
-
-describe('page scripts', () => {
-    it('load in the same order in html.ts, the e2e harness and the unit test boot', () => {
-        const html = read('..', 'html.ts');
-        const harness = readFileSync(join(import.meta.dirname, 'e2e', 'harness.html'), 'utf8');
-        const order = (text, pattern) => [...text.matchAll(pattern)].map((m) => m[1]);
-        const skip = new Set(['pdfPolyfills.js', 'mdToc.js', 'mdRich.js', 'mdGraphviz.js', 'mdExport.js', 'mdPdf.js', 'mdSlides.js', 'mdExportUi.js', 'pdfAnnotateCore.js', 'pdfAnnotate.js', 'viewer.js']);
-        const fromHtml = order(html, /asset\('([A-Za-z0-9]+\.js)'\)/g).filter((f) => !skip.has(f));
-        const fromHarness = order(harness, /src="\/([A-Za-z0-9]+\.js)"/g).filter((f) => !skip.has(f));
-        expect(fromHarness).toEqual(fromHtml);
-        expect(SCRIPTS.filter((f) => !skip.has(f))).toEqual(fromHtml);
-        expect(html.indexOf("asset('viewer.js')")).toBeGreaterThan(html.indexOf("asset('session.js')"));
     });
 });

@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { renderHarness } from './harnessHtml.mjs';
 
 export const root = join(fileURLToPath(new URL('../..', import.meta.url)));
 const web = join(root, 'src', 'webview');
@@ -23,6 +24,7 @@ export async function start() {
     let content;
     try {
       content = await readFile(file);
+      if (path === '/harness.html') content = renderHarness(content.toString('utf8'));
     } catch {
       res.writeHead(404).end();
       return;
