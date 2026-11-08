@@ -20,6 +20,36 @@
             .replace(/\s/g, '-');
     }
 
+    const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };
+
+    function decodeEntities(text) {
+        return text.replace(/&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi, function (match, dec, hex, name) {
+            if (name) return Object.prototype.hasOwnProperty.call(ENTITIES, name.toLowerCase()) ? ENTITIES[name.toLowerCase()] : match;
+            const code = dec ? parseInt(dec, 10) : parseInt(hex, 16);
+            return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+        });
+    }
+
+    /** The visible text of inline Markdown tokens: what GitHub slugs, not the raw source (links, emphasis and code lose their markup). */
+    function inlineText(tokens) {
+        let out = '';
+        for (const token of tokens || []) {
+            switch (token.type) {
+                case 'text': out += token.tokens ? inlineText(token.tokens) : decodeEntities(token.text || ''); break;
+                case 'escape': case 'codespan': out += decodeEntities(token.text || ''); break;
+                case 'image': case 'html': break;
+                case 'br': out += ' '; break;
+                default: out += token.tokens ? inlineText(token.tokens) : decodeEntities(token.text || '');
+            }
+        }
+        return out;
+    }
+
+    /** The text to slug for a heading token. */
+    function headingText(token) {
+        return token.tokens ? inlineText(token.tokens) : token.text;
+    }
+
     /** Returns a function that yields unique ids, adding -1, -2 ... to repeats. */
     function createSlugger() {
         const seen = new Map();
@@ -65,7 +95,7 @@
                 renderer: {
                     heading(token) {
                         const inner = this.parser.parseInline(token.tokens);
-                        const id = slug(token.text);
+                        const id = slug(headingText(token));
                         return '<h' + token.depth + ' id="' + id + '">' + inner + '</h' + token.depth + '>\n';
                     },
                 },
@@ -113,5 +143,5 @@
         return rich.createRichRenderer(libs, deps);
     }
 
-    return { slugify, createSlugger, createRenderer, createRichRenderer, findAnchorTarget, bindAnchorLinks, ID_PREFIX, SANITIZE_OPTIONS };
+    return { slugify, headingText, createSlugger, createRenderer, createRichRenderer, findAnchorTarget, bindAnchorLinks, ID_PREFIX, SANITIZE_OPTIONS };
 });

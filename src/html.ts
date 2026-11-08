@@ -82,12 +82,25 @@ export async function buildWebviewHtml(
     ${script(asset('theme.js').toString())}
     ${script(asset('i18n.js').toString())}
     ${script(asset('a11y.js').toString())}
+    ${script(asset('registry.js').toString())}
     ${script(asset('pdfView.js').toString())}
     ${script(asset('imageView.js').toString())}
     ${script(asset('formats.js').toString())}
     ${script(asset('docView.js').toString())}
     ${script(asset('fallbackView.js').toString())}
     ${script(asset('pptxView.js').toString())}
+    ${script(asset('cellModel.js').toString())}
+    ${script(asset('sheetIO.js').toString())}
+    ${script(asset('sheetHistory.js').toString())}
+    ${script(asset('sheetGrid.js').toString())}
+    ${script(asset('spreadsheetView.js').toString())}
+    ${script(asset('textHistory.js').toString())}
+    ${script(asset('markdownView.js').toString())}
+    ${script(asset('docxEditView.js').toString())}
+    ${script(asset('zipView.js').toString())}
+    ${script(asset('mediaView.js').toString())}
+    ${script(asset('builtinViewers.js').toString())}
+    ${script(asset('session.js').toString())}
     ${script(lib('html2pdf.bundle.min.js'))}
     ${script(lib('html-docx.js'))}
 </head>

@@ -9,17 +9,39 @@
     const ZOOM_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
     const MAX_SEARCH_MATCHES = 5000;
 
-    /** Finds every case-insensitive occurrence of `needle` in `haystack`. Returns [start, end) pairs. */
+    /** Lower-cases one code point at a time, so every character of the result maps back to a character of the input. */
+    function foldCase(text) {
+        let folded = '';
+        const map = [];
+        for (let i = 0; i < text.length;) {
+            const cp = text.codePointAt(i);
+            const size = cp > 0xffff ? 2 : 1;
+            const lower = text.slice(i, i + size).toLowerCase();
+            folded += lower;
+            for (let k = 0; k < lower.length; k++) map.push(i);
+            i += size;
+        }
+        map.push(text.length);
+        return { folded, map };
+    }
+
+    /**
+     * Finds every case-insensitive occurrence of `needle` in `haystack`. Returns [start, end) pairs in the
+     * original text, even when lower-casing changes a character's length (for example the dotted capital I).
+     */
     function findAll(haystack, needle) {
         const out = [];
         if (!needle) return out;
-        const lower = haystack.toLowerCase();
-        const target = needle.toLowerCase();
+        const { folded, map } = foldCase(haystack);
+        const target = foldCase(needle).folded;
+        if (!target) return out;
         let from = 0;
         for (;;) {
-            const at = lower.indexOf(target, from);
+            const at = folded.indexOf(target, from);
             if (at === -1 || out.length >= MAX_SEARCH_MATCHES) break;
-            out.push([at, at + target.length]);
+            const start = map[at];
+            const end = map[at + target.length - 1] + (haystack.codePointAt(map[at + target.length - 1]) > 0xffff ? 2 : 1);
+            out.push([start, end]);
             from = at + Math.max(target.length, 1);
         }
         return out;
@@ -416,7 +438,16 @@
             bind();
             await setupOutline();
             setCurrent(1);
-            return { pageCount: pdf.numPages, destroy() { document.removeEventListener('keydown', onKey); if (renderObserver) renderObserver.disconnect(); if (thumbObserver) thumbObserver.disconnect(); pdf.destroy(); } };
+            return {
+                pageCount: pdf.numPages,
+                /** Where the reader is, for remembering across a hidden tab: the current page and the zoom factor. */
+                getState: () => ({ page: current, zoom: scale }),
+                restoreState(state) {
+                    if (state && state.zoom > 0 && state.zoom !== scale) setScale(state.zoom);
+                    if (state && state.page >= 1) goTo(state.page, false);
+                },
+                destroy() { document.removeEventListener('keydown', onKey); if (renderObserver) renderObserver.disconnect(); if (thumbObserver) thumbObserver.disconnect(); pdf.destroy(); },
+            };
         });
     }
 

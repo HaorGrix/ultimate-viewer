@@ -259,7 +259,7 @@
             return {
                 heading(token) {
                     const inner = this.parser.parseInline(token.tokens);
-                    return '<h' + token.depth + ' id="' + slug(token.text) + '">' + inner + '</h' + token.depth + '>\n';
+                    return '<h' + token.depth + ' id="' + slug(markdown().headingText(token)) + '">' + inner + '</h' + token.depth + '>\n';
                 },
                 image: (token) => '<img src="' + escapeHtml(token.href) + '" alt="' + escapeHtml(token.text) + '">',
                 code(token) {
@@ -363,7 +363,16 @@
             }
         }
 
-        async function drawAll(container) {
+        // Mermaid keeps global state, so render calls must never overlap (a theme change can arrive mid-draw).
+        let drawQueue = Promise.resolve();
+
+        function drawAll(container) {
+            const run = drawQueue.then(() => drawNow(container));
+            drawQueue = run.catch(() => undefined);
+            return run;
+        }
+
+        async function drawNow(container) {
             if (!mermaid) return;
             const boxes = Array.from(container.querySelectorAll('.' + DIAGRAM_CLASS));
             if (!boxes.length) return;

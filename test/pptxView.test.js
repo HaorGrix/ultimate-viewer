@@ -133,4 +133,19 @@ describe('UVPptx.render', () => {
         expect(live.size).toBe(0);
         expect(container.children).toHaveLength(0);
     });
+
+    it('revokes every blob URL when the render fails part way', async () => {
+        const env = boot();
+        const pptx = new PptxGenJS();
+        pptx.addSlide().addImage({ data: PNG, x: 1, y: 1, w: 2, h: 1, altText: 'A picture' });
+        pptx.addSlide().addText('Second', { x: 1, y: 1, w: 4, h: 1 });
+        const bytes = new Uint8Array(await pptx.write({ outputType: 'uint8array' }));
+        const flaky = (key, vars) => {
+            if (key.startsWith('Slide {n} of') && vars.n === 2) throw new Error('boom');
+            return t(key, vars);
+        };
+        await expect(env.window.UVPptx.render(JSZip, bytes, env.container, { t: flaky })).rejects.toThrow('boom');
+        expect(env.live.size).toBe(0);
+        expect(env.container.children).toHaveLength(0);
+    });
 });

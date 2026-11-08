@@ -309,3 +309,35 @@ describe('table of contents', () => {
         toc.destroy();
     });
 });
+
+describe('rich renderer heading ids', () => {
+    it('slugs the rendered text of headings with links and inline markup', () => {
+        const result = rich.render('# [Foo](https://x.test/a) *bar*\n\n## `code` and $x$\n');
+        expect(result.headings.map((h) => h.id)).toEqual(['foo-bar', 'code-and-x']);
+    });
+});
+
+describe('mermaid render calls', () => {
+    it('never overlap, even when a theme change arrives while a draw is running', async () => {
+        let active = 0;
+        let peak = 0;
+        let calls = 0;
+        const slow = {
+            initialize() {},
+            render: async (id) => {
+                active += 1;
+                calls += 1;
+                peak = Math.max(peak, active);
+                await new Promise((resolve) => setTimeout(resolve, 5));
+                active -= 1;
+                return { svg: `<svg id="${id}" xmlns="http://www.w3.org/2000/svg"><text>x</text></svg>` };
+            },
+        };
+        const renderer = make(slow);
+        const container = window.document.getElementById('c');
+        container.innerHTML = renderer.render('```mermaid\ngraph TD; A-->B\n```\n\n```mermaid\ngraph TD; C-->D\n```\n').html;
+        await Promise.all([renderer.enhance(container), renderer.rerenderDiagrams(container), renderer.rerenderDiagrams(container)]);
+        expect(calls).toBe(6);
+        expect(peak).toBe(1);
+    });
+});

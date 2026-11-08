@@ -183,7 +183,9 @@
             fit,
             actual,
             getZoom: () => zoom,
+            setZoom: set,
             destroy() {
+                img.removeEventListener('load', fit);
                 stage.removeEventListener('wheel', onWheel);
                 stage.removeEventListener('pointerdown', onDown);
                 stage.removeEventListener('pointermove', onMove);

@@ -63,3 +63,20 @@ describe('render', () => {
         expect(html).toContain('<table>');
     });
 });
+
+describe('heading ids from the rendered text, as GitHub does', () => {
+    const idOf = (md) => /<h\d id="([^"]*)"/.exec(render(md))[1];
+    it('ignores link syntax', () => {
+        expect(idOf('# [Foo](https://x.test/a) bar')).toBe('user-content-foo-bar');
+    });
+    it('ignores emphasis, strike and code markers', () => {
+        expect(idOf('# *a* **b** ~~c~~ `d`')).toBe('user-content-a-b-c-d');
+    });
+    it('decodes entities and drops inline html and images', () => {
+        expect(idOf('# A &amp; B')).toBe('user-content-a--b');
+        expect(idOf('# <b>x</b> ![alt](i.png) y')).toBe('user-content-x--y');
+    });
+    it('keeps escaped characters', () => {
+        expect(idOf('# a\\_b')).toBe('user-content-a_b');
+    });
+});

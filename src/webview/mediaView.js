@@ -1,0 +1,203 @@
+/* Audio, video and image viewers. Files over the size limit arrive as a streaming URL; smaller ones as bytes that
+ * are wrapped in a blob URL. Every blob URL made here is released when the viewer is replaced or fails.
+ * The zoom and pan logic is in imageView.js. Loaded as a classic script (window.UVMediaView). */
+(function (root, factory) {
+    if (typeof module === 'object' && module.exports) {
+        module.exports = factory();
+    } else {
+        root.UVMediaView = factory();
+        if (root.UVRegistry) root.UVMediaView.registerWith(root.UVRegistry, () => root);
+    }
+})(typeof self !== 'undefined' ? self : this, function () {
+    'use strict';
+
+    const VIDEO_EXTENSIONS = ['mp4', 'mov', 'webm'];
+    const AUDIO_EXTENSIONS = ['mp3', 'wav'];
+    const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'ico', 'avif', 'svg'];
+    const MEDIA_MIME = { mp3: 'audio/mp3', wav: 'audio/wav', mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' };
+    const IMAGE_MIME = { svg: 'image/svg+xml', png: 'image/png', gif: 'image/gif', webp: 'image/webp' };
+
+    const mediaMimeType = (ext) => MEDIA_MIME[ext] || 'application/octet-stream';
+    const imageMimeType = (ext) => IMAGE_MIME[ext] || 'image/jpeg';
+    const isVideo = (ext) => VIDEO_EXTENSIONS.includes(ext);
+
+    /** Builds the media and image viewers bound to the shared viewer context (see registry.js). `win` is the page's global object. */
+    function createMediaView(ctx, win) {
+        const { fileData } = ctx;
+        const doc = win.document;
+        const $ = (id) => doc.getElementById(id);
+        const urls = [];
+        let controls = null;
+        let pendingZoom = null;
+
+        function blobUrl(bytes, type) {
+            const url = win.URL.createObjectURL(new win.Blob([bytes], { type }));
+            urls.push(url);
+            return url;
+        }
+
+        function releaseUrls() {
+            for (const url of urls.splice(0)) win.URL.revokeObjectURL(url);
+        }
+
+        function stopPlayers() {
+            doc.querySelectorAll('#media-player-container audio, #media-player-container video').forEach((el) => {
+                if (typeof el.pause === 'function') el.pause();
+                el.removeAttribute('src');
+                if (typeof el.load === 'function') el.load();
+            });
+        }
+
+        function destroy() {
+            stopPlayers();
+            if (controls) {
+                controls.destroy();
+                controls = null;
+            }
+            const img = $('image-preview');
+            if (img) {
+                img.onload = null;
+                img.onerror = null;
+            }
+            releaseUrls();
+        }
+
+        /** Gives up on the player or the image: everything made for it is released, then the preview page shows. */
+        function fail(message) {
+            destroy();
+            void ctx.showFallback(new Error(message), fileData.ext);
+        }
+
+        function renderMedia() {
+            destroy();
+            const container = $('media-player-container');
+            container.innerHTML = '';
+            // Prefer the streamed resource URL; fall back to an in-memory blob.
+            let mediaUrl = fileData.resourceUri;
+            if (!mediaUrl) {
+                if (!fileData.bytes) throw new Error('No file content loaded');
+                mediaUrl = blobUrl(fileData.bytes, mediaMimeType(fileData.ext));
+            }
+            const player = doc.createElement(isVideo(fileData.ext) ? 'video' : 'audio');
+            player.addEventListener('error', () => fail('The player could not play this file.'));
+            player.src = mediaUrl;
+            player.controls = true;
+            player.autoplay = false;
+            container.appendChild(player);
+            if (!isVideo(fileData.ext)) {
+                const badge = doc.createElement('div');
+                badge.style.fontSize = '4rem';
+                badge.textContent = '🎵';
+                container.insertBefore(badge, player);
+            }
+            ctx.showPane('media-viewer');
+        }
+
+        async function fillImageDetails(panel, img) {
+            const t = ctx.t;
+            panel.textContent = '';
+            const isJpeg = ['jpg', 'jpeg'].includes(fileData.ext);
+            const rows = [[t('Format'), fileData.ext.toUpperCase()], [t('Dimensions'), `${img.naturalWidth} x ${img.naturalHeight}`]];
+            let bytes = fileData.bytes;
+            if (!bytes && fileData.resourceUri && isJpeg) {
+                try {
+                    const response = await win.fetch(fileData.resourceUri);
+                    bytes = new win.Uint8Array((await response.arrayBuffer()).slice(0, 262144));
+                } catch (error) {
+                    console.warn('Could not read the photo details:', error);
+                }
+            }
+            if (bytes) win.UVImage.formatExif(win.UVImage.readExif(bytes)).forEach(([label, value]) => rows.push([t(label), value]));
+            if (rows.length === 2 && isJpeg) rows.push([t('Camera'), t('No photo details in this file')]);
+            const list = doc.createElement('dl');
+            rows.forEach(([label, value]) => {
+                const dt = doc.createElement('dt');
+                dt.textContent = label;
+                const dd = doc.createElement('dd');
+                dd.textContent = value;
+                list.append(dt, dd);
+            });
+            panel.appendChild(list);
+        }
+
+        function renderImage() {
+            destroy();
+            const img = $('image-preview');
+            const stage = $('img-stage');
+            const source = fileData.resourceUri
+                ? fileData.resourceUri
+                : fileData.bytes ? blobUrl(fileData.bytes, imageMimeType(fileData.ext)) : null;
+            if (!source) throw new Error('No image content loaded');
+
+            ctx.showPane('image-viewer');
+            // The previous image must not count as loaded, or the new one would never be fitted.
+            img.removeAttribute('src');
+            const zoomLabel = $('img-zoom-level');
+            controls = win.UVImage.attach(stage, img, (zoom) => { zoomLabel.textContent = Math.round(zoom * 100) + '%'; });
+            img.onload = () => {
+                $('img-size').textContent = `${img.naturalWidth} x ${img.naturalHeight}`;
+                controls.fit();
+                if (pendingZoom !== null) {
+                    controls.setZoom(pendingZoom);
+                    pendingZoom = null;
+                }
+            };
+            img.onerror = () => fail('The browser could not draw this image.');
+            img.src = source;
+
+            $('img-zoom-in').onclick = () => controls.zoomIn();
+            $('img-zoom-out').onclick = () => controls.zoomOut();
+            $('img-fit').onclick = () => controls.fit();
+            $('img-actual').onclick = () => controls.actual();
+            const toggle = $('img-details-toggle');
+            const panel = $('img-details');
+            toggle.onclick = async () => {
+                const show = panel.classList.contains('hidden');
+                panel.classList.toggle('hidden', !show);
+                toggle.setAttribute('aria-pressed', String(show));
+                if (show) await fillImageDetails(panel, img);
+            };
+            stage.focus({ preventScroll: true });
+        }
+
+        return {
+            renderMedia, renderImage, destroy,
+            captureImageState: () => (controls ? { zoom: controls.getZoom() } : null),
+            restoreImageState(state) {
+                if (!controls || !state || !(state.zoom > 0)) return;
+                const img = $('image-preview');
+                if (img.complete && img.naturalWidth) controls.setZoom(state.zoom);
+                else pendingZoom = state.zoom;
+            },
+        };
+    }
+
+    /** Registers audio, video and images with a registry. `getWin` returns the page's global object, looked up when first needed. */
+    function registerWith(registry, getWin) {
+        let view = null;
+        const get = (ctx) => {
+            if (!view) view = createMediaView(ctx, getWin());
+            return view;
+        };
+        registry.register({
+            id: 'media',
+            extensions: [...AUDIO_EXTENSIONS, ...VIDEO_EXTENSIONS],
+            kinds: [...AUDIO_EXTENSIONS, ...VIDEO_EXTENSIONS],
+            paneId: 'media-viewer',
+            render: (ctx) => get(ctx).renderMedia(),
+            destroy: () => view && view.destroy(),
+        });
+        registry.register({
+            id: 'image',
+            extensions: IMAGE_EXTENSIONS,
+            kinds: IMAGE_EXTENSIONS.filter((e) => e !== 'jpeg'),
+            paneId: 'image-viewer',
+            render: (ctx) => get(ctx).renderImage(),
+            destroy: () => view && view.destroy(),
+            captureState: () => (view ? view.captureImageState() : null),
+            restoreState: (state) => view && view.restoreImageState(state),
+        });
+    }
+
+    return { createMediaView, registerWith, mediaMimeType, imageMimeType, isVideo };
+});
