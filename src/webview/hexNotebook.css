@@ -84,7 +84,7 @@
 .nb-md { padding: 0 4px; }
 .nb-json-list { list-style: none; margin: 0; padding-left: 16px; font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.88rem; }
 .nb-json > .nb-json-list { padding-left: 0; }
-.nb-json summary { cursor: pointer; }
+.nb-json summary { cursor: pointer; min-height: 24px; box-sizing: border-box; }
 .nb-json-key { color: var(--uv-fg-muted); }
 .nb-more { margin-top: 4px; }
 @media (max-width: 720px) {
