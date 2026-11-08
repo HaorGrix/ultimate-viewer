@@ -93,13 +93,13 @@
             const zoomOut = btn('-', t('Zoom Out'), () => setZoom(zoom / 1.25), 'drawio-zoom-out');
             const zoomIn = btn('+', t('Zoom In'), () => setZoom(zoom * 1.25), 'drawio-zoom-in');
             const fitBtn = btn(t('Fit'), t('Fit to window'), () => fit(), 'drawio-fit');
-            const actualBtn = btn('1:1', t('Actual size'), () => { panX = 0; panY = 0; setZoom(1); }, 'drawio-actual');
+            const actualBtn = btn('1:1', '1:1 ' + t('Actual size'), () => { panX = 0; panY = 0; setZoom(1); }, 'drawio-actual');
             const zoomLabel = el('span', { class: 'pdf-total', 'aria-live': 'polite', id: 'drawio-zoom-level', text: '100%' });
             const search = el('input', { type: 'search', id: 'drawio-search', class: 'drawio-search', placeholder: t('Search in diagram...'), 'aria-label': t('Search in diagram') });
             const prev = btn('<', t('Previous match'), () => step(-1), 'drawio-prev');
             const next = btn('>', t('Next match'), () => step(1), 'drawio-next');
             const count = el('span', { class: 'pdf-total', id: 'drawio-count', role: 'status' });
-            const exportBtn = btn(t('Export SVG'), t('Export this page as SVG'), () => exportSvg(), 'drawio-export');
+            const exportBtn = btn(t('Export SVG'), t('Export SVG') + ': ' + t('Export this page as SVG'), () => exportSvg(), 'drawio-export');
             const status = el('span', { class: 'pdf-total', id: 'drawio-status', role: 'status' });
             toolbar.append(tabs, zoomOut, zoomLabel, zoomIn, fitBtn, actualBtn, search, prev, next, count, exportBtn, status);
             const stage = el('div', { class: 'drawio-stage', id: 'drawio-stage', tabindex: '0', role: 'application', 'aria-label': t('Diagram. Arrow keys pan, plus and minus zoom, zero fits.') });
