@@ -143,7 +143,7 @@ These are VS Code based and implement the same extension APIs, so the extension 
 
 ### Where to get it (publishing state)
 
-Not published yet. An older version, 0.2.0, is listed on Open VSX under the old `musfiqurtuhin` namespace. The new `haorgrix` namespace on Open VSX exists and is awaiting a DNS record for its ownership claim. The VS Code Marketplace publisher does not exist yet. Both need the owner's approval before anything is published.
+Not published yet. Owner decision (2026-11-08): the existing Open VSX listing `musfiqurtuhin.ultimate-viewer` (0.2.0, 2,424 downloads) stays the Open VSX listing, so its users receive updates under the same extension ID. The `haorgrix` publisher is used on the VS Code Marketplace, where the publisher does not exist yet. The `haorgrix` namespace already created on Open VSX (claim #15319 waiting on a DNS record) is not used for this extension for now. The licence is to be decided before publishing. Nothing is published without the owner's explicit yes.
 
 ## 6. Themes
 
