@@ -1,0 +1,16 @@
+/* Noto Serif Bengali (SIL OFL 1.1, subset, see libs/fonts/NOTICE-NotoSerifBengali.md).
+ * The unicode-range keeps the font out of every non-Bengali character, so Latin text keeps its own fonts.
+ * The danda and the joiners are in the range so a Bengali sentence is not split across two fonts. */
+@font-face {
+    font-family: "UV Noto Serif Bengali";
+    src: url("libs/fonts/NotoSerifBengali-subset.woff2") format("woff2");
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0980-09FF, U+0964-0965, U+200C-200D, U+25CC;
+}
+
+/* Every font stack puts this variable first. The setting ultimateViewer.bengaliFont "editor" points it at a family that does not
+ * exist, so the browser moves on to the editor's own stack. */
+:root { --uv-bn-family: "UV Noto Serif Bengali"; }
+:root[data-uv-bengali="editor"] { --uv-bn-family: "UV Editor Bengali Default"; }

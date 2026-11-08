@@ -55,7 +55,7 @@
 .nb-cell { margin: 0 0 14px; padding: 4px 0; }
 .nb-in { display: flex; gap: 8px; align-items: flex-start; }
 .nb-prompt { flex: 0 0 72px; text-align: right; color: var(--uv-fg-muted); font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.85rem; padding-top: 6px; user-select: none; }
-.nb-code, .nb-raw { flex: 1; min-width: 0; margin: 0; padding: 8px 10px; overflow: auto; background: var(--uv-code-bg); color: var(--uv-hl-base, var(--uv-fg)); border: 1px solid var(--uv-border); border-radius: 4px; font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.9rem; line-height: 1.45; white-space: pre; }
+.nb-code, .nb-raw { flex: 1; min-width: 0; margin: 0; padding: 8px 10px; overflow: auto; background: var(--uv-code-bg); color: var(--uv-hl-base, var(--uv-fg)); border: 1px solid var(--uv-border); border-radius: 4px; font-family: var(--uv-bn-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.9rem; line-height: 1.45; white-space: pre; }
 .nb-code code.hljs { background: transparent; color: inherit; padding: 0; }
 .nb-outs { margin: 4px 0 0 80px; }
 .nb-toggle { padding: 2px 10px; background: transparent; color: var(--uv-fg); border: 1px solid var(--uv-border); border-radius: 4px; font-size: 0.8rem; }
@@ -65,7 +65,7 @@
 .nb-out-content { flex: 1; min-width: 0; }
 .nb-out .nb-prompt { flex-basis: 72px; margin-left: -80px; }
 .nb-textwrap { min-width: 0; flex: 1; }
-.nb-text { margin: 0; padding: 4px 6px; overflow: auto; max-height: 60vh; font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.88rem; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--uv-fg); }
+.nb-text { margin: 0; padding: 4px 6px; overflow: auto; max-height: 60vh; font-family: var(--uv-bn-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.88rem; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--uv-fg); }
 .nb-stderr .nb-text, .nb-error { border-left: 4px solid var(--uv-error); padding-left: 8px; }
 .nb-error { flex-direction: column; gap: 2px; display: flex; align-items: stretch; }
 .nb-error-title { margin: 0; font-weight: 700; color: var(--uv-fg); }
@@ -82,7 +82,7 @@
 .nb-html th { background: var(--uv-surface); }
 .nb-table-scroll { overflow: auto; max-width: 100%; max-height: 60vh; }
 .nb-md { padding: 0 4px; }
-.nb-json-list { list-style: none; margin: 0; padding-left: 16px; font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.88rem; }
+.nb-json-list { list-style: none; margin: 0; padding-left: 16px; font-family: var(--uv-bn-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.88rem; }
 .nb-json > .nb-json-list { padding-left: 0; }
 .nb-json summary { cursor: pointer; min-height: 24px; box-sizing: border-box; }
 .nb-json-key { color: var(--uv-fg-muted); }

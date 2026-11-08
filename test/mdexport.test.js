@@ -142,6 +142,15 @@ describe('PDF rules', () => {
     });
 });
 
+describe('Bengali font in HTML export', () => {
+    it('embeds the given font face in the file and in nothing else', () => {
+        const withFont = X.buildHtmlDocument(mount('আমি'), { purifier, title: 't', fontFace: '@font-face{font-family:"UV Noto Serif Bengali";src:url("data:font/woff2;base64,AAAA")}' });
+        expect(withFont).toContain('src:url("data:font/woff2;base64,AAAA")');
+        expect(withFont).toContain("font-src data:");
+        expect(X.buildHtmlDocument(mount('plain'), { purifier, title: 't' })).not.toContain('@font-face');
+    });
+});
+
 describe('PDF styles and front matter in HTML', () => {
     it('leaves the front matter out of the HTML body and uses its title and author as plain text', () => {
         const doc = rich.render('---\ntitle: A < B & "C"\nauthor: Ann\n---\n\n# Body\n').html;

@@ -402,6 +402,19 @@
           "default": "original",
           "description": "%config.pageAppearance%"
         },
+        "ultimateViewer.bengaliFont": {
+          "type": "string",
+          "enum": [
+            "notoSerif",
+            "editor"
+          ],
+          "enumDescriptions": [
+            "%config.bengaliFont.notoSerif%",
+            "%config.bengaliFont.editor%"
+          ],
+          "default": "notoSerif",
+          "description": "%config.bengaliFont%"
+        },
         "ultimateViewer.autoRefresh": {
           "type": "string",
           "enum": [

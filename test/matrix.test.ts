@@ -5,7 +5,7 @@ import { BINARY_VIEWER_EXTENSIONS, TEXT_VIEWER_EXTENSIONS, shouldTakeOver } from
 import { EDITABLE_EXTENSIONS, LOSSY_EXTENSIONS, ALWAYS_STREAMED_EXTENSIONS, STREAMED_EXTENSIONS, STREAM_THRESHOLD_BYTES, canStream, isEditable, needsEval } from '../src/formats';
 
 interface PackageJson {
-    contributes: { customEditors: { viewType: string; selector: { filenamePattern: string }[] }[]; configuration: { properties: Record<string, { default: unknown }> } };
+    contributes: { customEditors: { viewType: string; selector: { filenamePattern: string }[] }[]; configuration: { properties: Record<string, { default: unknown; enum?: string[] }> } };
 }
 const pkg = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf8')) as PackageJson;
 const registered = pkg.contributes.customEditors
@@ -102,6 +102,8 @@ describe('settings defaults in package.json', () => {
         expect(p['ultimateViewer.openFromChatsAndAgents'].default).toBe(true);
         expect(p['ultimateViewer.pageAppearance'].default).toBe('original');
         expect(p['ultimateViewer.autoRefresh'].default).toBe('unlessEdited');
-        expect(Object.keys(p)).toHaveLength(7);
+        expect(p['ultimateViewer.bengaliFont'].default).toBe('notoSerif');
+        expect(p['ultimateViewer.bengaliFont'].enum).toEqual(['notoSerif', 'editor']);
+        expect(Object.keys(p)).toHaveLength(8);
     });
 });

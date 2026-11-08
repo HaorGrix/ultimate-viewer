@@ -99,6 +99,18 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         if (failed.length) this.logger.warn(`Could not remove ${failed.length} temporary print file(s).`);
     }
 
+    /** Tells every open viewer the current Bengali font choice, so a change in settings applies without reloading anything. */
+    async broadcastBengaliFont(): Promise<void> {
+        const value = readSettings().bengaliFont;
+        await Promise.all(Array.from(this.panels.values()).map(async (panel) => {
+            try {
+                await panel.webview.postMessage({ type: 'bengaliFont', value });
+            } catch (error) {
+                if (!(error instanceof Error && /disposed/i.test(error.message))) this.logger.warn(`Could not send the Bengali font setting: ${error instanceof Error ? error.message : String(error)}`);
+            }
+        }));
+    }
+
     /** Asks the viewer the person is looking at to print its file. Returns false when no viewer is in front. */
     async requestPrint(): Promise<boolean> {
         const panel = Array.from(this.panels.values()).find((candidate) => candidate.active);
@@ -680,6 +692,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             editLimitMb: plan.editLimitMb,
             language: vscode.env.language,
             pageAppearance: settings.pageAppearance,
+            bengaliFont: settings.bengaliFont,
             onDisk: document.uri.scheme !== 'untitled',
             ...(reload ? { reload: true } : {}),
             ...(document.hexMode ? { viewer: 'hex' } : {}),

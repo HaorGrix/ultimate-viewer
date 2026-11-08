@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { type BengaliFontChoice, parseBengaliFont } from './bengaliFont';
 import { type AutoRefreshMode, parseAutoRefreshMode } from './liveRefresh';
 
 export interface ViewerSettings {
@@ -12,6 +13,8 @@ export interface ViewerSettings {
     pageAppearance: 'original' | 'match-theme';
     /** What an open viewer does when its file changes on disk. */
     autoRefresh: AutoRefreshMode;
+    /** Font for Bengali text: the bundled Noto Serif Bengali, or whatever the editor's own font stack gives. */
+    bengaliFont: BengaliFontChoice;
 }
 
 export function readSettings(): ViewerSettings {
@@ -24,5 +27,6 @@ export function readSettings(): ViewerSettings {
         editWordDocuments: config.get<boolean>('editWordDocuments', false),
         pageAppearance: config.get<'original' | 'match-theme'>('pageAppearance', 'original'),
         autoRefresh: parseAutoRefreshMode(config.get<string>('autoRefresh')),
+        bengaliFont: parseBengaliFont(config.get<string>('bengaliFont')),
     };
 }

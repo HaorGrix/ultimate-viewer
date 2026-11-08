@@ -56,7 +56,7 @@ body {
     --doc-accent-fg: var(--uv-on-accent);
     --doc-hover: var(--uv-hover);
     --doc-active: var(--uv-selected);
-    --font-family: Inter, Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    --font-family: var(--uv-bn-family), Inter, Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
 }
 
 /* Chromium 102 (VS Code 1.75) has no color-mix(). The plain colours above apply there; newer editors get the blended ones. */
@@ -763,7 +763,7 @@ body {
     border: 1px solid var(--border-color);
     border-radius: 6px;
     overflow: auto;
-    font-family: monospace;
+    font-family: var(--uv-bn-family), monospace;
     font-size: 0.85rem;
     color: var(--fg-color);
 }
@@ -914,7 +914,7 @@ body {
     background-color: var(--hover-bg);
     padding: 0.2em 0.4em;
     border-radius: 6px;
-    font-family: monospace;
+    font-family: var(--uv-bn-family), monospace;
 }
 .markdown-body pre code {
     background-color: transparent;
@@ -933,7 +933,7 @@ body {
     box-sizing: border-box;
     background-color: var(--bg-color);
     color: var(--fg-color);
-    font-family: monospace;
+    font-family: var(--uv-bn-family), monospace;
     border: none;
     outline: none;
     resize: none;
@@ -1126,7 +1126,7 @@ input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 
 #fallback-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 #fallback-actions .tb-btn, #fallback-more { padding: 4px 12px; border: 1px solid var(--uv-border); background: transparent; color: var(--uv-fg); border-radius: 4px; }
 #fallback-actions .tb-btn:hover, #fallback-more:hover { background: var(--uv-hover); }
-#fallback-preview { margin: 0 0 12px; padding: 12px; max-height: 60vh; overflow: auto; background: var(--uv-code-bg); color: var(--uv-fg); border: 1px solid var(--uv-border); border-radius: 6px; font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.85rem; line-height: 1.5; white-space: pre; }
+#fallback-preview { margin: 0 0 12px; padding: 12px; max-height: 60vh; overflow: auto; background: var(--uv-code-bg); color: var(--uv-fg); border: 1px solid var(--uv-border); border-radius: 6px; font-family: var(--uv-bn-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.85rem; line-height: 1.5; white-space: pre; }
 
 /* The Markdown page is wider when the contents sidebar is shown. */
 #markdown-body-wrapper .uv-md-layout { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 16px; box-sizing: border-box; }
