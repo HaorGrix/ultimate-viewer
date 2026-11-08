@@ -82,3 +82,36 @@ export function hostilePdf() {
     objects[page - 1] = `<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${font} 0 R >> >> /Contents ${content} 0 R /Annots [${button} 0 R ${link} 0 R] /AA << /O ${jsAction} /C ${jsAction} >> >>`;
     return assemble(objects, catalog);
 }
+
+/**
+ * One page with one existing annotation of each editable kind, away from the text and from each other:
+ * a yellow highlight, a free-text note, an ink stroke and a stamp (a solid red square with its own appearance).
+ * Each has a visible appearance stream, so a second copy on the page canvas is easy to see.
+ * Page 2 has one more highlight in the same place, for tests that edit a page after scrolling to it.
+ * Page text: "Existing annotations sample." at the top of page 1, "Second page of annotations." on page 2.
+ */
+export function annotatedPdf() {
+    const objects = [];
+    const add = (body) => { objects.push(body); return objects.length; };
+    const catalog = add('PLACEHOLDER');
+    const pages = add('PLACEHOLDER');
+    const page = add('PLACEHOLDER');
+    const font = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    const content = add(stream('', 'BT /F1 18 Tf 72 720 Td (Existing annotations sample.) Tj ET'));
+    const hlAp = add(stream('/Type /XObject /Subtype /Form /BBox [72 714 330 736]', '1 0.9 0 rg 72 714 258 22 re f'));
+    const highlight = add(`<< /Type /Annot /Subtype /Highlight /F 4 /P ${page} 0 R /Rect [72 714 330 736] /QuadPoints [72 736 330 736 72 714 330 714] /C [1 0.9 0] /Contents (Existing highlight) /T (Reviewer) /AP << /N ${hlAp} 0 R >> >>`);
+    const ftAp = add(stream(`/Type /XObject /Subtype /Form /BBox [100 500 300 540] /Resources << /Font << /Helv ${font} 0 R >> >>`, '0 0 1 rg 100 500 200 40 re f BT /Helv 14 Tf 1 1 1 rg 106 514 Td (Existing note) Tj ET'));
+    const freeText = add(`<< /Type /Annot /Subtype /FreeText /F 4 /P ${page} 0 R /Rect [100 500 300 540] /Contents (Existing note) /DA (/Helv 14 Tf 1 1 1 rg) /T (Reviewer) /AP << /N ${ftAp} 0 R >> >>`);
+    const inkAp = add(stream('/Type /XObject /Subtype /Form /BBox [100 380 300 440]', '0 0.6 0 RG 6 w 100 380 m 200 440 l 300 380 l S'));
+    const ink = add(`<< /Type /Annot /Subtype /Ink /F 4 /P ${page} 0 R /Rect [97 377 303 443] /InkList [[100 380 200 440 300 380]] /C [0 0.6 0] /BS << /W 6 >> /Contents (Existing drawing) /T (Reviewer) /AP << /N ${inkAp} 0 R >> >>`);
+    const stAp = add(stream('/Type /XObject /Subtype /Form /BBox [100 250 160 310]', '1 0 0 rg 100 250 60 60 re f'));
+    const stamp = add(`<< /Type /Annot /Subtype /Stamp /F 20 /P ${page} 0 R /Rect [100 250 160 310] /Contents (Existing stamp) /T (Reviewer) /AP << /N ${stAp} 0 R >> >>`);
+    const content2 = add(stream('', 'BT /F1 18 Tf 72 720 Td (Second page of annotations.) Tj ET'));
+    const page2 = add('PLACEHOLDER');
+    const highlight2 = add(`<< /Type /Annot /Subtype /Highlight /F 4 /P ${page2} 0 R /Rect [72 714 330 736] /QuadPoints [72 736 330 736 72 714 330 714] /C [1 0.9 0] /Contents (Second highlight) /T (Reviewer) /AP << /N ${hlAp} 0 R >> >>`);
+    objects[catalog - 1] = `<< /Type /Catalog /Pages ${pages} 0 R >>`;
+    objects[pages - 1] = `<< /Type /Pages /Kids [${page} 0 R ${page2} 0 R] /Count 2 >>`;
+    objects[page - 1] = `<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${font} 0 R >> >> /Contents ${content} 0 R /Annots [${highlight} 0 R ${freeText} 0 R ${ink} 0 R ${stamp} 0 R] >>`;
+    objects[page2 - 1] = `<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${font} 0 R >> >> /Contents ${content2} 0 R /Annots [${highlight2} 0 R] >>`;
+    return assemble(objects, catalog);
+}

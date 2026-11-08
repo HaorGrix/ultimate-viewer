@@ -211,6 +211,10 @@
 
         // ---- layers -----------------------------------------------------
 
+        // The editor layer asks the structure tree for the alt text of an existing stamp. There is no
+        // structure tree here, so the answer is always "none"; without it opening a stamp throws.
+        const noStructTree = { async getAriaAttributes() { return null; } };
+
         function fixDimensions(div, viewport) {
             if (roundOk) return;
             const { pageWidth, pageHeight } = viewport.rawDims;
@@ -218,7 +222,11 @@
             div.style.height = `calc(var(--total-scale-factor) * ${pageHeight}px)`;
         }
 
+        // pdf.js caches which existing annotations were changed (the ones to leave off the page canvas, because
+        // their editor draws them) and never clears that cache itself. It is cleared before every page render,
+        // so a page drawn after an edit, an undo or a delete skips exactly the annotations changed right now.
         function renderOptions(entry) {
+            if (pdf.annotationStorage) pdf.annotationStorage.resetModifiedIds();
             entry.annotMap = new Map();
             return {
                 annotationMode: pdfjs.AnnotationMode.ENABLE_FORMS,
@@ -303,7 +311,7 @@
             const editorLayer = new pdfjs.AnnotationEditorLayer({
                 uiManager,
                 div: editorDiv,
-                structTreeLayer: null,
+                structTreeLayer: noStructTree,
                 accessibilityManager: null,
                 pageIndex,
                 l10n,
