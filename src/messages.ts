@@ -7,6 +7,7 @@ export type WebviewMessage =
     | { type: 'openAsText' }
     | { type: 'openExternal' }
     | { type: 'reveal' }
+    | { type: 'reloadWindow' }
     | { type: 'viewMode'; mode: ViewMode }
     | { type: 'openLink'; url: string }
     | { type: 'log'; level: 'warn' | 'error'; message: string }
@@ -16,6 +17,9 @@ export type WebviewMessage =
     | { type: 'exportFile'; name: string; format: ExportFormat; data: Uint8Array }
     | { type: 'printFile'; name: string; data: Uint8Array }
     | { type: 'error'; message: string };
+
+/** The host tells the page that the extension's files on disk changed after the host started. The page shows a reload bar. */
+export const UPDATED_ON_DISK_MESSAGE = { type: 'updatedOnDisk' } as const;
 
 /** How the user chose to look at a file: the hex view, or whatever viewer the content selects. */
 export type ViewMode = 'hex' | 'auto';
@@ -92,6 +96,7 @@ export function parseWebviewMessage(raw: unknown, maxBytes: number): WebviewMess
         case 'openAsText':
         case 'openExternal':
         case 'reveal':
+        case 'reloadWindow':
             return { type: message.type };
         case 'viewMode':
             return message.mode === 'hex' || message.mode === 'auto' ? { type: 'viewMode', mode: message.mode } : null;

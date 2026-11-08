@@ -5,9 +5,10 @@ import { saveExport } from './exportFile';
 import { buildWebviewHtml } from './html';
 import { LOSSY_EXTENSIONS, MAX_PDF_EDIT_BYTES, STREAMED_EXTENSIONS, canStream, extensionOf, isEditable } from './formats';
 import { Logger } from './logger';
-import { parseWebviewMessage } from './messages';
+import { parseWebviewMessage, UPDATED_ON_DISK_MESSAGE } from './messages';
 import { PendingBytes } from './pendingBytes';
-import { printDocument, nodeIo } from './printFile';
+import { printDocument, nodeIo, PrintOutcome } from './printFile';
+import { UpdateGuard } from './updateGuard';
 import { PrintCopies } from './printTemp';
 import { SaveCoordinator } from './saveCoordinator';
 import { readSettings } from './settings';
@@ -136,18 +137,24 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
      * Hooks for the real-editor tests, which cannot click inside a webview. They go through the
      * same validation and handlers as a message from the page.
      */
+    private readonly printEvents = new vscode.EventEmitter<{ uri: vscode.Uri; outcome: PrintOutcome | { type: 'printFailed'; message: string }; file?: string }>();
     readonly testing = {
         dispatch: async (uri: vscode.Uri, message: unknown): Promise<void> => { await this.handlers.get(uri.toString())?.(message); },
         pendingBytes: (uri: vscode.Uri): Uint8Array | undefined => this.documents.get(uri.toString())?.pending.bytes,
         flushPending: async (uri: vscode.Uri): Promise<void> => { await this.documents.get(uri.toString())?.pending.flush(); },
         lastInitUsedCache: (uri: vscode.Uri): boolean | undefined => this.initFromCache.get(uri.toString()),
+        /** Fires with what the host did after each print request, and the path of the temporary copy when one was written. */
+        onDidPrint: this.printEvents.event,
     };
     private readonly documents = new Map<string, ViewerDocument>();
+    private readonly updates: UpdateGuard;
 
     private constructor(
         private readonly context: vscode.ExtensionContext,
         private readonly logger: Logger
-    ) {}
+    ) {
+        this.updates = new UpdateGuard(context.extensionUri, logger);
+    }
 
     async openCustomDocument(
         uri: vscode.Uri,
@@ -205,6 +212,8 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                 ...(streamed ? [vscode.Uri.joinPath(document.uri, '..')] : []),
             ],
         };
+        // Compared with the files at startup while the page loads; the page is told after it reports ready.
+        const updated = this.updates.check();
         panel.webview.html = await buildWebviewHtml(this.context.extensionUri, panel.webview, extension);
 
         const handle = async (raw: unknown): Promise<void> => {
@@ -219,6 +228,10 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                     // A rebuilt webview never answers a request made to its predecessor.
                     this.saves.cancel(key, 'The viewer was reloaded before it answered.');
                     await this.sendInit(panel, document, fileName, extension, streamed);
+                    if (await updated) await panel.webview.postMessage(UPDATED_ON_DISK_MESSAGE);
+                    break;
+                case 'reloadWindow':
+                    await vscode.commands.executeCommand('workbench.action.reloadWindow');
                     break;
                 case 'contentChanged':
                     document.pending.markChanged();
@@ -246,11 +259,16 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                     break;
                 case 'printFile':
                     try {
-                        await panel.webview.postMessage(await printDocument(document.uri, message.name, message.data, () => this.printCopies(), (text) => this.logger.warn(`${fileName}: ${text}`)));
+                        let testCopy: string | undefined;
+                        const seam = typeof process !== 'undefined' && process.env.ULTIMATE_VIEWER_TESTING === '1' ? (file: string): void => { testCopy = file; } : undefined;
+                        const outcome = await printDocument(document.uri, message.name, message.data, () => this.printCopies(), (text) => this.logger.warn(`${fileName}: ${text}`), seam);
+                        await panel.webview.postMessage(outcome);
+                        this.printEvents.fire({ uri: document.uri, outcome, file: testCopy });
                     } catch (error) {
                         const reason = error instanceof Error ? error.message : String(error);
                         this.logger.error(`${fileName}: print failed: ${reason}`);
                         await panel.webview.postMessage({ type: 'printFailed', message: reason });
+                        this.printEvents.fire({ uri: document.uri, outcome: { type: 'printFailed', message: reason } });
                     }
                     break;
                 case 'log':
@@ -281,6 +299,8 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                 case 'error':
                     this.logger.error(`${fileName}: ${message.message}`);
                     void vscode.window.showErrorMessage(message.message);
+                    // A print that failed inside the page never reaches the host's print step; report it to the tests too.
+                    if (message.message.startsWith('Print failed')) this.printEvents.fire({ uri: document.uri, outcome: { type: 'printFailed', message: message.message } });
                     break;
             }
         };
