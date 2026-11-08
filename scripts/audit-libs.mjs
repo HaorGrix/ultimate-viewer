@@ -23,6 +23,8 @@ const NPM_NAMES = {
     'highlight.min.js': 'highlight.js',
     'katex.min.js': 'katex',
     'mermaid.min.js': 'mermaid',
+    'docx.iife.js': 'docx',
+    'graphviz.esm.js': '@hpcc-js/wasm-graphviz',
 };
 
 /**

@@ -91,6 +91,20 @@
       "license": "Apache-2.0",
       "source": "https://github.com/mozilla/pdf.js",
       "sha256": "b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31"
+    },
+    "docx.iife.js": {
+      "name": "docx (Word document writer, browser IIFE build)",
+      "version": "9.15.3 (dist/index.iife.js from the npm package, unchanged; reviewed 2026-11-08: no eval, no network API, bundles fflate and nanoid)",
+      "license": "MIT",
+      "source": "https://github.com/dolanmiu/docx",
+      "sha256": "262bb22541dd3f9f1f0323ce4e28093d1a7080124cfbd79db9fb383b3be72a5e"
+    },
+    "graphviz.esm.js": {
+      "name": "@hpcc-js/wasm-graphviz (Graphviz compiled to WebAssembly, ES module, wasm embedded)",
+      "version": "1.30.0 (dist/index.js from the npm package with only the trailing sourceMappingURL comment removed; reviewed 2026-11-08)",
+      "license": "Apache-2.0",
+      "source": "https://github.com/hpcc-systems/hpcc-js-wasm",
+      "sha256": "1412c70085a5f145c226719700fc6cfc6742d474ad7d1c19e35dabe77be51de6"
     }
   },
   "assets": {
