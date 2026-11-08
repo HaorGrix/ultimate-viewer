@@ -4,8 +4,10 @@
             <div class="file-info">
                 <span class="file-icon" id="file-icon-badge">📄</span>
                 <h3 id="file-name-title">Loading document...</h3>
+                <span id="uv-live-status" class="uv-live-status" role="status" aria-live="polite"></span>
             </div>
             <div id="toolbar-actions">
+                <button id="global-tb-refresh" class="tb-btn hidden" title="Refresh from disk (Ctrl+Alt+R)">Refresh</button>
                 <button id="global-tb-edit" class="tb-btn hidden" title="Toggle Edit Mode">Edit</button>
                 <button id="global-tb-save" class="tb-btn tb-primary hidden" title="Save Document">Save</button>
                 <button id="global-tb-appearance" class="tb-btn hidden" title="Match theme colours" aria-pressed="false">Theme</button>
@@ -14,6 +16,12 @@
                 <button id="global-tb-print" class="tb-btn hidden" title="Print (Ctrl+P)">Print</button>
             </div>
         </header>
+
+        <div id="uv-disk-banner" class="uv-banner hidden" role="status">
+            <span id="uv-disk-banner-text"></span>
+            <button id="uv-disk-reload" class="tb-btn hidden">Reload from disk</button>
+            <button id="uv-disk-keep" class="tb-btn hidden">Keep my version</button>
+        </div>
 
         <main id="viewer-body">
             <div id="loader" class="center-content">

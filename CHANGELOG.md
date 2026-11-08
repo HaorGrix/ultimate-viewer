@@ -15,6 +15,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `UVSkew` guard: Print, PDF export and the Markdown export menu show a plain "reload the window" message with a Reload button (English and Bengali) instead of a raw TypeError when a script they need is missing.
 - Tests: manifest, build id, static check of `UV*` globals, skew path, and a real-editor Print test for Markdown and PDF (test seam active only with `ULTIMATE_VIEWER_TESTING=1`).
 
+## [Unreleased] - 2026-11-08 (live refresh)
+
+### Added
+- Live refresh: an open viewer follows its file on disk. The host watches exactly that file, waits until it has stopped changing (300 ms quiet, two matching stats 150 ms apart, at most one reload per second, newest change wins), then sends it to the page as a reload that keeps the place (PDF page and zoom, sheet and selection, scroll, image zoom).
+- Setting `ultimateViewer.autoRefresh` (`always`, `unlessEdited`, `off`; default `unlessEdited`), English and Bengali descriptions.
+- Command, title bar button, toolbar button and shortcut `Ctrl+Alt+R` / `Cmd+Alt+R` to refresh from disk, asking first when there are unsaved edits.
+- A banner "This file changed on disk" with Reload from disk and Keep my version when the page has unsaved edits, a "File was deleted or moved" banner, and an "Updated hh:mm:ss" status line (polite live region).
+- Saving over a file that changed on disk after it was loaded now asks before overwriting.
+
+### Changed
+- Revert reloads the page as a reload (keeps scroll and zoom).
+
 ## [Unreleased] - 2026-11-08 (documentation)
 
 ### Added

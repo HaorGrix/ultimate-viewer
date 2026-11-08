@@ -56,6 +56,9 @@ We run an axe audit over 26 themes and every sample file with their interactive 
 - **Real editors matter.** The browser harness passes things the real editor does not (workers, print). The real-editor run (`pnpm run test:integration`) and the web run (`pnpm run test:web`) must stay in the release routine.
 - **Keep the host and the files it serves in one list.** A window keeps the host code it started with while the files on disk can change under it. Any list the host hard-codes about those files (here, the webview script list) will drift from them. Put such lists in a data file that is read when it is used, add a fingerprint of the files so a difference is detected, and make scripts check for the globals they borrow from other scripts. A test that only runs the current files together cannot see this class of bug; the real-editor Print test and the skew unit test can.
 
+- **Files change under an open viewer.** Agents write a file in several pieces, or replace it by delete and create. Reading on the first event shows half a file. The rule is: gather events, then require two equal size and time readings before reading, and never reload over unsaved edits without the person's click. A saved-stamp comparison also keeps our own save from looking like an outside change.
+- **Reuse the position mechanism.** A reload needed no new per-viewer code: the shell captures the same state the hidden-tab restore already uses and passes it as the remembered position of the new content.
+
 ## 3. Quality bar we reached (2026-11-08)
 - Unit tests: 1,666 passing. Browser end-to-end tests: 471 of 473 passing in the full run; the two failures passed when run alone (machine load).
 - Every sample file (143) opens in VS Code 1.145.2, VS Code 1.75.0 and the browser build.

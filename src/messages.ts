@@ -8,6 +8,7 @@ export type WebviewMessage =
     | { type: 'openExternal' }
     | { type: 'reveal' }
     | { type: 'reloadWindow' }
+    | { type: 'refresh'; discard: boolean }
     | { type: 'viewMode'; mode: ViewMode }
     | { type: 'openLink'; url: string }
     | { type: 'log'; level: 'warn' | 'error'; message: string }
@@ -98,6 +99,9 @@ export function parseWebviewMessage(raw: unknown, maxBytes: number): WebviewMess
         case 'reveal':
         case 'reloadWindow':
             return { type: message.type };
+        case 'refresh':
+            // `discard` is the person's explicit "Reload from disk" click on the changed-file banner. Anything but true means ask first.
+            return { type: 'refresh', discard: message.discard === true };
         case 'viewMode':
             return message.mode === 'hex' || message.mode === 'auto' ? { type: 'viewMode', mode: message.mode } : null;
         case 'openLink': {

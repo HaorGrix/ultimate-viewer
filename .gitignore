@@ -12,3 +12,5 @@ dist-test/
 .vscode-test/
 .vscode-test-web/
 review-pack/
+node_modules
+.vscode-test

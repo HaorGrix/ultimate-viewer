@@ -20,8 +20,8 @@ It also has a fallback for everything else. A file that no viewer recognises ope
 | Minimum editor version | VS Code 1.75 (`engines.vscode ^1.75.0`) |
 | Themes tested | 27 colour palettes, 26 in the accessibility audit (section 6) |
 | Interface languages | English and Bengali |
-| Settings | 6 |
-| Commands | 5 |
+| Settings | 7 |
+| Commands | 6 |
 | Runtime npm dependencies | 0 (browser libraries are vendored, section 9) |
 | Package size | 7.9 MB `.vsix`, 351 files (2026-11-08) |
 
@@ -210,8 +210,24 @@ All of them are read only. Sorting and filtering exist only for files of at most
 | `ultimateViewer.editWordDocuments` | false | Allow editing `.docx` |
 | `ultimateViewer.openFromChatsAndAgents` | true | Take over files that chats or agents open as text |
 | `ultimateViewer.pageAppearance` | original | `match-theme` recolours PDF and Word pages for dark themes |
+| `ultimateViewer.autoRefresh` | unlessEdited | What an open viewer does when its file changes on disk: `always`, `unlessEdited` or `off` (section 4.1) |
 
-Commands: **Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Print** (also `Ctrl+P` / `Cmd+P` while a viewer tab is active), **Show Log**.
+Commands: **Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Print** (also `Ctrl+P` / `Cmd+P` while a viewer tab is active), **Refresh** (also `Ctrl+Alt+R` / `Cmd+Alt+R` while a viewer tab is active, a button in the editor title bar and a Refresh button in the viewer toolbar), **Show Log**.
+
+### 4.1 Live refresh
+
+AI agents and other programs rewrite open files all the time, so an open viewer follows its file on disk. The extension watches each open file (only that file, also outside the workspace) and reloads the viewer when the file settles.
+
+- **Where you are is kept.** PDF page and zoom, spreadsheet sheet, selected cell and scroll, Markdown and document scroll, image zoom and scroll, hex position and data table position come back after the reload. A viewer that reports no position (it has no `captureState`) is drawn again from the top. Sort and filter in a spreadsheet are not kept.
+- **Quiet.** A small "Updated 14:03:21" appears in the header (read out politely by screen readers). Focus and scroll do not move.
+- **Setting `ultimateViewer.autoRefresh`.** `unlessEdited` (default) reloads at once, except when you have unsaved edits: then a banner says "This file changed on disk" with **Reload from disk** and **Keep my version**. `always` reloads even over unsaved edits (they are dropped). `off` never reloads by itself. Changes to the setting apply at once.
+- **Refresh button, command and shortcut.** Always reload from disk and, when you have unsaved edits, ask before dropping them. The shortcut `Ctrl+Alt+R` / `Cmd+Alt+R` has no default meaning in VS Code; change it in Keyboard Shortcuts if it clashes with yours.
+- **Keep my version never loses the newer file by accident.** Before a save over a file that changed on disk after the viewer loaded it, the viewer asks "Overwrite it with your version?". This check also protects a save when no refresh happened.
+- **Deleted or moved.** The last content stays and a banner says "File was deleted or moved". When the file comes back, the viewer reloads.
+- **Password-protected files.** The password is never kept. After a reload the file is locked again, the password prompt returns, and the status line says so.
+- **Care taken.** File events are gathered for 300 ms, the file is read only after two checks 150 ms apart show the same size and time (agents write in several pieces), reloads start at least one second apart, and while one reload is drawing only the newest change is kept. A file over `maxFileSizeMB` leaves the old content on screen with a message.
+
+Limits: the editor's file watcher decides what is seen. Folders in `files.watcherExclude` (for example `node_modules`) and some remote or virtual file systems send no events; use Refresh there. A hidden tab is not updated while hidden; it reads the file when it comes back. In `always` mode the editor's own "unsaved" dot on the tab can stay until the next save, because an extension cannot clear it without reverting.
 
 ## 5. Which editors it works in
 

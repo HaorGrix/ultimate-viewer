@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { type AutoRefreshMode, parseAutoRefreshMode } from './liveRefresh';
 
 export interface ViewerSettings {
     /** Largest non-streamed file the viewer will load, in bytes. */
@@ -9,6 +10,8 @@ export interface ViewerSettings {
     editWordDocuments: boolean;
     /** Whether PDF and Word pages keep their own colours or follow a dark theme. */
     pageAppearance: 'original' | 'match-theme';
+    /** What an open viewer does when its file changes on disk. */
+    autoRefresh: AutoRefreshMode;
 }
 
 export function readSettings(): ViewerSettings {
@@ -20,5 +23,6 @@ export function readSettings(): ViewerSettings {
         confirmLossySave: config.get<boolean>('confirmLossySave', true),
         editWordDocuments: config.get<boolean>('editWordDocuments', false),
         pageAppearance: config.get<'original' | 'match-theme'>('pageAppearance', 'original'),
+        autoRefresh: parseAutoRefreshMode(config.get<string>('autoRefresh')),
     };
 }

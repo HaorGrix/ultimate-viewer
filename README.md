@@ -68,10 +68,11 @@ Saving a Word or Excel file rebuilds it from what the viewer shows. Features it 
 | `ultimateViewer.confirmLossySave` | true | Ask before overwriting Excel files. |
 | `ultimateViewer.editWordDocuments` | false | Allow editing Word documents. |
 | `ultimateViewer.pageAppearance` | original | `match-theme` recolours PDF and Word pages for dark themes. |
+| `ultimateViewer.autoRefresh` | unlessEdited | What an open viewer does when its file changes on disk (an agent rewrote it): `always`, `unlessEdited` or `off`. |
 
 ## Commands
 
-**Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Show Log**.
+**Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Refresh** (`Ctrl+Alt+R` / `Cmd+Alt+R`, the title bar button or the toolbar), **Show Log**.
 
 ## Themes
 

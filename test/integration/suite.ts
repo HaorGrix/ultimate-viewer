@@ -1,5 +1,6 @@
 import * as assert from 'assert';
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import Mocha from 'mocha';
@@ -15,6 +16,7 @@ interface Api {
         flushPending(uri: vscode.Uri): Promise<void>;
         lastInitUsedCache(uri: vscode.Uri): boolean | undefined;
         onDidPrint: vscode.Event<{ uri: vscode.Uri; outcome: { type: string; message?: string; name?: string }; file?: string }>;
+        reloads(uri: vscode.Uri): { size: number; count: number } | undefined;
     };
 }
 
@@ -23,10 +25,10 @@ async function activateApi(): Promise<Api> {
     return (await ext?.activate()) as Api;
 }
 
-async function openWithViewer(name: string): Promise<vscode.Tab | undefined> {
+async function openWithViewer(name: string, folder: string = SAMPLES): Promise<vscode.Tab | undefined> {
     const ext = vscode.extensions.all.find((e) => e.id.endsWith('.ultimate-viewer'));
     const api = (await ext?.activate()) as Api;
-    const uri = vscode.Uri.file(path.join(SAMPLES, name));
+    const uri = vscode.Uri.file(path.join(folder, name));
     // The webview reports back once the document is on screen. A load error fails the test.
     const rendered = new Promise<void>((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error(`${name} did not render within 20s`)), 20000);
@@ -167,6 +169,75 @@ export async function run(): Promise<void> {
                 await wait(500);
                 assert.strictEqual(api.testing.pendingBytes(uri), undefined, 'cache cleared by revert');
                 assert.strictEqual(api.testing.lastInitUsedCache(uri), false, 'revert re-read the file from disk');
+            });
+        });
+
+        g.suite('Live refresh', () => {
+            const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'uv-live-'));
+            const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+            /** Resolves on the next render of the file; rejects after 20 s. */
+            function nextRender(api: Api, name: string): Promise<void> {
+                return new Promise<void>((resolve, reject) => {
+                    const timer = setTimeout(() => reject(new Error(`${name} was not re-rendered within 20s`)), 20000);
+                    const sub = api.onDidRender((r) => {
+                        if (!r.uri.fsPath.endsWith(name)) return;
+                        clearTimeout(timer);
+                        sub.dispose();
+                        resolve();
+                    });
+                });
+            }
+
+            const cases: Array<[string, string, string]> = [
+                ['live.md', '# One\n\nfirst text\n', '# Two\n\nsecond text, a little longer than before\n'],
+                ['live.csv', 'a,b\n1,2\n', 'a,b\n1,2\n3,4\n5,6\n7,8\n'],
+            ];
+            for (const [name, first, second] of cases) {
+                g.test(`${name} re-renders when the file is rewritten on disk`, async () => {
+                    await closeAll();
+                    const api = await activateApi();
+                    const file = path.join(folder, name);
+                    fs.writeFileSync(file, first);
+                    await openWithViewer(name, folder);
+                    const uri = vscode.Uri.file(file);
+                    const before = api.testing.reloads(uri)?.count ?? 0;
+                    const rendered = nextRender(api, name);
+                    fs.writeFileSync(file, second);
+                    await rendered;
+                    const reload = api.testing.reloads(uri);
+                    assert.ok(reload, 'the host reloaded the viewer');
+                    assert.strictEqual(reload.count, before + 1);
+                    assert.strictEqual(reload.size, Buffer.byteLength(second), 'the reload carried the new bytes');
+                });
+            }
+
+            g.test('a viewer with unsaved edits is not overwritten in the default mode', async () => {
+                await closeAll();
+                const api = await activateApi();
+                const file = path.join(folder, 'edited.md');
+                fs.writeFileSync(file, '# Mine\n');
+                await openWithViewer('edited.md', folder);
+                const uri = vscode.Uri.file(file);
+                await api.testing.dispatch(uri, { type: 'contentChanged' });
+                const before = api.testing.reloads(uri)?.count ?? 0;
+                fs.writeFileSync(file, '# Theirs, written by an agent\n');
+                await wait(3000);
+                assert.strictEqual(api.testing.reloads(uri)?.count ?? 0, before, 'no automatic reload over unsaved edits');
+            });
+
+            g.test('deleting the open file does not break the viewer', async () => {
+                await closeAll();
+                const api = await activateApi();
+                const file = path.join(folder, 'gone.md');
+                fs.writeFileSync(file, '# Soon gone\n');
+                await openWithViewer('gone.md', folder);
+                fs.unlinkSync(file);
+                await wait(2500);
+                const rendered = nextRender(api, 'gone.md');
+                fs.writeFileSync(file, '# Back again, longer\n');
+                await rendered;
+                assert.strictEqual(api.testing.reloads(vscode.Uri.file(file))?.size, Buffer.byteLength('# Back again, longer\n'));
             });
         });
 

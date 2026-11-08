@@ -101,6 +101,7 @@ describe('settings defaults in package.json', () => {
         expect(p['ultimateViewer.editWordDocuments'].default).toBe(false);
         expect(p['ultimateViewer.openFromChatsAndAgents'].default).toBe(true);
         expect(p['ultimateViewer.pageAppearance'].default).toBe('original');
-        expect(Object.keys(p)).toHaveLength(6);
+        expect(p['ultimateViewer.autoRefresh'].default).toBe('unlessEdited');
+        expect(Object.keys(p)).toHaveLength(7);
     });
 });

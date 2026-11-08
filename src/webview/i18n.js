@@ -444,6 +444,14 @@
             'Notebook': 'নোটবুক', 'Notebook controls': 'নোটবুকের নিয়ন্ত্রণ',
             'Notebook outline': 'নোটবুকের সূচিপত্র', 'Notebook cells': 'নোটবুকের সেলসমূহ',
             'Collapse all outputs': 'সব আউটপুট গুটান', 'Expand all outputs': 'সব আউটপুট খুলুন',
+            // Live refresh (Bengali needs native review)
+            'Refresh': 'রিফ্রেশ', 'Refresh from disk (Ctrl+Alt+R)': 'ডিস্ক থেকে রিফ্রেশ (Ctrl+Alt+R)',
+            'Reload from disk': 'ডিস্ক থেকে আবার লোড করুন', 'Keep my version': 'আমার সংস্করণ রাখুন',
+            'This file changed on disk.': 'এই ফাইল ডিস্কে বদলেছে।',
+            'File was deleted or moved': 'ফাইলটি মুছে ফেলা বা সরানো হয়েছে',
+            'Could not reload the file: {reason}': 'ফাইলটি আবার লোড করা যায়নি: {reason}',
+            'Updated {time}': 'হালনাগাদ {time}',
+            'Updated {time}. The password is not kept, enter it again.': 'হালনাগাদ {time}। পাসওয়ার্ড রাখা হয় না, আবার দিন।',
         },
     };
 
