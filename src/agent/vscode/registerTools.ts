@@ -40,8 +40,9 @@ export function registerLanguageModelTools(getService: () => ExtractService, log
         const decision = await resolveDocumentPath(parsed.call.path, { roots: workspaceRoots(), allowOutside: true });
         const prepared: LmPrepared = { invocationMessage: messageFor(spec, name) };
         if (decision.ok && !decision.inside) {
-            const detail = decision.realPath === parsed.call.path ? decision.realPath : `${shown(parsed.call.path)} (resolves to ${decision.realPath})`;
-            prepared.confirmationMessages = { title: vscode.l10n.t('Read a document outside the workspace'), message: vscode.l10n.t('Allow reading {0}?', detail) };
+            const asked = vscode.l10n.t('Allow reading {0}?', decision.realPath);
+            const note = decision.realPath === parsed.call.path ? '' : ` ${vscode.l10n.t('Requested as {0}.', shown(parsed.call.path))}`;
+            prepared.confirmationMessages = { title: vscode.l10n.t('Read a document outside the workspace'), message: `${asked}${note}` };
         }
         return prepared;
     }

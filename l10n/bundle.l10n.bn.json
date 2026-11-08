@@ -48,5 +48,6 @@
   "Reading part of {0}": "{0}-এর একটি অংশ পড়া হচ্ছে",
   "Reading {0}": "{0} পড়া হচ্ছে",
   "Read a document outside the workspace": "ওয়ার্কস্পেসের বাইরের একটি নথি পড়ুন",
-  "Allow reading {0}?": "{0} পড়ার অনুমতি দেবেন?"
+  "Allow reading {0}?": "{0} পড়ার অনুমতি দেবেন?",
+  "Requested as {0}.": "অনুরোধ করা পথ: {0}।"
 }

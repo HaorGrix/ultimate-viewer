@@ -4,6 +4,7 @@ import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import Mocha from 'mocha';
+import { registerAgentToolsSuite } from './agentTools';
 import { registerAskAiSuite, type AiApi, type Tdd } from './askAi';
 
 const VIEW_TYPE = 'ultimateViewer.preview';
@@ -308,6 +309,8 @@ export async function run(): Promise<void> {
             closeAll,
             uri: (name) => vscode.Uri.file(path.join(SAMPLES, name)),
         });
+
+        registerAgentToolsSuite(g as unknown as Tdd);
 
         g.test('exposes its settings with the documented defaults', () => {
             const config = vscode.workspace.getConfiguration('ultimateViewer');

@@ -42,7 +42,7 @@ export async function realRoots(roots: readonly string[]): Promise<string[]> {
 
 export function isInside(root: string, candidate: string): boolean {
     const rel = relative(root, candidate);
-    return rel !== '' && rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
+    return rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
 }
 
 /** Where a path would be looked up before resolution: absolute as given, relative against each root in turn. */
