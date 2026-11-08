@@ -25,6 +25,10 @@ const NPM_NAMES = {
     'mermaid.min.js': 'mermaid',
     'docx.iife.js': 'docx',
     'graphviz.esm.js': '@hpcc-js/wasm-graphviz',
+    'utif2.min.js': 'utif2',
+    'ag-psd.min.js': 'ag-psd',
+    'opentype.min.js': 'opentype.js',
+    'fflate.min.js': 'fflate',
 };
 
 /**

@@ -12,6 +12,7 @@
  *     destroy?():           releases object URLs, observers, listeners and workers. Called before every render and on re-init
  *     reset?():             forgets edit history (called on every init, so a revert never undoes into old content)
  *     detect?(ctx): for a format that UVFormats.sniff does not recognise: returns one of its kinds for the file in ctx.fileData, or null. Only asked when the content is otherwise unknown
+ *     detectText?(ctx): like detect, for a format stored as XML text (for example draw.io): asked for plain text files, returns one of its kinds or null
  *     extensionFor?(kind, currentExt): the file extension to record for a detected kind (default: the kind)
  *     toolbar?:   which global toolbar buttons its pane shows: any of 'edit', 'save', 'pdf'
  *     appearance?: true to show the "match theme colours" button (pages with a fixed white colour)

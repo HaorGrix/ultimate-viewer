@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-08 (TIFF, PSD, ICNS, fonts and draw.io)
+
+### Added
+- TIFF (`.tif`, `.tiff`): multi-page switcher, details with the TIFF tags, 8 and 16 bit, grey, RGB, RGBA, palette and CMYK, uncompressed, LZW, PackBits, Deflate, JPEG and CCITT. Unsupported compressions and BigTIFF give a message. Decoding runs in a Worker with a 60 second limit and a 100 megapixel cap.
+- PSD (`.psd`): merged image, size and colour mode, and a read-only layer list (name, visibility, blend mode, opacity). 50 megapixel cap.
+- ICNS (`.icns`): own parser, largest decodable icon, size picker, PNG, raw RGB with mask and ARGB icons; JPEG 2000 icons are explained.
+- Fonts (`.ttf`, `.otf`, `.woff`, `.woff2`, `.ttc`): specimen with size, weight and variable-axis sliders, windowed glyph grid, character map with code point details, names, licence, metrics, scripts and OpenType features. WOFF2 and TTC are drawn by the browser; their details are limited to the container header.
+- Draw.io (`.drawio`, `.dio`, `.drawio.xml`): own offline renderer for the common shapes, plain and compressed files, page tabs, zoom, pan, search, a list of approximated styles, and Export SVG through the host (`exportFile` now accepts `svg`).
+- Vendored utif2 4.1.0, ag-psd 34.1.0 (reader only), opentype.js 2.0.0 and fflate 0.8.3 (all MIT, all lazy-loaded); reviewed in `documentation/Dependency-Review.md`.
+- Shell hook `detectText` so an XML text format can claim a plain text file by content.
+- Hostile samples and tests for each family: a TIFF claiming 100000 x 100000 pixels and a looping directory chain, PSD headers of 300000 x 300000 and 900 megapixels, a damaged ICNS chunk table, a truncated font and one claiming 65535 glyphs, a draw.io file with entity expansion and one with a 1 GB deflate stream.
+
 ## [Unreleased] - 2026-11-08 (Markdown export and diagrams)
 
 ### Added

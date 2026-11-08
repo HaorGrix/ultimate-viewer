@@ -13,6 +13,10 @@ Last full review: 2026-11-08. Run `pnpm audit --audit-level high` (npm tree) and
 | html2pdf.js | 0.14.0 | Bundles jsPDF 4.x, past the 4.2.0 fix for the AcroForm and addJS injection advisories. |
 | docx (Word writer) | 9.15.3 | MIT. Added 2026-11-08 for Markdown to Word export. See the review below. |
 | @hpcc-js/wasm-graphviz | 1.30.0 | Apache-2.0. Added 2026-11-08 for Graphviz DOT diagrams. See the review below. |
+| utif2 | 4.1.0 | MIT. Added 2026-11-08 for TIFF. See the review below. |
+| ag-psd | 34.1.0 | MIT. Added 2026-11-08 for PSD. See the review below. |
+| opentype.js | 2.0.0 | MIT. Added 2026-11-08 for font details. See the review below. |
+| fflate | 0.8.3 | MIT. Added 2026-11-08 for compressed draw.io pages. See the review below. |
 | jszip, docx-preview, marked, DOMPurify, highlight.js, KaTeX, Mermaid | see MANIFEST.json | No open advisories in OSV. |
 | html-docx-js | 0.3.1 | Unmaintained, no newer release, no known advisory. Only used when `ultimateViewer.editWordDocuments` is on (default off), and only to write the user's own edited page out as a .docx. It never reads untrusted files. Replace it when the Word engine is decided. |
 
@@ -75,3 +79,16 @@ Graphviz compiled to WebAssembly by the HPCC Systems project. Chosen over `@hpcc
 ## PlantUML review (2026-11-08)
 
 No PlantUML support is added. PlantUML is a Java program. The only browser builds on npm run the Java original through CheerpJ (`@sakirtemel/plantuml.js` 1.0.1 is 176 MB unpacked: a 4.4 MB jar, a 17.7 MB precompiled file, and a loader that calls `cheerpjInit`, the CheerpJ Java-in-browser runtime, which is a separate commercial-licence product) or call a server. Both break the rules of this extension (no network, no Java, permissive licences, small download). `plantuml` and `puml` fenced blocks show their source as text with a notice that they are not drawn. Revisit if a permissively licensed, offline, pure JavaScript or WebAssembly PlantUML renderer appears.
+
+## TIFF, PSD, font and draw.io libraries (2026-11-08)
+
+All four were checked against OSV (`pnpm run libs:audit`): no advisory for the exact versions, nor for their dependencies pako 1.0.11, pako 2.1.0 and base64-js 1.5.1. All are the newest releases on npm on that date.
+
+| Library | Licence | Vendored file | Size | Why |
+|---|---|---|---|---|
+| utif2 4.1.0 | MIT | `utif2.min.js` (esbuild IIFE, target chrome102, bundles pako 1.0.11) | 109 KB | Pure JavaScript TIFF decoder: uncompressed, LZW, PackBits, Deflate, JPEG, CCITT; 8 to 32 bit; grey, RGB, palette, CMYK. Alternatives (tiff.js, geotiff) are larger or need WebAssembly. The file contains one `XMLHttpRequest` call inside `UTIF.replaceIMG`, which nothing here calls; `connect-src` blocks it in any case. It follows the next-directory pointer without a loop check, so the viewer cuts the last pointer to zero in the copy it hands over. |
+| ag-psd 34.1.0 | MIT | `ag-psd.min.js` (esbuild IIFE exposing `readPsd` and `initializeCanvas`, bundles pako 2.1.0 and base64-js 1.5.1) | 358 KB | The only maintained pure JavaScript PSD reader. The npm package is 18 MB because it ships typings and writer code; only the reader is bundled. Layer images are skipped, so the viewer decodes only the merged image. |
+| opentype.js 2.0.0 | MIT | `opentype.min.js` (npm `dist/opentype.min.js`, sourceMappingURL line removed) | 246 KB | Names, licence, metrics, glyph outlines, scripts, features and variable axes. It cannot read WOFF2 (the author left the decompressor out) or TTC. WOFF2 decoders found in research (wawoff2, brotli WebAssembly builds) need `eval` or add a large binary, so they are not adopted; the browser decodes WOFF2 itself for the preview. |
+| fflate 0.8.3 | MIT | `fflate.min.js` (npm `umd/index.js`) | 33 KB | Raw inflate for compressed draw.io pages, with the output cap enforced while the stream is read. `DecompressionStream('deflate-raw')` needs Chromium 103, and VS Code 1.75 ships Chromium 102. |
+
+Not adopted: any ICNS package (licence problems, so the format is parsed in about 150 lines), the official draw.io viewer (`viewer-static.min.js`, Apache-2.0, 4.9 MB). The official viewer was not evaluated: the offline test needs more time than this change had, so nothing from it is vendored. HEIC and HEIF stay out of scope (LGPL decoder).

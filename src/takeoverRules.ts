@@ -4,11 +4,12 @@
 export const BINARY_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'pdf', 'xlsx', 'xls', 'docx', 'pptx', 'odt', 'ods', 'odp', 'epub', 'zip', 'tar', 'gz', 'tgz',
     'mp3', 'wav', 'mp4', 'mov', 'webm', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'ico', 'avif',
+    'tif', 'tiff', 'psd', 'icns', 'ttf', 'otf', 'woff', 'woff2', 'ttc',
 ]);
 
 /** Text formats the viewer renders nicely. Handed over only when the setting allows it. */
 export const TEXT_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
-    'md', 'markdown', 'csv', 'tsv', 'svg', 'rtf', 'eml',
+    'md', 'markdown', 'csv', 'tsv', 'svg', 'rtf', 'eml', 'drawio', 'dio', 'drawio.xml',
 ]);
 
 const ALLOWED_SCHEMES: ReadonlySet<string> = new Set(['file', 'vscode-remote', 'vscode-vfs', 'vscode-test-web', 'vscode-userdata']);
@@ -38,11 +39,13 @@ export function associationMatches(pattern: string, fileName: string, extension:
 export function shouldTakeOver(ctx: TakeoverContext): boolean {
     if (!ctx.enabled || ctx.exempt) return false;
     if (!ALLOWED_SCHEMES.has(ctx.scheme)) return false;
-    const supported = BINARY_VIEWER_EXTENSIONS.has(ctx.extension) || TEXT_VIEWER_EXTENSIONS.has(ctx.extension);
+    // A draw.io file saved as name.drawio.xml has the extension xml, so the compound name decides.
+    const extension = ctx.fileName.toLowerCase().endsWith('.drawio.xml') ? 'drawio.xml' : ctx.extension;
+    const supported = BINARY_VIEWER_EXTENSIONS.has(extension) || TEXT_VIEWER_EXTENSIONS.has(extension);
     if (!supported) return false;
     // A deliberate choice in the user's settings always wins over this convenience.
     for (const [pattern, editor] of Object.entries(ctx.associations)) {
-        if (associationMatches(pattern, ctx.fileName, ctx.extension) && !ctx.ownViewTypes.includes(editor)) return false;
+        if (associationMatches(pattern, ctx.fileName, extension) && !ctx.ownViewTypes.includes(editor)) return false;
     }
     return true;
 }

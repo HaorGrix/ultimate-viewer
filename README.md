@@ -14,7 +14,9 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 - **Word** (`.docx`), **PowerPoint** (`.pptx`), **OpenDocument** (`.odt`, `.odp`), **RTF**, **EPUB**, **email** (`.eml`).
 - **Markdown:** syntax-highlighted code, maths, Mermaid and Graphviz (DOT) diagrams, contents sidebar, working `#heading` links, edit mode, slide mode, and export to HTML, PDF and Word (`.docx`). PlantUML blocks are shown as text with a notice, because PlantUML needs Java or a server.
 - **Archives:** ZIP, TAR, TGZ and GZ, with a preview of the files inside.
-- **Images** (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF, SVG): zoom, pan, photo details. **Audio and video:** streamed, so large files do not fill memory.
+- **Images** (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF, SVG, TIFF, PSD, ICNS): zoom, pan, photo details. TIFF has a page switcher, PSD shows the merged image and a layer list, ICNS has a size picker. **Audio and video:** streamed, so large files do not fill memory.
+- **Fonts** (TTF, OTF, WOFF, WOFF2, TTC): specimen with editable text, size, weight and variable axes, glyph grid, character map, names, licence, metrics, scripts and OpenType features.
+- **Draw.io diagrams** (`.drawio`, `.dio`, `.drawio.xml`): pages, zoom, pan, search and export of the current page as SVG, drawn offline by the viewer's own renderer.
 
 ![Spreadsheet](https://assets.haorgrix.com/ultimate-viewer/spreadsheet.png)
 
@@ -30,6 +32,9 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 | `.zip` | yes | no |
 | `.mp3`, `.wav`, `.mp4`, `.mov`, `.webm` | yes, streamed | no |
 | `.png`, `.jpg`, `.gif`, `.webp`, `.bmp`, `.svg` | yes, streamed | no |
+| `.tif`, `.tiff`, `.psd`, `.icns` | yes | no |
+| `.ttf`, `.otf`, `.woff`, `.woff2`, `.ttc` | yes | no |
+| `.drawio`, `.dio`, `.drawio.xml` | yes, export page as SVG | no |
 
 Saving a Word or Excel file rebuilds it from what the viewer shows. Features it cannot display (tracked changes, headers and footers, charts, pivot tables, macros) can be lost, so the extension asks before overwriting. Use Save As for important originals.
 

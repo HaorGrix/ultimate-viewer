@@ -29,7 +29,11 @@ The webview has no bundler. Every file is a plain script loaded by `src/html.ts`
 - `mdExport.js`: pure export logic (HTML document, PDF page rules, rendered HTML to block model, block model to Word with `docx`). Loads in Node for tests.
 - `mdExportUi.js`: the Export menu, progress status, the three export pipelines and the Slides button.
 - `mdSlides.js`: slide splitting and the presentation dialog.
-- `libs/`: vendored browser libraries, recorded in `MANIFEST.json`. `docx.iife.js` and `graphviz.esm.js` are injected on first use, not at page load.
+- `rasterView.js` (TIFF, PSD and ICNS, with pure logic in `imgFormats.js`): draws into the image pane and reuses `imageView.js` for zoom and pan. TIFF and PSD decode in a blob Worker that loads `libs/utif2.min.js` or `libs/ag-psd.min.js` with `importScripts` on demand (`window.__uvLibBase` gives the libs folder); without Worker support the same `runOp` function runs on the page thread.
+- `fontView.js` (with pure logic in `fontCore.js`): the font viewer. The browser draws through `FontFace` from a blob; opentype.js is loaded on first use for metadata and glyph outlines. The glyph grid and character map are windowed (`fontCore.windowRange`).
+- `drawioView.js` (with pure logic in `drawioCore.js`): the draw.io viewer. `drawioCore.js` decodes (plain and compressed, fflate loaded on demand), builds a cell model and renders a page to an SVG string; the view sanitises it with DOMPurify. Export posts `exportFile` with format `svg`, which `messages.ts` and `exportFile.ts` accept. XML text formats register a `detectText(ctx)` hook that the shell asks for plain text files (this is how `.drawio.xml` is found).
+- `formatsExtra.css`: styles for these three viewers (tokens only).
+- `libs/`: vendored browser libraries, recorded in `MANIFEST.json`. `docx.iife.js` and `graphviz.esm.js` are injected on first use, not at page load. So are `utif2.min.js`, `ag-psd.min.js`, `opentype.min.js` and `fflate.min.js`.
 
 ### Adding a format
 

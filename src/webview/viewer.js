@@ -264,7 +264,7 @@
             if (['md', 'markdown'].includes(ext)) return 'md';
             if (ext === 'csv' || ext === 'tsv') return ext;
             if (ext === 'svg') return 'svg';
-            return 'text';
+            return (await detectTextByViewers()) || 'text';
         }
         if (kind === 'ole' && (ext === 'xls' || ext === 'xlsx')) return 'xls';
         if (kind === 'binary') return (await detectByViewers()) || kind;
@@ -276,6 +276,16 @@
         for (const entry of UVRegistry.all()) {
             if (!entry.detect) continue;
             const kind = await entry.detect(ctx);
+            if (kind) return kind;
+        }
+        return null;
+    }
+
+    /** A viewer for an XML text format (such as draw.io) recognises its own files through detectText (see registry.js). */
+    async function detectTextByViewers() {
+        for (const entry of UVRegistry.all()) {
+            if (!entry.detectText) continue;
+            const kind = await entry.detectText(ctx);
             if (kind) return kind;
         }
         return null;

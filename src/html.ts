@@ -44,6 +44,7 @@ export async function buildWebviewHtml(
     <title>Ultimate Document Viewer</title>
     <link rel="stylesheet" href="${asset('viewer.css')}?v=${nonce}">
     <link rel="stylesheet" href="${asset('pptx.css')}?v=${nonce}">
+    <link rel="stylesheet" href="${asset('formatsExtra.css')}?v=${nonce}">
     <link rel="stylesheet" href="${asset('libs', 'pdfjs', 'pdf-annotations.css')}">
     <link rel="stylesheet" href="${asset('pdfAnnotate.css')}?v=${nonce}">
     ${richStyles.map((href) => `<link rel="stylesheet" href="${href}">`).join('\n    ')}
@@ -67,6 +68,7 @@ export async function buildWebviewHtml(
     ${script(lib('jszip.min.js'))}
     ${script(asset('pdfPolyfills.js').toString())}
     <script nonce="${nonce}">
+        window.__uvLibBase = '${asset('libs').toString()}/';
         window.__pdfWorkerSrc = '${lib('pdf.worker.esm.min.js')}';
         window.__pdfPolyfillSrc = '${asset('pdfPolyfills.js').toString()}';
         window.__pdfData = '${asset('libs', 'pdfjs').toString()}/';
@@ -104,6 +106,12 @@ export async function buildWebviewHtml(
     ${script(asset('zipView.js').toString())}
     ${script(asset('mediaView.js').toString())}
     ${script(asset('builtinViewers.js').toString())}
+    ${script(asset('imgFormats.js').toString())}
+    ${script(asset('rasterView.js').toString())}
+    ${script(asset('fontCore.js').toString())}
+    ${script(asset('fontView.js').toString())}
+    ${script(asset('drawioCore.js').toString())}
+    ${script(asset('drawioView.js').toString())}
     ${script(asset('session.js').toString())}
     ${script(lib('html2pdf.bundle.min.js'))}
     ${script(lib('html-docx.js'))}
