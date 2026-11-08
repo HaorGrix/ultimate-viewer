@@ -554,7 +554,12 @@
             pdf.annotationStorage.onSetModified = () => o.post({ type: 'contentChanged' });
 
             eventBus.on('editingstateschanged', onStates);
-            eventBus.on('switchannotationeditormode', (e) => { void setMode(e.mode); });
+            // Clicking an existing stamp asks to switch to image mode, which has no toggle button and would end the
+            // selection with a page redraw. An editing mode that is already on keeps editing the stamp as it is.
+            eventBus.on('switchannotationeditormode', (e) => {
+                if (e.mode === TYPE.STAMP && mode !== TYPE.NONE) return;
+                void setMode(e.mode);
+            });
             eventBus.on('showannotationeditorui', (e) => { if (mode !== e.mode) void setMode(e.mode); else eventBus.dispatch('annotationeditormodechanged', { source: null, mode }); });
             eventBus.on('annotationeditorparamschanged', (e) => {
                 for (const [type, value] of e.details) {

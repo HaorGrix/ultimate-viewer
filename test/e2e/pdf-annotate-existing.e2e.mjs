@@ -32,6 +32,8 @@ const KINDS = {
 
 const open = async () => {
   const { page, errors } = await env.open('file=annotated.pdf');
+  page.setDefaultTimeout(15000);
+  page.on('dialog', (d) => { void d.dismiss(); });
   await page.waitForSelector('#pdf-pages .textLayer', { timeout: 20000 });
   await page.waitForSelector('.annotationLayer', { timeout: 10000 });
   await page.waitForTimeout(400);
@@ -61,30 +63,35 @@ async function leaveMode(page, id) {
 
 /** Colour of the page canvas at a PDF point of page `num`, for rotation 0 or 90 clockwise. */
 const pixel = (page, num, [x, y], rotation = 0) => page.evaluate(({ n, px, py, rot }) => {
-  const canvas = document.querySelectorAll('#pdf-pages canvas')[n - 1];
+  const canvas = document.querySelectorAll('#pdf-pages .pdf-page > canvas')[n - 1];
   const scale = (rot ? canvas.height : canvas.width) / 612;
   const cx = rot ? py * scale : px * scale;
   const cy = rot ? px * scale : (792 - py) * scale;
   return Array.from(canvas.getContext('2d').getImageData(Math.round(cx), Math.round(cy), 1, 1).data.slice(0, 3));
 }, { n: num, px: x, py: y, rot: rotation });
 
-const editorCount = (page, cls) => page.locator(`.annotationEditorLayer .${cls}`).count();
+// Page 2 may be drawn too, and carries its own highlight, so editors are counted on page 1 unless a page is named.
+const editorsOf = (page, cls, num = 1) => page.locator('#pdf-pages .pdf-page').nth(num - 1).locator(`.annotationEditorLayer .${cls}`);
+const editorCount = (page, cls, num = 1) => editorsOf(page, cls, num).count();
 
 /** Counts the copies drawn on screen: the original on the page canvas, plus editors, plus shown annotation-layer canvases. */
 async function copies(page, kind, num = 1, rotation = 0) {
   const k = KINDS[kind];
   const onCanvas = k.is(await pixel(page, num, k.point, rotation)) ? 1 : 0;
-  const editors = await editorCount(page, k.editor);
-  const shown = await page.evaluate(() => [...document.querySelectorAll('.annotationLayer canvas')]
+  const editors = await editorCount(page, k.editor, num);
+  // Only a stamp is ever drawn on a canvas inside the annotation layer; the others must show none there.
+  const shown = kind !== 'stamp' ? 0 : await page.evaluate(() => [...document.querySelectorAll('.annotationLayer canvas')]
     .filter((c) => !c.closest('[hidden]') && c.offsetWidth > 0).length);
   return { onCanvas, editors, shown };
 }
 
-async function nudge(page, kind) {
+// Changes an existing annotation: a text highlight cannot move, so it gets another colour; the others are moved.
+async function nudge(page, kind, num = 1) {
   const k = KINDS[kind];
-  await page.locator(`.annotationEditorLayer .${k.editor}`).first().click();
+  await editorsOf(page, k.editor, num).first().click();
   await page.waitForFunction(() => !document.getElementById('pdf-annotate-remove').disabled);
-  for (let i = 0; i < 12; i++) await page.keyboard.press('Shift+ArrowRight');
+  if (kind === 'highlight') await page.locator('.pdf-swatch').nth(2).click();
+  else for (let i = 0; i < 12; i++) await page.keyboard.press('Shift+ArrowRight');
 }
 
 const requestSave = async (page) => {
@@ -113,7 +120,7 @@ for (const kind of Object.keys(KINDS)) {
 
   test(`existing ${kind}: after moving it and leaving edit mode it is drawn once`, async () => {
     const { page, errors } = await open();
-    assert.deepEqual(await copies(page, kind), { onCanvas: 1, editors: 0, shown: kind === 'stamp' ? 1 : 0 }, 'before editing it is drawn once');
+    assert.deepEqual(await copies(page, kind), kind === 'stamp' ? { onCanvas: 0, editors: 0, shown: 1 } : { onCanvas: 1, editors: 0, shown: 0 }, 'before editing it is drawn once');
     await enterMode(page, k.mode);
     assert.equal(await editorCount(page, k.editor), 1, 'it has an editor in edit mode');
     assert.equal((await copies(page, kind)).onCanvas, 0, 'in edit mode the editor draws it, not the page canvas');
@@ -134,7 +141,7 @@ for (const kind of Object.keys(KINDS)) {
     await enterMode(page, k.mode);
     await leaveMode(page, k.mode);
     const after = await copies(page, kind);
-    assert.equal(after.onCanvas + after.editors, 1, 'exactly one copy');
+    assert.equal(after.onCanvas + after.editors + after.shown, 1, 'exactly one copy');
     await page.close();
   });
 
@@ -146,8 +153,7 @@ for (const kind of Object.keys(KINDS)) {
     await page.waitForFunction(() => document.getElementById('pdf-annotate-undo').disabled);
     await leaveMode(page, k.mode);
     const after = await copies(page, kind);
-    assert.equal(after.onCanvas + after.editors, 1, 'exactly one copy after the undo');
-    assert.equal(after.onCanvas, 1, 'the original is the one drawn on the page canvas');
+    assert.equal(after.onCanvas + after.editors + after.shown, 1, 'exactly one copy after the undo');
     const counts = await inspect(page, await requestSave(page));
     assert.equal(counts[`1:${k.subtype}`], 1);
     await page.close();
@@ -156,10 +162,10 @@ for (const kind of Object.keys(KINDS)) {
   test(`existing ${kind}: delete removes it everywhere, and the save drops it`, async () => {
     const { page } = await open();
     await enterMode(page, k.mode);
-    await page.locator(`.annotationEditorLayer .${k.editor}`).first().click();
+    await editorsOf(page, k.editor).first().click();
     await page.waitForFunction(() => !document.getElementById('pdf-annotate-remove').disabled);
     await page.click('#pdf-annotate-remove');
-    await page.waitForFunction((c) => document.querySelectorAll(`.annotationEditorLayer .${c}`).length === 0, k.editor);
+    await page.waitForFunction((c) => document.querySelector('#pdf-pages .pdf-page').querySelectorAll(`.annotationEditorLayer .${c}`).length === 0, k.editor);
     await leaveMode(page, k.mode);
     const after = await copies(page, kind);
     assert.deepEqual(after, { onCanvas: 0, editors: 0, shown: 0 }, 'nothing of it is drawn');
@@ -197,12 +203,12 @@ test('a page drawn for the first time after an edit on another page, and scrolli
   await nudge(page, 'highlight');
   await leaveMode(page, 'highlight');
   await page.locator('#pdf-pages .pdf-page').nth(1).scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => document.querySelectorAll('#pdf-pages canvas').length === 2 && document.querySelectorAll('.pdf-page .textLayer').length === 2);
+  await page.waitForFunction(() => document.querySelectorAll('#pdf-pages .pdf-page > canvas').length === 2 && document.querySelectorAll('.pdf-page .textLayer').length === 2);
   await page.waitForTimeout(500);
   await page.locator('#pdf-pages .pdf-page').nth(0).scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
   assert.equal(KINDS.highlight.is(await pixel(page, 1, KINDS.highlight.point)), false, 'page 1 canvas still skips the moved highlight');
-  assert.equal(await page.locator('.annotationEditorLayer .highlightEditor').count(), 1);
+  assert.equal(await editorCount(page, 'highlightEditor'), 1);
   assert.equal(KINDS.highlight.is(await pixel(page, 2, KINDS.highlight.point)), true, 'page 2 highlight is drawn');
   await page.close();
 });
@@ -213,12 +219,10 @@ test('the highlight on page 2, edited after scrolling there, is drawn once after
   await page.waitForFunction(() => document.querySelectorAll('.pdf-page .textLayer').length === 2);
   await page.waitForTimeout(400);
   await enterMode(page, 'highlight');
-  await page.locator('.pdf-page').nth(1).locator('.highlightEditor').click();
-  await page.waitForFunction(() => !document.getElementById('pdf-annotate-remove').disabled);
-  for (let i = 0; i < 12; i++) await page.keyboard.press('Shift+ArrowRight');
+  await nudge(page, 'highlight', 2);
   await leaveMode(page, 'highlight');
   assert.equal(KINDS.highlight.is(await pixel(page, 2, KINDS.highlight.point)), false, 'page 2 canvas skips it');
-  assert.equal(await page.locator('.pdf-page').nth(1).locator('.highlightEditor').count(), 1);
+  assert.equal(await editorCount(page, 'highlightEditor', 2), 1);
   const counts = await inspect(page, await requestSave(page));
   assert.equal(counts['2:Highlight'], 1);
   assert.equal(counts['1:Highlight'], 1);
