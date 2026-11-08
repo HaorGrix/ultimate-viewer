@@ -159,6 +159,33 @@
         });
     }
 
+    /**
+     * Streams every member of a zip without keeping the output and rejects once the combined size
+     * passes maxTotal. Libraries that inflate a whole archive (ExcelJS) are only called after this
+     * passes, so a crafted zip cannot exhaust memory.
+     * @throws {Error} if the archive is damaged, has too many entries or inflates past maxTotal.
+     */
+    async function assertZipBudget(JSZip, bytes, maxTotal) {
+        const zip = await loadZip(JSZip, bytes);
+        let total = 0;
+        for (const file of Object.values(zip.files)) {
+            if (file.dir) continue;
+            await new Promise(function (resolve, reject) {
+                const stream = file.internalStream('uint8array');
+                stream.on('data', function (chunk) {
+                    total += chunk.length;
+                    if (total > maxTotal) {
+                        stream.pause();
+                        reject(new Error('This archive expands to more than ' + Math.round(maxTotal / (1024 * 1024)) + ' MB and is too big to open here'));
+                    }
+                });
+                stream.on('error', function () { reject(new Error('An item inside this archive is damaged')); });
+                stream.on('end', resolve);
+                stream.resume();
+            });
+        }
+    }
+
     async function readZipText(zip, path, maxBytes) {
         const file = zip.file(path);
         if (!file) return null;
@@ -1373,6 +1400,7 @@
         sniff: sniff,
         parseRtf: parseRtf,
         parseEml: parseEml,
+        assertZipBudget: assertZipBudget,
         parseOpenDocument: parseOpenDocument,
         parseEpub: parseEpub,
         listTar: listTar,

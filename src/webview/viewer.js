@@ -935,6 +935,8 @@
         } else if (fileData.ext === 'xls') {
             loadWithSheetJs();
         } else {
+            // ExcelJS inflates the whole archive in memory, so a zip bomb is rejected first.
+            await UVFormats.assertZipBudget(JSZip, fileData.bytes, 512 * 1024 * 1024);
             try {
                 await currentWorkbook.xlsx.load(buffer);
             } catch (error) {

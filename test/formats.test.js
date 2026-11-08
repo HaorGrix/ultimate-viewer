@@ -608,3 +608,22 @@ describe('input caps', () => {
         await expect(F.parseEpub(JSZip, big)).rejects.toThrow(/200 MB/);
     });
 });
+
+describe('assertZipBudget', () => {
+    it('accepts a small archive', async () => {
+        const zip = await makeZip({ 'a.txt': 'hello', 'b/c.txt': 'world' });
+        await expect(F.assertZipBudget(JSZip, zip, 1024)).resolves.toBeUndefined();
+    });
+
+    it('rejects an archive that inflates past the budget before anything is kept', async () => {
+        const zip = new JSZip();
+        zip.file('bomb.bin', new Uint8Array(4 * 1024 * 1024), { compression: 'DEFLATE' });
+        const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+        expect(bytes.length).toBeLessThan(100 * 1024);
+        await expect(F.assertZipBudget(JSZip, bytes, 1024 * 1024)).rejects.toThrow(/expands to more than/);
+    });
+
+    it('rejects bytes that are not a zip', async () => {
+        await expect(F.assertZipBudget(JSZip, enc('not a zip'), 1024)).rejects.toThrow(/damaged|not a valid/);
+    });
+});
