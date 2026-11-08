@@ -49,6 +49,8 @@ async function closeAll(): Promise<void> {
     for (const command of ['workbench.action.closePanel', 'workbench.action.closeAuxiliaryBar', 'workbench.action.focusFirstEditorGroup']) {
         try { await vscode.commands.executeCommand(command); } catch { /* the command may not exist in this editor version */ }
     }
+    // The editor tells the extension a tab is gone a moment after the close command returns: let that settle before the next open.
+    await new Promise((resolve) => setTimeout(resolve, 400));
 }
 
 const settle = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
