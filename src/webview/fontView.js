@@ -279,8 +279,8 @@
                 const cp = charCodes[i];
                 const glyph = el('span', { class: 'font-cell-char', 'aria-hidden': 'true', text: C.displayChar(cp) });
                 glyph.style.fontFamily = face ? `"${family}"` : 'inherit';
-                cell.append(glyph, el('span', { class: 'font-cell-label', text: C.hex(cp) }));
-                cell.setAttribute('aria-label', C.hex(cp));
+                cell.append(glyph, ' ', el('span', { class: 'font-cell-label', text: C.hex(cp) }));
+                cell.setAttribute('aria-label', C.displayChar(cp) + ' ' + C.hex(cp));
             }
             const glyphsPanel = el('div', { class: 'font-panel' });
             const charsPanel = el('div', { class: 'font-panel' });

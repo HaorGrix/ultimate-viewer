@@ -123,6 +123,8 @@
         ['--uv-input-fg', '--uv-input-bg', 4.5],
         ['--uv-error', '--uv-bg', 4.5],
         ['--uv-fg', '--uv-hover', 4.5],
+        // Muted text such as null markers sits on the hovered or active row.
+        ['--uv-fg-muted', '--uv-hover', 4.5],
         ['--uv-on-selected', '--uv-selected', 4.5],
         // Non-text parts of the interface need 3:1 (WCAG 1.4.11).
         ['--uv-border', '--uv-bg', 3],
