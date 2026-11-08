@@ -433,6 +433,12 @@
         eml: ['Email message', true],
         tar: ['Tar archive', true],
         gzip: ['Gzip compressed file', true],
+        '7z': ['7-Zip archive', true],
+        rar: ['RAR archive', true],
+        cab: ['Cabinet archive', true],
+        xz: ['XZ compressed file', true],
+        bzip2: ['Bzip2 compressed file', true],
+        zstd: ['Zstandard compressed file', true],
         png: ['PNG image', true],
         jpeg: ['JPEG image', true],
         gif: ['GIF image', true],
@@ -546,6 +552,12 @@
         if (startsWithBytes(bytes, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])) return 'ole';
         if (startsWithBytes(bytes, [0x7b, 0x5c, 0x72, 0x74, 0x66])) return 'rtf';
         if (startsWithBytes(bytes, [0x1f, 0x8b])) return 'gzip';
+        if (startsWithBytes(bytes, [0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c])) return '7z';
+        if (startsWithBytes(bytes, [0x52, 0x61, 0x72, 0x21, 0x1a, 0x07])) return 'rar';
+        if (startsWithBytes(bytes, [0xfd, 0x37, 0x7a, 0x58, 0x5a, 0x00])) return 'xz';
+        if (startsWithBytes(bytes, [0x28, 0xb5, 0x2f, 0xfd])) return 'zstd';
+        if (startsWithBytes(bytes, [0x4d, 0x53, 0x43, 0x46, 0, 0, 0, 0])) return 'cab';
+        if (len >= 10 && startsWithBytes(bytes, [0x42, 0x5a, 0x68]) && bytes[3] >= 0x31 && bytes[3] <= 0x39 && startsWithBytes(bytes, [0x31, 0x41, 0x59, 0x26, 0x53, 0x59], 4)) return 'bzip2';
         if (startsWithBytes(bytes, [0x75, 0x73, 0x74, 0x61, 0x72], 257)) return 'tar';
         if (startsWithBytes(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'png';
         if (startsWithBytes(bytes, [0xff, 0xd8, 0xff])) return 'jpeg';
@@ -636,7 +648,7 @@
      * @param {string} [fileName] Name used to break ties between text formats.
      * @param {object} [JSZip] The JSZip library, needed to tell zip-based formats apart.
      * @returns {Promise<{kind: string, confidence: number}>} kind is one of pdf, zip, xlsx, docx,
-     *   pptx, odt, ods, odp, epub, ole, rtf, eml, tar, gzip, png, jpeg, gif, webp, bmp, ico, avif,
+     *   pptx, odt, ods, odp, epub, ole, rtf, eml, tar, gzip, 7z, rar, cab, xz, bzip2, zstd, png, jpeg, gif, webp, bmp, ico, avif,
      *   mp3, wav, mp4, mov, webm, svg, html, json, text, binary. HEIC/HEIF files report binary.
      */
     async function sniff(bytes, fileName, JSZip) {

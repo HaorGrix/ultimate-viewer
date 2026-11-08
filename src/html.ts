@@ -65,6 +65,7 @@ export async function buildWebviewHtml(
     </script>
 
     ${script(lib('jszip.min.js'))}
+    ${script(lib('fzstd.js'))}
     ${script(asset('pdfPolyfills.js').toString())}
     <script nonce="${nonce}">
         window.__pdfWorkerSrc = '${lib('pdf.worker.esm.min.js')}';
@@ -72,6 +73,7 @@ export async function buildWebviewHtml(
         window.__pdfData = '${asset('libs', 'pdfjs').toString()}/';
         window.__pdfjsReady = import('${lib('pdf.esm.min.js')}').then(function (m) { window.pdfjsLib = m; return m; });
         window.__pdfjsReady.catch(function () { /* reported when a PDF is opened */ });
+        window.__archiveLib = { main: '${lib('libarchive.js')}', worker: '${lib('libarchive-worker.js')}', wasm: '${lib('libarchive/libarchive.wasm')}', shim: '${asset('pdfPolyfills.js').toString()}' };
     </script>
     ${script(lib('exceljs.min.js'))}
     ${script(lib('xlsx.full.min.js'))}
@@ -101,6 +103,8 @@ export async function buildWebviewHtml(
     ${script(asset('textHistory.js').toString())}
     ${script(asset('markdownView.js').toString())}
     ${script(asset('docxEditView.js').toString())}
+    ${script(asset('archiveCore.js').toString())}
+    ${script(asset('archiveBackend.js').toString())}
     ${script(asset('zipView.js').toString())}
     ${script(asset('mediaView.js').toString())}
     ${script(asset('builtinViewers.js').toString())}

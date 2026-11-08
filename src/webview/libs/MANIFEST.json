@@ -105,6 +105,27 @@
       "license": "Apache-2.0",
       "source": "https://github.com/hpcc-systems/hpcc-js-wasm",
       "sha256": "1412c70085a5f145c226719700fc6cfc6742d474ad7d1c19e35dabe77be51de6"
+    },
+    "libarchive.js": {
+      "name": "libarchive.js (archive reader: 7z, RAR, CAB, tar.xz, tar.bz2)",
+      "version": "2.0.2 (dist/libarchive.js from the npm package, unmodified)",
+      "license": "MIT (wrapper; libarchive itself is BSD-2-Clause, see libarchive/NOTICE.txt)",
+      "source": "https://github.com/nika-begiashvili/libarchivejs",
+      "sha256": "7948329343f4039e3088bb9818af96b2e70fc7dac8a43b878ced4314de0c8f2a"
+    },
+    "libarchive-worker.js": {
+      "name": "libarchive.js worker (dist/worker-bundle.js, renamed; its wasm location is rewritten at load time by archiveCore.buildWorkerSource)",
+      "version": "2.0.2 (unmodified)",
+      "license": "MIT",
+      "source": "https://github.com/nika-begiashvili/libarchivejs",
+      "sha256": "552fd4c4e96e677b8d1ee28b96eec3f7761f19ae9069b6df40c1848b3b632493"
+    },
+    "fzstd.js": {
+      "name": "fzstd (pure JavaScript zstd decompressor)",
+      "version": "0.1.1 (umd/index.js from the npm package, unmodified)",
+      "license": "MIT",
+      "source": "https://github.com/101arrowz/fzstd",
+      "sha256": "fbea1c25c4413b620ca3f59e6037d9f6c675c5c7f690e4d660143188f686461d"
     }
   },
   "assets": {
@@ -798,6 +819,12 @@
     },
     "pdfjs/pdf-annotations.css": {
       "sha256": "60f176ccd31020e304ee0d6290cca76dffcec73e7a1edaa95ecd9c8ac15cd622"
+    },
+    "libarchive/NOTICE.txt": {
+      "sha256": "89373fe51afa819c1a480e091f2a928f7dcfc2af02f70e493aa2f8e10651b4ad"
+    },
+    "libarchive/libarchive.wasm": {
+      "sha256": "8a66066ed3ea1e6db0469ec752d8fca888a6bf737c6cff21fdbcb62241a72424"
     }
   }
 }

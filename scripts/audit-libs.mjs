@@ -25,6 +25,9 @@ const NPM_NAMES = {
     'mermaid.min.js': 'mermaid',
     'docx.iife.js': 'docx',
     'graphviz.esm.js': '@hpcc-js/wasm-graphviz',
+    'libarchive.js': 'libarchive.js',
+    'libarchive-worker.js': 'libarchive.js',
+    'fzstd.js': 'fzstd',
 };
 
 /**

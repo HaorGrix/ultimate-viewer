@@ -13,7 +13,7 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 - **Spreadsheets** (`.xlsx`, `.xls`, `.ods`, `.csv`, `.tsv`): formatting, formula bar, sheet tabs, sort, filter, freeze the header row, paged rows.
 - **Word** (`.docx`), **PowerPoint** (`.pptx`), **OpenDocument** (`.odt`, `.odp`), **RTF**, **EPUB**, **email** (`.eml`).
 - **Markdown:** syntax-highlighted code, maths, Mermaid and Graphviz (DOT) diagrams, contents sidebar, working `#heading` links, edit mode, slide mode, and export to HTML, PDF and Word (`.docx`). PlantUML blocks are shown as text with a notice, because PlantUML needs Java or a server.
-- **Archives:** ZIP, TAR, TGZ and GZ, with a preview of the files inside.
+- **Archives:** ZIP (and JAR, APK, VSIX, WHL, NUPKG), TAR, TGZ, GZ, 7Z, RAR (read-only), CAB, TAR.XZ, TAR.BZ2 and ZST, with sizes and a preview of the files inside. Archives inside archives open in the viewer. Encrypted archives are reported (no passwords yet). Nothing is extracted to disk.
 - **Images** (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF, SVG): zoom, pan, photo details. **Audio and video:** streamed, so large files do not fill memory.
 
 ![Spreadsheet](https://assets.haorgrix.com/ultimate-viewer/spreadsheet.png)
@@ -27,7 +27,8 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 | `.docx` | yes | opt-in (`ultimateViewer.editWordDocuments`) |
 | `.md`, `.markdown` | yes | yes |
 | `.pdf` | yes | yes: highlight, text, drawing, images, form fields (saved as an incremental update) |
-| `.zip` | yes | no |
+| `.zip`, `.jar`, `.apk`, `.vsix`, `.whl`, `.nupkg` | yes | no |
+| `.7z`, `.rar`, `.cab`, `.tar.xz`, `.tar.bz2`, `.zst` | yes | no |
 | `.mp3`, `.wav`, `.mp4`, `.mov`, `.webm` | yes, streamed | no |
 | `.png`, `.jpg`, `.gif`, `.webp`, `.bmp`, `.svg` | yes, streamed | no |
 

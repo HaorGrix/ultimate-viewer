@@ -115,10 +115,12 @@
      * @param {(bytes: Uint8Array, name: string) => Uint8Array|null} readEntry UVFormats.readTarEntry
      */
     function tarAsZipLike(bytes, entries, readEntry) {
-        const files = {};
+        const files = Object.create(null);
         entries.forEach((entry) => {
             files[entry.name] = {
                 dir: entry.isDir,
+                size: entry.size,
+                date: Number.isFinite(entry.mtime) && entry.mtime > 0 ? new Date(entry.mtime) : null,
                 async(type) {
                     const data = readEntry(bytes, entry.name) || new Uint8Array(0);
                     if (type === 'uint8array') return Promise.resolve(data);

@@ -21,6 +21,8 @@ const wait = (f) => /\.md$/.test(f) ? 3200 : /\.pptx$/.test(f) ? 2200 : /\.pdf$/
 const EXPECTED_FALLBACK = new Set([
   'app.log', 'app.ts', 'config.json', 'data.xml', 'notes.txt', 'page.html', 'script.py', 'settings.yaml', 'unknown.xyz',
   'random.bin', 'empty.txt', 'empty.pdf', 'fake.xlsx', 'truncated.xlsx', 'broken.docx', 'broken.pdf', 'broken.png', 'log.gz',
+  // Archives the viewer refuses (decompression bomb, too many entries, damaged) or that hold one plain file.
+  'bomb.7z', 'bomb.zst', 'too-many-entries.tar.xz', 'truncated.7z', 'notes.txt.zst',
 ]);
 
 /** Interactions that open the parts of the interface a plain load does not show. */
