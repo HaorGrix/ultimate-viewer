@@ -26,6 +26,9 @@ const NPM_NAMES = {
     'docx.iife.js': 'docx',
     'graphviz.esm.js': '@hpcc-js/wasm-graphviz',
     'sql-wasm-browser.js': 'sql.js',
+    'libarchive.js': 'libarchive.js',
+    'libarchive-worker.js': 'libarchive.js',
+    'fzstd.js': 'fzstd',
 };
 
 /**

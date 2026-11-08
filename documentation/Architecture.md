@@ -21,7 +21,7 @@ The webview has no bundler. Every file is a plain script loaded by `src/html.ts`
 
 - `viewer.js`: the shell, about 400 lines. It takes the file from the host (one `init` message, or `initStart`, `initChunk`, `initEnd`), works out what the file really is, hands it to the viewer registered for that kind, and routes saving, undo, the global toolbar and theme changes to it. It knows no format.
 - `registry.js` (`UVRegistry`): viewers register here. The entry shape and the `ctx` object are documented at the top of the file.
-- Per-format viewers, each registering itself: `spreadsheetView.js` (with `cellModel.js`, `sheetIO.js`, `sheetHistory.js`, `sheetGrid.js`), `markdownView.js` (with `md.js`, `mdRich.js`, `mdToc.js`), `docxEditView.js`, `zipView.js` (zip, tar, gzip), `mediaView.js` (audio, video, images), and `builtinViewers.js` (PDF, PowerPoint, RTF, OpenDocument, EPUB, email, which draw through `pdfView.js`, `pptxView.js` and `docView.js`).
+- Per-format viewers, each registering itself: `spreadsheetView.js` (with `cellModel.js`, `sheetIO.js`, `sheetHistory.js`, `sheetGrid.js`), `markdownView.js` (with `md.js`, `mdRich.js`, `mdToc.js`), `docxEditView.js`, `zipView.js` (zip, tar, gzip, 7z, RAR, CAB, tarballs, zstd, with `archiveCore.js` for limits, names and the backend contract and `archiveBackend.js` for the libarchive worker), `mediaView.js` (audio, video, images), and `builtinViewers.js` (PDF, PowerPoint, RTF, OpenDocument, EPUB, email, which draw through `pdfView.js`, `pptxView.js` and `docView.js`).
 - Pure logic with no DOM, tested in vitest: `cellModel.js` (cell text and parsing, column letters, range statistics), `sheetIO.js` (build a workbook, CSV and TSV encoding, what a save writes), `sheetHistory.js` (undo and redo), `textHistory.js` (undo for text editors), `session.js` (chunk assembly and remembered position), `formats.js` (type detection and parsers).
 - `md.js`: Markdown rendering. Adds GitHub-style heading ids from the rendered text, sanitises the output, resolves `#anchor` clicks.
 - `mdRich.js`: the rich Markdown renderer (highlighting, KaTeX, Mermaid, Graphviz, PlantUML notice).
@@ -44,6 +44,10 @@ A new format needs:
 6. The rest of `Engineering-Standard.md`: tests, a hostile sample, an axe pass.
 
 Rules for `render(ctx)`: show the pane with `ctx.showPane(paneId)`; throw to fall back to the preview page; keep object URLs, observers, listeners and workers so `destroy()` can release them (the shell calls it before every render, on re-init and when a render fails). Post `{ type: 'contentChanged' }` on every edit and produce bytes only in `save(ctx)`. `save` must be cheap and safe to call repeatedly, because the host asks again for hot exit and Save As; the spreadsheet answers an unchanged document from the bytes it produced last time. Optional `captureState()` and `restoreState(state)` remember zoom, page or selection across a hidden tab; scroll positions of elements with an `id` are remembered by the shell.
+
+## Archives behind a backend
+
+`archiveCore.js` holds the limits, name cleaning, entry normalisation, the zip-like adapter the tree consumes and the backend contract (`open`, `read`, `close`). `archiveBackend.js` implements it on libarchive.js: it fetches the vendored worker text, puts `pdfPolyfills.js` in front (for `Promise.withResolvers` on Chromium below 119), rewrites the wasm location to the extension file, starts a module worker from a blob URL and talks to the worker's raw client. Every call goes through `withDeadline`, which terminates the worker on timeout. libarchive.js has had no release since January 2024; to replace it, write another backend with the same three methods and change `createLibarchiveBackend` in `zipView.js`. zstd is decompressed with fzstd on the page thread in 16 KB slices that yield between slices and stop at 64 MiB of output.
 
 ## Session protocol
 

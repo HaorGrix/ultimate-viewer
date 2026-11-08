@@ -226,6 +226,27 @@ if (has('ffmpeg')) {
   skipped.push('wav, mp3, mp4, mov, webm (ffmpeg not installed)');
 }
 
+// ------------------------------------------------------------------ 7z, RAR, CAB and compressed tarballs (committed fixtures, see test/fixtures/archives/README.md)
+const fixtures = join(root, 'test', 'fixtures', 'archives');
+const fromFixture = (name, from) => save(name, readFileSync(join(fixtures, from)));
+fromFixture('bundle.7z', 'sample.7z');
+fromFixture('bundle.tar.xz', 'sample.tar.xz');
+fromFixture('bundle.tar.bz2', 'sample.tar.bz2');
+fromFixture('bundle.tar.zst', 'sample.tar.zst');
+fromFixture('notes.txt.zst', 'single.txt.zst');
+fromFixture('nested.7z', 'nested.7z');
+fromFixture('legacy.cab', 'sample.cab');
+fromFixture('basic.rar', 'rar4-basic.rar');
+fromFixture('compressed.rar', 'rar5-compressed.rar');
+fromFixture('encrypted.7z', 'encrypted.7z');
+fromFixture('hostile-names.tar.xz', 'hostile-names.tar.xz');
+fromFixture('hostile-names.7z', 'hostile-names.7z');
+fromFixture('bomb.7z', 'bomb.7z');
+fromFixture('bomb.zst', 'bomb.zst');
+fromFixture('too-many-entries.tar.xz', 'too-many-entries.tar.xz');
+fromFixture('truncated.7z', 'truncated.7z');
+fromFixture('deeply-nested.zip', 'deeply-nested.zip');
+
 // ------------------------------------------------------------------ binary, renamed, damaged, empty and hostile
 save('random.bin', Buffer.from(Array.from({ length: 4096 }, (_, i) => (i * 131 + (i >> 3)) % 256)));
 save('spreadsheet-renamed.dat', readFileSync(path('book.xlsx')));

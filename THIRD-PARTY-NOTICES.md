@@ -19,6 +19,10 @@ Ultimate Viewer ships these libraries in `src/webview/libs/`. Each file is pinne
 | pdfjs-dist worker (legacy build, ES module) | 6.5.438 | Apache-2.0 | `pdf.worker.esm.min.js` | https://github.com/mozilla/pdf.js |
 | docx (Word document writer, browser IIFE build) | 9.15.3 | MIT | `docx.iife.js` | https://github.com/dolanmiu/docx |
 | @hpcc-js/wasm-graphviz (Graphviz compiled to WebAssembly, ES module, wasm embedded) | 1.30.0 | Apache-2.0 | `graphviz.esm.js` | https://github.com/hpcc-systems/hpcc-js-wasm |
+| sql.js (SQLite compiled to WebAssembly, browser build) | 1.15.2 | MIT | `sql-wasm-browser.js` | https://github.com/sql-js/sql.js |
+| libarchive.js (archive reader: 7z, RAR, CAB, tar.xz, tar.bz2) | 2.0.2 | MIT (wrapper; libarchive itself is BSD-2-Clause, see libarchive/NOTICE.txt) | `libarchive.js` | https://github.com/nika-begiashvili/libarchivejs |
+| libarchive.js worker (dist/worker-bundle.js, renamed; its wasm location is rewritten at load time by archiveCore.buildWorkerSource) | 2.0.2 | MIT | `libarchive-worker.js` | https://github.com/nika-begiashvili/libarchivejs |
+| fzstd (pure JavaScript zstd decompressor) | 0.1.1 | MIT | `fzstd.js` | https://github.com/101arrowz/fzstd |
 
 ## Notes
 

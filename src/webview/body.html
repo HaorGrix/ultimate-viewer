@@ -260,6 +260,15 @@
                 <div class="zip-layout">
                     <aside id="zip-sidebar">
                         <div class="zip-sidebar-title">Archive Contents</div>
+                        <nav id="zip-crumbs" class="zip-crumbs hidden" aria-label="Archive path">
+                            <button id="zip-back" type="button" class="tb-btn">Back</button>
+                            <span id="zip-crumb-path"></span>
+                        </nav>
+                        <div id="zip-status" class="zip-status hidden" role="status">
+                            <span id="zip-status-text"></span>
+                            <button id="zip-cancel" type="button" class="tb-btn hidden">Cancel</button>
+                        </div>
+                        <p id="zip-notice" class="zip-notice hidden" role="note"></p>
                         <ul id="zip-tree" class="tree-view"></ul>
                     </aside>
                     <section id="zip-content-preview">
@@ -268,6 +277,10 @@
                         </div>
                         <div id="zip-text-preview" class="hidden">
                             <pre><code id="zip-code-block"></code></pre>
+                        </div>
+                        <div id="zip-entry-note" class="hidden center-content">
+                            <p id="zip-entry-note-text"></p>
+                            <button id="zip-open-nested" type="button" class="tb-btn tb-primary hidden">Open as archive</button>
                         </div>
                         <div id="zip-image-preview" class="hidden center-content">
                             <img id="zip-preview-img" src="" alt="Archive file preview">

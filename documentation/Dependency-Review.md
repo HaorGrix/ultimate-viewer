@@ -14,6 +14,8 @@ Last full review: 2026-11-08. Run `pnpm audit --audit-level high` (npm tree) and
 | docx (Word writer) | 9.15.3 | MIT. Added 2026-11-08 for Markdown to Word export. See the review below. |
 | sql.js (SQLite WebAssembly, browser build) | 1.15.2 | MIT. Added 2026-11-08 for the SQLite viewer. See the review below. |
 | @hpcc-js/wasm-graphviz | 1.30.0 | Apache-2.0. Added 2026-11-08 for Graphviz DOT diagrams. See the review below. |
+| libarchive.js (wrapper, worker) and libarchive.wasm | 2.0.2 (libarchive 3.7.2) | MIT wrapper, BSD-2-Clause libarchive. Added 2026-11-08 for 7z, RAR, CAB, tar.xz and tar.bz2. See the review below. |
+| fzstd | 0.1.1 | MIT. Added 2026-11-08 for `.zst`. Pure JavaScript, 8 KB, no dependencies. |
 | jszip, docx-preview, marked, DOMPurify, highlight.js, KaTeX, Mermaid | see MANIFEST.json | No open advisories in OSV. |
 | html-docx-js | 0.3.1 | Unmaintained, no newer release, no known advisory. Only used when `ultimateViewer.editWordDocuments` is on (default off), and only to write the user's own edited page out as a .docx. It never reads untrusted files. Replace it when the Word engine is decided. |
 
@@ -88,3 +90,26 @@ sql.js compiles SQLite (3.54.0 in this release) to WebAssembly. It is the only m
 ## PlantUML review (2026-11-08)
 
 No PlantUML support is added. PlantUML is a Java program. The only browser builds on npm run the Java original through CheerpJ (`@sakirtemel/plantuml.js` 1.0.1 is 176 MB unpacked: a 4.4 MB jar, a 17.7 MB precompiled file, and a loader that calls `cheerpjInit`, the CheerpJ Java-in-browser runtime, which is a separate commercial-licence product) or call a server. Both break the rules of this extension (no network, no Java, permissive licences, small download). `plantuml` and `puml` fenced blocks show their source as text with a notice that they are not drawn. Revisit if a permissively licensed, offline, pure JavaScript or WebAssembly PlantUML renderer appears.
+
+## libarchive.js and fzstd review (2026-11-08)
+
+libarchive.js 2.0.2 is the MIT wrapper (Nika Begiashvili); libarchive.wasm is libarchive 3.7.2 built with Emscripten. OSV has no advisory for libarchive.js 2.0.2, Comlink 4.4.1 or fzstd 0.1.1 (checked 2026-11-08). OSV does not index the C library inside the wasm: libarchive 3.7.2 predates later upstream security fixes, so hostile-file behaviour is bounded by the limits in `archiveCore.js` and the worker boundary, not by trusting the parser.
+
+Licences of what is inside the wasm, read from its strings and the package:
+- libarchive: BSD-2-Clause. Its RAR and 7-Zip readers are libarchive's own clean-room code (BSD-2-Clause). The unRAR source and its licence restriction are not present; there is no RAR writer. PPMd decoding is derived from 7-Zip (public domain).
+- zlib (Zlib), bzip2 1.0.6 (BSD-style), liblzma (0BSD or public domain), Emscripten libc (MIT).
+- No zstd, lz4 or lzo. No GPL or LGPL code. Decryption is compiled out ("lack of crypto library"), so passwords cannot work.
+- OpenSSL-derived hash and cipher code is linked (strings `cryptlib.c`, `evp_enc.c`, `OpenSSL internal error`). The file names point to the 1.x series, which is under the OpenSSL and SSLeay licences: permissive, with an advertising clause and a notice requirement, and not on the list in `Engineering-Standard.md`. This is not GPL, LGPL or the unRAR restriction, so it was not treated as a stop, but it needs the owner's decision (open item in the delivery report). The notice is in `src/webview/libs/libarchive/NOTICE.txt`. OpenSSL 1.1.1 is end of life; the code only runs for checksums and passphrase paths that this viewer never enables.
+
+Findings that shaped the design:
+- libarchive.js `getFilesObject()` builds nested objects from entry names with `cur[part] = cur[part] || {}`, so an entry named `__proto__/x` writes into `Object.prototype`. The viewer does not call it; it uses `reader.client.listFiles()` and `extractSingleFile()`.
+- The worker reads a whole entry into memory sized from the header. The viewer checks the declared size before every read (32 MiB) and the declared total before showing anything (1 GiB). A 1.3 GB zero file as 7z is 192 KB and is refused from its header.
+- `archive_entry_mtime_nsec` is the only date the worker returns and it is only the nanosecond part, so 7z, RAR and CAB entries have no dates.
+- Truncated or garbage archives return an empty list without an error. The viewer treats an empty list as a failure.
+- The wasm has no raw single-file reader, so a lone `.xz` or `.bz2` that is not a tarball cannot be read. Adding xzwasm and seek-bzip would cover them; not done in this release.
+- The worker locates its wasm with `new URL("libarchive.wasm", import.meta.url)`, which breaks under a blob URL. `buildWorkerSource` rewrites exactly that expression and fails if it is not found, so an update of the worker cannot silently load the wrong file (a unit test also checks the vendored file).
+- Maintenance risk: last release January 2024, one maintainer. The backend contract in `archiveCore.js` keeps the library replaceable in one file.
+
+fzstd 0.1.1 (Arjun Barrett, MIT, last release March 2024) is pure JavaScript with a streaming `Decompress` class; the viewer feeds it 16 KB slices and stops at 64 MiB of output.
+
+RAR test files come from the libarchive test suite (BSD-2-Clause); there is no permissive RAR writer. Only the files in `test/fixtures/archives` were tested: compressed RAR 5, RAR 4 with a symlink, RAR 5 stored, symlink and encrypted variants. RAR 3 with the VM filter is not supported by libarchive.

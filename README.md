@@ -15,6 +15,8 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 - **Markdown:** syntax-highlighted code, maths, Mermaid and Graphviz (DOT) diagrams, contents sidebar, working `#heading` links, edit mode, slide mode, and export to HTML, PDF and Word (`.docx`). PlantUML blocks are shown as text with a notice, because PlantUML needs Java or a server.
 - **Archives:** ZIP, TAR, TGZ and GZ, with a preview of the files inside.
 - **SQLite databases** (`.db`, `.sqlite`, `.sqlite3`, `.db3`, `.s3db`, `.sl3`, or any file with the SQLite header): read-only. Tables, views and indexes with row counts, schema, a paged and sortable grid with a filter, a SQL box for one read statement with a time limit, BLOB and image preview, copy, and CSV export. Opened in memory (up to 200 MB), never modified.
+
+- **Archives:** ZIP (and JAR, APK, VSIX, WHL, NUPKG), TAR, TGZ, GZ, 7Z, RAR (read-only), CAB, TAR.XZ, TAR.BZ2 and ZST, with sizes and a preview of the files inside. Archives inside archives open in the viewer. Encrypted archives are reported (no passwords yet). Nothing is extracted to disk.
 - **Images** (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF, SVG): zoom, pan, photo details. **Audio and video:** streamed, so large files do not fill memory.
 
 ![Spreadsheet](https://assets.haorgrix.com/ultimate-viewer/spreadsheet.png)
@@ -30,6 +32,9 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 | `.pdf` | yes | yes: highlight, text, drawing, images, form fields (saved as an incremental update) |
 | `.zip` | yes | no |
 | `.db`, `.sqlite`, `.sqlite3`, `.db3`, `.s3db`, `.sl3` | yes, read-only (up to 200 MB) | no |
+
+| `.zip`, `.jar`, `.apk`, `.vsix`, `.whl`, `.nupkg` | yes | no |
+| `.7z`, `.rar`, `.cab`, `.tar.xz`, `.tar.bz2`, `.zst` | yes | no |
 | `.mp3`, `.wav`, `.mp4`, `.mov`, `.webm` | yes, streamed | no |
 | `.png`, `.jpg`, `.gif`, `.webp`, `.bmp`, `.svg` | yes, streamed | no |
 

@@ -15,6 +15,8 @@ It also has a fallback for everything else. A file that no viewer recognises ope
 | | |
 |---|---|
 | File extensions registered | 39 (section 3) |
+
+| File extensions registered | 50 (section 3) |
 | Extra: open any file | yes, an optional "Ultimate Viewer (any file)" editor, plus content-based detection |
 | Editors verified in a real run | VS Code 1.145.2, VS Code 1.75.0, VS Code in the browser (section 5) |
 | Minimum editor version | VS Code 1.75 (`engines.vscode ^1.75.0`) |
@@ -28,6 +30,8 @@ It also has a fallback for everything else. A file that no viewer recognises ope
 ## 3. File types
 
 The 39 registered extensions, grouped. "Edit" means the viewer can write the file back.
+
+The 50 registered extensions, grouped. "Edit" means the viewer can write the file back.
 
 ### Documents
 
@@ -56,8 +60,15 @@ The 39 registered extensions, grouped. "Edit" means the viewer can write the fil
 
 | Extension | What you get |
 |---|---|
-| `.zip` | File tree with a preview of the files inside |
+| `.zip`, `.jar`, `.war`, `.apk`, `.vsix`, `.whl`, `.nupkg`, `.xpi` | File tree with sizes and dates and a preview of the files inside. The extra names are ordinary zip files. |
 | `.tar`, `.tgz`, `.gz` | Same, for tar archives and gzip files |
+| `.7z`, `.rar`, `.cab` | Same tree. Read-only: RAR is read, never written. Dates are not shown (the library does not report them). |
+| `.tar.xz` (`.txz`), `.tar.bz2` (`.tbz2`, `.tbz`) | Tarballs, read through libarchive |
+| `.zst` (`.tzst`) | Zstandard files and tarballs. A `.zst` that is not a tarball opens as the file inside it, like `.gz`. |
+
+All archive types share one tree and one preview. Text and images preview with the same size caps as zip. A file inside an archive that is itself an archive (name ends in a known archive extension) shows an "Open as archive" button: it opens inside the viewer with a breadcrumb and a Back button, up to four levels deep, and nothing is written to disk. Symbolic links are listed and never followed. Names with `..`, absolute paths or control characters are shown as text with an "unsafe path" badge and are never used as file paths. Encrypted archives are detected and reported; passwords are not supported in this version. Reading shows a status line with a Cancel button, and closing the viewer stops the worker.
+
+Not supported: a single `.xz` or `.bz2` file that is not a tarball (libarchive's wasm build has no raw single-file reader; the viewer says so and shows the preview page), multi-volume RAR, RAR 3 archives that use the RAR VM filter, password-protected archives, and dates for 7z, RAR and CAB entries.
 
 ### Databases
 
@@ -103,12 +114,19 @@ Known limits: the whole file is held in memory (once in the page, once in the wo
 | Database objects listed in the sidebar | 5,000 (1,000 drawn at a time, with a search box) |
 | Database row count shown | up to 1,000,000, then `1,000,000+` |
 | Database query time limit | 10 seconds by default (2, 10, 30 or 60), row counts 5 seconds, opening 120 seconds |
+
+| Archive total (sum of declared sizes, 7z, RAR, CAB, tarballs) | 1 GiB, refused above as a likely decompression bomb |
+| One archive entry read for a preview (7z, RAR, CAB, tarballs) | 32 MiB (the library reads a whole entry, so there is no prefix read) |
+| Archive opened inside another archive | 64 MiB, four levels deep |
+| Archive file read through libarchive | 200 MB |
+| Decompressed `.zst` | 64 MiB |
+| Listing or reading an entry through libarchive | 30 seconds, then the worker is stopped |
 | Spreadsheet archive expansion (zip bomb guard) | 512 MB |
 | PDF engine start timeout | 20 seconds |
 
 ### Not built yet
 
-Spreadsheet virtual scrolling (very large sheets are paged), print and export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.7z`, `.heic`, `.tiff`, and better Word editing. Saving a Word or Excel file rebuilds it from what the viewer shows, so tracked changes, headers, footers, charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
+Spreadsheet virtual scrolling (very large sheets are paged), print and export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.heic`, `.tiff`, and better Word editing. Saving a Word or Excel file rebuilds it from what the viewer shows, so tracked changes, headers, footers, charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
 
 ## 4. Settings and commands
 
@@ -210,6 +228,8 @@ Sample files for manual testing: `node scripts/make-samples.mjs`.
 
 ## 9. Security and privacy
 
+Archives (7z, RAR, CAB, tarballs, zstd): the libarchive worker starts from a blob URL under the page policy (`worker-src blob:`, `wasm-unsafe-eval`, no network). The viewer never calls the library's file-object layer, which builds objects from entry names and writes `__proto__` names into `Object.prototype`; it uses the worker's raw list and read calls only. Declared sizes are checked before anything is read, entry names are text only, the entry list uses an object with no prototype, and every call has a 30 second deadline that terminates the worker. See `documentation/Dependency-Review.md` for the codec licence review and the maintenance risk.
+
 Documents are treated as hostile. See `SECURITY.md` and `Dependency-Review.md`.
 
 - **No network, no telemetry.** The webview's `connect-src` allows only the extension's own files, `data:` and `blob:`, so a rendered document cannot send data out.
@@ -233,6 +253,8 @@ Documents are treated as hostile. See `SECURITY.md` and `Dependency-Review.md`.
 | docx | 9.15.3 | Markdown to Word, loaded on first use |
 | @hpcc-js/wasm-graphviz | 1.30.0 | Graphviz DOT diagrams (WebAssembly), loaded on first use |
 | jszip | 3.10.2 | Zip-based formats |
+| libarchive.js (libarchive 3.7.2 as wasm) | 2.0.2 | `.7z`, `.rar`, `.cab`, `.tar.xz`, `.tar.bz2`, loaded on first use, runs in a worker |
+| fzstd | 0.1.1 | `.zst` |
 | marked | 18.1.3 | Markdown |
 | DOMPurify | 3.4.17 | Sanitising |
 | highlight.js | 11.12.0 | Code highlighting |

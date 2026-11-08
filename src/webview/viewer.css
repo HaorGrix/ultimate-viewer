@@ -1084,3 +1084,11 @@ input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 
 .tb-btn.tb-primary, .tb-btn.tb-primary.active, .tb-btn.tb-primary[aria-pressed="true"] { background-color: var(--uv-accent); color: var(--uv-on-accent); }
 .tree-view li > button.tree-item { display: block; width: 100%; padding: 4px 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 .tree-view li.active > button.tree-item { color: inherit; }
+.zip-crumbs, .zip-status { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 12px; font-size: 0.8rem; border-bottom: 1px solid var(--uv-border); overflow-wrap: anywhere; }
+.zip-crumbs.hidden, .zip-status.hidden, .zip-notice.hidden { display: none; }
+.zip-notice { margin: 0; padding: 8px 12px; font-size: 0.8rem; border-bottom: 1px solid var(--uv-border); color: var(--uv-fg); background: var(--uv-code-bg); }
+.tree-meta { margin-left: auto; padding-left: 8px; font-size: 0.75rem; color: inherit; opacity: 0.85; white-space: nowrap; }
+.tree-badge { padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; font-size: 0.7rem; white-space: nowrap; }
+.tree-view li > button.tree-item { display: flex; align-items: baseline; gap: 4px; }
+#zip-entry-note { flex-direction: column; gap: 12px; text-align: center; }
+#zip-entry-note.hidden { display: none; }

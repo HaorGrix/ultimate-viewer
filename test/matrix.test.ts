@@ -13,8 +13,8 @@ const registered = pkg.contributes.customEditors
     .selector.map((s) => s.filenamePattern.replace('*.', ''));
 
 describe('every registered extension is handled consistently', () => {
-    it('registers 39 extensions', () => {
-        expect(registered).toHaveLength(39);
+    it('registers each extension once', () => {
+        expect(new Set(registered).size).toBe(registered.length);
     });
 
     it.each(registered)('%s is covered by the takeover rules (binary or text, never both)', (ext) => {

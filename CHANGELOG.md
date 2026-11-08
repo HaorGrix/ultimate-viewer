@@ -13,6 +13,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `exportFile` accepts the `csv` format.
 - Samples: a database, a renamed database, a database with 3,000 tables and a never-ending view, and four damaged files.
 
+## [Unreleased] - 2026-11-08 (archives)
+
+### Added
+- 7z, RAR (read-only), CAB, tar.xz, tar.bz2 and zstd (single files and tarballs) open in the same tree and preview as zip, with sizes. JAR, WAR, APK, VSIX, WHL, NUPKG and XPI are registered as zip. 17 new extensions (50 in all).
+- Nested archives open inside the viewer with a breadcrumb and Back button, up to four levels, with nothing written to disk.
+- Encrypted archives are detected and reported. Reading shows progress and a Cancel button, and the worker is stopped on cancel, on a 30 second deadline and when the viewer closes.
+- Limits: 1 GiB declared total, 32 MiB per entry read, 64 MiB nested archive, 64 MiB zstd output, 5,000 entries. Hostile names, symlinks, duplicates, bombs, truncated files and deep nesting are tested.
+- Vendored libarchive.js 2.0.2 (libarchive 3.7.2 as wasm) and fzstd 0.1.1; reviewed in `documentation/Dependency-Review.md`.
+
+### Fixed
+- A tar entry named `__proto__` no longer changes the prototype of the entry table.
+
 ## [Unreleased] - 2026-11-08 (Markdown export and diagrams)
 
 ### Added
