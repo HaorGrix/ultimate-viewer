@@ -67,7 +67,7 @@ describe('the notebook viewer', () => {
 
     it('draws results: sanitised HTML table, PNG and GIF as data URLs, SVG as an image', async () => {
         await open(allOutputsNotebook());
-        expect(doc().querySelector('.nb-html table td').textContent).toBe('1');
+        expect(doc().querySelector('.nb-html table td:not([aria-hidden])').textContent).toBe('1');
         const images = [...doc().querySelectorAll('#nb-cells img.nb-img')].map((i) => i.getAttribute('src'));
         expect(images.some((s) => s.startsWith('data:image/png;base64,'))).toBe(true);
         expect(images.some((s) => s.startsWith('data:image/gif;base64,'))).toBe(true);

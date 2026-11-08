@@ -202,6 +202,13 @@
                 if (SAFE_DATA_IMAGE.test(src) && src.length <= core.MAX_IMAGE_BYTES * 1.4) continue;
                 img.replaceWith(el('span', 'nb-note', t('Image not shown') + (img.getAttribute('alt') ? ': ' + img.getAttribute('alt') : '')));
             }
+            // An empty header cell (pandas leaves the corner of the index empty) has no name for a screen reader.
+            for (const th of Array.from(fragment.querySelectorAll('th'))) {
+                if (th.textContent.trim() !== '' || th.querySelector('img')) continue;
+                const cell = doc.createElement('td');
+                cell.setAttribute('aria-hidden', 'true');
+                th.replaceWith(cell);
+            }
             for (const link of Array.from(fragment.querySelectorAll('a[href]'))) {
                 const href = link.getAttribute('href') || '';
                 if (!SAFE_LINK.test(href)) { link.removeAttribute('href'); continue; }
@@ -434,7 +441,7 @@
         function drawCell(cell, index) {
             const number = index + 1;
             const typeLabel = cell.type === 'markdown' ? t('Markdown cell {n}', { n: number }) : cell.type === 'code' ? t('Code cell {n}', { n: number }) : t('Raw cell {n}', { n: number });
-            const box = el('div', 'nb-cell nb-' + cell.type);
+            const box = el('div', 'nb-cell nb-type-' + cell.type);
             box.id = 'nb-cell-' + number;
             box.setAttribute('role', 'listitem');
             box.setAttribute('aria-label', typeLabel);

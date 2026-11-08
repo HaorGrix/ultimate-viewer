@@ -53,7 +53,7 @@ test('a notebook with every output type is drawn, nothing is run, and nothing br
   assert.equal(await border('.nb-stderr .nb-text'), '4px');
   assert.equal(await border('.nb-stdout .nb-text'), '0px');
   // HTML table, images, SVG.
-  assert.equal(await page.textContent('#nb-cell-4 .nb-html td'), '1');
+  assert.equal(await page.textContent('#nb-cell-4 .nb-html td:not([aria-hidden])'), '1');
   const loaded = await page.evaluate(() => [...document.querySelectorAll('#nb-cells img.nb-img')].map((i) => ({ src: i.getAttribute('src').slice(0, 22), ok: i.complete && i.naturalWidth > 0 })));
   for (const kind of ['data:image/png;base64,', 'data:image/gif;base64,', 'data:image/svg+xml;']) {
     assert.ok(loaded.some((i) => i.src.startsWith(kind) && i.ok), `${kind} image loads`);
