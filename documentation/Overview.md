@@ -89,6 +89,7 @@ The 33 registered extensions, grouped. "Edit" means the viewer can write the fil
 | Spreadsheet archive expansion (zip bomb guard) | 512 MB |
 | Sheet size drawn | 1,048,576 rows by 16,384 columns. Only the visible rows and columns (plus 6 rows and 2 columns of overscan) exist in the page, under 2,000 cells. A taller sheet than the browser's element-height cap (about 16 million pixels is used) gets a stretched scrollbar, so the last row is always reachable. |
 | CSV and TSV above 1 MiB | Held as text with a one-offset-per-row index. Never more than about 30 ms of work between yields, with a progress bar. A file with more than 1,048,576 rows is cut and opens read-only. |
+| Measured (2026-11-08, machine under heavy load) | 1,000,000 rows by 10 columns (72 MB CSV): opens in 1.9 to 6.8 s, JS heap 86 MB plus the 72 MB file buffer, longest main-thread task 110 to 240 ms (the page was shared with other test runs; unloaded slices are about 30 ms). 200,000-row by 4-column xlsx: opens in 7.4 s (ExcelJS reads it on the main thread). Test: `test/e2e/sheet-virtual.e2e.mjs` prints METRIC lines. |
 | One command on a selection (Delete, copy, paste, format) | 250,000 cells |
 | Sort and filter | In one go up to 20,000 rows, in slices with a progress message above that |
 | Matches kept for search | 200,000 (the count then reads "200,000+") |
