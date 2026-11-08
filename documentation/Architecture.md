@@ -21,7 +21,7 @@ The webview has no bundler. Every file is a plain script loaded by `src/html.ts`
 
 - `viewer.js`: the shell, about 400 lines. It takes the file from the host (one `init` message, or `initStart`, `initChunk`, `initEnd`), works out what the file really is, hands it to the viewer registered for that kind, and routes saving, undo, the global toolbar and theme changes to it. It knows no format.
 - `registry.js` (`UVRegistry`): viewers register here. The entry shape and the `ctx` object are documented at the top of the file.
-- Per-format viewers, each registering itself: `spreadsheetView.js` (with `cellModel.js`, `sheetIO.js`, `sheetHistory.js`, `sheetGrid.js`), `markdownView.js` (with `md.js`, `mdRich.js`, `mdToc.js`), `docxEditView.js`, `zipView.js` (zip, tar, gzip), `mediaView.js` (audio, video, images), and `builtinViewers.js` (PDF, PowerPoint, RTF, OpenDocument, EPUB, email, which draw through `pdfView.js`, `pptxView.js` and `docView.js`).
+- Per-format viewers, each registering itself: `spreadsheetView.js` (with `cellModel.js`, `sheetIO.js`, `sheetHistory.js`, `sheetGrid.js`), `markdownView.js` (with `md.js`, `mdRich.js`, `mdToc.js`), `docxEditView.js` (with `docxModel.js` and `docxZip.js`), `zipView.js` (zip, tar, gzip), `mediaView.js` (audio, video, images), and `builtinViewers.js` (PDF, PowerPoint, RTF, OpenDocument, EPUB, email, which draw through `pdfView.js`, `pptxView.js` and `docView.js`).
 - Pure logic with no DOM, tested in vitest: `cellModel.js` (cell text and parsing, column letters, range statistics), `sheetIO.js` (build a workbook, CSV and TSV encoding, what a save writes), `sheetHistory.js` (undo and redo), `textHistory.js` (undo for text editors), `session.js` (chunk assembly and remembered position), `formats.js` (type detection and parsers).
 - `md.js`: Markdown rendering. Adds GitHub-style heading ids from the rendered text, sanitises the output, resolves `#anchor` clicks.
 - `mdRich.js`: the rich Markdown renderer (highlighting, KaTeX, Mermaid, Graphviz, PlantUML notice).
@@ -77,7 +77,18 @@ The Export menu builds the file in the webview and posts `exportFile` (name, for
 
 ## Saving rebuilds some formats
 
-Word documents are rebuilt from the visible HTML, and workbooks are rewritten by ExcelJS. Both can drop features the viewer cannot show, so the first save asks for confirmation (`ultimateViewer.confirmLossySave`). `.xls` is read-only.
+Workbooks are rewritten by ExcelJS, which can drop features the viewer cannot show, so the first save asks for confirmation (`ultimateViewer.confirmLossySave`). `.xls` is read-only.
+
+## Word editing in place
+
+Word is not rebuilt. `docxEditView.js` draws the pages with docx-preview and keeps `word/document.xml` as a string with a paragraph model (`docxModel.js`, pure, tested in vitest):
+
+- A tokenizer finds every top level paragraph and records its span, its text and whether it is editable. A paragraph is editable only when it holds plain runs (text, tabs, line breaks), bookmarks and spell-check marks; anything else (fields, tracked changes, comments, footnote references, hyperlinks, content controls, equations, drawings, section breaks) makes it read-only.
+- After drawing, `alignRendered` matches each drawn paragraph to a model paragraph by text, then the page tags it (`data-uv-p`), marks the read-only ones (`data-uv-lock`, `contenteditable="false"`, striped edge, tooltip) and marks tab spans. A paragraph whose drawn text differs from its XML text becomes read-only, so an edit can never land in the wrong paragraph.
+- Typing stays in the browser. The page is read back into the model after 800 ms of quiet, before and after structural edits (Enter, delete, paste, selection replace), and before save, undo and formatting. `applyDomState` turns the page's paragraph list into splices: it patches text inside the runs it overlaps (the first affected run keeps its properties), splits and joins paragraphs while keeping each run's formatting, and drops removed paragraphs, never leaving a table cell without one. Deleting a read-only paragraph, splitting one or reordering paragraphs is refused and the page is redrawn from the model (the whole change is undone).
+- Toolbar commands act on the model, not the page (`formatRanges`, `alignParagraphs`): run properties are written in schema order (bold also sets bCs, size also szCs, and so on); the page is then redrawn from the new XML. Undo and redo move through snapshots of the XML string (`textHistory.js`).
+- `docxZip.js` writes the file: it reads the zip central directory, compresses only the new `word/document.xml` (same method as the original) and copies every other entry, the central directory records and the end record byte for byte, with new offsets. A save with no edit returns the original bytes. Zip64, split and encrypted files are refused.
+- Safety: part up to 50 MB, 100,000 paragraphs, depth 200, 5,000 entries; no DOCTYPE, entity declaration or unknown entity; no network; the finished part must parse with `DOMParser` before it is written.
 
 ## Security
 

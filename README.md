@@ -24,7 +24,7 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 |---|---|---|
 | `.xlsx`, `.csv`, `.tsv` | yes | yes |
 | `.xls` | yes | no, read-only |
-| `.docx` | yes | opt-in (`ultimateViewer.editWordDocuments`) |
+| `.docx` | yes | opt-in (`ultimateViewer.editWordDocuments`): text, paragraphs and basic formatting are written into the original file; headers, footers, comments, tracked changes, fields and footnotes are kept and not editable |
 | `.md`, `.markdown` | yes | yes |
 | `.pdf` | yes | yes: highlight, text, drawing, images, form fields (saved as an incremental update) |
 | `.zip` | yes | no |
@@ -43,7 +43,7 @@ Saving a Word or Excel file rebuilds it from what the viewer shows. Features it 
 |---|---|---|
 | `ultimateViewer.maxFileSizeMB` | 100 | Largest document to load. Media and images are streamed. |
 | `ultimateViewer.allowEditing` | true | Turn off for a read-only viewer. |
-| `ultimateViewer.confirmLossySave` | true | Ask before overwriting Word and Excel files. |
+| `ultimateViewer.confirmLossySave` | true | Ask before overwriting Excel files. |
 | `ultimateViewer.editWordDocuments` | false | Allow editing Word documents. |
 | `ultimateViewer.pageAppearance` | original | `match-theme` recolours PDF and Word pages for dark themes. |
 

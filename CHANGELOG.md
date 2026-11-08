@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-08 (Word editing in place)
+
+### Changed
+- Saving a Word file no longer rebuilds it from the visible HTML. The original package is kept: only `word/document.xml` is rewritten (only the paragraphs you changed), every other part keeps its exact bytes, and a save with no edit writes the original file. Headers, footers, comments, footnotes, styles, numbering and pictures survive.
+- Word is no longer in the lossy-save list, so the "Save over the original?" prompt now appears for Excel only (`confirmLossySave`). The decision rests on byte-for-byte tests: `test/docxZip.test.js`, `test/docxModel.test.js`, `test/e2e/word-edit.e2e.mjs`.
+- The Word toolbar writes real run properties (bold, italic, underline, strikethrough, font, size, colour) and paragraph alignment. Bullet and numbered lists and highlight colour are disabled with an explanation.
+
+### Added
+- `docxModel.js` (paragraph model and XML patcher), `docxZip.js` (single-part replacement in a zip), read-only marking of fields, tracked changes, comments, footnotes, hyperlinks, content controls, equations, text boxes, headers and footers while editing.
+- Undo and redo for Word typing, Enter and formatting.
+
+### Removed
+- html-docx-js (and its MANIFEST and audit entries).
+
 ## [Unreleased] - 2026-11-08 (Markdown export and diagrams)
 
 ### Added

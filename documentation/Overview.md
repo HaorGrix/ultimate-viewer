@@ -4,7 +4,7 @@ Version 0.3.0 (unreleased). Publisher HaorGrix, https://haorgrix.com/. Written 2
 
 ## 1. What it is
 
-Ultimate Viewer is an extension for VS Code and the editors built on it. It opens files that a text editor cannot show, such as PDF, spreadsheets, Word, PowerPoint, archives, images, audio and video, in an ordinary editor tab. It also renders text formats nicely (Markdown, CSV, email, RTF). Spreadsheets, CSV, Markdown, PDF (annotations and forms) and (opt-in) Word files can be edited and saved. CSV, TSV and Markdown keep their original encoding (UTF-8, UTF-16, byte order mark) and line endings when saved.
+Ultimate Viewer is an extension for VS Code and the editors built on it. It opens files that a text editor cannot show, such as PDF, spreadsheets, Word, PowerPoint, archives, images, audio and video, in an ordinary editor tab. It also renders text formats nicely (Markdown, CSV, email, RTF). Spreadsheets, CSV, Markdown, PDF (annotations and forms) and (opt-in) Word files can be edited and saved. Word edits go into the original file and leave everything you did not touch as it was. CSV, TSV and Markdown keep their original encoding (UTF-8, UTF-16, byte order mark) and line endings when saved.
 
 It works offline. It makes no network requests and collects no telemetry. It treats every file as hostile input (see section 9).
 
@@ -34,7 +34,7 @@ The 33 registered extensions, grouped. "Edit" means the viewer can write the fil
 | Extension | What you get | Edit |
 |---|---|---|
 | `.pdf` | Continuous scrolling, selectable text, search with highlights, outline, page thumbnails, zoom, fit to width, rotate. Annotate (highlight, text box, drawing, image, delete, undo and redo) and fill AcroForm fields, saved into the PDF as an incremental update. PDFs that cannot be edited (over 100 MB, or editing off) are read straight from disk. | yes (not lossy: original bytes kept) |
-| `.docx` | Word document with formatting and tables | opt-in (`editWordDocuments`), lossy |
+| `.docx` | Word document with formatting and tables | opt-in (`editWordDocuments`): text, paragraphs and basic formatting, written into the original file |
 | `.odt` | OpenDocument text | no |
 | `.rtf` | Rich text | no |
 | `.epub` | E-book chapters | no |
@@ -74,6 +74,11 @@ The 33 registered extensions, grouped. "Edit" means the viewer can write the fil
 
 ### Everything else
 
+- **Word editing (opt-in, `editWordDocuments`).** Saving never rebuilds the document from the screen. The original package is kept; only `word/document.xml` is rewritten, and only the paragraphs you changed inside it. Every other part (headers, footers, comments, footnotes, styles, numbering, pictures, relationships, content types, document properties) keeps its exact bytes, order and compression, and a save with no edit writes the original file unchanged. Proven by `test/docxZip.test.js`, `test/docxModel.test.js` and `test/e2e/word-edit.e2e.mjs`, on a document with header, footer, comment, tracked changes, table, footnote and picture, and on the real `report.docx` sample. Because of that, Word no longer asks "Save over the original?" (`confirmLossySave` now covers Excel only).
+  - *What you can do:* type, delete, paste plain text, press Enter to split a paragraph, join paragraphs, line breaks and tabs, in body text and table cells. A text change keeps the formatting of the characters it replaces (typing keeps the formatting of the character before it). Toolbar: bold, italic, underline, strikethrough, font family, font size, text colour and alignment, applied to the selected text as run properties. Undo and redo cover typing, Enter and formatting.
+  - *Read-only (shown, never edited, kept unchanged):* paragraphs with fields (page numbers, table of contents), tracked changes, comments, footnote and endnote references, hyperlinks, content controls, equations, text boxes, pictures and drawings, section breaks, page breaks or a trailing line break; headers, footers and the footnote text. In edit mode they get a striped edge and a tooltip, the page says so, and deleting across them undoes the whole change.
+  - *Disabled with a reason:* bullet and numbered lists and highlight colour, because they cannot be written without changing the document's numbering or styles. Formatting needs selected text.
+  - *Limits:* `word/document.xml` up to 50 MB, 100,000 paragraphs, nesting depth 200, 5,000 entries. A file that is zip64, split, encrypted, not UTF-8, not transitional WordprocessingML, or has a DOCTYPE or an unknown entity opens read-only with the reason. A paragraph whose drawn text does not match its XML text (for example a list number drawn as text) is read-only. Pasting keeps the text only. Formatting set through styles is not shown as "on" by the toolbar (it reads direct run properties).
 - **Open any file.** A second editor, "Ultimate Viewer (any file)", is available through "Reopen Editor With" for any extension. It is not the default, so it never takes over your normal files.
 - **Content detection.** The viewer sniffs file content, not only the name. A spreadsheet saved as `.dat` or a PDF saved as `.txt` opens in the right viewer (verified with both).
 - **Universal fallback.** Unknown, empty, damaged or binary files show a text, JSON or hex preview plus open-as-text, open-externally and reveal buttons. Verified with damaged PDF, Word and PNG files, a truncated `.xlsx`, empty files, random bytes and a text file named `.xlsx`.
@@ -91,7 +96,7 @@ The 33 registered extensions, grouped. "Edit" means the viewer can write the fil
 
 ### Not built yet
 
-Spreadsheet virtual scrolling (very large sheets are paged), print and export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.7z`, `.heic`, `.tiff`, and better Word editing. Saving a Word or Excel file rebuilds it from what the viewer shows, so tracked changes, headers, footers, charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
+Spreadsheet virtual scrolling (very large sheets are paged), print and export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.7z`, `.heic`, `.tiff`, and Word editing of headers, footers, footnotes, lists, tracked changes and comments. Saving an Excel file rebuilds it from what the viewer shows, so charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
 
 ## 4. Settings and commands
 
@@ -99,7 +104,7 @@ Spreadsheet virtual scrolling (very large sheets are paged), print and export fo
 |---|---|---|
 | `ultimateViewer.maxFileSizeMB` | 100 | Largest document to load |
 | `ultimateViewer.allowEditing` | true | Off makes the viewer read-only |
-| `ultimateViewer.confirmLossySave` | true | Ask before overwriting Word and Excel files |
+| `ultimateViewer.confirmLossySave` | true | Ask before overwriting Excel files |
 | `ultimateViewer.editWordDocuments` | false | Allow editing `.docx` |
 | `ultimateViewer.openFromChatsAndAgents` | true | Take over files that chats or agents open as text |
 | `ultimateViewer.pageAppearance` | original | `match-theme` recolours PDF and Word pages for dark themes |
@@ -210,7 +215,6 @@ Documents are treated as hostile. See `SECURITY.md` and `Dependency-Review.md`.
 | exceljs-hardened | 5.1.0 | `.xlsx` read and edit |
 | SheetJS CE | 0.20.3 | `.xls`, `.ods`, CSV |
 | docx-preview | 0.4.1 | `.docx` |
-| html-docx-js | 0.3.1 | Saving edited `.docx` (opt-in) |
 | html2pdf.js (jsPDF 4) | 0.14.0 | Markdown to PDF |
 | docx | 9.15.3 | Markdown to Word, loaded on first use |
 | @hpcc-js/wasm-graphviz | 1.30.0 | Graphviz DOT diagrams (WebAssembly), loaded on first use |

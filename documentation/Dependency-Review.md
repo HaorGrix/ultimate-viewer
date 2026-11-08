@@ -14,7 +14,7 @@ Last full review: 2026-11-08. Run `pnpm audit --audit-level high` (npm tree) and
 | docx (Word writer) | 9.15.3 | MIT. Added 2026-11-08 for Markdown to Word export. See the review below. |
 | @hpcc-js/wasm-graphviz | 1.30.0 | Apache-2.0. Added 2026-11-08 for Graphviz DOT diagrams. See the review below. |
 | jszip, docx-preview, marked, DOMPurify, highlight.js, KaTeX, Mermaid | see MANIFEST.json | No open advisories in OSV. |
-| html-docx-js | 0.3.1 | Unmaintained, no newer release, no known advisory. Only used when `ultimateViewer.editWordDocuments` is on (default off), and only to write the user's own edited page out as a .docx. It never reads untrusted files. Replace it when the Word engine is decided. |
+| (removed) html-docx-js | 0.3.1 | Removed 2026-11-08. Word editing no longer rebuilds the file from HTML; see the Word editing review below. |
 
 ## exceljs-hardened review (2026-11-08)
 
@@ -50,11 +50,10 @@ Deliberate pins (none has a known advisory):
 | @types/vscode (dev) | 1.75.0 | 1.145.0 | It is the API floor. Using newer typings would let the code call APIs that do not exist on 1.75. |
 | @types/node (dev) | 20.x | 26.x | Matches the Node the tools run on. |
 | typescript (dev) | 5.9.3 | 7.0.2 | A major release (the native compiler). A compatibility project, no advisory. Revisit with the lint and test toolchain. |
-| html-docx-js | 0.3.1 | 0.3.1 | Unmaintained, no newer release. Replaced when the Word engine is built. |
 
 ## docx review (2026-11-08)
 
-The `docx` library by Dolan Miu writes Word documents. It replaces nothing: `html-docx-js` (altChunk, MIME-wrapped HTML that Word re-imports) stays only for the opt-in Word editing feature, while Markdown export needs real Word structures (heading styles, numbering definitions, tables, drawings), which only a structural writer produces.
+The `docx` library by Dolan Miu writes Word documents. It is for Markdown export only: Markdown export needs real Word structures (heading styles, numbering definitions, tables, drawings), which only a structural writer produces.
 
 - Licence MIT. The npm package is 20 MB unpacked because it ships every module format with types; the vendored file is only `dist/index.iife.js`, 1.0 MB, unchanged, pinned by SHA-256.
 - The IIFE build bundles its two dependencies (fflate for the zip, nanoid for ids). No `eval`, no `new Function`, no `fetch`, `XMLHttpRequest`, `WebSocket` or `sendBeacon` in the file (checked with grep). It runs under the strict Markdown policy (no `unsafe-eval`) in the end-to-end tests.
@@ -75,3 +74,13 @@ Graphviz compiled to WebAssembly by the HPCC Systems project. Chosen over `@hpcc
 ## PlantUML review (2026-11-08)
 
 No PlantUML support is added. PlantUML is a Java program. The only browser builds on npm run the Java original through CheerpJ (`@sakirtemel/plantuml.js` 1.0.1 is 176 MB unpacked: a 4.4 MB jar, a 17.7 MB precompiled file, and a loader that calls `cheerpjInit`, the CheerpJ Java-in-browser runtime, which is a separate commercial-licence product) or call a server. Both break the rules of this extension (no network, no Java, permissive licences, small download). `plantuml` and `puml` fenced blocks show their source as text with a notice that they are not drawn. Revisit if a permissively licensed, offline, pure JavaScript or WebAssembly PlantUML renderer appears.
+
+## Word editing review (2026-11-08)
+
+Word editing adds no library. It uses JSZip (already vendored) only to compress the one part it rewrites, and two modules of our own: `docxModel.js` (tokenizer and paragraph model of `word/document.xml`) and `docxZip.js` (central directory reader and single-entry replacement that copies every other entry byte for byte). html-docx-js was removed from `src/webview/libs`, `MANIFEST.json` and `scripts/audit-libs.mjs`.
+
+The vetting research suggested @xmldom/xmldom 0.9.12 for the XML. It is not used, for these reasons:
+
+- The edit has to leave every byte outside the changed paragraphs alone. A DOM parse and serialise of the whole part would reformat the document (declaration, attribute quoting, namespace declarations, self-closing tags), so a splice into the original string is the only way to keep the part identical outside the edit. The tokenizer that finds the paragraphs is about 60 lines, rejects DOCTYPE, entity declarations and unknown entities, caps nesting at 200, and checks that tags match.
+- Reading with a DOM is not needed for that. The browser's own `DOMParser` (Chromium's libxml, no network, no entity expansion once a DOCTYPE is refused) checks that the finished part is well formed before every save.
+- Fewer dependencies: nothing new to vendor, pin, audit or keep patched. (Had it been vendored, the scoped `@xmldom/xmldom` and not the unscoped `xmldom`, which has advisories, would have been the choice, checked against OSV first.)

@@ -91,6 +91,18 @@
             'Resize from the bottom left corner': 'নিচের বাম কোণ থেকে মাপ বদলান', 'Resize from the left edge': 'বাম প্রান্ত থেকে মাপ বদলান',
             'Highlight': 'হাইলাইট', 'Drawing': 'আঁকা', 'Text box': 'টেক্সট বক্স',
             'Highlight added': 'হাইলাইট যোগ হয়েছে', 'Text box added': 'টেক্সট বক্স যোগ হয়েছে', 'Drawing added': 'আঁকা যোগ হয়েছে', 'Image added': 'ছবি যোগ হয়েছে',
+            // Word editing
+            'Parts with a striped edge are read-only and stay unchanged: fields, tracked changes, comments, footnotes, headers and footers.': 'ডোরাকাটা প্রান্তের অংশগুলো শুধু পড়ার জন্য এবং অপরিবর্তিত থাকে: ফিল্ড, ট্র্যাক করা পরিবর্তন, মন্তব্য, ফুটনোট, হেডার ও ফুটার।',
+            'This part is read-only. It is kept unchanged.': 'এই অংশ শুধু পড়ার জন্য। এটি অপরিবর্তিত থাকে।',
+            'That part is read-only, so the change was undone.': 'ওই অংশ শুধু পড়ার জন্য, তাই পরিবর্তনটি বাতিল করা হয়েছে।',
+            'Not available for Word files yet: it could not be saved without changing the document.': 'Word ফাইলে এখনও পাওয়া যায় না: নথি বদলে না ফেলে এটি সংরক্ষণ করা যেত না।',
+            'Select some text first.': 'আগে কিছু লেখা নির্বাচন করুন।',
+            'This document cannot be edited here: {reason}': 'এই নথি এখানে সম্পাদনা করা যাবে না: {reason}',
+            'The change could not be applied: {reason}': 'পরিবর্তনটি প্রয়োগ করা যায়নি: {reason}',
+            'The edited document is not valid, so nothing was written.': 'সম্পাদিত নথি সঠিক নয়, তাই কিছু লেখা হয়নি।',
+            'The file has no document part.': 'ফাইলে নথির অংশ নেই।',
+            'The document part is too large.': 'নথির অংশ খুব বড়।',
+            'The document is not UTF-8 text.': 'নথিটি UTF-8 লেখা নয়।',
         },
     };
 

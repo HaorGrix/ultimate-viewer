@@ -100,13 +100,14 @@ export async function buildWebviewHtml(
     ${script(asset('spreadsheetView.js').toString())}
     ${script(asset('textHistory.js').toString())}
     ${script(asset('markdownView.js').toString())}
+    ${script(asset('docxModel.js').toString())}
+    ${script(asset('docxZip.js').toString())}
     ${script(asset('docxEditView.js').toString())}
     ${script(asset('zipView.js').toString())}
     ${script(asset('mediaView.js').toString())}
     ${script(asset('builtinViewers.js').toString())}
     ${script(asset('session.js').toString())}
     ${script(lib('html2pdf.bundle.min.js'))}
-    ${script(lib('html-docx.js'))}
 </head>
 ${body}
     <script nonce="${nonce}" src="${asset('viewer.js')}?v=${nonce}"></script>
