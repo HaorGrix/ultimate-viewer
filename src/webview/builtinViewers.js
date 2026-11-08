@@ -45,6 +45,7 @@
                 const pdfjs = await win.__pdfjsReady;
                 pdfHandle = await win.UVPdf.open(pdfjs, source, {
                     t: ctx.t,
+                    fileName: fileData.name,
                     editing: !fileData.readOnly,
                     editBlocked: fileData.editBlocked,
                     editLimitMb: fileData.editLimitMb,
