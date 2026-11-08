@@ -148,6 +148,10 @@ a.uv-external::after { content: "\2197"; margin-left: 0.2em; font-size: 0.85em; 
   background: var(--uv-surface); color: var(--uv-fg); border: 1px solid var(--uv-border);
 }
 .uv-export-status progress { width: 120px; accent-color: var(--uv-accent); }
+.uv-export-cancel { padding: 4px 10px; border: 1px solid var(--uv-border); border-radius: 4px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.uv-export-cancel[hidden] { display: none; }
+.uv-export-cancel:hover { background: var(--uv-border); }
+.uv-export-cancel:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: 2px; }
 
 /* Slide mode */
 .uv-slides {

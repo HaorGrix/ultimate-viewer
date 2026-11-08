@@ -131,21 +131,17 @@ describe('HTML export', () => {
     });
 });
 
-describe('PDF rules', () => {
-    it('keeps a heading with the block after it', () => {
-        const host = mount('# A\n\ntext\n\n## B\n\n- x\n');
-        X.keepHeadingsWithNext(host);
-        const groups = host.querySelectorAll('.uv-keep');
-        expect(groups.length).toBe(2);
-        expect(groups[0].children[0].tagName).toBe('H1');
-        expect(groups[0].children[1].tagName).toBe('P');
-    });
-    it('avoids splitting code, tables and rows, and lowers the scale for tall documents', () => {
-        const options = X.pdfOptions('a.pdf', 8000);
-        expect(options.pagebreak.avoid).toEqual(expect.arrayContaining(['pre', 'tr', 'h2', 'img']));
-        expect(options.html2canvas.scale).toBe(2);
-        expect(X.pdfOptions('a.pdf', 20000).html2canvas.scale).toBe(1.6);
-        expect(X.pdfOptions('a.pdf', 32000).html2canvas.scale).toBe(1);
+describe('PDF styles and front matter in HTML', () => {
+    it('leaves the front matter out of the HTML body and uses its title and author as plain text', () => {
+        const doc = rich.render('---\ntitle: A < B & "C"\nauthor: Ann\n---\n\n# Body\n').html;
+        const host = window.document.createElement('div');
+        host.innerHTML = doc;
+        expect(host.querySelector('.uv-frontmatter')).not.toBeNull();
+        const out = X.buildHtmlDocument(host, { purifier, title: 'A < B & "C"', author: 'Ann "x"', lang: 'en' });
+        expect(out).not.toContain('<details');
+        expect(out).not.toContain('Front matter');
+        expect(out).toContain('<title>A &lt; B &amp; &quot;C&quot;</title>');
+        expect(out).toContain('<meta name="author" content="Ann &quot;x&quot;">');
     });
     it('uses a fixed light palette for the page when asked', () => {
         expect(X.exportCss('.p', true)).not.toContain('prefers-color-scheme');

@@ -2,7 +2,7 @@
  *  - exportCss / buildHtmlDocument: one self-contained, script-free HTML file with neutral styles.
  *  - htmlToModel: reads the rendered (already sanitised) preview into a plain block model.
  *  - buildDocx: maps that model to real Word structures with the vendored `docx` library.
- *  - pdfOptions / keepHeadingsWithNext: page-break rules for html2pdf.
+ *  - PDF output lives in mdPdf.js (page-by-page composer); this file keeps the colour flattening it needs.
  * Loaded in the webview as a classic script (window.UVMdExport) and in Node tests through module.exports.
  * Nothing here touches the network; images must already be data: URIs (the renderer replaces everything else). */
 (function (root, factory) {
@@ -15,7 +15,6 @@
     const LIMITS = {
         maxElements: 60000,
         maxImageBytes: 40 * 1024 * 1024,
-        maxPdfHeightPx: 32000,
         maxCodeLines: 20000,
         /** Longest stretch of synchronous work before the page gets control back, in milliseconds. */
         sliceMs: 40,
@@ -25,7 +24,7 @@
     const SAFE_LINK = /^(?:https?:|mailto:)/i;
 
     class ExportError extends Error {
-        /** @param {string} code  'too-large' | 'too-tall' | 'images-too-large' | 'unsupported' */
+        /** @param {string} code  'too-large' | 'images-too-large' | 'unsupported' | 'cancelled' | 'too-many-pages' | 'too-big' */
         constructor(code, message) {
             super(message);
             this.name = 'ExportError';
@@ -273,13 +272,13 @@
     /**
      * Builds the standalone HTML file from the rendered preview.
      * @param {HTMLElement} content rendered Markdown (a clone is taken; the original is not changed)
-     * @param {{ purifier: object, title: string, lang?: string, idPrefix?: string }} options
+     * @param {{ purifier: object, title: string, author?: string, lang?: string, idPrefix?: string }} options
      * @returns {string} a complete document: no scripts, no remote resources, a policy meta that forbids both
      */
     function buildHtmlDocument(content, options) {
         const doc = content.ownerDocument;
         const clone = content.cloneNode(true);
-        clone.querySelectorAll('.uv-toc, [hidden]').forEach((el) => el.remove());
+        clone.querySelectorAll('.uv-toc, .uv-frontmatter, [hidden]').forEach((el) => el.remove());
         const body = sanitizeExport(options.purifier, clone.innerHTML);
         const host = doc.createElement('div');
         host.innerHTML = body;
@@ -289,6 +288,7 @@
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
             '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n' +
             '<meta name="color-scheme" content="light dark">\n<meta name="generator" content="Ultimate Viewer">\n' +
+            (options.author ? '<meta name="author" content="' + escapeHtml(options.author) + '">\n' : '') +
             '<title>' + escapeHtml(options.title) + '</title>\n<style>\n' + exportCss('.uv-export') + '\n</style>\n</head>\n' +
             '<body class="uv-export">\n<main>\n' + host.innerHTML + '\n</main>\n</body>\n</html>\n';
     }
@@ -312,9 +312,10 @@
      * html2canvas stops with "unsupported color function" on the color() values Chromium computes for color-mix().
      * Rewrites every such colour under `root` as an inline rgb() value; anything it cannot convert becomes `fallback`.
      */
-    function flattenColors(root, fallback) {
+    async function flattenColors(root, fallback) {
         const view = root.ownerDocument.defaultView;
-        root.querySelectorAll('*').forEach((el) => {
+        const slicer = createSlicer();
+        for (const el of root.querySelectorAll('*')) {
             const computed = view.getComputedStyle(el);
             COLOR_PROPERTIES.forEach((property) => {
                 const value = computed.getPropertyValue(property);
@@ -322,43 +323,8 @@
                 const converted = srgbToRgb(value);
                 el.style.setProperty(property, /color\(/i.test(converted) ? fallback : converted);
             });
-        });
-    }
-
-    /** Wraps each heading and the block after it in a no-break group so a heading never ends a page alone. */
-    function keepHeadingsWithNext(root) {
-        const doc = root.ownerDocument;
-        root.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach((heading) => {
-            const next = heading.nextElementSibling;
-            if (!next || !heading.parentElement || next.matches('h1,h2,h3,h4,h5,h6')) return;
-            if ((next.textContent || '').length > 1500 && next.matches('pre,table,ul,ol')) return;
-            const group = doc.createElement('div');
-            group.className = 'uv-keep';
-            group.style.breakInside = 'avoid';
-            group.style.pageBreakInside = 'avoid';
-            heading.parentElement.insertBefore(group, heading);
-            group.appendChild(heading);
-            group.appendChild(next);
-        });
-    }
-
-    /**
-     * html2pdf settings. Blocks that fit on one page are never split across two.
-     * html2pdf draws the whole document on one canvas and Chromium caps a canvas at 32767 pixels, so the scale falls
-     * from 2 to 1 as the document grows; past `maxPdfHeightPx` (about 28 pages) the caller must refuse.
-     */
-    function pdfOptions(fileName, heightPx) {
-        return {
-            margin: [14, 12, 14, 12],
-            filename: fileName,
-            image: { type: 'jpeg', quality: 0.95 },
-            html2canvas: { scale: Math.max(1, Math.min(2, Math.floor((32000 / Math.max(1, heightPx)) * 100) / 100)), useCORS: false, logging: false, backgroundColor: '#ffffff' },
-            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-            pagebreak: {
-                mode: ['css', 'legacy'],
-                avoid: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'pre', 'tr', 'img', 'blockquote', 'figure', '.uv-keep', '.uv-mermaid-figure', '.uv-graphviz-figure', '.uv-math'],
-            },
-        };
+            if (slicer.due()) await slicer.yield(0);
+        }
     }
 
     // ---- DOM to model -------------------------------------------------------------
@@ -821,7 +787,7 @@
         if (!children.length) children.push(new D.Paragraph({ children: [] }));
 
         const document = new D.Document({
-            creator: 'Ultimate Viewer',
+            creator: opts.author || 'Ultimate Viewer',
             title: opts.title || 'Document',
             styles: { default: { document: { run: { font: 'Calibri', size: 22 } } } },
             numbering: { config: numbering },
@@ -836,6 +802,6 @@
         LIMITS, ExportError, createSlicer, pause, escapeHtml, safeFileName,
         decodeDataUri, imageInfo, svgDimensions, normalizeSvg, fitImage,
         exportCss, sanitizeExport, buildHtmlDocument, fixAnchorLinks,
-        keepHeadingsWithNext, srgbToRgb, flattenColors, pdfOptions, htmlToModel, buildDocx,
+        srgbToRgb, flattenColors, htmlToModel, buildDocx,
     };
 });

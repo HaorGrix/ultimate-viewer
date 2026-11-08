@@ -32,7 +32,7 @@ export async function buildWebviewHtml(
     // Notebooks render their Markdown cells, code and formulas with the same libraries, without diagrams or export.
     const isNotebook = fileExtension === 'ipynb';
     const richScripts = isMarkdown
-        ? [lib('highlight.min.js'), lib('katex.min.js'), lib('mermaid.min.js'), asset('mdToc.js').toString(), asset('mdRich.js').toString(), asset('mdGraphviz.js').toString(), asset('mdExport.js').toString(), asset('mdSlides.js').toString(), asset('mdExportUi.js').toString()]
+        ? [lib('highlight.min.js'), lib('katex.min.js'), lib('mermaid.min.js'), asset('mdToc.js').toString(), asset('mdRich.js').toString(), asset('mdGraphviz.js').toString(), asset('mdExport.js').toString(), asset('mdPdf.js').toString(), asset('mdSlides.js').toString(), asset('mdExportUi.js').toString()]
         : [];
     const notebookPre = isNotebook ? [lib('highlight.min.js'), lib('katex.min.js')] : [];
     const notebookPost = isNotebook ? [asset('mdToc.js').toString(), asset('mdRich.js').toString(), asset('mdGraphviz.js').toString()] : [];
