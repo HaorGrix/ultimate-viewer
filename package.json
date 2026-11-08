@@ -218,6 +218,13 @@
           "type": "boolean",
           "default": true,
           "description": "%config.openFromChatsAndAgents%"
+        },
+        "ultimateViewer.pageAppearance": {
+          "type": "string",
+          "enum": ["original", "match-theme"],
+          "enumDescriptions": ["%config.pageAppearance.original%", "%config.pageAppearance.match%"],
+          "default": "original",
+          "description": "%config.pageAppearance%"
         }
       }
     }

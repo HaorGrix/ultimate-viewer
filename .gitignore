@@ -10,3 +10,4 @@ scripts/*.local
 *secret*
 dist-test/
 .vscode-test/
+.vscode-test-web/

@@ -127,6 +127,7 @@ export async function run(): Promise<void> {
             assert.strictEqual(config.get('confirmLossySave'), true);
             assert.strictEqual(config.get('editWordDocuments'), false);
             assert.strictEqual(config.get('openFromChatsAndAgents'), true);
+            assert.strictEqual(config.get('pageAppearance'), 'original');
         });
     });
 
