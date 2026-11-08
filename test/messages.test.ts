@@ -47,3 +47,26 @@ describe('parseWebviewMessage', () => {
         expect(parseWebviewMessage({ type: 'error', message: 5 }, 10)).toBeNull();
     });
 });
+
+describe('exportFile', () => {
+    const data = new Uint8Array([1, 2, 3]);
+    it('accepts a bare file name with the right extension for each format', () => {
+        for (const format of ['html', 'pdf', 'docx']) {
+            expect(parseWebviewMessage({ type: 'exportFile', name: `notes.${format}`, format, data }, 10)).toEqual({ type: 'exportFile', name: `notes.${format}`, format, data });
+        }
+        expect(parseWebviewMessage({ type: 'exportFile', name: 'বাংলা নোট.docx', format: 'docx', data }, 10)).not.toBeNull();
+    });
+    it('refuses folders, hidden names, wrong extensions and unknown formats', () => {
+        for (const name of ['../x.pdf', 'a/b.pdf', 'a\\b.pdf', '.pdf', '.hidden.pdf', 'x.html', 'x', '', 'a\u0000b.pdf', 'x'.repeat(300) + '.pdf', 'a:b.pdf', 7]) {
+            expect(parseWebviewMessage({ type: 'exportFile', name, format: 'pdf', data }, 10)).toBeNull();
+        }
+        expect(parseWebviewMessage({ type: 'exportFile', name: 'x.exe', format: 'exe', data }, 10)).toBeNull();
+        expect(parseWebviewMessage({ type: 'exportFile', name: 'x.pdf', format: 7, data }, 10)).toBeNull();
+    });
+    it('refuses empty, oversized and non-binary payloads', () => {
+        expect(parseWebviewMessage({ type: 'exportFile', name: 'x.pdf', format: 'pdf', data: new Uint8Array(0) }, 10)).toBeNull();
+        expect(parseWebviewMessage({ type: 'exportFile', name: 'x.pdf', format: 'pdf', data: new Uint8Array(11) }, 10)).toBeNull();
+        expect(parseWebviewMessage({ type: 'exportFile', name: 'x.pdf', format: 'pdf', data: 'abc' }, 10)).toBeNull();
+        expect(parseWebviewMessage({ type: 'exportFile', name: 'x.pdf', format: 'pdf' }, 10)).toBeNull();
+    });
+});

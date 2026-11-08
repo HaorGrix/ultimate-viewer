@@ -26,6 +26,10 @@ window.__pdfjsReady = import('/libs/pdf.esm.min.js').then(function (m) { window.
 <script src="/md.js"></script>
 <script src="/mdToc.js"></script>
 <script src="/mdRich.js"></script>
+<script src="/mdGraphviz.js"></script>
+<script src="/mdExport.js"></script>
+<script src="/mdSlides.js"></script>
+<script src="/mdExportUi.js"></script>
 <script src="/theme.js"></script>
 <script src="/i18n.js"></script>
 <script src="/a11y.js"></script>
@@ -49,6 +53,7 @@ window.__pdfjsReady = import('/libs/pdf.esm.min.js').then(function (m) { window.
     postMessage: async (m) => {
       window.__sent.push(m.type);
       if (m.type === 'save') window.__lastSave = Array.from(new Uint8Array(m.data));
+      if (m.type === 'exportFile') window.__lastExport = { name: m.name, format: m.format, bytes: Array.from(new Uint8Array(m.data)) };
       if (m.type !== 'ready') return;
       const bytes = new Uint8Array(await (await fetch('/samples/' + file)).arrayBuffer());
       window.dispatchEvent(new MessageEvent('message', {
