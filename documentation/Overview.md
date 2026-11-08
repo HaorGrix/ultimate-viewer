@@ -293,14 +293,15 @@ All figures were run on 2026-11-08.
 
 | Check | Result |
 |---|---|
-| Unit tests (Vitest), including 305 extension-by-setting combinations and a guard against unprotected `color-mix()`, and a contract test between host and page | 697 pass |
-| Browser end-to-end tests (Chrome), including edit and save round trips, session, Markdown export and PDF annotation tests | 179 pass |
-| Real VS Code 1.145.2 | 16 of 16, and all 71 sample files render |
-| Real VS Code 1.75.0 | 16 of 16, and all 71 sample files render |
-| Web build in a browser-based VS Code | suite passes, and all 71 sample files render |
-| All sample files open (`test/e2e/smoke-samples.mjs`) | 68 of 68, hostile samples ran no code |
-| Typecheck, lint, vendored-library hashes, build | pass |
-| Dependency audit (`pnpm audit`, `pnpm run libs:audit`) | no open advisories, one reviewed exception (SheetJS, see `Dependency-Review.md`) |
+| Unit tests (Vitest), including 305 extension-by-setting combinations, a guard against unprotected `color-mix()`, a contract test between host and page, and the print contrast checks | 1,666 pass |
+| Browser end-to-end tests (Chrome), including edit and save round trips, session, Markdown export, PDF annotation, print, passwords and page-drawing tests | 480: 465 passed in the full run; the other 15 were the theme contrast checks, fixed afterwards (`themes.e2e.mjs` 69 of 69) |
+| Accessibility audit, 26 themes x 143 files plus open states (axe, WCAG 2.2 A and AA plus best practice) | 4,420 pages, no violations (full run after the last theme change) |
+| Real VS Code 1.145.2 | all 143 sample files render |
+| Real VS Code 1.75.0 | all 143 sample files render |
+| Web build in a browser-based VS Code (test browser) | all 143 sample files render |
+| Typecheck, lint, vendored-library hashes, notices, build | pass |
+| Dependency audit (`pnpm audit`, `pnpm run libs:audit`) | no open advisories, one reviewed exception (SheetJS, see `Dependency-Review.md`); last run 2026-11-08 before the final merges |
+| Not run on the final code | the real-editor suite counts (only the sample matrix was recorded), the quick smoke script, a human screen-reader pass, Cursor, Windsurf, Kiro and Antigravity |
 
 Sample files for manual testing: `node scripts/make-samples.mjs`.
 
