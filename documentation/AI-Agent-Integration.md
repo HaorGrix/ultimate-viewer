@@ -17,9 +17,23 @@ Most AI agents in editors are extensions (Claude Code, GitHub Copilot Chat, Kilo
 | Kilo Code 7.8.27 | `kilo-code.new.addToContext`, `explainCode`, `improveCode`, `fixCode` take no arguments and read the active text editor (file path, line range, selected text) | Same limit as Claude Code |
 | GitHub Copilot Chat 0.43.0 | calls the editor's own `workbench.action.chat.open` with `{ query, isPartialQuery, mode }` | A prompt can be passed directly |
 | Gemini CLI companion 0.20.0 | commands only run the CLI and handle diffs | No way to pass context found |
-| Antigravity's own agent | commands live in the application, not in an extension | Not inspected; needs separate research |
+| Antigravity's own agent | commands live in the application, not in an extension | Inspected on 2026-11-08, see the table below |
 
-Not verified: Cline, Roo Code, Continue, Codex, Amazon Q, Cursor, Windsurf, Kiro, Trae.
+Added 2026-11-08 from the published packages (full detail, versions and evidence in AI-Agent-Targets.md):
+| Agent | Finding | Consequence |
+|---|---|---|
+| Claude Code | The URI and the command only pre-fill the prompt (vendor docs) | Safe to use directly, nothing is sent |
+| Roo Code 3.54.0 | `roo-cline.addToContext(filePath, selectedText, startLine, endLine)` uses its arguments and needs no text editor; fills the input only | Direct transport, no staging |
+| Cline 4.1.26 | `cline.addToChat` reads the active editor; the URI `/task?prompt=` starts a task at once | Staging; the URI needs an extra confirmation |
+| Continue 2.1.0 | `focusContinueInputWithoutClear` reads the active editor; `customQuickActionSendToChat(prompt, range)` runs at once | Staging |
+| Codex (openai.chatgpt) | `addToThread` reads the active editor but ignores non-file documents and attaches only a path and line range; `addFileToThread(uri)` attaches a file | Clipboard for excerpts; file attach for text files |
+| Amazon Q 2.9.0, Gemini Code Assist 2.107.0 | All commands read the active editor, no usable arguments | Staging |
+| Cody, Augment, Tabnine, Codeium, Kimi Code, Qodo Gen, Blackbox | No command that takes text (Cody has `cody.action.chat`, which sends at once and expects an internal string class) | Clipboard (Cody: staging unconfirmed) |
+| Antigravity's own agent | `antigravity.addContext(items)` fills the agent input from text, file or link items; `antigravity.sendPromptToAgentPanel(text)` posts a message | Direct transport |
+| Cursor | Documented deeplink `cursor://anysphere.cursor-deeplink/prompt?text=` fills the chat, never auto-runs, 10,000 characters after encoding | URI transport; command ids unknown |
+| Windsurf, Kiro, Trae | No public command id or URI found | Clipboard |
+
+Still not run inside a real editor: every "fills only" and "sends" statement comes from reading code or documentation.
 
 ## 3. Three ways to hand a selection to an agent
 Try them in this order and fall back automatically.
@@ -46,7 +60,7 @@ Location depends on the viewer: PDF page, Word paragraph, spreadsheet sheet and 
 
 ## 6. Keeping it working as agents change
 - The target list lives in a data file (agent id, detection, transport, command, argument shape, tested versions), not in code.
-- A script (`scripts/probe-agent-commands.mjs`, to be written) downloads the latest package of each listed agent without running it, lists its commands and checks the registered handlers for the arguments they read, and reports changes. This is the same method used for the findings above.
+- A script (`scripts/probe-agent-commands.mjs`, run with `pnpm run probe:agents`) downloads the latest package of each listed agent without running it, lists its commands and checks the registered handlers for the arguments they read, and reports changes. This is the same method used for the findings above.
 - Tests use a fake agent extension that registers the same command ids and asserts the arguments. A manual checklist covers each real agent and editor.
 
 ## 7. Safety and privacy
@@ -67,7 +81,13 @@ Location depends on the viewer: PDF page, Word paragraph, spreadsheet sheet and 
 9. Cross-document search and rendered-page capture for agents.
 
 ## 9. Open questions
-- Whether Claude Code's `primaryEditor.open` sends the prompt immediately or only fills the input box (not read in detail).
-- How each agent handles very long prompts.
+- Answered: Claude Code's `primaryEditor.open` and its URI only pre-fill the prompt (vendor docs), they do not send.
+- Whether `antigravity.sendPromptToAgentPanel` submits the message at once (the agent webview was not read), and whether Antigravity registers a URI handler for prompts.
+- Whether Cody's `cody.action.chat` accepts a plain string and what a Cody context item looks like, and whether `cody.mention.selection` works on a virtual document.
+- What `chatgpt.implementTodo` and the Codex URI routes do with a prompt (the Codex webview assets were not read).
+- Cursor, Windsurf, Kiro and Trae command ids: needs an installed copy to inspect. Kiro and Windsurf are Code OSS builds, so `vscode.commands.getCommands(true)` on a real install is the quickest check.
+- Whether the registry should gain a fourth transport kind `uri` (Claude Code, Cursor, Cline with a warning).
+- Whether `workbench.action.chat.open` accepts `attachFiles` or other fields in the editors we support, and the full list of `mode` values.
+- How each agent handles very long prompts (only Cursor documents a limit).
 - What each editor allows for language model tools and MCP registration from an extension.
 - Whether a staging document is acceptable to users, or a "Copy as prompt" step is enough as the second choice.

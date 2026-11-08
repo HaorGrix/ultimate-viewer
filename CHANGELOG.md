@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-08 (AI agent probe)
+
+### Added
+- `scripts/probe-agent-commands.mjs` (run with `pnpm run probe:agents`): downloads the published packages of AI agent extensions without running them, lists their commands and URI handlers, and compares them with a saved baseline (`src/ai/probe-baseline.json`, list in `src/ai/probe-list.json`). Exit code 1 when a known command disappears or changes argument usage.
+- `documentation/AI-Agent-Targets.md`: per-agent findings on how to hand text to 20 agents and editors, with evidence and open points.
+- `src/ai/targets.candidates.json`: candidate registry entries for the Ask AI feature (not used by the product yet).
+- Unit tests for the probe parsing and diffing (`test/probeCore.test.js`).
+
 ## [Unreleased] - 2026-11-08 (version skew)
 
 ### Fixed
