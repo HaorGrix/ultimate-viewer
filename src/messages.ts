@@ -1,4 +1,5 @@
 import { ACTIONS, type AiAction, type AiContext, MAX_CUSTOM_PROMPT, MAX_MAX_CHARS, validateContext } from './webview/aiContext';
+import { type Location, validateLocation } from './location';
 
 /** Messages the webview may send to the extension host. Everything else is dropped. */
 export type WebviewMessage =
@@ -21,7 +22,9 @@ export type WebviewMessage =
     | { type: 'printFile'; name: string; data: Uint8Array }
     | { type: 'aiTargets' }
     | { type: 'askAi'; action: AiAction; prompt?: string; targetId: string; context: AiContext }
-    | { type: 'error'; message: string };
+    | { type: 'error'; message: string }
+    | { type: 'copyLink'; location: Location }
+    | { type: 'navigated'; ok: boolean; id?: number; place?: Location };
 
 /** The host tells the page that the extension's files on disk changed after the host started. The page shows a reload bar. */
 export const UPDATED_ON_DISK_MESSAGE = { type: 'updatedOnDisk' } as const;
@@ -143,6 +146,17 @@ export function parseWebviewMessage(raw: unknown, maxBytes: number): WebviewMess
             const context = validateContext(message.context, MAX_MAX_CHARS);
             if (!context) return null;
             return { type: 'askAi', action: message.action as AiAction, ...(typeof message.prompt === 'string' ? { prompt: message.prompt } : {}), targetId: message.targetId, context };
+        }
+        case 'copyLink': {
+            const location = validateLocation(message.location);
+            return location ? { type: 'copyLink', location } : null;
+        }
+        case 'navigated': {
+            if (typeof message.ok !== 'boolean') return null;
+            if (message.id !== undefined && !(typeof message.id === 'number' && Number.isSafeInteger(message.id) && message.id >= 0)) return null;
+            const place = message.place === undefined ? null : validateLocation(message.place);
+            if (message.place !== undefined && place === null) return null;
+            return { type: 'navigated', ok: message.ok, ...(message.id === undefined ? {} : { id: message.id }), ...(place ? { place } : {}) };
         }
         case 'log':
             if (typeof message.message !== 'string') return null;

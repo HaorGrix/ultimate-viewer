@@ -72,6 +72,7 @@
         } else if (options.mode === 'text') {
             preview.classList.remove('hidden');
             preview.setAttribute('aria-label', t('Text preview'));
+            preview.setAttribute('data-mode', 'text');
             let shown = Math.min(TEXT_STEP, bytes.length);
             const paint = () => {
                 const text = decodeText(bytes, 0, shown);
@@ -85,6 +86,7 @@
         } else {
             preview.classList.remove('hidden');
             preview.setAttribute('aria-label', t('Hex preview'));
+            preview.setAttribute('data-mode', 'hex');
             let shown = Math.min(HEX_STEP, bytes.length);
             const paint = () => {
                 preview.textContent = options.hexDump(bytes, { offset: 0, length: shown });
@@ -105,5 +107,57 @@
         $('fb-reveal').onclick = options.actions.reveal;
     }
 
-    return { show, formatSize, decodeText, prettyJson };
+    /** Line height of the preview in pixels. */
+    function previewLineHeight(doc, preview) {
+        const value = parseFloat(doc.defaultView.getComputedStyle(preview).lineHeight);
+        return value > 0 ? value : 20;
+    }
+
+    /**
+     * Selects a line (or lines) in the text preview and scrolls to it, loading more of the file when the line is further down.
+     * Returns { ok: true } or { ok: false, total } with the number of lines the file has.
+     * @param {Document} doc
+     * @param {{line: number, endLine?: number, column?: number}} location
+     */
+    function goToLine(doc, location) {
+        const preview = doc.getElementById('fallback-preview');
+        const more = doc.getElementById('fallback-more');
+        if (!preview || preview.classList.contains('hidden') || preview.getAttribute('data-mode') !== 'text') return { ok: false, total: 0 };
+        const lines = () => (preview.textContent.length === 0 ? 1 : preview.textContent.replace(/\n$/, '').split('\n').length);
+        for (let guard = 0; guard < 4096 && lines() < location.line && !more.classList.contains('hidden'); guard++) more.click();
+        const total = lines();
+        if (location.line > total) return { ok: false, total };
+        const textNode = preview.firstChild;
+        const text = preview.textContent;
+        let start = 0;
+        for (let current = 1; current < location.line; current++) start = text.indexOf('\n', start) + 1;
+        const last = Math.min(location.endLine === undefined ? location.line : location.endLine, total);
+        let end = start;
+        for (let current = location.line; current <= last; current++) {
+            const next = text.indexOf('\n', end);
+            end = next < 0 ? text.length : next;
+            if (current < last && next >= 0) end += 1;
+        }
+        if (location.column !== undefined && location.endLine === undefined) start = Math.min(end, start + location.column - 1);
+        preview.focus({ preventScroll: true });
+        if (textNode) {
+            const range = doc.createRange();
+            range.setStart(textNode, start);
+            range.setEnd(textNode, end);
+            const selection = doc.defaultView.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+        }
+        preview.scrollTop = Math.max(0, (location.line - 3) * previewLineHeight(doc, preview));
+        return { ok: true, total };
+    }
+
+    /** The line at the top of the text preview, or 0 when the page shows no text preview. */
+    function topLine(doc) {
+        const preview = doc.getElementById('fallback-preview');
+        if (!preview || preview.classList.contains('hidden') || preview.getAttribute('data-mode') !== 'text') return 0;
+        return Math.floor(preview.scrollTop / previewLineHeight(doc, preview)) + 1;
+    }
+
+    return { show, formatSize, decodeText, prettyJson, goToLine, topLine };
 });

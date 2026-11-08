@@ -33,5 +33,12 @@
   "config.ai.confirmBeforeSend": "একটি সেশনে প্রথমবার পাঠানোর সময় ঠিক কী এবং কোন এজেন্টে যাবে তা দেখান।",
   "config.ai.maxChars": "একটি নির্বাচন থেকে এজেন্টে সর্বোচ্চ কত অক্ষর পাঠানো হবে (৫০০ থেকে ২০০০০০)। বেশি লম্বা হলে লাইন বা শব্দের সীমায় কাটা হয় এবং প্রম্পটে তা জানানো থাকে।",
   "config.ai.customTargets": "আপনার নিজের AI টার্গেট: আর্গুমেন্টসহ একটি কমান্ড। args-এ {prompt}, {text}, {path}, {relativePath}, {location} ও {task} ব্যবহার করুন; null হয়ে যায় undefined।",
-  "config.ai.allowAutoRun": "যেসব রুট এজেন্টকে সঙ্গে সঙ্গে কাজ শুরু করায় (টাস্ক URI, ব্যাখ্যা বা ফিক্স কমান্ড) সেগুলো অনুমতি দিন। ডিফল্টে বন্ধ: প্রম্পট শুধু এজেন্টের ইনপুটে বসে এবং আপনি Enter চাপেন।"
+  "config.ai.allowAutoRun": "যেসব রুট এজেন্টকে সঙ্গে সঙ্গে কাজ শুরু করায় (টাস্ক URI, ব্যাখ্যা বা ফিক্স কমান্ড) সেগুলো অনুমতি দিন। ডিফল্টে বন্ধ: প্রম্পট শুধু এজেন্টের ইনপুটে বসে এবং আপনি Enter চাপেন।",
+  "ultimateViewer.openAt.title": "ফাইল নির্দিষ্ট জায়গায় খুলুন...",
+  "ultimateViewer.copyLink.title": "এই জায়গার লিংক কপি করুন",
+  "config.links.enabled": "ফাইলের নির্দিষ্ট জায়গার লিংক কাজ করবে কিনা: report.pdf#page=12 এর মতো ফ্র্যাগমেন্ট, vscode://haorgrix.ultimate-viewer/open লিংক, এবং টেক্সট, মার্কডাউন, লগ ও টার্মিনালের ক্লিকযোগ্য ফাইল উল্লেখ। ওয়ার্কস্পেসের বাইরের ফাইল খোলার আগে সবসময় জিজ্ঞেস করা হয়।",
+  "config.links.copyFormat": "এই জায়গার লিংক কপি করলে ক্লিপবোর্ডে কী যাবে।",
+  "config.links.copyFormat.path": "ছোট লিংক: ওয়ার্কস্পেসের পাথ, তারপর # ও জায়গা, যেমন docs/report.pdf#page=12।",
+  "config.links.copyFormat.uri": "পূর্ণ লিংক, যা যেকোনো জায়গা থেকে এডিটরে খোলে, যেমন vscode://haorgrix.ultimate-viewer/open?file=docs/report.pdf&page=12।",
+  "config.links.copyFormat.both": "দুটোই, দুই লাইনে।"
 }

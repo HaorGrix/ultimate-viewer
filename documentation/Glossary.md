@@ -106,3 +106,7 @@ These words carry the wrong promise and should not appear in our documents, inte
 - **Transport.** How a prompt reaches a target: a command with the prompt as an argument, a staging document, or the clipboard.
 - **Staging document.** A small read-only document that exists only in memory, opened for a moment so an agent command that reads the active text editor can see the excerpt. It is closed right after.
 - **Untrusted document text.** Text from a file, which could contain hidden instructions to an AI. Ask AI marks it as data and keeps the task outside the markers.
+
+- **Location.** A place inside a file: a page, a cell, a line, a slide, a heading, a byte offset, an archive entry, a table row or a paragraph. It is written after a `#` in a link (`report.pdf#page=12`).
+- **URI fragment.** The part of a web address or file address after the `#`. Editors keep it on a file's address, which is how a link can say "open this file at page 12".
+- **URI handler.** A hook that lets an extension answer a `vscode://` address, for example `vscode://haorgrix.ultimate-viewer/open?file=report.pdf&page=12`.

@@ -34,6 +34,11 @@ const STATES = {
     await p.click('#pdf-thumbs-toggle');
     if (await p.isVisible('#pdf-outline-toggle')) await p.click('#pdf-outline-toggle');
     await p.fill('#pdf-search-input', 'revenue'); await p.press('#pdf-search-input', 'Enter'); await p.waitForTimeout(800);
+  }], ['link to a place that does not exist (status message), outlined box', async (p) => {
+    await p.evaluate(() => window.dispatchEvent(new window.MessageEvent('message', { data: { type: 'goTo', location: { page: 1, rect: [0.1, 0.1, 0.3, 0.05] }, id: 1 } })));
+    await p.waitForSelector('.uv-cite-rect');
+    await p.evaluate(() => window.dispatchEvent(new window.MessageEvent('message', { data: { type: 'goTo', location: { page: 99 }, id: 2 } })));
+    await p.waitForSelector('#uv-nav-status:not(.hidden)');
   }]],
   'form.pdf': [['annotation mode, text box added', async (p) => {
     await p.waitForSelector('#pdf-annotate-bar');
@@ -45,7 +50,12 @@ const STATES = {
   'photo.jpg': [['details panel', async (p) => { await p.click('#img-details-toggle'); await p.waitForTimeout(400); }]],
   'sales.xlsx': [['filter and sort', async (p) => { await p.click('#cell-2-3'); await p.fill('#tb-filter-input', 'a'); await p.click('#tb-sort-desc'); await p.waitForTimeout(300); }]],
   'report.docx': [['edit mode, read-only hint and disabled commands', async (p) => { await p.click('#global-tb-edit'); await p.waitForTimeout(400); }]],
-  'guide.md': [['edit mode', async (p) => { await p.click('#global-tb-edit'); await p.waitForTimeout(400); }], ...auditStates('#markdown-container p')],
+  'guide.md': [['edit mode', async (p) => { await p.click('#global-tb-edit'); await p.waitForTimeout(400); }],
+    ['heading marked by a link', async (p) => {
+      await p.evaluate(() => window.dispatchEvent(new window.MessageEvent('message', { data: { type: 'goTo', location: { heading: 'Roadmap' }, id: 3 } })));
+      await p.waitForSelector('.uv-cite-flash');
+    }],
+    ...auditStates('#markdown-container p')],
   'export.md': [
     ['export menu open', async (p) => { await p.click('#global-tb-pdf'); await p.mouse.move(0, 500); await p.waitForTimeout(300); }],
     ['slide mode', async (p) => { await p.click('#global-tb-slides'); await p.waitForTimeout(800); }],

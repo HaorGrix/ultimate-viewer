@@ -525,8 +525,46 @@
             ctx.postSave(new Uint8Array(cache.bytes));
         }
 
+        /** Brings a drawn paragraph to the top and marks it for a moment. */
+        function reveal(element) {
+            element.scrollIntoView({ block: 'start' });
+            element.classList.add('uv-cite-flash');
+            win.setTimeout(() => element.classList.remove('uv-cite-flash'), 2200);
+        }
+
+        /** Goes to a paragraph by its position in the body ({ paragraph }) or by the text of a heading ({ heading }). */
+        function goTo(location) {
+            win.UVSkew.need(win, ['UVMdLocate']);
+            const list = paragraphElements();
+            if (location.paragraph !== undefined) {
+                const target = list[location.paragraph - 1];
+                if (!target) {
+                    ctx.say(ctx.t('Could not find paragraph {n}. The document has {total} paragraphs.', { n: location.paragraph, total: list.length }));
+                    return false;
+                }
+                reveal(target);
+                return true;
+            }
+            const wanted = win.UVMdLocate.normaliseHeading(location.heading);
+            const same = (p) => win.UVMdLocate.normaliseHeading(p.textContent) === wanted;
+            const target = list.find((p) => /heading|title/i.test(p.className) && same(p)) || list.find(same);
+            if (!target) {
+                ctx.say(ctx.t('Could not find the heading {name}.', { name: location.heading }));
+                return false;
+            }
+            reveal(target);
+            return true;
+        }
+
+        /** The one based number of the first paragraph that is at least partly on screen. */
+        function currentLocation() {
+            const top = $('docx-container-wrapper').getBoundingClientRect().top;
+            const index = paragraphElements().findIndex((p) => p.getBoundingClientRect().bottom > top + 1);
+            return index < 0 ? null : { paragraph: index + 1 };
+        }
+
         return {
-            render, save, toggleEdit,
+            render, save, toggleEdit, goTo, currentLocation,
             undoRedo: (kind) => { const btn = $(kind === 'undo' ? 'docx-tb-undo' : 'docx-tb-redo'); if (btn) btn.click(); },
             reset: () => history.reset(),
             destroy() {
@@ -553,6 +591,9 @@
             render: (ctx) => get(ctx).render(),
             save: (ctx) => get(ctx).save(),
             toggleEdit: (ctx) => get(ctx).toggleEdit(),
+            locations: ['paragraph', 'heading'],
+            goTo: (ctx, location) => get(ctx).goTo(location),
+            currentLocation: () => (view ? view.currentLocation() : null),
             undoRedo: (kind, ctx) => get(ctx).undoRedo(kind),
             reset: () => view && view.reset(),
             destroy: () => view && view.destroy(),

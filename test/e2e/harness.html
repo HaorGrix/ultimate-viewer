@@ -31,6 +31,8 @@ window.__pdfjsReady = import('/libs/pdf.esm.min.js').then(function (m) { window.
       (window.__messages = window.__messages || []).push({ type: m.type, discard: m.discard });
       // The host remembers the hex view mode and sends it with every init.
       if (m.type === 'viewMode') window.__hostViewer = m.mode === 'hex' ? 'hex' : null;
+      if (m.type === 'copyLink') window.__lastCopyLink = m.location;
+      if (m.type === 'navigated') (window.__navigated = window.__navigated || []).push({ ok: m.ok, id: m.id });
       if (m.type === 'save') window.__lastSave = Array.from(new Uint8Array(m.data));
       if (m.type === 'printFile') window.__lastPrint = { name: m.name, bytes: Array.from(new Uint8Array(m.data)) };
       if (m.type === 'exportFile') { window.__lastExportBuffer = m.data; window.__lastExport = { name: m.name, format: m.format, size: m.data.byteLength, bytes: m.data.byteLength <= 4194304 ? Array.from(new Uint8Array(m.data)) : null }; }

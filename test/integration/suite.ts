@@ -5,6 +5,7 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import Mocha from 'mocha';
 import { registerAskAiSuite, type AiApi, type Tdd } from './askAi';
+import { registerCitationTests } from './citations';
 
 const VIEW_TYPE = 'ultimateViewer.preview';
 const SAMPLES = path.resolve(__dirname, '..', '..', 'test', 'e2e', 'samples');
@@ -79,7 +80,7 @@ async function closeAll(): Promise<void> {
 export async function run(): Promise<void> {
     const mocha = new Mocha({ ui: 'tdd', timeout: 60000, color: true });
     mocha.suite.emit('pre-require', global, 'suite', mocha);
-    const g = global as unknown as { suite: Mocha.SuiteFunction; test: Mocha.TestFunction; suiteSetup: Mocha.HookFunction };
+    const g = global as unknown as { suite: Mocha.SuiteFunction; test: Mocha.TestFunction; suiteSetup: Mocha.HookFunction; teardown: Mocha.HookFunction };
 
     g.suite('Ultimate Viewer in VS Code', () => {
         g.test('activates and registers its commands', async () => {
@@ -308,6 +309,7 @@ export async function run(): Promise<void> {
             closeAll,
             uri: (name) => vscode.Uri.file(path.join(SAMPLES, name)),
         });
+        registerCitationTests(g as unknown as Parameters<typeof registerCitationTests>[0], activateApi as unknown as Parameters<typeof registerCitationTests>[1]);
 
         g.test('exposes its settings with the documented defaults', () => {
             const config = vscode.workspace.getConfiguration('ultimateViewer');

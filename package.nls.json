@@ -33,5 +33,12 @@
   "config.ai.confirmBeforeSend": "Show exactly what will be sent, and to which agent, the first time you send in a session.",
   "config.ai.maxChars": "Most characters of a selection that are sent to an agent (500 to 200000). Longer selections are cut at a line or word boundary and the prompt says so.",
   "config.ai.customTargets": "Your own AI targets: a command to run with arguments. In args, use {prompt}, {text}, {path}, {relativePath}, {location} and {task}; null becomes undefined.",
-  "config.ai.allowAutoRun": "Allow Ask AI routes that make an agent start working at once (a task URI, an explain or fix command). Off by default: the prompt is only filled into the agent's input and you press Enter."
+  "config.ai.allowAutoRun": "Allow Ask AI routes that make an agent start working at once (a task URI, an explain or fix command). Off by default: the prompt is only filled into the agent's input and you press Enter.",
+  "ultimateViewer.openAt.title": "Open File at a Place...",
+  "ultimateViewer.copyLink.title": "Copy Link to This Place",
+  "config.links.enabled": "Act on links to a place in a file: a fragment such as report.pdf#page=12, the vscode://haorgrix.ultimate-viewer/open link, and clickable file references in text, Markdown, logs and the terminal. Files outside the workspace always ask first.",
+  "config.links.copyFormat": "What Copy Link to This Place puts on the clipboard.",
+  "config.links.copyFormat.path": "A short link: the workspace path, then # and the place, for example docs/report.pdf#page=12.",
+  "config.links.copyFormat.uri": "A full link that opens in the editor from anywhere, for example vscode://haorgrix.ultimate-viewer/open?file=docs/report.pdf&page=12.",
+  "config.links.copyFormat.both": "Both, on two lines."
 }

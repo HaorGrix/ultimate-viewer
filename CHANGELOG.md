@@ -62,6 +62,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `src/webview/theme.js` guards three more colour pairs used by the bar (border, focus ring and error stripe on a surface).
 - The browser test harness records every message the page posts in `window.__posted`.
 
+## [Unreleased] - 2026-11-08 (links to a place)
+
+### Added
+- Click-to-open places. A link can carry where to go: `report.pdf#page=12`, `#page=12&search=revenue`, `#Sheet1!B7`, `#L40-52`, `#slide=3`, `#heading=Roadmap`, `#offset=0x1F40`, `#paragraph=5`, `#entry=src/a.txt`, `#table=orders&row=10`. Strict grammar (unknown keys, repeats, out-of-range numbers and long text are refused; nothing is evaluated).
+- `goTo`, `locations` and `currentLocation` on the viewer contract, implemented by the PDF, spreadsheet and CSV, Markdown, text preview, hex, PowerPoint, Word, archive and SQLite viewers; images accept any place. A place that cannot be reached shows one calm sentence ("Could not find page 99. The document has 14 pages.").
+- Command `ultimateViewer.openAt` (also in the Command Palette, which asks for a path and a place), the URI handler `vscode://haorgrix.ultimate-viewer/open?file=...&...`, fragments on a file URI (`vscode.open`, chat and Markdown links, the text-tab takeover), and clickable references in Markdown, text, log files and the terminal (`report.pdf#page=12`, `guide.md:40`). An open viewer is reused (no second tab); a file open as text opens in the viewer beside it.
+- Copy Link to This Place: toolbar button, command and `Ctrl+Alt+L` / `Cmd+Alt+L`; setting `ultimateViewer.links.copyFormat` (`path`, `uri`, `both`).
+- Setting `ultimateViewer.links.enabled` (default true). Activation events `onStartupFinished` and `onUri`.
+- Security: a path must be inside an open workspace folder or already open, otherwise a message with an Open button asks first; traversal, URL schemes, network paths and control characters are refused; the log records only the kind of place.
+- Bengali strings for every new message, setting and command. Tests: unit (location, links, messages, registry, navigation, line helpers), browser (`test/e2e/citations.e2e.mjs`) and real editor (`test/integration/citations.ts`).
+
+### Changed
+- Documents are identified by their URI without the fragment, so one file is one document whatever fragment opened it. The file watcher compares the same way.
+
 ## [Unreleased] - 2026-11-08 (version skew)
 
 ### Fixed

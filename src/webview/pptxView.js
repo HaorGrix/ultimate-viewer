@@ -539,7 +539,35 @@
             throw error;
         }
 
-        return { slideCount: paths.length, destroy: release };
+        /** The nearest ancestor that scrolls, which bounds what is on screen. */
+        const scrollRoot = () => {
+            for (let el = container; el; el = el.parentElement) {
+                const overflow = doc.defaultView.getComputedStyle(el).overflowY;
+                if ((overflow === 'auto' || overflow === 'scroll') && el.scrollHeight > el.clientHeight) return el;
+            }
+            return doc.documentElement;
+        };
+        const items = () => Array.from(container.children).filter((el) => el.classList.contains('uv-pptx-item'));
+        return {
+            slideCount: paths.length,
+            /** Scrolls to a one based slide and marks it for a moment. False when the deck has no such slide. */
+            goToSlide(n) {
+                const item = items()[n - 1];
+                if (!item) return false;
+                item.scrollIntoView({ block: 'start' });
+                item.classList.add('uv-cite-flash');
+                doc.defaultView.setTimeout(() => item.classList.remove('uv-cite-flash'), 2200);
+                return true;
+            },
+            /** The one based number of the slide at the top of the screen. */
+            currentSlide() {
+                const top = scrollRoot().getBoundingClientRect().top;
+                const list = items();
+                const index = list.findIndex((el) => el.getBoundingClientRect().bottom > top + 1);
+                return list.length ? Math.max(0, index) + 1 : 0;
+            },
+            destroy: release,
+        };
     }
 
     return { render };

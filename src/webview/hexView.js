@@ -613,10 +613,24 @@
             };
         }
 
+        /** Selects bytes at an offset (and an optional length) and scrolls to them. Says why and returns false when the file is too short. */
+        function goToLocation(location) {
+            if (bytes.length === 0 || location.offset >= bytes.length) {
+                ctx.say(t('Could not find offset 0x{offset}. The file has {size} bytes.', { offset: location.offset.toString(16).toUpperCase(), size: fmt(bytes.length) }));
+                return false;
+            }
+            currentMatch = null;
+            const length = Math.min(location.length === undefined ? 1 : location.length, bytes.length - location.offset);
+            select(location.offset, location.offset + length - 1);
+            return true;
+        }
+
         return {
             render: open,
             destroy,
             getAiSelection,
+            goToLocation,
+            currentLocation: () => (lay && bytes.length ? { offset: selStart(), ...(selEnd() > selStart() ? { length: selEnd() - selStart() + 1 } : {}) } : null),
             captureState: () => (lay ? { top: firstRow * perRow, anchor, cursor, perRow } : null),
             restoreState(state) {
                 const num = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : 0);
@@ -648,6 +662,9 @@
             },
             destroy: () => { if (view) view.destroy(); },
             getAiSelection: (ctx, options) => (view ? view.getAiSelection(options) : null),
+            locations: ['offset'],
+            goTo: (ctx, location) => (view ? view.goToLocation(location) : false),
+            currentLocation: () => (view ? view.currentLocation() : null),
             captureState: () => (view ? view.captureState() : null),
             restoreState: (state) => { if (view) view.restoreState(state); },
         });

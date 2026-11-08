@@ -1183,3 +1183,16 @@ input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 
 .uv-live-status { font-size: 0.75rem; color: var(--uv-header-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
 .uv-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 6px 16px; font-size: 0.8rem; border-bottom: 1px solid var(--uv-border); background: var(--uv-code-bg); color: var(--uv-fg); flex-shrink: 0; }
 .uv-banner.hidden { display: none; }
+
+/* ---- going to a place (see navigation.js) ---- */
+.uv-nav-status { border-left: 3px solid var(--uv-focus); }
+.uv-nav-status.uv-nav-ok { border-left-color: var(--uv-border); }
+.uv-cite-flash { outline: 3px solid var(--uv-focus); outline-offset: 2px; border-radius: 2px; animation: uv-cite-flash 2.2s ease-out; }
+@keyframes uv-cite-flash { from { outline-offset: 10px; } to { outline-offset: 2px; } }
+.uv-cite-rect { position: absolute; box-sizing: border-box; pointer-events: none; border: 3px solid var(--uv-focus); border-radius: 2px; z-index: 3; }
+@media (prefers-reduced-motion: reduce) {
+    .uv-cite-flash { animation: none; }
+}
+@media (forced-colors: active) {
+    .uv-cite-flash, .uv-cite-rect { forced-color-adjust: none; outline-color: Highlight; border-color: Highlight; }
+}

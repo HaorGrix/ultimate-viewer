@@ -70,6 +70,10 @@ We run an axe audit over 26 themes and every sample file with their interactive 
 - A floating widget that contains content needs a landmark. `role="toolbar"` alone failed axe's "all content in landmarks" rule; an `aside` with a label around the toolbar passed.
 - Focus matters more than looks for a selection toolbar: pressing a button must not clear the selection, so mouse presses are cancelled on the bar (except in its text field), and the bar stops re-reading the selection while the person is working inside it.
 
+- **Fragments reach custom editors, and the editor decodes a URI query.** VS Code keeps `#page=3` on the tab's URI (as `#page%3D3`) and passes it to `openCustomDocument`, so a fragment link needs no special opener. Identity must ignore the fragment or the same file becomes two documents. A `vscode://` query reaches an extension percent-decoded once, so `&` or `=` inside a value would split it: values are written escaped twice. A `vscode://` URL sent through the operating system in a test would open whatever editor is registered, so tests call the handler through a guarded test seam.
+- **Scan text with tokens, not clever regular expressions.** Links in text and terminals come from cutting a line at fixed delimiters and checking each token with string operations. That is linear by construction; a test with 100,000-character hostile lines keeps it so.
+- **Let the viewer say where it landed.** The page reports its own place with every answer (`navigated.place`). Tests then assert what the viewer shows, not just that a message was sent.
+
 ## 3. Quality bar we reached (2026-11-08)
 - Unit tests: 1,666 passing. Browser end-to-end tests: 471 of 473 passing in the full run; the two failures passed when run alone (machine load).
 - Every sample file (143) opens in VS Code 1.145.2, VS Code 1.75.0 and the browser build.

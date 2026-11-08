@@ -25,6 +25,7 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 - **Images** (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF, SVG): zoom, pan, photo details. **Audio and video:** streamed, so large files do not fill memory.
 
 - **Images** (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF, SVG, TIFF, PSD, ICNS): zoom, pan, photo details. TIFF has a page switcher, PSD shows the merged image and a layer list, ICNS has a size picker. **Audio and video:** streamed, so large files do not fill memory.
+- **Links to a place.** Open a file at a page, cell, line, slide, heading, byte offset, archive entry or table row from a link such as `report.pdf#page=12`, `sales.xlsx#Sheet1!B7` or `guide.md:40` (in chat, Markdown, logs and the terminal), the `vscode://haorgrix.ultimate-viewer/open` link or the **Open File at a Place** command. **Copy Link to This Place** (`Ctrl+Alt+L`) makes one. Files outside the workspace always ask first. See [documentation/Overview.md](documentation/Overview.md) section 4.2.
 - **Fonts** (TTF, OTF, WOFF, WOFF2, TTC): specimen with editable text, size, weight and variable axes, glyph grid, character map, names, licence, metrics, scripts and OpenType features.
 - **Readable by AI agents (in development).** A headless reader (`src/extract/`) turns PDF, Word, Excel, PowerPoint and about 30 other formats into text and structure, in pieces, offline, with hostile-file limits. Language model tools and an MCP server will be built on it; see `documentation/Extract-API.md`.
 - **Draw.io diagrams** (`.drawio`, `.dio`, `.drawio.xml`): pages, zoom, pan, search and export of the current page as SVG, drawn offline by the viewer's own renderer.
@@ -83,6 +84,13 @@ Saving a Word or Excel file rebuilds it from what the viewer shows. Features it 
 ## Commands
 
 **Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Refresh** (`Ctrl+Alt+R` / `Cmd+Alt+R`, the title bar button or the toolbar), **Ask AI About Selection** (`Alt+Shift+A`), **Show AI Targets**, **Show Log**.
+
+| `ultimateViewer.links.enabled` | true | Act on links to a place in a file (fragments, the open link, text and terminal links). |
+| `ultimateViewer.links.copyFormat` | path | What Copy Link to This Place copies: `path`, `uri` or `both`. |
+
+## Commands
+
+**Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Refresh** (`Ctrl+Alt+R` / `Cmd+Alt+R`, the title bar button or the toolbar), **Open File at a Place...**, **Copy Link to This Place** (`Ctrl+Alt+L` / `Cmd+Alt+L`), **Show Log**.
 
 ## Themes
 

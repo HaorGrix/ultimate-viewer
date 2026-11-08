@@ -99,7 +99,9 @@ describe('build id', () => {
     it('changes when a script, the body, a style or the manifest changes', async () => {
         const id = await computeBuildId(read());
         for (const file of ['printUi.js', 'body.html', 'viewer.css', 'libs/jszip.min.js']) expect(await computeBuildId(read({ [file]: 'changed' })), file).not.toBe(id);
-        expect(await computeBuildId(read({ 'scripts.json': manifestText.replace('"printUi.js", ', '') }))).not.toBe(id);
+        const without = JSON.parse(manifestText) as { scripts: string[] };
+        without.scripts = without.scripts.filter((name) => name !== 'printUi.js');
+        expect(await computeBuildId(read({ 'scripts.json': JSON.stringify(without, null, 2) }))).not.toBe(id);
     });
     it('matches the real files on disk twice in a row', async () => {
         const disk = async (relative: string): Promise<Uint8Array> => new Uint8Array(readFileSync(join(web, relative)));

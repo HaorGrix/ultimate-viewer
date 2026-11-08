@@ -245,6 +245,24 @@ Design decisions and limits worth knowing:
 - **Excel.** SheetJS reads all spreadsheet formats here (the viewer also uses ExcelJS for `.xlsx` editing). The package is inflated once by `zip.ts` with hard caps before SheetJS sees it, because SheetJS has its own unbounded inflater.
 - **Web build.** `worker_threads`, `node:zlib` and the file system do not exist in the web extension host, so tools built on this register on desktop only. The module is built by `esbuild.js` as two extra Node targets (`dist/extract/worker.js`, `dist/extract/index.js`) and is not reachable from `src/extension.ts`.
 
+## Links to a place in a file
+
+One grammar, two ends. `src/webview/location.js` (UMD, tested in Node) parses and formats the fragment syntax and validates a Location object; `src/location.ts` re-exports it with types for the host (`src/webview/location.d.ts`), so the page and the host cannot drift. A Location is a plain object whose keys give its kind (`page`, `sheet`+`cell`, `line`, `heading`, `slide`, `offset`, `row`+`column`, `entry`, `table`, `paragraph`).
+
+Webview side.
+- The viewer contract (`registry.js`) gained `locations` (the kinds a viewer accepts), `goTo(ctx, location)` and `currentLocation()`. `register` refuses a `goTo` without `locations`, so the shell can reject a kind a viewer cannot use before calling it. `ctx.say(message)` shows a calm status line.
+- `navigation.js` (`UVNavigation`) is the shell side: it validates the location, waits for the first render, calls `goTo`, reports `{ type: 'navigated', ok, id, place }` to the host (`place` is where the viewer says it is now), switches to the hex view for an offset link, and builds the Copy link request from `currentLocation`. `viewer.js` only wires it (`goTo`, `copyLinkRequest` and `linkCopied` messages, the toolbar button, `markLoading` and `markReady` around each render).
+- Each viewer implements its own movement next to its own state: `pdfView.js` (`goToLocation`), `spreadsheetView.js`, `markdownView.js` (with `mdLocate.js`, pure line and heading helpers), `docxEditView.js`, `pptxView.js`, `hexView.js`, `zipView.js`, `sqliteView.js`, and `fallbackView.js` for the text preview. Images accept any place.
+
+Host side.
+- `viewerProvider.ts` keys every open document by `documentKey(uri)` (`src/uriKey.ts`): the URI without its fragment. VS Code keeps the fragment in the tab's URI (`report.pdf#page%3D3`) and gives it to `openCustomDocument`, so the same file with another fragment is the same document here. `openCustomDocument` reads the fragment and holds the place in `GoToCoordinator` (`src/goToCoordinator.ts`) until the page reports `rendered`; then `goTo` is posted. Every request is answered by `navigated` or fails after 30 s. If a second tab is opened for a file that already has a panel, the new tab is closed after the existing one is moved.
+- `provider.openAt(uri, location, open)` reuses an open viewer (reveal and `goTo`; a hidden one waits for its rebuild), or opens the file with `vscode.openWith`, beside any other editor that shows the same file.
+- `src/citations.ts` (`CitationService`) holds everything that turns a click into `openAt`: the command, the URI handler, the document link provider (Markdown, plain text, `log`) and the terminal link provider. Document links carry a `command:` URI with `{ uri, location }`; the command validates it again. `src/linkPaths.ts` (pure, tested with a fake workspace) decides inside, outside or invalid; `src/linkTargets.ts` finds the file that exists; `src/linkScan.ts` finds references in a line without regular-expression backtracking (tokens are cut by a fixed delimiter set and checked with string operations; lines are cut at 4,000 characters, tokens at 600); `src/linkUri.ts` reads and builds the open link; `src/copyLink.ts` writes the clipboard text.
+- Messages from the page (`copyLink`, `navigated`) are validated in `src/messages.ts` like every other message.
+- The extension now activates on `onStartupFinished` and `onUri` so links work before any viewer is open. Activation does nothing heavy.
+
+Tests. Unit: `location`, `links`, `messages`, `registry`, `navigation`, `mdLocate`. Browser: `test/e2e/citations.e2e.mjs` sends `goTo` to each viewer. Real editor: `test/integration/citations.ts` goes through the open link handler, `vscode.open` with fragments, the command, the link providers and the clipboard. The link handler is called through `testing.citations` (only with `ULTIMATE_VIEWER_TESTING=1`) because a `vscode://` URL sent to the operating system would reach whatever editor the machine has registered.
+
 ## Security
 
 See `SECURITY.md`.

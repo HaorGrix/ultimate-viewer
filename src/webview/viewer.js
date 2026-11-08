@@ -50,6 +50,7 @@
     const btnGlobalPdf = document.getElementById('global-tb-pdf');
     const btnGlobalPrint = document.getElementById('global-tb-print');
     const btnRefresh = document.getElementById('global-tb-refresh');
+    const btnCopyLink = document.getElementById('global-tb-copylink');
     const toolbarButtons = { edit: btnGlobalEdit, save: btnGlobalSave, pdf: btnGlobalPdf };
 
     const fileData = {
@@ -99,7 +100,22 @@
         showDocumentPane,
         detectKind: () => detectKind(),
         renderAs: (kind) => renderKind(kind),
+        say: (message) => navigation.say(message, false),
     };
+
+    // Going to a place (page, cell, line ...) and copying a link to the current one. See navigation.js and location.js.
+    const navigation = UVNavigation.create({
+        doc: document,
+        statusEl: document.getElementById('uv-nav-status'),
+        t: (key, vars) => UVI18n.t(key, vars),
+        active: () => active,
+        ctx,
+        post: (message) => vscode.postMessage(message),
+        openHex: () => openHexNow(),
+        location: UVLocation,
+        fallback: UVFallback,
+    });
+    btnCopyLink.addEventListener('click', () => navigation.requestCopy());
 
     function releaseActive() {
         const entry = active;
@@ -143,6 +159,7 @@
             if (toolbar) toolbar.classList.add('hidden');
         });
 
+        btnCopyLink.classList.toggle('hidden', !navigation.canCopy(entry, paneEl.id));
         if (entry) (entry.toolbar || []).forEach((name) => toolbarButtons[name].classList.remove('hidden'));
         // Only PDF and Word pages have a fixed (white) page colour that can be matched to the theme.
         if (entry && entry.appearance) btnAppearance.classList.remove('hidden');
@@ -225,6 +242,7 @@
         const reload = message.reload === true && active !== null;
         const snapshot = reload ? captureSnapshot() : null;
         reloadNote = message.reload === true ? { wasDecrypted: fileData.decrypted } : null;
+        navigation.markLoading();
         hideDiskBanner();
         btnRefresh.classList.toggle('hidden', message.onDisk === false);
         fileData.name = message.fileName;
@@ -318,6 +336,15 @@
                 break;
             case 'diskStatus':
                 showDiskStatus(message.status);
+                break;
+            case 'goTo':
+                void navigation.go(message.location, message.id);
+                break;
+            case 'copyLinkRequest':
+                navigation.requestCopy();
+                break;
+            case 'linkCopied':
+                navigation.say(UVI18n.t('Link copied: {link}', { link: String(message.text || '') }), true);
                 break;
             case 'reloadFailed':
                 // The old content stays on screen: say why it was not replaced.
@@ -470,6 +497,7 @@
             if (lock) {
                 await showLocked(lock);
                 vscode.postMessage({ type: 'rendered' });
+                navigation.markReady();
                 return;
             }
             kind = forcedKind || await detectKind();
@@ -477,12 +505,23 @@
             restoreSession();
             if (note && !note.wasDecrypted) announceUpdate(false);
             vscode.postMessage({ type: 'rendered' });
+            navigation.markReady();
         } catch (err) {
             console.error('Error rendering document:', err);
             releaseActive();
             await showFallback(err, kind);
             vscode.postMessage({ type: 'renderFailed', message: String((err && err.message) || err) });
+            navigation.markReady();
         }
+    }
+
+    /** Shows the open file in the hex view (a link to a byte offset needs it). Resolves true when the hex view is on screen. */
+    async function openHexNow() {
+        if (!fileData.resourceUri && !(fileData.bytes && fileData.bytes.byteLength > 0)) return false;
+        forcedKind = 'hex';
+        vscode.postMessage({ type: 'viewMode', mode: 'hex' });
+        await loadDocument();
+        return Boolean(active && active.id === 'hex');
     }
 
     /** Bytes to preview: the file itself, or the start of a streamed file. */

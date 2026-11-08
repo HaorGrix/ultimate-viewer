@@ -15,6 +15,15 @@ export interface ViewerSettings {
     autoRefresh: AutoRefreshMode;
     /** Font for Bengali text: the bundled Noto Serif Bengali, or whatever the editor's own font stack gives. */
     bengaliFont: BengaliFontChoice;
+    /** Whether links to a place in a file (URI fragments, the open link, text and terminal links) are acted on. */
+    linksEnabled: boolean;
+    /** What "Copy link to this place" puts on the clipboard. */
+    copyLinkFormat: 'path' | 'uri' | 'both';
+}
+
+/** The clipboard format setting; anything unknown means the short path link. */
+export function parseCopyLinkFormat(value: string | undefined): ViewerSettings['copyLinkFormat'] {
+    return value === 'uri' || value === 'both' ? value : 'path';
 }
 
 export function readSettings(): ViewerSettings {
@@ -28,5 +37,7 @@ export function readSettings(): ViewerSettings {
         pageAppearance: config.get<'original' | 'match-theme'>('pageAppearance', 'original'),
         autoRefresh: parseAutoRefreshMode(config.get<string>('autoRefresh')),
         bengaliFont: parseBengaliFont(config.get<string>('bengaliFont')),
+        linksEnabled: config.get<boolean>('links.enabled', true),
+        copyLinkFormat: parseCopyLinkFormat(config.get<string>('links.copyFormat')),
     };
 }

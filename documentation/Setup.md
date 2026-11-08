@@ -32,6 +32,13 @@ Run from source: open the folder in VS Code and press F5.
 
 Select text in a viewer and use the bar that appears, or run **Ultimate Viewer: Ask AI About Selection** (`Alt+Shift+A`). **Ultimate Viewer: Show AI Targets** lists the agents found in this editor and why each is or is not available (in the Ultimate Viewer log). To test the host side without a real agent, `pnpm run test:integration` loads a fake agent extension from `test/integration/fixtures/fake-agent`. To add an agent, add an entry to `src/ai/targets.json`; no code change is needed.
 
+| `ultimateViewer.links.enabled` | true | Act on links to a place in a file (fragments, the `vscode://haorgrix.ultimate-viewer/open` link, text and terminal links). |
+| `ultimateViewer.links.copyFormat` | path | What Copy Link to This Place copies: `path`, `uri` or `both`. |
+
+## Testing links to a place
+
+`node --test --test-concurrency=1 test/e2e/citations.e2e.mjs` drives every viewer in the browser harness. `env -u ELECTRON_RUN_AS_NODE pnpm run test:integration` opens a PDF and a CSV through the link handler and through `vscode.open` with a fragment in a real editor. Try it by hand: run **Ultimate Viewer: Open File at a Place...**, enter `docs/report.pdf` and `page=2`.
+
 ## Release
 
 1. Update `CHANGELOG.md` and the version in `package.json`.

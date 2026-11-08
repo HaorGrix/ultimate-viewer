@@ -21,6 +21,11 @@
  *     printData?(ctx, limits): for a spreadsheet, the rows on screen to print (see printProviders.js)
  *     themeChanged?(): redraw what depends on theme colours
  *     captureState?(): plain object to remember scroll, zoom, page or selection; restoreState?(state) applies it
+ *     locations?: the location kinds goTo understands (UVLocation.KINDS lists them); required when goTo is present, so a link the viewer cannot use is refused before goTo is called
+ *     goTo?(ctx, location): moves to a place in the file; location is a validated UVLocation (see location.js: { page }, { sheet, cell },
+ *                 { line }, { heading }, { slide }, { offset }, { row, column }, { entry }, { table, row }, { paragraph }). Returns true or a
+ *                 promise of true when it got there. When the place does not exist it calls ctx.say(plain sentence) and returns false: never throw
+ *     currentLocation?(): the place the person is at as a UVLocation, or null; it makes the "Copy link to this place" button appear
  *   }
  *
  * The ctx object every hook receives (built once by viewer.js):
@@ -35,6 +40,7 @@
  *   showFallback(err, kind, options)  shows the preview page instead of the viewer
  *   showDocumentPane(note)            shows the plain document pane (used when a richer viewer cannot draw the file)
  *   detectKind() / renderAs(kind)     detect again or hand the file to another viewer (used by .gz)
+ *   say(message)  shows a calm status message under the header (used by goTo when a place cannot be found)
  */
 (function (root, factory) {
     if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -52,6 +58,7 @@
             if (!entry || typeof entry.id !== 'string' || !entry.id) throw new Error('A viewer needs an id');
             if (typeof entry.render !== 'function') throw new Error('Viewer ' + entry.id + ' needs a render function');
             if (typeof entry.paneId !== 'string' || !entry.paneId) throw new Error('Viewer ' + entry.id + ' needs a paneId');
+            if (entry.goTo !== undefined && (typeof entry.goTo !== 'function' || !Array.isArray(entry.locations) || entry.locations.length === 0)) throw new Error('Viewer ' + entry.id + ' needs a locations list with goTo');
             if (entries.some((e) => e.id === entry.id)) throw new Error('Viewer ' + entry.id + ' is already registered');
             const normalised = Object.assign({}, entry, { extensions: lower(entry.extensions), kinds: lower(entry.kinds) });
             entries.push(normalised);
