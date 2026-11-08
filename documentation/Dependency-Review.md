@@ -45,6 +45,10 @@ Decisions and why:
 - **Bundles are built with esbuild** (target chrome102, IIFE, minified) from the exact tarballs, with the entry files `export { parquetMetadataAsync, parquetSchema, parquetRead, snappyUncompress, decompressBrotli, gunzip, decompressLz4, decompressLz4Raw, decompressZstd, inflateRaw }` (hyparquet and its compressors) and `export { tableFromIPC, Type, DateUnit, TimeUnit, IntervalUnit, Precision } from 'apache-arrow'`. Scanned for post-Chromium-102 APIs: only `Array.prototype.at` (Chromium 92) and `SharedArrayBuffer` behind a `typeof` check appear.
 - Known reader limits: Parquet DECIMAL values with more than 15 digits are converted to a double by hyparquet and are shown with an approximation sign; Arrow decimals, Arrow timestamps and Avro decimals are exact.
 
+## Own code instead of libraries (2026-11-08)
+
+The hex view and the notebook viewer add no dependency. The ANSI colour converter in `notebookCore.js` (SGR codes only, output as data, built into text nodes by the view) replaces `anser` 2.3.5: the logic is small, and an own converter avoids a library whose output is an HTML string. The hex view has no library at all.
+
 ## exceljs-hardened review (2026-11-08)
 
 exceljs-hardened is published by one maintainer (mateocallec), first release 2026-08-23, no npm provenance attestation. Because it ships to users, it was reviewed before adoption:

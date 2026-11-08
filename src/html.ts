@@ -29,10 +29,14 @@ export async function buildWebviewHtml(
     const body = new TextDecoder().decode(await vscode.workspace.fs.readFile(bodyUri));
     // Markdown pages carry extra libraries (code highlighting, maths, diagrams). Other files do not pay for them.
     const isMarkdown = fileExtension === 'md' || fileExtension === 'markdown';
+    // Notebooks render their Markdown cells, code and formulas with the same libraries, without diagrams or export.
+    const isNotebook = fileExtension === 'ipynb';
     const richScripts = isMarkdown
         ? [lib('highlight.min.js'), lib('katex.min.js'), lib('mermaid.min.js'), asset('mdToc.js').toString(), asset('mdRich.js').toString(), asset('mdGraphviz.js').toString(), asset('mdExport.js').toString(), asset('mdSlides.js').toString(), asset('mdExportUi.js').toString()]
         : [];
-    const richStyles = isMarkdown ? [asset('libs', 'katex', 'katex.min.css').toString(), asset('mdrich.css').toString()] : [];
+    const notebookPre = isNotebook ? [lib('highlight.min.js'), lib('katex.min.js')] : [];
+    const notebookPost = isNotebook ? [asset('mdToc.js').toString(), asset('mdRich.js').toString(), asset('mdGraphviz.js').toString()] : [];
+    const richStyles = isMarkdown || isNotebook ? [asset('libs', 'katex', 'katex.min.css').toString(), asset('mdrich.css').toString()] : [];
     const script = (uri: string): string => `<script nonce="${nonce}" src="${uri}"></script>`;
 
     return `<!DOCTYPE html>
@@ -49,6 +53,7 @@ export async function buildWebviewHtml(
     <link rel="stylesheet" href="${asset('pdfAnnotate.css')}?v=${nonce}">
     <link rel="stylesheet" href="${asset('sqliteView.css')}?v=${nonce}">
     <link rel="stylesheet" href="${asset('dataView.css')}?v=${nonce}">
+    <link rel="stylesheet" href="${asset('hexNotebook.css')}?v=${nonce}">
     ${richStyles.map((href) => `<link rel="stylesheet" href="${href}">`).join('\n    ')}
 
     <script nonce="${nonce}">
@@ -84,9 +89,9 @@ export async function buildWebviewHtml(
     ${script(lib('docx-preview.min.js'))}
     ${script(lib('marked.min.js'))}
     ${script(lib('purify.min.js'))}
-    ${richScripts.slice(0, 3).map(script).join('\n    ')}
+    ${[...richScripts.slice(0, 3), ...notebookPre].map(script).join('\n    ')}
     ${script(asset('md.js').toString())}
-    ${richScripts.slice(3).map(script).join('\n    ')}
+    ${[...richScripts.slice(3), ...notebookPost].map(script).join('\n    ')}
     ${script(asset('theme.js').toString())}
     ${script(asset('i18n.js').toString())}
     ${script(asset('a11y.js').toString())}
@@ -129,6 +134,10 @@ export async function buildWebviewHtml(
     ${script(asset('avroReader.js').toString())}
     ${script(asset('dataSources.js').toString())}
     ${script(asset('dataView.js').toString())}
+    ${script(asset('hexCore.js').toString())}
+    ${script(asset('hexView.js').toString())}
+    ${script(asset('notebookCore.js').toString())}
+    ${script(asset('notebookView.js').toString())}
     ${script(asset('session.js').toString())}
     ${script(lib('html2pdf.bundle.min.js'))}
 </head>

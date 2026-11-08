@@ -258,122 +258,6 @@
           },
           {
             "filenamePattern": "*.drawio.xml"
-          }
-        ],
-        "priority": "default"
-      },
-      {
-        "viewType": "ultimateViewer.any",
-        "displayName": "Ultimate Viewer (any file)",
-        "selector": [
-          {
-            "filenamePattern": "*"
-          }
-        ],
-        "priority": "option"
-      },
-      {
-        "viewType": "ultimateViewer.preview",
-        "displayName": "Ultimate Document Viewer",
-        "selector": [
-          {
-            "filenamePattern": "*.pdf"
-          },
-          {
-            "filenamePattern": "*.xlsx"
-          },
-          {
-            "filenamePattern": "*.xls"
-          },
-          {
-            "filenamePattern": "*.csv"
-          },
-          {
-            "filenamePattern": "*.tsv"
-          },
-          {
-            "filenamePattern": "*.md"
-          },
-          {
-            "filenamePattern": "*.markdown"
-          },
-          {
-            "filenamePattern": "*.docx"
-          },
-          {
-            "filenamePattern": "*.zip"
-          },
-          {
-            "filenamePattern": "*.mp3"
-          },
-          {
-            "filenamePattern": "*.wav"
-          },
-          {
-            "filenamePattern": "*.mp4"
-          },
-          {
-            "filenamePattern": "*.mov"
-          },
-          {
-            "filenamePattern": "*.webm"
-          },
-          {
-            "filenamePattern": "*.png"
-          },
-          {
-            "filenamePattern": "*.jpg"
-          },
-          {
-            "filenamePattern": "*.jpeg"
-          },
-          {
-            "filenamePattern": "*.gif"
-          },
-          {
-            "filenamePattern": "*.webp"
-          },
-          {
-            "filenamePattern": "*.bmp"
-          },
-          {
-            "filenamePattern": "*.svg"
-          },
-          {
-            "filenamePattern": "*.pptx"
-          },
-          {
-            "filenamePattern": "*.odt"
-          },
-          {
-            "filenamePattern": "*.ods"
-          },
-          {
-            "filenamePattern": "*.odp"
-          },
-          {
-            "filenamePattern": "*.rtf"
-          },
-          {
-            "filenamePattern": "*.epub"
-          },
-          {
-            "filenamePattern": "*.eml"
-          },
-          {
-            "filenamePattern": "*.tar"
-          },
-          {
-            "filenamePattern": "*.gz"
-          },
-          {
-            "filenamePattern": "*.tgz"
-          },
-          {
-            "filenamePattern": "*.ico"
-          },
-          {
-            "filenamePattern": "*.avif"
           },
           {
             "filenamePattern": "*.parquet"
@@ -389,9 +273,22 @@
           },
           {
             "filenamePattern": "*.avro"
+          },
+          {
+            "filenamePattern": "*.ipynb"
           }
         ],
         "priority": "default"
+      },
+      {
+        "viewType": "ultimateViewer.any",
+        "displayName": "Ultimate Viewer (any file)",
+        "selector": [
+          {
+            "filenamePattern": "*"
+          }
+        ],
+        "priority": "option"
       }
     ],
     "commands": [
@@ -406,6 +303,11 @@
         "category": "%category%"
       },
       {
+        "command": "ultimateViewer.openAsHex",
+        "title": "%ultimateViewer.openAsHex.title%",
+        "category": "%category%"
+      },
+      {
         "command": "ultimateViewer.showLog",
         "title": "%ultimateViewer.showLog.title%",
         "category": "%category%"
@@ -416,6 +318,10 @@
         {
           "command": "ultimateViewer.openWith",
           "group": "navigation@99"
+        },
+        {
+          "command": "ultimateViewer.openAsHex",
+          "group": "navigation@100"
         }
       ]
     },
@@ -476,7 +382,7 @@
     "libs:update": "node scripts/verify-libs.mjs --write",
     "package": "vsce package --no-dependencies",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run libs:verify && pnpm run compile",
-    "e2e": "node --test test/e2e/viewer.e2e.mjs test/e2e/themes.e2e.mjs test/e2e/formats.e2e.mjs test/e2e/pptx.e2e.mjs test/e2e/mdrich.e2e.mjs test/e2e/md-export.e2e.mjs test/e2e/edit.e2e.mjs test/e2e/session.e2e.mjs test/e2e/pdf-annotate.e2e.mjs test/e2e/sqlite.e2e.mjs test/e2e/archives.e2e.mjs test/e2e/images-fonts.e2e.mjs test/e2e/drawio.e2e.mjs test/e2e/word-edit.e2e.mjs test/e2e/data.e2e.mjs test/e2e/sheet-virtual.e2e.mjs",
+    "e2e": "node --test test/e2e/viewer.e2e.mjs test/e2e/themes.e2e.mjs test/e2e/formats.e2e.mjs test/e2e/pptx.e2e.mjs test/e2e/mdrich.e2e.mjs test/e2e/md-export.e2e.mjs test/e2e/edit.e2e.mjs test/e2e/session.e2e.mjs test/e2e/pdf-annotate.e2e.mjs test/e2e/sqlite.e2e.mjs test/e2e/archives.e2e.mjs test/e2e/images-fonts.e2e.mjs test/e2e/drawio.e2e.mjs test/e2e/word-edit.e2e.mjs test/e2e/data.e2e.mjs test/e2e/sheet-virtual.e2e.mjs test/e2e/hex.e2e.mjs test/e2e/notebook.e2e.mjs",
     "test:integration": "tsc -p tsconfig.integration.json && node dist-test/integration/runTest.js",
     "test:integration:old": "ULTIMATE_VIEWER_TEST_VSCODE=1.75.0 pnpm run test:integration",
     "test:web": "node -e \"require('esbuild').buildSync({entryPoints:['test/web/suite.ts'],bundle:true,outfile:'dist-test/web/suite.js',platform:'browser',format:'cjs',external:['vscode'],target:'es2020'})\" && vscode-test-web --browser=chromium --headless --quality=stable --extensionDevelopmentPath=. --extensionTestsPath=dist-test/web/suite.js test/e2e/samples",

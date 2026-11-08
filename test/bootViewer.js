@@ -12,7 +12,8 @@ export const SCRIPTS = [
     'sheetGrid.js', 'spreadsheetView.js', 'textHistory.js', 'markdownView.js', 'docxModel.js', 'docxZip.js', 'docxEditView.js',
     'archiveCore.js', 'archiveBackend.js', 'zipView.js', 'sqliteCore.js', 'sqliteGrid.js', 'sqliteView.js', 'mediaView.js',
     'builtinViewers.js', 'imgFormats.js', 'rasterView.js', 'fontCore.js', 'fontView.js', 'drawioCore.js', 'drawioView.js',
-    'dataFormat.js', 'avroReader.js', 'dataSources.js', 'dataView.js', 'session.js', 'viewer.js',
+    'dataFormat.js', 'avroReader.js', 'dataSources.js', 'dataView.js', 'hexCore.js', 'hexView.js', 'notebookCore.js',
+    'notebookView.js', 'session.js', 'viewer.js',
 ];
 
 /**

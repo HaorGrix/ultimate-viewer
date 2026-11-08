@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/pdfAnnotate.css">
 <link rel="stylesheet" href="/sqliteView.css">
 <link rel="stylesheet" href="/dataView.css">
+<link rel="stylesheet" href="/hexNotebook.css">
 <link rel="stylesheet" href="/libs/katex/katex.min.css">
 <link rel="stylesheet" href="/mdrich.css">
 <script src="/libs/jszip.min.js"></script>
@@ -80,6 +81,10 @@ window.__pdfjsReady = import('/libs/pdf.esm.min.js').then(function (m) { window.
 <script src="/avroReader.js"></script>
 <script src="/dataSources.js"></script>
 <script src="/dataView.js"></script>
+<script src="/hexCore.js"></script>
+<script src="/hexView.js"></script>
+<script src="/notebookCore.js"></script>
+<script src="/notebookView.js"></script>
 <script src="/session.js"></script>
 <script src="/libs/html2pdf.bundle.min.js"></script>
 <style>html, body { margin: 0; height: 100%; }</style>
@@ -95,11 +100,13 @@ window.__pdfjsReady = import('/libs/pdf.esm.min.js').then(function (m) { window.
     setState: (s) => { window.__state = s; },
     postMessage: async (m) => {
       window.__sent.push(m.type);
+      // The host remembers the hex view mode and sends it with every init.
+      if (m.type === 'viewMode') window.__hostViewer = m.mode === 'hex' ? 'hex' : null;
       if (m.type === 'save') window.__lastSave = Array.from(new Uint8Array(m.data));
       if (m.type === 'exportFile') window.__lastExport = { name: m.name, format: m.format, bytes: Array.from(new Uint8Array(m.data)) };
       if (m.type !== 'ready') return;
       const bytes = new Uint8Array(await (await fetch('/samples/' + file)).arrayBuffer());
-      const info = { fileName: file, fileExtension: file.split('.').pop(), readOnly: params.get('readonly') === '1', editBlocked: params.get('editBlocked') || null, editLimitMb: Number(params.get('editLimitMb')) || undefined, language: params.get('lang') || 'en', ...(params.get('state') ? { state: JSON.parse(params.get('state')) } : {}) };
+      const info = { fileName: file, fileExtension: file.split('.').pop(), readOnly: params.get('readonly') === '1', editBlocked: params.get('editBlocked') || null, editLimitMb: Number(params.get('editLimitMb')) || undefined, language: params.get('lang') || 'en', ...((window.__hostViewer === undefined ? params.get('viewer') : window.__hostViewer) === 'hex' ? { viewer: 'hex' } : {}), ...(params.get('state') ? { state: JSON.parse(params.get('state')) } : {}) };
       if (params.get('chunked') === '1') {
         // Same protocol as the host: initStart, one initChunk per slice (base64), initEnd.
         const size = 32768;

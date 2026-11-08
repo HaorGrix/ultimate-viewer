@@ -13,6 +13,7 @@ export const BINARY_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
 /** Text formats the viewer renders nicely. Handed over only when the setting allows it. */
 export const TEXT_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'md', 'markdown', 'csv', 'tsv', 'svg', 'rtf', 'eml', 'drawio', 'dio', 'drawio.xml',
+    'md', 'markdown', 'csv', 'tsv', 'svg', 'rtf', 'eml', 'ipynb',
 ]);
 
 const ALLOWED_SCHEMES: ReadonlySet<string> = new Set(['file', 'vscode-remote', 'vscode-vfs', 'vscode-test-web', 'vscode-userdata']);

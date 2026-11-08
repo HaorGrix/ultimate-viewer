@@ -336,6 +336,71 @@
 
             <div id="data-viewer" class="viewer-pane hidden" role="region" aria-label="Data table">
                 <div id="data-root"></div>
+            <div id="hex-viewer" class="viewer-pane hidden" role="region" aria-label="Hex view">
+                <div id="hex-toolbar" class="hex-toolbar" role="toolbar" aria-label="Hex view controls">
+                    <div class="hex-group">
+                        <label for="hex-goto">Go to offset</label>
+                        <input id="hex-goto" class="tb-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="0x1F or 31" size="10">
+                        <button id="hex-goto-btn" class="tb-btn" type="button">Go</button>
+                    </div>
+                    <div class="hex-group">
+                        <label for="hex-search-mode">Search for</label>
+                        <select id="hex-search-mode" class="tb-select">
+                            <option value="hex">Hex bytes</option>
+                            <option value="utf8">Text (UTF-8)</option>
+                            <option value="ascii">Text (ASCII)</option>
+                            <option value="utf16le">Text (UTF-16 LE)</option>
+                            <option value="utf16be">Text (UTF-16 BE)</option>
+                        </select>
+                        <input id="hex-search" class="tb-input" type="text" autocomplete="off" spellcheck="false" placeholder="Search" aria-label="Search value" size="18">
+                        <label class="hex-check"><input id="hex-case" type="checkbox"><span>Match case</span></label>
+                        <button id="hex-search-prev" class="tb-btn" type="button">Previous match</button>
+                        <button id="hex-search-next" class="tb-btn" type="button">Next match</button>
+                        <span id="hex-search-status" class="hex-status-text" role="status" aria-live="polite"></span>
+                    </div>
+                    <div class="hex-group">
+                        <label for="hex-bpr">Bytes per row</label>
+                        <select id="hex-bpr" class="tb-select">
+                            <option value="8">8</option>
+                            <option value="16" selected>16</option>
+                            <option value="32">32</option>
+                        </select>
+                    </div>
+                    <div class="hex-group">
+                        <button id="hex-copy-hex" class="tb-btn" type="button">Copy as hex</button>
+                        <button id="hex-copy-text" class="tb-btn" type="button">Copy as text</button>
+                        <button id="hex-copy-c" class="tb-btn" type="button">Copy as C array</button>
+                        <button id="hex-normal" class="tb-btn" type="button">Normal view</button>
+                    </div>
+                </div>
+                <div id="hex-body">
+                    <div id="hex-scroll">
+                        <div id="hex-sizer">
+                            <div id="hex-grid" role="grid" tabindex="0" aria-label="File bytes" aria-readonly="true" aria-multiselectable="true"></div>
+                        </div>
+                    </div>
+                    <aside id="hex-inspector" aria-label="Data inspector">
+                        <h2 class="hex-inspector-title">Data inspector</h2>
+                        <table id="hex-inspector-table"></table>
+                    </aside>
+                </div>
+                <p id="hex-status" class="hex-status-text" role="status" aria-live="polite"></p>
+            </div>
+
+            <div id="notebook-viewer" class="viewer-pane hidden" role="region" aria-label="Notebook">
+                <div id="nb-toolbar" class="nb-toolbar" role="toolbar" aria-label="Notebook controls">
+                    <button id="nb-outline-toggle" class="tb-btn" type="button" aria-pressed="true" aria-controls="nb-outline">Outline</button>
+                    <button id="nb-collapse-all" class="tb-btn" type="button">Collapse all outputs</button>
+                    <button id="nb-expand-all" class="tb-btn" type="button">Expand all outputs</button>
+                    <span id="nb-summary" class="nb-summary"></span>
+                </div>
+                <div id="nb-layout">
+                    <nav id="nb-outline" aria-label="Notebook outline"></nav>
+                    <div id="nb-scroll" tabindex="0" role="region" aria-label="Notebook cells">
+                        <p id="nb-notice" class="doc-note hidden" role="status"></p>
+                        <div id="nb-cells" role="list"></div>
+                    </div>
+                </div>
             </div>
 
             <div id="fallback-viewer" class="viewer-pane hidden" role="region" aria-label="File preview">
@@ -345,6 +410,7 @@
                     <dl id="fallback-facts"></dl>
                     <div id="fallback-actions" role="group" aria-label="Open this file another way">
                         <button id="fb-open-text" class="tb-btn" type="button">Open as Text</button>
+                        <button id="fb-open-hex" class="tb-btn hidden" type="button">Open in hex view</button>
                         <button id="fb-open-external" class="tb-btn" type="button">Open with another app</button>
                         <button id="fb-reveal" class="tb-btn" type="button">Show in folder</button>
                     </div>

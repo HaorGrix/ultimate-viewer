@@ -15,6 +15,14 @@ describe('links and file actions', () => {
     });
 });
 
+describe('view mode', () => {
+    it('accepts the hex view and the automatic view and nothing else', () => {
+        expect(parseWebviewMessage({ type: 'viewMode', mode: 'hex' }, 10)).toEqual({ type: 'viewMode', mode: 'hex' });
+        expect(parseWebviewMessage({ type: 'viewMode', mode: 'auto' }, 10)).toEqual({ type: 'viewMode', mode: 'auto' });
+        for (const mode of ['text', '', 7, null, undefined, { mode: 'hex' }]) expect(parseWebviewMessage({ type: 'viewMode', mode }, 10)).toBeNull();
+    });
+});
+
 describe('parseWebviewMessage', () => {
     it('accepts simple messages', () => {
         expect(parseWebviewMessage({ type: 'ready' }, 10)).toEqual({ type: 'ready' });

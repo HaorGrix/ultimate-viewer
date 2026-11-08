@@ -96,6 +96,11 @@
         }
 
         $('fb-open-text').onclick = options.actions.openAsText;
+        const hexButton = $('fb-open-hex');
+        if (hexButton) {
+            hexButton.classList.toggle('hidden', !options.canOpenHex);
+            hexButton.onclick = options.actions.openHex || null;
+        }
         $('fb-open-external').onclick = options.actions.openExternal;
         $('fb-reveal').onclick = options.actions.reveal;
     }

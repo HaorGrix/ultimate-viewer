@@ -75,6 +75,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The grid is built from `div` elements with grid roles instead of a `table`. The "Show more rows" paging is gone.
 - Arrow keys no longer move the cell while a toolbar field (filter, font size) has focus.
 
+## [Unreleased] - 2026-11-08 (hex view and Jupyter notebooks)
+
+### Added
+- Hex view for any file, written without a library (`hexCore.js`, `hexView.js`): windowed rows, scaled scrolling for files up to 200 MB, go to offset, search for hex bytes or text (UTF-8, ASCII, UTF-16) in 50 ms slices with progress, a data inspector, mouse and keyboard selection, copy as hex, text or a C array, 8, 16 or 32 bytes per row, and grid semantics for screen readers. It is a registry viewer with the id `hex` and kind `hex`, chosen explicitly: the **Open in hex view** button on the preview page, the new command **Ultimate Viewer: Open as Hex** (Command Palette and Explorer menu, Bengali title included), or the host's `viewer: 'hex'` init field. A new validated `viewMode` message lets the host remember the mode; a new host message `setViewer` switches a file that is already open.
+- Jupyter notebook viewer for `.ipynb` (`notebookCore.js`, `notebookView.js`): nbformat 3 and 4, drawn and never run. Markdown cells use the sanitised rich renderer, code is highlighted with the notebook language, outputs cover streams, text, HTML (DOMPurify, no scripts, no remote loads), Markdown, LaTeX (KaTeX), PNG, JPEG, GIF, SVG (sanitised, shown as an image), JSON trees and errors. ANSI colours in streams and tracebacks come from an own converter and are built as text nodes; every colour is moved until it reads at 4.5:1 on the theme. JavaScript and widgets are not run and the page says so. Outline sidebar, collapse and expand of outputs, long output cut with an expand control, image size and pixel caps, notebook size cap (50 MB).
+- Samples: `all-outputs.ipynb`, `legacy-v3.ipynb`, `hostile.ipynb`, `deep-nesting.ipynb` and a 16 MB `large.bin`. New tests: `hexCore`, `notebookCore`, `hexView`, `notebookView` unit tests and `hex.e2e.mjs`, `notebook.e2e.mjs` in Chrome (axe on three themes, a hostile notebook, a 64 MB file).
+
+### Changed
+- `.ipynb` is registered in `package.json` and handled by the takeover rules (text format). No new library: the ANSI converter is about 120 lines and covers SGR codes (16, 256 and truecolour, bold, italic, underline, strike, inverse); other escape sequences are dropped.
+
 ## [Unreleased] - 2026-11-08 (Markdown export and diagrams)
 
 ### Added

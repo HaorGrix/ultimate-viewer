@@ -38,6 +38,8 @@ class ViewerDocument implements vscode.CustomDocument {
     state: Record<string, unknown> | undefined;
     /** True once the restored-backup edit was announced to VS Code, so a rebuilt webview does not announce it twice. */
     restoreAnnounced = false;
+    /** True while the user is looking at this file in the hex view, so a rebuilt webview opens it there again. */
+    hexMode = false;
 
     constructor(
         readonly uri: vscode.Uri,
@@ -73,6 +75,8 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         return { disposable, provider };
     }
 
+    /** Files the "Open as Hex" command is about to open, by URI. The next document created for one starts in the hex view. */
+    private readonly hexRequests = new Set<string>();
     private readonly editEmitters = new Map<string, vscode.EventEmitter<vscode.CustomDocumentEditEvent<ViewerDocument>>>();
     private readonly viewTypes = new Map<string, string>();
     private readonly _onDidChangeCustomDocument =
@@ -136,6 +140,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             (error) => this.logger.warn(`Could not cache the edited bytes of ${fileName}: ${error.message}`),
             () => { this.documents.delete(key); }
         );
+        document.hexMode = this.hexRequests.delete(key);
         this.documents.set(key, document);
         return document;
     }
@@ -219,6 +224,9 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                 case 'log':
                     if (message.level === 'warn') this.logger.warn(`[webview] ${message.message}`); else this.logger.error(`[webview] ${message.message}`);
                     break;
+                case 'viewMode':
+                    document.hexMode = message.mode === 'hex';
+                    break;
                 case 'openAsText':
                     await vscode.commands.executeCommand('ultimateViewer.openAsText', document.uri);
                     break;
@@ -246,6 +254,29 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         };
         this.handlers.set(key, handle);
         panel.webview.onDidReceiveMessage(handle);
+    }
+
+    /**
+     * Shows a file in the hex view. A file this viewer already has open switches in place; any other file is opened
+     * in the "any file" editor, whose first render is the hex view.
+     */
+    async openAsHex(uri: vscode.Uri): Promise<void> {
+        const key = uri.toString();
+        const document = this.documents.get(key);
+        const panel = this.panels.get(key);
+        if (document && panel) {
+            document.hexMode = true;
+            panel.reveal(undefined, false);
+            await panel.webview.postMessage({ type: 'setViewer', viewer: 'hex' });
+            return;
+        }
+        this.hexRequests.add(key);
+        try {
+            await vscode.commands.executeCommand('vscode.openWith', uri, ANY_VIEW_TYPE);
+        } catch (error) {
+            this.hexRequests.delete(key);
+            throw error;
+        }
     }
 
     async saveCustomDocument(document: ViewerDocument): Promise<void> {
@@ -405,6 +436,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             editLimitMb: plan.editLimitMb,
             language: vscode.env.language,
             pageAppearance: settings.pageAppearance,
+            ...(document.hexMode ? { viewer: 'hex' } : {}),
             ...(document.state ? { state: document.state } : {}),
         };
 

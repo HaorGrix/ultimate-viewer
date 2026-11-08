@@ -24,6 +24,7 @@ const EXPECTED_FALLBACK = new Set([
   'corrupt.db', 'garbage-after-header.sqlite', 'header-only.db', 'truncated.sqlite',
   // Archives the viewer refuses (decompression bomb, too many entries, damaged) or that hold one plain file.
   'bomb.7z', 'bomb.zst', 'too-many-entries.tar.xz', 'truncated.7z', 'notes.txt.zst',
+  'random.bin', 'large.bin', 'empty.txt', 'empty.pdf', 'fake.xlsx', 'truncated.xlsx', 'broken.docx', 'broken.pdf', 'broken.png', 'log.gz',
 ]);
 
 /** Interactions that open the parts of the interface a plain load does not show. */
@@ -67,6 +68,9 @@ const STATES = {
     await p.focus('.dv-scroller'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter');
     await p.waitForSelector('#dv-detail .dv-tree'); await p.waitForTimeout(300);
   }]],
+  'random.bin': [['hex view', async (p) => { await p.click('#fb-open-hex'); await p.waitForSelector('#hex-grid .hex-row'); await p.waitForTimeout(300); }]],
+  'large.bin': [['hex view, scaled scrolling', async (p) => { await p.click('#fb-open-hex'); await p.waitForSelector('#hex-grid .hex-row'); await p.waitForTimeout(300); }]],
+  'all-outputs.ipynb': [['outputs collapsed', async (p) => { await p.waitForSelector('.nb-cell'); await p.click('#nb-collapse-all'); await p.waitForTimeout(200); }]],
   'deck.pptx': [['match theme', async (p) => { await p.click('#global-tb-appearance').catch(() => {}); await p.waitForTimeout(300); }]],
 };
 

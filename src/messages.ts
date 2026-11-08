@@ -7,6 +7,7 @@ export type WebviewMessage =
     | { type: 'openAsText' }
     | { type: 'openExternal' }
     | { type: 'reveal' }
+    | { type: 'viewMode'; mode: ViewMode }
     | { type: 'openLink'; url: string }
     | { type: 'log'; level: 'warn' | 'error'; message: string }
     | { type: 'renderFailed'; message: string }
@@ -14,6 +15,10 @@ export type WebviewMessage =
     | { type: 'state'; state: Record<string, unknown> }
     | { type: 'exportFile'; name: string; format: ExportFormat; data: Uint8Array }
     | { type: 'error'; message: string };
+
+/** How the user chose to look at a file: the hex view, or whatever viewer the content selects. */
+export type ViewMode = 'hex' | 'auto';
+
 
 export type ExportFormat = 'html' | 'pdf' | 'docx' | 'csv' | 'svg' | 'json';
 const EXPORT_FORMATS: readonly string[] = ['html', 'pdf', 'docx', 'csv', 'svg', 'json'];
@@ -78,6 +83,8 @@ export function parseWebviewMessage(raw: unknown, maxBytes: number): WebviewMess
         case 'openExternal':
         case 'reveal':
             return { type: message.type };
+        case 'viewMode':
+            return message.mode === 'hex' || message.mode === 'auto' ? { type: 'viewMode', mode: message.mode } : null;
         case 'openLink': {
             if (typeof message.url !== 'string' || message.url.length > 2048) return null;
             return isSafeLink(message.url) ? { type: 'openLink', url: message.url } : null;
