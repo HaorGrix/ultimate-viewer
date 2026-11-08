@@ -40,11 +40,10 @@ describe('RefreshScheduler', () => {
     let changes: FileStamp[];
     let missing: number;
     let errors: Error[];
-    let statCalls: number;
     let hold: Promise<void> | undefined;
 
     const make = (timings = {}): RefreshScheduler => new RefreshScheduler({
-        stat: async () => { statCalls++; return stamp; },
+        stat: async () => stamp,
         onChange: async (s) => { changes.push(s); if (hold) await hold; },
         onMissing: () => { missing++; },
         onError: (e) => { errors.push(e); },
@@ -56,7 +55,6 @@ describe('RefreshScheduler', () => {
         changes = [];
         missing = 0;
         errors = [];
-        statCalls = 0;
         hold = undefined;
     });
     afterEach(() => { vi.useRealTimers(); });
