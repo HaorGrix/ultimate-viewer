@@ -38,3 +38,4 @@ Merge one branch at a time into `agent9/post-handoff-fixes`, run `pnpm run check
 
 ## Status log
 - 2026-11-08 evening: wave 1 launched.
+- Merged into agent9/post-handoff-fixes: decisions, agent-probe, bengali, extract, ask-ai (unit tests 2,296 green). Audit after skew and refresh merge: 4,420 pages green. Still running: citations, hidden. Wave 2 launched: lmtools, review, release.
