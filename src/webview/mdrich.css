@@ -4,10 +4,18 @@
 body {
     --uv-hl-base: var(--uv-fg);
     --uv-hl-keyword: var(--uv-link);
-    --uv-hl-string: color-mix(in srgb, var(--uv-fg) 55%, var(--uv-link));
-    --uv-hl-number: color-mix(in srgb, var(--uv-fg) 55%, var(--uv-error));
+    --uv-hl-string: var(--uv-link);
+    --uv-hl-number: var(--uv-error);
     --uv-hl-comment: var(--uv-fg-muted);
-    --uv-hl-title: color-mix(in srgb, var(--uv-fg) 70%, var(--uv-link));
+    --uv-hl-title: var(--uv-link);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+    body {
+        --uv-hl-string: color-mix(in srgb, var(--uv-fg) 55%, var(--uv-link));
+        --uv-hl-number: color-mix(in srgb, var(--uv-fg) 55%, var(--uv-error));
+        --uv-hl-title: color-mix(in srgb, var(--uv-fg) 70%, var(--uv-link));
+    }
 }
 
 /* Code */

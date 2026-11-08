@@ -48,6 +48,7 @@ window.__pdfjsReady = import('/libs/pdf.esm.min.js').then(function (m) { window.
   window.acquireVsCodeApi = () => ({
     postMessage: async (m) => {
       window.__sent.push(m.type);
+      if (m.type === 'save') window.__lastSave = Array.from(new Uint8Array(m.data));
       if (m.type !== 'ready') return;
       const bytes = new Uint8Array(await (await fetch('/samples/' + file)).arrayBuffer());
       window.dispatchEvent(new MessageEvent('message', {

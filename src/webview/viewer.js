@@ -99,6 +99,8 @@
     const mdEditor = document.getElementById('markdown-editor');
     const imagePane = document.getElementById('image-viewer');
 
+    let pdfHandle = null;
+
     // State
     let fileData = {
         name: '',
@@ -116,6 +118,9 @@
                 fileData.ext = message.fileExtension;
                 fileData.bytes = null;
                 fileData.readOnly = Boolean(message.readOnly);
+                fileData.textFormat = null;
+                resetEditHistory();
+                if (pdfHandle) { pdfHandle.destroy(); pdfHandle = null; }
                 document.body.classList.toggle('read-only', fileData.readOnly);
                 fileData.resourceUri = null;
 
@@ -205,7 +210,7 @@
                 await serializeAndPostWorkbook();
             } else if (fileData.ext === 'md' || fileData.ext === 'markdown') {
                 const textToSave = isMdEditing ? mdEditor.value : mdRawText;
-                const data = new TextEncoder().encode(textToSave);
+                const data = UVFormats.encodeTextFile(textToSave, fileData.textFormat);
                 postSave(data);
             } else if (fileData.ext === 'docx') {
                 const container = document.getElementById('docx-container');
@@ -646,20 +651,13 @@
                 const ws = currentWorkbook.worksheets[currentSheetIndex];
                 const cell = ws.getRow(activeRow).getCell(activeCol);
                 
-                pushUndoState();
-                
-                if (newVal.startsWith('=')) {
-                    cell.value = { formula: newVal.substring(1) };
-                } else {
-                    if (!isNaN(newVal) && newVal !== '') {
-                        cell.value = parseFloat(newVal);
-                    } else {
-                        cell.value = newVal;
-                    }
+                const previous = cell.value;
+                if (newVal !== cellToText(previous, 'edit')) {
+                    pushUndoState();
+                    cell.value = parseCellInput(newVal, previous);
+                    renderExcelJSGrid(ws);
+                    markWorkbookDirty();
                 }
-                
-                renderExcelJSGrid(ws);
-                markWorkbookDirty();
                 formulaInput.blur();
             }
         };
@@ -919,7 +917,9 @@
         };
         
         if (fileData.ext === 'csv' || fileData.ext === 'tsv') {
-            const text = new TextDecoder().decode(fileData.bytes);
+            const decoded = UVFormats.decodeTextFile(fileData.bytes);
+            fileData.textFormat = { bom: decoded.bom, eol: decoded.eol };
+            const text = decoded.text;
             let readOptions = { type: 'string', raw: true };
             if (fileData.ext === 'tsv') readOptions.FS = '\t';
             const tempWb = XLSX.read(text, readOptions);
@@ -1109,13 +1109,58 @@
         renderExcelJSGrid(worksheet);
     }
 
+    /**
+     * The one place that turns a cell value into text. mode is 'display' (grid), 'edit' (cell editor and
+     * formula bar) or 'export' (CSV and TSV).
+     */
+    function cellToText(value, mode) {
+        if (value === null || value === undefined) return '';
+        if (value instanceof Date) {
+            if (Number.isNaN(value.getTime())) return '';
+            const iso = value.toISOString();
+            return iso.endsWith('T00:00:00.000Z') ? iso.slice(0, 10) : iso.slice(0, 19) + 'Z';
+        }
+        if (typeof value !== 'object') return String(value);
+        if (value.formula !== undefined || value.sharedFormula !== undefined) {
+            if (mode === 'edit' && value.formula !== undefined) return '=' + value.formula;
+            if (value.result !== undefined && value.result !== null) return cellToText(value.result, mode);
+            return value.formula !== undefined ? '=' + value.formula : '';
+        }
+        if (value.result !== undefined) return cellToText(value.result, mode);
+        if (Array.isArray(value.richText)) return value.richText.map((part) => part.text).join('');
+        if (value.text !== undefined) return cellToText(value.text, mode);
+        if (value.error !== undefined) return String(value.error);
+        return JSON.stringify(value);
+    }
+
+    const PLAIN_NUMBER = /^-?((0|[1-9]\d*)(\.\d+)?|\.\d+)$/;
+    const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(\.\d+)?Z?)?$/;
+
+    /**
+     * Turns text typed into a cell back into a value. Only plain decimal numbers become numbers, so "007",
+     * "0x10" and "1e3" stay text. A date cell stays a date when the text is still a date, and a hyperlink
+     * cell keeps its link.
+     */
+    function parseCellInput(text, previous) {
+        if (text.startsWith('=')) return { formula: text.substring(1) };
+        if (PLAIN_NUMBER.test(text)) return parseFloat(text);
+        if (previous instanceof Date && ISO_DATE.test(text)) {
+            const date = new Date(text.includes('T') && !text.endsWith('Z') ? text + 'Z' : text);
+            if (!Number.isNaN(date.getTime())) return date;
+        }
+        if (previous && typeof previous === 'object' && previous.hyperlink !== undefined) {
+            return Object.assign({}, previous, { text: text });
+        }
+        return text;
+    }
+
     function getExcelJSAoa(worksheet) {
         const data = [];
         const maxRow = worksheet.actualRowCount || worksheet.rowCount;
         let maxCol = 1;
         worksheet.eachRow({ includeEmpty: true }, (row) => {
-            if (row.values.length > maxCol) {
-                maxCol = row.values.length;
+            if (row.values.length - 1 > maxCol) {
+                maxCol = row.values.length - 1;
             }
         });
 
@@ -1124,17 +1169,7 @@
             const rowData = [];
             for (let c = 1; c <= maxCol; c++) {
                 const cell = row.getCell(c);
-                let val = '';
-                if (cell.value !== null && cell.value !== undefined) {
-                    if (typeof cell.value === 'object') {
-                        if (cell.value.result !== undefined) val = cell.value.result;
-                        else if (cell.value.richText) val = cell.value.richText.map(p => p.text).join('');
-                        else if (cell.value.text) val = cell.value.text;
-                        else val = JSON.stringify(cell.value);
-                    } else {
-                        val = String(cell.value);
-                    }
-                }
+                const val = cellToText(cell.value, 'export');
                 rowData.push(val);
             }
             data.push(rowData);
@@ -1251,18 +1286,7 @@
                     td.colSpan = mergeMap[cellAddress].colspan;
                 }
 
-                let val = '';
-                if (cell.value !== null && cell.value !== undefined) {
-                    if (typeof cell.value === 'object') {
-                        if (cell.value.result !== undefined) val = cell.value.result;
-                        else if (cell.value.richText) val = cell.value.richText.map(p => p.text).join('');
-                        else if (cell.value.text) val = cell.value.text;
-                        else if (cell.value.formula) val = cell.value.result !== undefined ? cell.value.result : '=' + cell.value.formula;
-                        else val = JSON.stringify(cell.value);
-                    } else {
-                        val = String(cell.value);
-                    }
-                }
+                const val = cellToText(cell.value, 'display');
                 
                 td.textContent = val;
                 td.style.whiteSpace = 'pre-wrap';
@@ -1460,22 +1484,7 @@
         const worksheet = currentWorkbook.worksheets[currentSheetIndex];
         const cell = worksheet.getRow(activeRow).getCell(activeCol);
 
-        let valStr = '';
-        if (cell.value !== null && cell.value !== undefined) {
-            if (typeof cell.value === 'object') {
-                if (cell.value.formula !== undefined) {
-                    valStr = '=' + cell.value.formula;
-                } else if (cell.value.result !== undefined) {
-                    valStr = String(cell.value.result);
-                } else if (cell.value.text) {
-                    valStr = cell.value.text;
-                } else {
-                    valStr = JSON.stringify(cell.value);
-                }
-            } else {
-                valStr = String(cell.value);
-            }
-        }
+        const valStr = cellToText(cell.value, 'edit');
         formulaInput.value = valStr;
     }
 
@@ -1529,22 +1538,7 @@
         const row = worksheet.getRow(rIndex);
         const cell = row.getCell(cIndex);
 
-        let rawVal = '';
-        if (cell.value !== null && cell.value !== undefined) {
-            if (typeof cell.value === 'object') {
-                if (cell.value.formula !== undefined) {
-                    rawVal = '=' + cell.value.formula;
-                } else if (cell.value.result !== undefined) {
-                    rawVal = String(cell.value.result);
-                } else if (cell.value.text) {
-                    rawVal = cell.value.text;
-                } else {
-                    rawVal = JSON.stringify(cell.value);
-                }
-            } else {
-                rawVal = String(cell.value);
-            }
-        }
+        const rawVal = cellToText(cell.value, 'edit');
 
         td.dataset.originalHtml = td.innerHTML;
         td.innerHTML = '';
@@ -1581,21 +1575,19 @@
         const worksheet = currentWorkbook.worksheets[currentSheetIndex];
         const cell = worksheet.getRow(rIndex).getCell(cIndex);
 
-        pushUndoState();
-
-        if (newVal.startsWith('=')) {
-            cell.value = { formula: newVal.substring(1) };
-        } else {
-            if (!isNaN(newVal) && newVal !== '') {
-                cell.value = parseFloat(newVal);
-            } else {
-                cell.value = newVal;
-            }
+        const previous = cell.value;
+        if (newVal === cellToText(previous, 'edit')) {
+            // Nothing was typed, so the cell keeps its exact value (dates, rich text, links) and the file stays clean.
+            renderExcelJSGrid(worksheet);
+            return;
         }
+
+        pushUndoState();
+        cell.value = parseCellInput(newVal, previous);
 
         td.innerHTML = '';
         td.textContent = newVal;
-        
+
         markWorkbookDirty();
         renderExcelJSGrid(worksheet);
     }
@@ -1621,12 +1613,12 @@
                 const rawAoa = getExcelJSAoa(worksheet);
                 const ws = XLSX.utils.aoa_to_sheet(rawAoa);
                 const text = XLSX.utils.sheet_to_csv(ws);
-                outBuffer = new TextEncoder().encode(text);
+                outBuffer = UVFormats.encodeTextFile(text, fileData.textFormat);
             } else if (fileData.ext === 'tsv') {
                 const rawAoa = getExcelJSAoa(worksheet);
                 const ws = XLSX.utils.aoa_to_sheet(rawAoa);
-                const text = XLSX.utils.sheet_to_txt(ws, { FS: '\t' });
-                outBuffer = new TextEncoder().encode(text);
+                const text = XLSX.utils.sheet_to_csv(ws, { FS: '\t' });
+                outBuffer = UVFormats.encodeTextFile(text, fileData.textFormat);
             } else {
                 outBuffer = await currentWorkbook.xlsx.writeBuffer();
             }
@@ -1704,8 +1696,8 @@
         const maxRow = Math.max(100, worksheet.actualRowCount || worksheet.rowCount);
         let maxCol = 26;
         worksheet.eachRow({ includeEmpty: true }, (row) => {
-            if (row.values.length > maxCol) {
-                maxCol = row.values.length;
+            if (row.values.length - 1 > maxCol) {
+                maxCol = row.values.length - 1;
             }
         });
 
@@ -1730,7 +1722,7 @@
     }
 
     function clearActiveCells() {
-        if (!currentWorkbook) return;
+        if (!currentWorkbook || fileData.readOnly) return;
         const worksheet = currentWorkbook.worksheets[currentSheetIndex];
         
         pushUndoState();
@@ -1811,7 +1803,7 @@
         // The pane must be visible first so page sizes and fit-to-width can be measured.
         showPane(pdfPane);
         const pdfjs = await window.__pdfjsReady;
-        await UVPdf.open(pdfjs, source, { t: UVI18n.t });
+        pdfHandle = await UVPdf.open(pdfjs, source, { t: UVI18n.t });
     }
 
     // ==========================================
@@ -1859,6 +1851,9 @@
     // 4. ZIP Viewer Logic
     // ==========================================
     let currentZip = null;
+    let zipPreviewUrl = null;
+    const ZIP_IMAGE_PREVIEW_LIMIT = 20 * 1024 * 1024;
+    const ZIP_TEXT_PREVIEW_BYTES = 256 * 1024;
 
     async function renderZip() {
         if (!fileData.bytes) throw new Error("No file content loaded");
@@ -1904,6 +1899,21 @@
         });
     }
 
+    /** Reads at most maxBytes from an archive entry. Real zip entries stop inflating at the limit; tar entries are already in memory. */
+    async function readEntryPrefix(fileObj, maxBytes) {
+        if (typeof fileObj.internalStream === 'function') return UVFormats.readZipPrefix(fileObj, maxBytes);
+        const data = await fileObj.async('uint8array');
+        return { bytes: data.subarray(0, maxBytes), truncated: data.length > maxBytes };
+    }
+
+    /** Reads a whole archive entry, refusing entries larger than maxBytes. */
+    async function readEntryBytes(fileObj, maxBytes) {
+        if (typeof fileObj.internalStream === 'function') return UVFormats.readZipBytes(fileObj, maxBytes);
+        const data = await fileObj.async('uint8array');
+        if (data.length > maxBytes) throw new Error('An item inside this archive is too large to read');
+        return data;
+    }
+
     async function previewZipFile(filePath) {
         const emptyPane = document.getElementById('zip-preview-empty');
         const textPane = document.getElementById('zip-text-preview');
@@ -1918,22 +1928,27 @@
 
         // Check if image
         if (['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'].includes(ext)) {
-            const base64Data = await fileObj.async('base64');
-            const mimeType = getImageMimeType(ext);
             const img = document.getElementById('zip-preview-img');
-            img.src = `data:${mimeType};base64,${base64Data}`;
-            imagePane.classList.remove('hidden');
+            try {
+                const bytes = await readEntryBytes(fileObj, ZIP_IMAGE_PREVIEW_LIMIT);
+                if (zipPreviewUrl) URL.revokeObjectURL(zipPreviewUrl);
+                zipPreviewUrl = URL.createObjectURL(new Blob([bytes], { type: getImageMimeType(ext) }));
+                img.src = zipPreviewUrl;
+                imagePane.classList.remove('hidden');
+            } catch (error) {
+                document.getElementById('zip-code-block').textContent = error.message;
+                textPane.classList.remove('hidden');
+            }
         } else {
             // Read as text
-            const textContent = await fileObj.async('string');
             const codeBlock = document.getElementById('zip-code-block');
-            
-            // Limit preview to 50KB to keep UI responsive
-            if (textContent.length > 50000) {
-                codeBlock.textContent = textContent.substring(0, 50000) + '\n\n--- PREVIEW TRUNCATED ---';
-            } else {
-                codeBlock.textContent = textContent;
-            }
+            // Read only the start of the entry, so a huge file inside the archive cannot exhaust memory.
+            const preview = await readEntryPrefix(fileObj, ZIP_TEXT_PREVIEW_BYTES);
+            const textContent = new TextDecoder('utf-8').decode(preview.bytes);
+            const truncatedNote = '\n\n--- PREVIEW TRUNCATED ---';
+            codeBlock.textContent = textContent.length > 50000
+                ? textContent.substring(0, 50000) + truncatedNote
+                : textContent + (preview.truncated ? truncatedNote : '');
             textPane.classList.remove('hidden');
         }
     }
@@ -2100,7 +2115,9 @@
     async function renderMarkdown() {
         try {
             if (!fileData.bytes) throw new Error("No file content loaded");
-            const text = new TextDecoder().decode(fileData.bytes);
+            const decoded = UVFormats.decodeTextFile(fileData.bytes);
+            fileData.textFormat = { bom: decoded.bom, eol: decoded.eol };
+            const text = decoded.text;
             
             const container = document.getElementById('markdown-container');
             mdRawText = text;
@@ -2216,6 +2233,16 @@
         docxRedoStack = [];
     }
 
+    /** Forgets undo and redo history, so a revert or a new file never undoes into the previous content. */
+    function resetEditHistory() {
+        undoStack = [];
+        redoStack = [];
+        mdUndoStack = [];
+        mdRedoStack = [];
+        docxUndoStack = [];
+        docxRedoStack = [];
+    }
+
     function performDocxUndo() {
         if (docxUndoStack.length <= 1) return;
         const currentHtml = docxUndoStack.pop();
@@ -2284,6 +2311,7 @@
         textarea.selectionStart = start + syntaxBefore.length;
         textarea.selectionEnd = start + syntaxBefore.length + selectedText.length;
         pushMdUndoState();
+        vscode.postMessage({ type: 'contentChanged' });
     }
 
     // Toolbar Event Binding Setup Functions
@@ -2408,20 +2436,23 @@
 
     // PDF Print Export / PDF Action
     btnGlobalPdf.addEventListener('click', () => {
-        if (fileData.ext === 'md') {
+        if (fileData.ext === 'md' || fileData.ext === 'markdown') {
             if (isMdEditing) {
                 btnGlobalEdit.click();
             }
-            btnGlobalPdf.textContent = 'Exporting...';
+            const exportLabel = btnGlobalPdf.textContent;
+            btnGlobalPdf.textContent = UVI18n.t('Exporting...');
             const opt = {
                 margin:       10,
-                filename:     fileData.name.replace('.md', '.pdf'),
+                filename:     fileData.name.replace(/\.(md|markdown)$/i, '.pdf'),
                 image:        { type: 'jpeg', quality: 0.98 },
                 html2canvas:  { scale: 2 },
                 jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
-            html2pdf().set(opt).from(mdContainer).save().then(() => {
-                btnGlobalPdf.textContent = 'Download PDF';
+            html2pdf().set(opt).from(mdContainer).save().catch((error) => {
+                vscode.postMessage({ type: 'error', message: 'PDF export failed: ' + (error && error.message ? error.message : String(error)) });
+            }).finally(() => {
+                btnGlobalPdf.textContent = exportLabel;
             });
         }
     });

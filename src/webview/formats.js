@@ -186,6 +186,93 @@
         }
     }
 
+    /**
+     * Reads at most maxBytes from the start of one zip member and stops inflating there, so previewing a huge
+     * entry costs at most that much memory. truncated tells whether more data was left unread.
+     */
+    function readZipPrefix(file, maxBytes) {
+        return new Promise(function (resolve, reject) {
+            const chunks = [];
+            let total = 0;
+            let done = false;
+            const stream = file.internalStream('uint8array');
+            const finish = function (truncated) {
+                if (done) return;
+                done = true;
+                stream.pause();
+                const out = new Uint8Array(Math.min(total, maxBytes));
+                let at = 0;
+                for (const chunk of chunks) {
+                    const room = out.length - at;
+                    if (room <= 0) break;
+                    out.set(chunk.length > room ? chunk.subarray(0, room) : chunk, at);
+                    at += Math.min(chunk.length, room);
+                }
+                resolve({ bytes: out, truncated: truncated });
+            };
+            stream.on('data', function (chunk) {
+                chunks.push(chunk);
+                total += chunk.length;
+                if (total >= maxBytes) finish(true);
+            });
+            stream.on('error', function () {
+                if (!done) { done = true; reject(new Error('An item inside this archive is damaged')); }
+            });
+            stream.on('end', function () { finish(false); });
+            stream.resume();
+        });
+    }
+
+    /**
+     * Decodes a text file and remembers how it was written, so saving can write it back the same way:
+     * the byte order mark (UTF-8, UTF-16 LE or BE) and the dominant line ending.
+     */
+    function decodeTextFile(bytes) {
+        let bom = 'none';
+        let text;
+        if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
+            bom = 'utf-8';
+            text = new TextDecoder('utf-8').decode(bytes.subarray(3));
+        } else if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+            bom = 'utf-16le';
+            text = new TextDecoder('utf-16le').decode(bytes.subarray(2));
+        } else if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+            bom = 'utf-16be';
+            text = new TextDecoder('utf-16be').decode(bytes.subarray(2));
+        } else {
+            text = decodeBytes(bytes);
+        }
+        const crlf = (text.match(/\r\n/g) || []).length;
+        const lf = (text.match(/\n/g) || []).length - crlf;
+        return { text: text, bom: bom, eol: crlf > lf ? '\r\n' : '\n' };
+    }
+
+    /** The reverse of decodeTextFile: applies the remembered line ending and byte order mark. */
+    function encodeTextFile(text, format) {
+        const bom = (format && format.bom) || 'none';
+        const eol = (format && format.eol) || '\n';
+        const body = text.replace(/\r\n/g, '\n');
+        const normalised = eol === '\r\n' ? body.replace(/\n/g, '\r\n') : body;
+        if (bom === 'utf-16le' || bom === 'utf-16be') {
+            const little = bom === 'utf-16le';
+            const out = new Uint8Array(2 + normalised.length * 2);
+            out[0] = little ? 0xff : 0xfe;
+            out[1] = little ? 0xfe : 0xff;
+            for (let i = 0; i < normalised.length; i++) {
+                const unit = normalised.charCodeAt(i);
+                out[2 + i * 2] = little ? unit & 0xff : unit >> 8;
+                out[3 + i * 2] = little ? unit >> 8 : unit & 0xff;
+            }
+            return out;
+        }
+        const utf8 = new TextEncoder().encode(normalised);
+        if (bom !== 'utf-8') return utf8;
+        const out = new Uint8Array(3 + utf8.length);
+        out.set([0xef, 0xbb, 0xbf], 0);
+        out.set(utf8, 3);
+        return out;
+    }
+
     async function readZipText(zip, path, maxBytes) {
         const file = zip.file(path);
         if (!file) return null;
@@ -428,12 +515,33 @@
         return 'mp4';
     }
 
+    /** True when every byte before `end` is a space, tab or line break (some generators put blank lines before %PDF-). */
+    function isBlankBytes(bytes, end) {
+        for (let i = 0; i < end; i++) {
+            const b = bytes[i];
+            if (b !== 0x20 && b !== 0x09 && b !== 0x0a && b !== 0x0d) return false;
+        }
+        return true;
+    }
+
+    /** True when every byte before `end` could belong to a text file (tab, newline, printable ASCII, or UTF-8 text). */
+    function isPlainTextBytes(bytes, end) {
+        for (let i = 0; i < end; i++) {
+            const b = bytes[i];
+            if (b === 0x09 || b === 0x0a || b === 0x0d || (b >= 0x20 && b !== 0x7f)) continue;
+            return false;
+        }
+        return true;
+    }
+
     /** Magic-byte match for everything except zip. Returns a kind or null. */
     function sniffMagic(bytes) {
         const len = bytes.length;
         if (len >= 5) {
             const head = latin1(bytes, 0, Math.min(len, 1024));
-            if (head.indexOf('%PDF-') >= 0) return 'pdf';
+            const at = head.indexOf('%PDF-');
+            // The header may follow blank lines or a little binary junk, but plain text that merely mentions "%PDF-" is not a PDF.
+            if (at === 0 || (at > 0 && (isBlankBytes(bytes, at) || !isPlainTextBytes(bytes, at)))) return 'pdf';
         }
         if (startsWithBytes(bytes, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])) return 'ole';
         if (startsWithBytes(bytes, [0x7b, 0x5c, 0x72, 0x74, 0x66])) return 'rtf';
@@ -1401,6 +1509,10 @@
         parseRtf: parseRtf,
         parseEml: parseEml,
         assertZipBudget: assertZipBudget,
+        readZipBytes: readZipBytes,
+        readZipPrefix: readZipPrefix,
+        decodeTextFile: decodeTextFile,
+        encodeTextFile: encodeTextFile,
         parseOpenDocument: parseOpenDocument,
         parseEpub: parseEpub,
         listTar: listTar,

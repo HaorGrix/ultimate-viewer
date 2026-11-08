@@ -627,3 +627,72 @@ describe('assertZipBudget', () => {
         await expect(F.assertZipBudget(JSZip, enc('not a zip'), 1024)).rejects.toThrow(/damaged|not a valid/);
     });
 });
+
+describe('PDF detection does not claim ordinary text', () => {
+    it('text that mentions %PDF- is not a PDF', async () => {
+        expect(await sniff(enc('# Notes\nThe header looks like %PDF-1.7 here.\n'), 'notes.md')).not.toBe('pdf');
+        expect(await sniff(enc('id,header\n1,%PDF-1.4\n'), 'data.csv')).not.toBe('pdf');
+        expect(await sniff(enc('Meeting\nA valid file begins with %PDF- on the first line.'), 'notes.txt')).not.toBe('pdf');
+    });
+
+    it('a real PDF is still found after blank lines or a little binary junk', async () => {
+        expect(await sniff(enc('\r\n  \n%PDF-1.4\nstuff'), 'a.pdf')).toBe('pdf');
+        expect(await sniff(bytesOf([0x00, 0xff, 0xfe, 0x01], [...enc('%PDF-1.5\n')]), 'a.bin')).toBe('pdf');
+        expect(await sniff(enc('%PDF-1.7\n1 0 obj'), 'renamed.txt')).toBe('pdf');
+    });
+});
+
+describe('text files keep their encoding and line endings', () => {
+    const roundTrip = (bytes) => F.encodeTextFile(F.decodeTextFile(bytes).text, F.decodeTextFile(bytes));
+
+    it('reads and writes UTF-8 with and without a byte order mark', () => {
+        const plain = enc('a,é\n');
+        const withBom = bytesOf([0xef, 0xbb, 0xbf], [...enc('a,é\n')]);
+        expect(F.decodeTextFile(plain)).toMatchObject({ text: 'a,é\n', bom: 'none', eol: '\n' });
+        expect(F.decodeTextFile(withBom)).toMatchObject({ text: 'a,é\n', bom: 'utf-8' });
+        expect([...roundTrip(plain)]).toEqual([...plain]);
+        expect([...roundTrip(withBom)]).toEqual([...withBom]);
+    });
+
+    it('reads and writes UTF-16 in both byte orders', () => {
+        const le = Uint8Array.from([0xff, 0xfe, ...[...'a,অ\r\n'].flatMap((c) => [c.charCodeAt(0) & 0xff, c.charCodeAt(0) >> 8])]);
+        const be = Uint8Array.from([0xfe, 0xff, ...[...'a,অ\r\n'].flatMap((c) => [c.charCodeAt(0) >> 8, c.charCodeAt(0) & 0xff])]);
+        expect(F.decodeTextFile(le)).toMatchObject({ text: 'a,অ\r\n', bom: 'utf-16le', eol: '\r\n' });
+        expect(F.decodeTextFile(be)).toMatchObject({ text: 'a,অ\r\n', bom: 'utf-16be', eol: '\r\n' });
+        expect([...roundTrip(le)]).toEqual([...le]);
+        expect([...roundTrip(be)]).toEqual([...be]);
+    });
+
+    it('keeps the dominant line ending', () => {
+        expect(F.decodeTextFile(enc('a\r\nb\r\nc\n')).eol).toBe('\r\n');
+        expect(F.decodeTextFile(enc('a\nb\nc\r\n')).eol).toBe('\n');
+        expect(new TextDecoder().decode(F.encodeTextFile('a\nb\r\nc', { eol: '\r\n' }))).toBe('a\r\nb\r\nc');
+        expect(new TextDecoder().decode(F.encodeTextFile('a\r\nb', { eol: '\n' }))).toBe('a\nb');
+    });
+
+    it('falls back to Windows-1252 for bytes that are not UTF-8', () => {
+        expect(F.decodeTextFile(Uint8Array.from([0x63, 0x61, 0x66, 0xe9])).text).toBe('café');
+    });
+});
+
+describe('zip previews read a bounded amount', () => {
+    it('stops reading a huge entry at the limit', async () => {
+        const zip = new JSZip();
+        zip.file('huge.txt', new Uint8Array(20 * 1024 * 1024).fill(0x61), { compression: 'DEFLATE' });
+        const loaded = await JSZip.loadAsync(await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }));
+        const started = Date.now();
+        const preview = await F.readZipPrefix(loaded.file('huge.txt'), 64 * 1024);
+        expect(preview.bytes.length).toBe(64 * 1024);
+        expect(preview.truncated).toBe(true);
+        expect(Date.now() - started).toBeLessThan(5000);
+    });
+
+    it('returns a small entry whole and says it was not cut', async () => {
+        const zip = new JSZip();
+        zip.file('small.txt', 'hello');
+        const loaded = await JSZip.loadAsync(await zip.generateAsync({ type: 'uint8array' }));
+        const preview = await F.readZipPrefix(loaded.file('small.txt'), 1024);
+        expect(new TextDecoder().decode(preview.bytes)).toBe('hello');
+        expect(preview.truncated).toBe(false);
+    });
+});

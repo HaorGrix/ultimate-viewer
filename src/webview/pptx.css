@@ -51,6 +51,7 @@
 }
 
 .uv-pptx-table td {
+    border: 1px solid rgba(128, 128, 128, 0.55);
     border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
     padding: 0.3em 0.5em;
     vertical-align: top;

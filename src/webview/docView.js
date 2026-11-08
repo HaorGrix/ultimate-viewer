@@ -121,6 +121,7 @@
                 dir: entry.isDir,
                 async(type) {
                     const data = readEntry(bytes, entry.name) || new Uint8Array(0);
+                    if (type === 'uint8array') return Promise.resolve(data);
                     if (type === 'base64') return Promise.resolve(bytesToBase64(data));
                     return Promise.resolve(new TextDecoder().decode(data));
                 },

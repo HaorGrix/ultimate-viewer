@@ -416,7 +416,7 @@
             bind();
             await setupOutline();
             setCurrent(1);
-            return { pageCount: pdf.numPages, destroy() { document.removeEventListener('keydown', onKey); pdf.destroy(); } };
+            return { pageCount: pdf.numPages, destroy() { document.removeEventListener('keydown', onKey); if (renderObserver) renderObserver.disconnect(); if (thumbObserver) thumbObserver.disconnect(); pdf.destroy(); } };
         });
     }
 

@@ -12,10 +12,10 @@ body {
     /* Page */
     --uv-bg: var(--vscode-editor-background, #0b2026);
     --uv-fg: var(--vscode-editor-foreground, #fbfbfa);
-    --uv-fg-muted: var(--vscode-descriptionForeground, color-mix(in srgb, var(--uv-fg) 72%, var(--uv-bg)));
-    --uv-surface: var(--vscode-editorWidget-background, color-mix(in srgb, var(--uv-bg) 90%, var(--uv-fg)));
-    --uv-border: var(--vscode-contrastBorder, var(--vscode-editorWidget-border, var(--vscode-panel-border, color-mix(in srgb, var(--uv-bg) 70%, var(--uv-fg)))));
-    --uv-gridline: color-mix(in srgb, var(--uv-bg) 84%, var(--uv-fg));
+    --uv-fg-muted: var(--vscode-descriptionForeground, #9d9d9d);
+    --uv-surface: var(--vscode-editorWidget-background, #252526);
+    --uv-border: var(--vscode-contrastBorder, var(--vscode-editorWidget-border, var(--vscode-panel-border, rgba(128, 128, 128, 0.35))));
+    --uv-gridline: rgba(128, 128, 128, 0.3);
     /* Document header and footer */
     --uv-header-bg: var(--vscode-editorGroupHeader-tabsBackground, var(--vscode-titleBar-activeBackground, var(--uv-surface)));
     --uv-header-fg: var(--vscode-tab-activeForeground, var(--vscode-titleBar-activeForeground, var(--uv-fg)));
@@ -26,20 +26,20 @@ body {
     --uv-on-accent: var(--vscode-button-foreground, #0b2026);
     --uv-link: var(--vscode-textLink-foreground, #5fd0f5);
     --uv-focus: var(--vscode-focusBorder, #ef9a3d);
-    --uv-hover: var(--vscode-list-hoverBackground, color-mix(in srgb, var(--uv-bg) 88%, var(--uv-fg)));
-    --uv-selected: var(--vscode-list-activeSelectionBackground, color-mix(in srgb, var(--uv-bg) 78%, var(--uv-accent)));
+    --uv-hover: var(--vscode-list-hoverBackground, rgba(128, 128, 128, 0.15));
+    --uv-selected: var(--vscode-list-activeSelectionBackground, rgba(41, 171, 226, 0.3));
     --uv-on-selected: var(--vscode-list-activeSelectionForeground, var(--uv-fg));
-    --uv-selection: var(--vscode-editor-selectionBackground, color-mix(in srgb, var(--uv-accent) 35%, transparent));
+    --uv-selection: var(--vscode-editor-selectionBackground, rgba(41, 171, 226, 0.35));
     --uv-input-bg: var(--vscode-input-background, var(--uv-bg));
     --uv-input-fg: var(--vscode-input-foreground, var(--uv-fg));
     --uv-input-border: var(--vscode-input-border, var(--uv-border));
     /* Content */
-    --uv-code-bg: var(--vscode-textCodeBlock-background, color-mix(in srgb, var(--uv-bg) 90%, var(--uv-fg)));
+    --uv-code-bg: var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.15));
     --uv-quote-border: var(--vscode-textBlockQuote-border, var(--uv-border));
     --uv-error: var(--vscode-errorForeground, #f48771);
     --uv-hit: var(--vscode-editor-findMatchHighlightBackground, rgba(239, 154, 61, 0.45));
     --uv-hit-current: var(--vscode-editor-findMatchBackground, rgba(237, 90, 42, 0.7));
-    --uv-match-row: color-mix(in srgb, var(--uv-bg) 85%, #ef9a3d);
+    --uv-match-row: rgba(239, 154, 61, 0.18);
     --uv-shadow: rgba(0, 0, 0, 0.35);
 
     /* Older variable names used throughout this file point at the tokens. */
@@ -57,6 +57,21 @@ body {
     --doc-hover: var(--uv-hover);
     --doc-active: var(--uv-selected);
     --font-family: Inter, Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+
+/* Chromium 102 (VS Code 1.75) has no color-mix(). The plain colours above apply there; newer editors get the blended ones. */
+@supports (color: color-mix(in srgb, red, blue)) {
+    body {
+        --uv-fg-muted: var(--vscode-descriptionForeground, color-mix(in srgb, var(--uv-fg) 72%, var(--uv-bg)));
+        --uv-surface: var(--vscode-editorWidget-background, color-mix(in srgb, var(--uv-bg) 90%, var(--uv-fg)));
+        --uv-border: var(--vscode-contrastBorder, var(--vscode-editorWidget-border, var(--vscode-panel-border, color-mix(in srgb, var(--uv-bg) 70%, var(--uv-fg)))));
+        --uv-gridline: color-mix(in srgb, var(--uv-bg) 84%, var(--uv-fg));
+        --uv-hover: var(--vscode-list-hoverBackground, color-mix(in srgb, var(--uv-bg) 88%, var(--uv-fg)));
+        --uv-selected: var(--vscode-list-activeSelectionBackground, color-mix(in srgb, var(--uv-bg) 78%, var(--uv-accent)));
+        --uv-selection: var(--vscode-editor-selectionBackground, color-mix(in srgb, var(--uv-accent) 35%, transparent));
+        --uv-code-bg: var(--vscode-textCodeBlock-background, color-mix(in srgb, var(--uv-bg) 90%, var(--uv-fg)));
+        --uv-match-row: color-mix(in srgb, var(--uv-bg) 85%, #ef9a3d);
+    }
 }
 
 body.vscode-high-contrast,
@@ -409,6 +424,7 @@ body {
 
 #spreadsheet-table td.range-selected {
     /* Overlay, not a replacement: cell fills and their text colours stay readable. */
+    box-shadow: inset 0 0 0 9999px rgba(41, 171, 226, 0.22);
     box-shadow: inset 0 0 0 9999px color-mix(in srgb, var(--uv-accent) 22%, transparent);
 }
 
@@ -963,7 +979,7 @@ body.read-only #formula-input { pointer-events: none; }
 .pdf-thumb { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--fg-color); cursor: pointer; min-height: 60px; }
 .pdf-thumb[aria-current="page"] { border-color: var(--uv-accent); background: var(--active-bg); }
 .pdf-thumb canvas { max-width: 100%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
-#pdf-pages { flex: 1; overflow: auto; padding: 12px 0; background: color-mix(in srgb, var(--uv-bg) 86%, var(--uv-fg)); }
+#pdf-pages { flex: 1; overflow: auto; padding: 12px 0; background: rgba(128, 128, 128, 0.15); background: color-mix(in srgb, var(--uv-bg) 86%, var(--uv-fg)); }
 .pdf-page { position: relative; margin: 0 auto 14px; background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45); }
 .pdf-page canvas { display: block; }
 .textLayer { position: absolute; inset: 0; overflow: hidden; line-height: 1; text-size-adjust: none; }
