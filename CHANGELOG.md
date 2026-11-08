@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-08 (Bengali font)
+
+### Added
+- Bundled Noto Serif Bengali (SIL OFL 1.1), subset to the Bengali block, danda, joiners, dotted circle, Basic Latin and common punctuation, with all shaping tables kept. One variable-weight WOFF2 of 129,968 bytes. Source, version and SHA-256 are in `src/webview/libs/fonts/NOTICE-NotoSerifBengali.md`, `MANIFEST.json` and `THIRD-PARTY-NOTICES.md`.
+- Bengali text now uses it in the viewer interface, Markdown, text and code previews, Word, OpenDocument, RTF, EPUB and email views, spreadsheets and CSV, slides, print and PDF export, and HTML export. Only Bengali characters use it; Latin text keeps its fonts.
+- Setting `ultimateViewer.bengaliFont` (`notoSerif` default, `editor`), English and Bengali descriptions, applied to open viewers without a reload.
+- Print, PDF export and HTML export embed the font as a `data:` URI only when the page or document holds Bengali text.
+- Tests: unit tests for the helpers and the shipped file, `test/e2e/bengali-font.e2e.mjs` (font and glyph counts read from Chrome for Markdown, CSV, text and Word, conjunct shaping, the setting live, page image, print and HTML export), and a real-editor test for the live setting.
+
+### Changed
+- `scripts/verify-libs.mjs` also pins `libs/fonts/`, keeps asset metadata when it rewrites the manifest, and `scripts/make-notices.mjs` lists font assets.
+
 ## [Unreleased] - 2026-11-08 (version skew)
 
 ### Fixed

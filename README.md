@@ -68,6 +68,7 @@ Saving a Word or Excel file rebuilds it from what the viewer shows. Features it 
 | `ultimateViewer.confirmLossySave` | true | Ask before overwriting Excel files. |
 | `ultimateViewer.editWordDocuments` | false | Allow editing Word documents. |
 | `ultimateViewer.pageAppearance` | original | `match-theme` recolours PDF and Word pages for dark themes. |
+| `ultimateViewer.bengaliFont` | notoSerif | Font for Bengali text: `notoSerif` (bundled Noto Serif Bengali, so conjuncts and vowel signs render correctly on every machine) or `editor` (your own fonts). |
 | `ultimateViewer.autoRefresh` | unlessEdited | What an open viewer does when its file changes on disk (an agent rewrote it): `always`, `unlessEdited` or `off`. |
 
 ## Commands

@@ -59,6 +59,10 @@ We run an axe audit over 26 themes and every sample file with their interactive 
 - **Files change under an open viewer.** Agents write a file in several pieces, or replace it by delete and create. Reading on the first event shows half a file. The rule is: gather events, then require two equal size and time readings before reading, and never reload over unsaved edits without the person's click. A saved-stamp comparison also keeps our own save from looking like an outside change.
 - **Reuse the position mechanism.** A reload needed no new per-viewer code: the shell captures the same state the hidden-tab restore already uses and passes it as the remembered position of the new content.
 
+- **Bengali needs a shipped font, and a font name alone is not enough.** Documents name their own fonts (Times New Roman), so a family set on the page never reaches those runs. The family has to be put in front of the stack of the elements that hold Bengali, and a `unicode-range` keeps Latin text on its own fonts. Page images for print and PDF are separate documents, so the font has to travel inside them as a `data:` URI. To prove the font drew every glyph, count glyphs per font with Chrome's `CSS.getPlatformFontsForNode`: a fallback or a missing glyph shows up as another font's count.
+- **A test that passes with the feature half-broken is not proof.** Breaking the stylesheet variable alone did not fail the e2e test, because the script-level fallback covered it; breaking the font file path did. Check each safety net by breaking the thing it is meant to catch.
+- **No `brotli` module on the build machine.** fontTools writes WOFF2 only with a Brotli codec. A one-file shim around Node's `zlib.brotliCompressSync` stood in, and the result was reopened to verify it (see `src/webview/libs/fonts/NOTICE-NotoSerifBengali.md`).
+
 ## 3. Quality bar we reached (2026-11-08)
 - Unit tests: 1,666 passing. Browser end-to-end tests: 471 of 473 passing in the full run; the two failures passed when run alone (machine load).
 - Every sample file (143) opens in VS Code 1.145.2, VS Code 1.75.0 and the browser build.

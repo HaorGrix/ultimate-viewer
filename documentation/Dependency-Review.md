@@ -21,6 +21,7 @@ Last full review: 2026-11-08. Run `pnpm audit --audit-level high` (npm tree) and
 | ag-psd | 34.1.0 | MIT. Added 2026-11-08 for PSD. See the review below. |
 | opentype.js | 2.0.0 | MIT. Added 2026-11-08 for font details. See the review below. |
 | fflate | 0.8.3 | MIT. Added 2026-11-08 for compressed draw.io pages. See the review below. |
+| Noto Serif Bengali (subset, `libs/fonts/`) | 3.000 | SIL OFL 1.1. Added 2026-11-08 so Bengali renders correctly on machines with no Bengali font. See the review below. |
 | jszip, docx-preview, marked, DOMPurify, highlight.js, KaTeX, Mermaid | see MANIFEST.json | No open advisories in OSV. |
 | (removed) html-docx-js | 0.3.1 | Removed 2026-11-08. Word editing no longer rebuilds the file from HTML; see the Word editing review below. |
 
@@ -165,3 +166,16 @@ The vetting research suggested @xmldom/xmldom 0.9.12 for the XML. It is not used
 - The edit has to leave every byte outside the changed paragraphs alone. A DOM parse and serialise of the whole part would reformat the document (declaration, attribute quoting, namespace declarations, self-closing tags), so a splice into the original string is the only way to keep the part identical outside the edit. The tokenizer that finds the paragraphs is about 60 lines, rejects DOCTYPE, entity declarations and unknown entities, caps nesting at 200, and checks that tags match.
 - Reading with a DOM is not needed for that. The browser's own `DOMParser` (Chromium's libxml, no network, no entity expansion once a DOCTYPE is refused) checks that the finished part is well formed before every save.
 - Fewer dependencies: nothing new to vendor, pin, audit or keep patched. (Had it been vendored, the scoped `@xmldom/xmldom` and not the unscoped `xmldom`, which has advisories, would have been the choice, checked against OSV first.)
+
+## Noto Serif Bengali review (2026-11-08)
+
+| Item | Value |
+|---|---|
+| Asset | `src/webview/libs/fonts/NotoSerifBengali-subset.woff2`, 129,968 bytes |
+| Asset SHA-256 | `b73b2e53ad3ae97583b90846c3430fd27bb9a8cdb8604514754917e857a3e755` |
+| Upstream | https://github.com/notofonts/bengali, font version 3.000, taken from the Google Fonts repository at commit `8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5` (`ofl/notoserifbengali/NotoSerifBengali[wdth,wght].ttf`, 981,812 bytes, SHA-256 `083180a7b47cf3b101ed55a8724aa1b38869daa9baf23b7cf198f9d225365aba`) |
+| Licence | SIL Open Font License 1.1, copyright 2022 The Noto Project Authors. Text kept in `libs/fonts/OFL-NotoSerifBengali.txt` (SHA-256 `754f0e221aa7d5a915489f3bf1f20fe53ddc35ab2834a4d91656d78f9622de70`). No Reserved Font Name is declared. |
+| Why | Bengali conjuncts and vowel signs break on machines with no or an old Bengali font. |
+| What changed from upstream | Width axis fixed at 100, weight limited to 400 to 700, subset to Bengali U+0980-09FF, U+0964-0965, U+200C-200D, U+25CC, no-break space, Basic Latin, common punctuation; layout tables (GSUB, GPOS, GDEF) kept; hinting and unused tables dropped. The full font is not stored. |
+| Code | None. It is a data file with no scripts. The webview policy `font-src` already allowed the extension origin. |
+| Network | None at run time. |
