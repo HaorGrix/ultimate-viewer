@@ -1,5 +1,3 @@
-import { detectKind } from '../extract/detect';
-import type { DescribeOutcome, ExtractKind, ExtractOutcome } from '../extract/types';
 import { compareBytes, compareOpaque } from './binaryDiff';
 import { compareGrids } from './gridDiff';
 import { parseDelimited, parseExtractedSheets } from './gridParse';
@@ -8,15 +6,14 @@ import { compareJson, parseJson } from './jsonDiff';
 import { decodeText, looksBinary } from './lineDiff';
 import { type ArchiveEntry, compareEntries } from './listDiff';
 import { compareSqlite, parseSchemaText } from './sqliteDiff';
+import { kindOf } from './kindOf';
+import { type DocKind, type ExtractPort, REVIEW_EXTRACT_LIMITS } from './port';
 import { compareText } from './textDiff';
 import { type ChangeSummary, emptySummary } from './types';
 import { compareUnits, splitUnits } from './unitDiff';
 
-/** How a comparison reaches the document extraction core. The host uses the worker service, tests use the in-thread functions. */
-export interface ExtractPort {
-    text(bytes: Uint8Array, name: string, kind: ExtractKind): Promise<ExtractOutcome>;
-    describe(bytes: Uint8Array, name: string, kind: ExtractKind): Promise<DescribeOutcome>;
-}
+export type { ExtractPort } from './port';
+export { REVIEW_EXTRACT_LIMITS };
 
 export interface CompareInput {
     readonly name: string;
@@ -31,13 +28,10 @@ export interface CompareInput {
 /** Binary files up to this size without a better engine are compared byte by byte; larger ones by size and hash. */
 export const MAX_BYTE_COMPARE = 16 * 1024 * 1024;
 
-const TEXT_KINDS: ReadonlySet<ExtractKind> = new Set(['markdown', 'text', 'code', 'yaml', 'xml', 'html', 'drawio', 'ipynb']);
-const PARAGRAPH_KINDS: ReadonlySet<ExtractKind> = new Set(['docx', 'doc', 'rtf', 'odt', 'epub', 'eml']);
-const SHEET_KINDS: ReadonlySet<ExtractKind> = new Set(['xlsx', 'xls', 'ods']);
-const ARCHIVE_KINDS: ReadonlySet<ExtractKind> = new Set(['zip', 'tar', 'gz', '7z']);
-
-/** Extraction limits used for a comparison: the text may be long, the time stays bounded by the service. */
-export const REVIEW_EXTRACT_LIMITS = { maxCharacters: 2_000_000, maxRowsPerSheet: 200_000 } as const;
+const TEXT_KINDS: ReadonlySet<DocKind> = new Set(['markdown', 'text', 'code', 'yaml', 'xml', 'html', 'drawio', 'ipynb']);
+const PARAGRAPH_KINDS: ReadonlySet<DocKind> = new Set(['docx', 'doc', 'rtf', 'odt', 'epub', 'eml']);
+const SHEET_KINDS: ReadonlySet<DocKind> = new Set(['xlsx', 'xls', 'ods']);
+const ARCHIVE_KINDS: ReadonlySet<DocKind> = new Set(['zip', 'tar', 'gz', '7z']);
 
 function failed(engine: string, input: CompareInput, message: string, status: 'failed' | 'unsupported' = 'failed'): ChangeSummary {
     return { ...emptySummary(engine, input.before.length, input.after.length, status), message };
@@ -63,7 +57,7 @@ export async function compareContent(input: CompareInput, port: ExtractPort): Pr
 async function choose(input: CompareInput, port: ExtractPort): Promise<ChangeSummary> {
     const { before, after, name } = input;
     if (input.hex) return bytesOrOpaque(before, after);
-    const kind = detectKind(name, after);
+    const kind = kindOf(name, after);
     const sizes = { sizeBefore: before.length, sizeAfter: after.length };
     const names = { nameBefore: input.labelBefore ?? `a/${name}`, nameAfter: input.labelAfter ?? `b/${name}` };
 
@@ -112,7 +106,7 @@ async function choose(input: CompareInput, port: ExtractPort): Promise<ChangeSum
         const [x, y] = await Promise.all([port.describe(before, name, kind), port.describe(after, name, kind)]);
         if (!x.ok) return failed('entries', input, x.error.message);
         if (!y.ok) return failed('entries', input, y.error.message);
-        const list = (entries: DescribeOutcomeEntries): ArchiveEntry[] => (entries ?? []).filter((e) => !e.directory).map((e) => ({ name: e.name, size: e.size, directory: false }));
+        const list = (entries: DescribeEntries): ArchiveEntry[] => (entries ?? []).filter((e) => !e.directory).map((e) => ({ name: e.name, size: e.size, directory: false }));
         return compareEntries(list(x.structure.entries), list(y.structure.entries), sizes);
     }
     if (kind === 'sqlite') return sqlite(input, port);
@@ -120,7 +114,7 @@ async function choose(input: CompareInput, port: ExtractPort): Promise<ChangeSum
     return bytesOrOpaque(before, after);
 }
 
-type DescribeOutcomeEntries = { name: string; size: number; directory: boolean }[] | undefined;
+type DescribeEntries = readonly { name: string; size: number; directory: boolean }[] | undefined;
 
 async function sqlite(input: CompareInput, port: ExtractPort): Promise<ChangeSummary> {
     const { before, after, name } = input;
@@ -131,7 +125,7 @@ async function sqlite(input: CompareInput, port: ExtractPort): Promise<ChangeSum
     const bad = [xt, yt, xd, yd].find((r) => !r.ok);
     if (bad && !bad.ok) return failed('sqlite', input, bad.error.message);
     if (!xt.ok || !yt.ok || !xd.ok || !yd.ok) return failed('sqlite', input, 'The database could not be read.');
-    const facts = (text: string, d: { structure: { tables?: { name: string; rows: number }[] } }) => ({
+    const facts = (text: string, d: { structure: { tables?: readonly { name: string; rows: number }[] } }) => ({
         schema: parseSchemaText(text),
         tables: (d.structure.tables ?? []).map((t) => ({ name: t.name, rows: t.rows })),
     });

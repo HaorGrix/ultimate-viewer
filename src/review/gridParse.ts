@@ -1,4 +1,4 @@
-import { columnIndex } from '../extract/tables';
+import { columnIndex } from './columns';
 
 /** One sheet or one delimited file as rows of cell text. Row 1 and column 1 are index 0. */
 export interface Sheet {

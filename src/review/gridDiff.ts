@@ -1,4 +1,4 @@
-import { columnName } from '../extract/tables';
+import { columnName } from './columns';
 import { DEFAULT_LINE_LIMITS, type DiffLimits, diffSequences } from './lineDiff';
 import type { Sheet } from './gridParse';
 import { CAPS, type CellMarks, type ChangeGroup, type ChangeItem, type ChangeSummary, clip, emptySummary } from './types';

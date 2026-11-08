@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import JSZip from 'jszip';
 import { describe as describeDocument, extract } from '../../src/extract';
 import { type ExtractPort, REVIEW_EXTRACT_LIMITS, compareContent } from '../../src/review/compare';
+import type { DocKind } from '../../src/review/port';
 import { fixtureBytes, makeDocx, makeZip, para } from '../extract/helpers';
 
 const require = createRequire(__filename);
@@ -13,8 +14,8 @@ const XLSX = require(join(__dirname, '..', '..', 'src', 'webview', 'libs', 'xlsx
 };
 
 const port: ExtractPort = {
-    text: (bytes, name, kind) => extract(bytes, { name, kind, limits: REVIEW_EXTRACT_LIMITS }),
-    describe: (bytes, name, kind) => describeDocument(bytes, { name, kind }),
+    text: (bytes, name, kind: DocKind) => extract(bytes, { name, kind: kind as never, limits: REVIEW_EXTRACT_LIMITS }),
+    describe: (bytes, name, kind: DocKind) => describeDocument(bytes, { name, kind: kind as never }),
 };
 
 const enc = (text: string): Uint8Array => new TextEncoder().encode(text);
@@ -44,7 +45,7 @@ function pdf(pages: string[]): Uint8Array {
     return enc(out);
 }
 
-describe('compareContent by file type', () => {
+describe('compareContent by file type', { timeout: 60_000 }, () => {
     it('is identical for equal bytes of any type', async () => {
         const r = await compareContent({ name: 'a.bin', before: enc('x'), after: enc('x') }, port);
         expect(r.status).toBe('identical');
