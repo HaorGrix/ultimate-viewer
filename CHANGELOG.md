@@ -157,6 +157,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Revert reloads the page as a reload (keeps scroll and zoom).
 
+## [Unreleased] - 2026-11-09 (final fixes)
+
+### Fixed
+- Spreadsheets: Ctrl+B, Ctrl+I and Ctrl+U (Cmd on a Mac) now press the Bold, Italic and Underline buttons, as their tooltips said; read-only files ignore them.
+- The preview page no longer says "Here is a preview instead" when no preview is shown.
+- Code highlight colours keep a small margin above the contrast limit (Solarized Dark string colour measured 4.49).
+- The code block surface is fixed before the text colour that sits on it is corrected, so the unreadable-theme guard can always succeed.
+- Real-editor tests: the Ask AI suite runs last (an unexplained ordering effect is recorded in Learnings), and the copy-link test waits for the link itself.
+
 ## [Unreleased] - 2026-11-08 (documentation)
 
 ### Added

@@ -314,6 +314,13 @@
             }
 
             if (!hasDocument()) return;
+            // The Bold, Italic and Underline buttons advertise Ctrl+B, Ctrl+I and Ctrl+U (Cmd on a Mac): press the button.
+            const formatButton = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey ? { b: 'tb-bold', i: 'tb-italic', u: 'tb-underline' }[String(e.key).toLowerCase()] : undefined;
+            if (formatButton) {
+                const button = $(formatButton);
+                if (button && !button.disabled && !isReadOnly()) { button.click(); e.preventDefault(); }
+                return;
+            }
             if (grid.handleNavKey(e)) { e.preventDefault(); return; }
             let handled = true;
             switch (e.key) {

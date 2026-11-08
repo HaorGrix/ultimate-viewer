@@ -575,7 +575,7 @@
             : locked
             ? t('This file is password-protected. Ultimate Viewer cannot open it. Open it with the app that made it, or save an unprotected copy to view it here.')
             : err
-            ? t("This file could not be opened as {type}: {reason} Here is a preview instead.", { type: t(info.label), reason: String(err.message || err).replace(/\s*$/, '.').replace(/\.\.$/, '.') })
+            ? t(bytes ? "This file could not be opened as {type}: {reason} Here is a preview instead." : "This file could not be opened as {type}: {reason}", { type: t(info.label), reason: String(err.message || err).replace(/\s*$/, '.').replace(/\.\.$/, '.') })
             : null;
         UVFallback.show(document, {
             title: fileData.name,

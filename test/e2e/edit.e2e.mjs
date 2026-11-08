@@ -159,6 +159,24 @@ test('a read-only spreadsheet cannot be emptied with Delete or Backspace', async
   await page.close();
 });
 
+test('Ctrl+B, Ctrl+I and Ctrl+U press the spreadsheet formatting buttons, and do nothing when the file is read-only', async () => {
+  const { page } = await open('sales.xlsx');
+  await page.click('#cell-2-1');
+  for (const [key, id] of [['b', 'tb-bold'], ['i', 'tb-italic'], ['u', 'tb-underline']]) {
+    await page.evaluate((button) => { window.__pressed = 0; document.getElementById(button).addEventListener('click', () => { window.__pressed += 1; }); }, id);
+    await page.keyboard.press(`Control+${key}`);
+    assert.equal(await page.evaluate(() => window.__pressed), 1, `Ctrl+${key.toUpperCase()} presses ${id}`);
+  }
+  await page.close();
+  const locked = await open('sales.xlsx', '&readonly=1');
+  await locked.page.click('#cell-2-1');
+  await locked.page.evaluate(() => { window.__pressed = 0; document.getElementById('tb-bold').addEventListener('click', () => { window.__pressed += 1; }); });
+  await locked.page.keyboard.press('Control+b');
+  assert.equal(await locked.page.evaluate(() => window.__pressed), 0);
+  assert.equal((await locked.page.evaluate(() => window.__sent)).includes('contentChanged'), false);
+  await locked.page.close();
+});
+
 test('Markdown formatting buttons mark the document as changed', async () => {
   const { page } = await open('guide.md');
   await page.click('#global-tb-edit');
