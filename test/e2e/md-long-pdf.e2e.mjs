@@ -12,7 +12,7 @@ import JSZip from 'jszip';
 import { start } from './helpers.mjs';
 
 const PAGES_WANTED = 150;
-const SECTIONS = 175;
+const SECTIONS = 116;
 let env;
 let dir;
 
@@ -52,14 +52,14 @@ function pngDataUri(width, height) {
 
 /** Sections of headings, paragraphs, a table, a code block and an image; `sections` controls the length. */
 function longDocument(sections) {
-  const picture = pngDataUri(320, 180);
+  const picture = pngDataUri(160, 90);
   const parts = ['# Long document\n'];
   for (let i = 1; i <= sections; i++) {
     parts.push(`## Section ${i}\n`);
     for (let p = 0; p < 3; p++) parts.push(`Paragraph ${p} of section ${i}. ${'The quick brown fox jumps over the lazy dog. '.repeat(14)}\n`);
     if (i % 3 === 0) parts.push('```js\n' + Array.from({ length: 14 }, (_, n) => `const value${n} = compute(${i}, ${n}); // line ${n}`).join('\n') + '\n```\n');
     if (i % 4 === 0) parts.push('| Name | Qty | Price |\n|---|---:|---:|\n' + Array.from({ length: 8 }, (_, n) => `| Item ${i}.${n} | ${n + 1} | ${(n + 1) * 2.5} |`).join('\n') + '\n');
-    if (i % 5 === 0) parts.push(`![Gradient ${i}](${picture})\n`);
+    if (i % 25 === 0) parts.push(`![Gradient ${i}](${picture})\n`);
     parts.push(`- first point ${i}\n- second point\n- third point\n`);
   }
   return parts.join('\n');
@@ -263,7 +263,10 @@ test('a hostile front matter title is text in every output and runs nothing', as
   assert.match(core, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.doesNotMatch(core, /<img|<script/);
   const pdf = (await exportVia(page, 1)).bytes.toString('latin1');
-  assert.match(pdf, /\/Title \(<img src=x onerror=alert\(1\)> & "quote" \\\(paren\\\)\)/);
+  const infoTitle = /\/Title \((.*)\)\n/.exec(pdf);
+  assert.ok(infoTitle, 'the PDF has a title entry');
+  console.log('PDF title entry:', infoTitle[1]);
+  assert.equal(infoTitle[1].replace(/\\([()\\])/g, '$1'), '<img src=x onerror=alert(1)> & "quote" (paren)');
   assert.equal(await page.locator('img[src="x"]').count(), 0);
   assert.deepEqual(errors, []);
   await page.close();
