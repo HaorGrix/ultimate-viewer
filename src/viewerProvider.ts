@@ -104,7 +104,10 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         const value = readSettings().bengaliFont;
         await Promise.all(Array.from(this.panels.values()).map(async (panel) => {
             try {
-                await panel.webview.postMessage({ type: 'bengaliFont', value });
+                if (await panel.webview.postMessage({ type: 'bengaliFont', value })) {
+                    this.bengaliSent += 1;
+                    this.bengaliLast = value;
+                }
             } catch (error) {
                 if (!(error instanceof Error && /disposed/i.test(error.message))) this.logger.warn(`Could not send the Bengali font setting: ${error instanceof Error ? error.message : String(error)}`);
             }
@@ -178,8 +181,12 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         /** Fires with what the host did after each print request, and the path of the temporary copy when one was written. */
         onDidPrint: this.printEvents.event,
         /** How many live reloads the viewer made for this file, and the size of the bytes of the last one. */
+        /** How many viewers received a Bengali font choice, and the last choice sent. */
+        bengaliFontSent: (): { count: number; last: string | undefined } => ({ count: this.bengaliSent, last: this.bengaliLast }),
         reloads: (uri: vscode.Uri): { size: number; count: number } | undefined => this.reloads.get(uri.toString()),
     };
+    private bengaliSent = 0;
+    private bengaliLast: string | undefined;
     private readonly documents = new Map<string, ViewerDocument>();
     private readonly updates: UpdateGuard;
 
