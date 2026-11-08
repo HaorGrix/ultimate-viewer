@@ -13,8 +13,16 @@ async function open(notebook, name = 'sample.ipynb') {
         beforeViewer: (window) => { window.eval(read('mdToc.js')); window.eval(read('mdRich.js')); },
     });
     current.init(name, encode(notebook));
-    await settle(400);
+    await rendered();
     return current;
+}
+
+/** Waits until the viewer reports that it finished drawing (or failed), however busy the machine is. */
+async function rendered() {
+    for (let i = 0; i < 400; i++) {
+        if (current.sent.some((m) => m.type === 'rendered' || m.type === 'renderFailed')) return;
+        await settle(50);
+    }
 }
 
 const doc = () => current.window.document;
@@ -144,7 +152,7 @@ describe('the notebook viewer', () => {
     it('translates its labels to Bengali', async () => {
         current = bootViewer({ libs, beforeViewer: (w) => { w.eval(read('mdToc.js')); w.eval(read('mdRich.js')); } });
         current.init('sample.ipynb', encode(allOutputsNotebook()), { language: 'bn' });
-        await settle(400);
+        await rendered();
         expect(doc().querySelector('#nb-cell-2').getAttribute('aria-label')).toBe('কোড সেল 2');
         expect(doc().querySelector('#nb-cell-2 .nb-toggle').textContent).toBe('আউটপুট লুকান');
         expect(doc().getElementById('nb-collapse-all').textContent).toBe('সব আউটপুট গুটান');
@@ -225,7 +233,7 @@ describe('a hostile notebook', () => {
         const bytes = encode(hostileNotebook({ oversize: true }));
         current = bootViewer({ libs, beforeViewer: (w) => { w.eval(read('mdToc.js')); w.eval(read('mdRich.js')); } });
         current.init('big.ipynb', bytes);
-        await settle(1500);
+        await rendered();
         expect(doc().getElementById('nb-cell-2').textContent).toContain('Image not shown: it is larger than 10 MB.');
         expect(doc().querySelectorAll('#nb-cells img[src^="data:image/png;base64,AAAA"]')).toHaveLength(0);
     });

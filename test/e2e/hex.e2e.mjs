@@ -1,3 +1,4 @@
+/* global MutationObserver, setInterval, clearInterval, navigator, MessageEvent */
 // The hex view in Chrome: windowed rendering of a large file, scaled scrolling, selection, search, the inspector,
 // go to offset, copy, bytes per row, keyboard use and an axe pass.
 import { test, before, after } from 'node:test';
@@ -188,7 +189,7 @@ test('mouse and keyboard selection feed the inspector and the copy buttons', asy
   const copied = await page.evaluate(() => window.__copied);
   assert.equal(copied[0], '11 12 13');
   assert.equal(copied[1], '...');
-  assert.match(copied[2], /^const unsigned char ramp\[\] = \{\n    0x11, 0x12, 0x13\n\};/);
+  assert.match(copied[2], /^const unsigned char ramp\[\] = \{\n {4}0x11, 0x12, 0x13\n\};/);
 });
 
 test('bytes per row can be 8, 16 or 32 and the view keeps its place', async () => {

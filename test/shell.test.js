@@ -119,7 +119,7 @@ describe('registry dispatch', () => {
     it('opens every built-in kind through the registry', async () => {
         const { window } = bootViewer();
         const ids = window.UVRegistry.all().map((e) => e.id).sort();
-        expect(ids).toEqual(['archive', 'documents', 'docx', 'image', 'markdown', 'media', 'pdf', 'pptx', 'spreadsheet']);
+        expect(ids).toEqual(['archive', 'documents', 'docx', 'hex', 'image', 'markdown', 'media', 'notebook', 'pdf', 'pptx', 'spreadsheet']);
         for (const kind of ['xlsx', 'csv', 'md', 'docx', 'pdf', 'pptx', 'zip', 'tar', 'gzip', 'png', 'svg', 'mp3', 'webm', 'rtf', 'epub']) {
             expect(window.UVRegistry.forKind(kind), kind).not.toBeNull();
         }
