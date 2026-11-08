@@ -17,6 +17,8 @@
  *     toolbar?:   which global toolbar buttons its pane shows: any of 'edit', 'save', 'pdf'
  *     appearance?: true to show the "match theme colours" button (pages with a fixed white colour)
  *     toggleEdit?(ctx), exportPdf?(ctx), undoRedo?(kind, ctx): optional hooks for the global toolbar and host undo/redo
+ *     print?(ctx): the source to print: { kind: 'pdf', bytes }, or a layout (see printUi.js); a promise or a value
+ *     printData?(ctx, limits): for a spreadsheet, the rows on screen to print (see printProviders.js)
  *     themeChanged?(): redraw what depends on theme colours
  *     captureState?(): plain object to remember scroll, zoom, page or selection; restoreState?(state) applies it
  *   }

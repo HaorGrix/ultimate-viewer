@@ -5,6 +5,7 @@
   "ultimateViewer.openWith.title": "Open With Ultimate Viewer",
   "ultimateViewer.openAsText.title": "Open as Text",
   "ultimateViewer.openAsHex.title": "Open as Hex",
+  "ultimateViewer.print.title": "Print",
   "ultimateViewer.showLog.title": "Show Log",
   "config.maxFileSizeMB": "Largest document (in MB) the viewer will load. Larger files show a message instead. Audio, video and images are streamed and not limited.",
   "config.allowEditing": "Allow editing and saving spreadsheets and Markdown. Turn off for a read-only viewer.",

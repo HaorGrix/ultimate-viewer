@@ -196,8 +196,9 @@
         // The Export menu (HTML, PDF, Word) and the Slides button replace the single PDF button; see mdExportUi.js.
         // Only Markdown pages load that module, so the old PDF export stays as the fallback.
         const exportUi = win.UVMdExportUi || null;
+        let exportHandle = null;
         if (exportUi) {
-            exportUi.init({
+            exportHandle = exportUi.init({
                 exportButton: $('global-tb-pdf'),
                 slidesButton: $('global-tb-slides'),
                 rich,
@@ -209,6 +210,8 @@
 
         return {
             render, save, toggleEdit, exportPdf: exportUi ? () => {} : exportPdf,
+            /** The document as it is now (saved or not) as a print layout; null on a page without the rich renderer. */
+            printLayout: () => (exportHandle ? exportHandle.flowLayout() : null),
             undoRedo: (kind) => { const btn = $(kind === 'undo' ? 'md-tb-undo' : 'md-tb-redo'); if (btn) btn.click(); },
             reset: () => history.reset(),
             themeChanged: () => { if (rich && containerEl) void rich.rerenderDiagrams(containerEl); },
@@ -236,6 +239,7 @@
             save: (ctx) => get(ctx).save(),
             toggleEdit: (ctx) => get(ctx).toggleEdit(),
             exportPdf: (ctx) => get(ctx).exportPdf(),
+            print: (ctx) => get(ctx).printLayout(),
             undoRedo: (kind, ctx) => get(ctx).undoRedo(kind),
             reset: () => view && view.reset(),
             themeChanged: () => view && view.themeChanged(),

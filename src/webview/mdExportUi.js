@@ -68,6 +68,7 @@
      *   rich: { render: Function, enhance: Function, renderForExport: Function } | null,
      *   post: (message: object, transfer?: Transferable[]) => void, language?: () => string
      * }} ctx
+     * @returns {{ flowLayout: () => Promise<object> }} the document as a print layout, for Print
      */
     function init(ctx) {
         const t = (key, vars) => root.UVI18n.t(key, vars);
@@ -188,34 +189,34 @@
             deliver('docx', bytes);
         }
 
-        async function exportPdf() {
-            say(t('Preparing the PDF...'), 0.1);
+        /**
+         * The rendered document as a print layout (see printUi.js): sanitised again, headings kept with what follows,
+         * always white paper. PDF export and Print both draw it, page by page, so there is no page limit beyond the print budget.
+         */
+        async function flowLayout() {
             const clone = await content();
-            const wrapper = document.createElement('div');
-            wrapper.className = 'uv-export uv-pdf-root';
-            wrapper.setAttribute('aria-hidden', 'true');
-            const style = document.createElement('style');
-            style.textContent = root.UVMdExport.exportCss('.uv-pdf-root', true);
             const page = document.createElement('div');
             page.innerHTML = root.UVMdExport.sanitizeExport(root.DOMPurify, clone.innerHTML);
             page.querySelectorAll('.uv-frontmatter').forEach((el) => el.remove());
             root.UVMdExport.fixAnchorLinks(page, 'user-content-');
             root.UVMdExport.keepHeadingsWithNext(page);
-            wrapper.append(style, page);
-            document.body.appendChild(wrapper);
-            try {
-                root.UVMdExport.flattenColors(wrapper, '#1f2328');
-                const height = wrapper.scrollHeight;
-                if (height > root.UVMdExport.LIMITS.maxPdfHeightPx) {
-                    throw new root.UVMdExport.ExportError('too-tall', 'The document is about ' + Math.ceil(height / 1123) + ' pages long.');
-                }
-                say(t('Drawing the PDF pages...'), 0.4);
-                const options = root.UVMdExport.pdfOptions(root.UVMdExport.safeFileName(ctx.getName(), 'pdf'), height);
-                const buffer = await root.html2pdf().set(options).from(wrapper).outputPdf('arraybuffer');
-                deliver('pdf', new Uint8Array(buffer));
-            } finally {
-                wrapper.remove();
-            }
+            return {
+                kind: 'flow',
+                root: page,
+                scopeClass: 'uv-export uv-pdf-root',
+                css: root.UVMdExport.exportCss('.uv-pdf-root', true) + '\n.uv-print-inner.uv-pdf-root{padding:0;margin:0;max-width:none;}',
+            };
+        }
+
+        async function exportPdf() {
+            say(t('Preparing the PDF...'), 0.05);
+            const layout = await flowLayout();
+            const result = await root.UVPrintUi.renderLayout(layout, {
+                title: ctx.getName().replace(/\.(md|markdown)$/i, ''),
+                onProgress: (done, total) => say(t('Drawing page {page} of {total}...', { page: Math.min(done + 1, total), total }), 0.1 + 0.9 * (done / Math.max(1, total))),
+            });
+            deliver('pdf', result.bytes);
+            if (result.truncated) say(t('Choose where to save {name}', { name: root.UVMdExport.safeFileName(ctx.getName(), 'pdf') }) + ' ' + t('Printing stopped after {count} pages.', { count: result.pages }), undefined, 20000);
         }
 
         const RUNNERS = { html: exportHtml, pdf: exportPdf, docx: exportDocx };
@@ -230,7 +231,6 @@
                 const known = error instanceof root.UVMdExport.ExportError;
                 const messages = {
                     'too-large': t('This document is too large to export. Split it and try again.'),
-                    'too-tall': t('This document is too long for PDF export. Export it as HTML or Word instead.'),
                     'images-too-large': t('The images in this document are too large to export.'),
                 };
                 const text = known && messages[error.code] ? messages[error.code] : t('Export failed.') + ' ' + String((error && error.message) || error);
@@ -267,6 +267,8 @@
                 enhance: (el) => ctx.rich.enhance(el),
             });
         });
+
+        return { flowLayout };
     }
 
     root.UVMdExportUi = { init, loadDocx, rasterize };
