@@ -1,0 +1,233 @@
+/* Markdown viewer and editor: preview (plain or rich), source editing with a toolbar, PDF export and save.
+ * Rendering itself lives in md.js and mdRich.js; this file wires it to the page and registers it with UVRegistry.
+ * Loaded as a classic script (window.UVMarkdownView). */
+(function (root, factory) {
+    if (typeof module === 'object' && module.exports) {
+        module.exports = factory(require('./textHistory.js'));
+    } else {
+        root.UVMarkdownView = factory(root.UVTextHistory);
+        if (root.UVRegistry) root.UVMarkdownView.registerWith(root.UVRegistry, () => root);
+    }
+})(typeof self !== 'undefined' ? self : this, function (TextHistory) {
+    'use strict';
+
+    const TOOLBAR_FORMATS = {
+        'md-tb-bold': ['**', '**'], 'md-tb-italic': ['*', '*'], 'md-tb-strike': ['~~', '~~'], 'md-tb-code': ['`', '`'],
+        'md-tb-h1': ['# ', ''], 'md-tb-h2': ['## ', ''], 'md-tb-h3': ['### ', ''], 'md-tb-link': ['[', '](url)'],
+        'md-tb-quote': ['> ', ''], 'md-tb-list-bullet': ['- ', ''], 'md-tb-list-num': ['1. ', ''],
+        'md-tb-table': ['\n| Column 1 | Column 2 |\n| -------- | -------- |\n| Cell 1   | Cell 2   |\n', ''],
+    };
+
+    /** Builds the Markdown viewer bound to the shared viewer context (see registry.js). `win` is the page's global object. */
+    function createMarkdownView(ctx, win) {
+        const { fileData } = ctx;
+        const doc = win.document;
+        const $ = (id) => doc.getElementById(id);
+        const history = TextHistory.createTextHistory();
+        let editing = false;
+        let rawText = '';
+        let containerEl = null;
+        let toc = null;
+        let bound = false;
+
+        // The rich renderer needs libraries that only Markdown pages load (see html.ts); other pages use the plain one.
+        const rich = typeof win.hljs !== 'undefined' && typeof win.katex !== 'undefined' && typeof win.mermaid !== 'undefined' && win.UVMarkdownRich
+            ? win.UVMarkdown.createRichRenderer(
+                { marked: win.marked, DOMPurify: win.DOMPurify, hljs: win.hljs, katex: win.katex, mermaid: win.mermaid },
+                { openLink: (url) => ctx.postMessage({ type: 'openLink', url }) })
+            : null;
+        const renderPlain = win.UVMarkdown.createRenderer(win.marked, win.DOMPurify);
+
+        /** Draws the preview: highlighting, maths, diagrams and a contents sidebar when the rich libraries are loaded. */
+        async function paint(text) {
+            const container = $('markdown-container');
+            containerEl = container;
+            if (!rich) {
+                container.innerHTML = renderPlain(text);
+                return;
+            }
+            let layout = container.parentElement;
+            if (!layout.classList.contains('uv-md-layout')) {
+                layout = doc.createElement('div');
+                layout.className = 'uv-md-layout';
+                container.parentElement.insertBefore(layout, container);
+                layout.appendChild(container);
+                container.classList.add('uv-md-content');
+            }
+            if (toc) {
+                toc.destroy();
+                toc.element.remove();
+                toc = null;
+            }
+            const result = rich.render(text);
+            container.innerHTML = result.html;
+            if (result.headings.length > 1) {
+                toc = win.UVMarkdownToc.createToc(doc, result.headings, { container, scrollRoot: $('markdown-body-wrapper') });
+                layout.prepend(toc.element);
+            }
+            await rich.enhance(container);
+        }
+
+        function insertFormat(before, after) {
+            const textarea = $('markdown-editor');
+            if (!textarea) return;
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const text = textarea.value;
+            const selected = text.substring(start, end);
+            history.push(textarea.value);
+            textarea.value = text.substring(0, start) + before + selected + after + text.substring(end);
+            textarea.focus();
+            textarea.selectionStart = start + before.length;
+            textarea.selectionEnd = start + before.length + selected.length;
+            history.push(textarea.value);
+            ctx.postMessage({ type: 'contentChanged' });
+        }
+
+        function undo() {
+            const text = history.undo();
+            if (text !== null) $('markdown-editor').value = text;
+        }
+
+        function redo() {
+            const text = history.redo();
+            if (text !== null) $('markdown-editor').value = text;
+        }
+
+        /** One-time wiring of the toolbar, the editor and the keyboard shortcuts. */
+        function bind() {
+            if (bound) return;
+            bound = true;
+            const click = (id, fn) => {
+                const el = $(id);
+                if (el) el.onclick = (e) => { e.preventDefault(); fn(); };
+            };
+            click('md-tb-undo', undo);
+            click('md-tb-redo', redo);
+            Object.keys(TOOLBAR_FORMATS).forEach((id) => click(id, () => insertFormat(TOOLBAR_FORMATS[id][0], TOOLBAR_FORMATS[id][1])));
+
+            const editor = $('markdown-editor');
+            let timer = null;
+            editor.addEventListener('input', () => {
+                ctx.postMessage({ type: 'contentChanged' });
+                win.clearTimeout(timer);
+                timer = win.setTimeout(() => history.push(editor.value), 800);
+            });
+            doc.addEventListener('keydown', (e) => {
+                if ($('markdown-viewer').classList.contains('hidden')) return;
+                if (editor.classList.contains('hidden') || doc.activeElement !== editor) return;
+                if (!(e.ctrlKey || e.metaKey)) return;
+                const key = e.key.toLowerCase();
+                if (key === 'z') { e.preventDefault(); undo(); }
+                else if (key === 'y') { e.preventDefault(); redo(); }
+            });
+        }
+
+        async function render() {
+            bind();
+            try {
+                if (!fileData.bytes) throw new Error('No file content loaded');
+                const decoded = win.UVFormats.decodeTextFile(fileData.bytes);
+                fileData.textFormat = { bom: decoded.bom, eol: decoded.eol };
+                const container = $('markdown-container');
+                rawText = decoded.text;
+                $('markdown-editor').value = rawText;
+                if (!container.dataset.anchorsBound) {
+                    win.UVMarkdown.bindAnchorLinks(container);
+                    container.dataset.anchorsBound = '1';
+                }
+                ctx.showPane('markdown-viewer');
+                await paint(rawText);
+            } catch (err) {
+                console.error('Markdown load error:', err);
+                throw new Error('Failed to render Markdown: ' + err.message, { cause: err });
+            }
+        }
+
+        function toggleEdit() {
+            const btn = $('global-tb-edit');
+            const editor = $('markdown-editor');
+            const container = $('markdown-container');
+            const toolbar = $('markdown-toolbar');
+            editing = !editing;
+            if (editing) {
+                container.classList.add('hidden');
+                editor.classList.remove('hidden');
+                if (toolbar) toolbar.classList.remove('hidden');
+                btn.textContent = ctx.t('Preview');
+                btn.classList.add('tb-primary');
+                btn.setAttribute('aria-pressed', 'true');
+                history.seed(editor.value);
+                editor.focus();
+            } else {
+                rawText = editor.value;
+                void paint(rawText);
+                editor.classList.add('hidden');
+                container.classList.remove('hidden');
+                if (toolbar) toolbar.classList.add('hidden');
+                btn.textContent = ctx.t('Edit');
+                btn.classList.remove('tb-primary');
+                btn.setAttribute('aria-pressed', 'false');
+            }
+        }
+
+        function exportPdf() {
+            if (editing) $('global-tb-edit').click();
+            const btn = $('global-tb-pdf');
+            const label = btn.textContent;
+            btn.textContent = ctx.t('Exporting...');
+            const options = {
+                margin: 10,
+                filename: fileData.name.replace(/\.(md|markdown)$/i, '.pdf'),
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            };
+            win.html2pdf().set(options).from($('markdown-container')).save().catch((error) => {
+                ctx.postMessage({ type: 'error', message: 'PDF export failed: ' + (error && error.message ? error.message : String(error)) });
+            }).finally(() => { btn.textContent = label; });
+        }
+
+        function save() {
+            const text = editing ? $('markdown-editor').value : rawText;
+            ctx.postSave(win.UVFormats.encodeTextFile(text, fileData.textFormat));
+        }
+
+        return {
+            render, save, toggleEdit, exportPdf,
+            undoRedo: (kind) => { const btn = $(kind === 'undo' ? 'md-tb-undo' : 'md-tb-redo'); if (btn) btn.click(); },
+            reset: () => history.reset(),
+            themeChanged: () => { if (rich && containerEl) void rich.rerenderDiagrams(containerEl); },
+            destroy() {
+                if (toc) { toc.destroy(); toc.element.remove(); toc = null; }
+            },
+        };
+    }
+
+    /** Registers Markdown with a registry. `getWin` returns the page's global object, looked up when first needed. */
+    function registerWith(registry, getWin) {
+        let view = null;
+        const get = (ctx) => {
+            if (!view) view = createMarkdownView(ctx, getWin());
+            return view;
+        };
+        return registry.register({
+            id: 'markdown',
+            extensions: ['md', 'markdown'],
+            kinds: ['md'],
+            paneId: 'markdown-viewer',
+            toolbar: ['edit', 'save', 'pdf'],
+            extensionFor: (kind, current) => (current === 'markdown' ? 'markdown' : 'md'),
+            render: (ctx) => get(ctx).render(),
+            save: (ctx) => get(ctx).save(),
+            toggleEdit: (ctx) => get(ctx).toggleEdit(),
+            exportPdf: (ctx) => get(ctx).exportPdf(),
+            undoRedo: (kind, ctx) => get(ctx).undoRedo(kind),
+            reset: () => view && view.reset(),
+            themeChanged: () => view && view.themeChanged(),
+            destroy: () => view && view.destroy(),
+        });
+    }
+
+    return { createMarkdownView, registerWith, TOOLBAR_FORMATS };
+});

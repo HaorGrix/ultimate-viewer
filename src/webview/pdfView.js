@@ -438,7 +438,16 @@
             bind();
             await setupOutline();
             setCurrent(1);
-            return { pageCount: pdf.numPages, destroy() { document.removeEventListener('keydown', onKey); if (renderObserver) renderObserver.disconnect(); if (thumbObserver) thumbObserver.disconnect(); pdf.destroy(); } };
+            return {
+                pageCount: pdf.numPages,
+                /** Where the reader is, for remembering across a hidden tab: the current page and the zoom factor. */
+                getState: () => ({ page: current, zoom: scale }),
+                restoreState(state) {
+                    if (state && state.zoom > 0 && state.zoom !== scale) setScale(state.zoom);
+                    if (state && state.page >= 1) goTo(state.page, false);
+                },
+                destroy() { document.removeEventListener('keydown', onKey); if (renderObserver) renderObserver.disconnect(); if (thumbObserver) thumbObserver.disconnect(); pdf.destroy(); },
+            };
         });
     }
 

@@ -23,12 +23,25 @@ function boot() {
     window.eval(read('theme.js'));
     window.eval(read('i18n.js'));
     window.eval(read('a11y.js'));
+    window.eval(read('registry.js'));
     window.eval(read('pdfView.js'));
     window.eval(read('imageView.js'));
     window.eval(read('formats.js'));
     window.eval(read('docView.js'));
     window.eval(read('fallbackView.js'));
     window.eval(read('pptxView.js'));
+    window.eval(read('cellModel.js'));
+    window.eval(read('sheetIO.js'));
+    window.eval(read('sheetHistory.js'));
+    window.eval(read('sheetGrid.js'));
+    window.eval(read('spreadsheetView.js'));
+    window.eval(read('textHistory.js'));
+    window.eval(read('markdownView.js'));
+    window.eval(read('docxEditView.js'));
+    window.eval(read('zipView.js'));
+    window.eval(read('mediaView.js'));
+    window.eval(read('builtinViewers.js'));
+    window.eval(read('session.js'));
     window.eval(read('viewer.js'));
     const init = (fileName, bytes) => window.dispatchEvent(new window.MessageEvent('message', {
         data: { type: 'init', fileName, fileExtension: fileName.split('.').pop(), fileBase64: Buffer.from(bytes).toString('base64') },
