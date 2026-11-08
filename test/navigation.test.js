@@ -32,7 +32,7 @@ describe('navigation', () => {
         await nav.go({ page: 3 }, 5);
         expect(entry.goTo).not.toHaveBeenCalled();
         nav.markReady();
-        await vi.waitFor(() => expect(posts).toEqual([{ type: 'navigated', ok: true, id: 5 }]));
+        await vi.waitFor(() => expect(posts).toEqual([{ type: 'navigated', ok: true, id: 5, place: { page: 4 } }]));
         expect(entry.goTo).toHaveBeenCalledWith(expect.anything(), { page: 3 });
         expect(status()).toBe('Went to page 3');
     });
@@ -47,6 +47,7 @@ describe('navigation', () => {
         expect(status()).toBe('This view cannot jump to slide 2.');
         expect(entry.goTo).not.toHaveBeenCalled();
         expect(posts.map((p) => p.ok)).toEqual([false, false]);
+        expect(posts.every((p) => p.place === undefined)).toBe(true);
     });
 
     it('keeps the viewer message and survives a viewer that throws', async () => {
