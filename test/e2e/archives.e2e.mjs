@@ -59,7 +59,8 @@ test('a text entry and an image entry preview as they do in a zip', async () => 
     assert.match(await page.textContent('#zip-code-block'), /hello archive\nsecond line/);
     await treeButton(page, 'pic.png').click();
     await page.waitForSelector('#zip-image-preview:not(.hidden)');
-    assert.equal(await page.$eval('#zip-preview-img', (img) => img.complete && img.naturalWidth > 0), true, `${file}: the image decodes`);
+    // The pane appears before the browser has finished decoding, so wait for the decode.
+    await page.waitForFunction(() => { const img = document.getElementById('zip-preview-img'); return img.complete && img.naturalWidth > 0; }, null, { timeout: 15000 });
     await page.close();
   }
 });
