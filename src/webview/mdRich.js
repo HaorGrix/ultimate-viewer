@@ -154,7 +154,8 @@
         for (const name of names) {
             const colour = UVTheme.readToken(doc, name);
             if (!colour) continue;
-            const fixed = UVTheme.ensureContrast(colour, background, 4.5);
+            // A little above 4.5: a colour that is a mix is painted rounded to whole channels, which can land a hair under the limit.
+            const fixed = UVTheme.ensureContrast(colour, background, 4.6);
             if (fixed !== colour) style.setProperty(name, UVTheme.toCss(fixed));
         }
     }
