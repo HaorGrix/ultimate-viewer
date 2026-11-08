@@ -1,4 +1,5 @@
 import * as assert from 'assert';
+import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import Mocha from 'mocha';
@@ -13,6 +14,7 @@ interface Api {
         pendingBytes(uri: vscode.Uri): Uint8Array | undefined;
         flushPending(uri: vscode.Uri): Promise<void>;
         lastInitUsedCache(uri: vscode.Uri): boolean | undefined;
+        onDidPrint: vscode.Event<{ uri: vscode.Uri; outcome: { type: string; message?: string; name?: string }; file?: string }>;
     };
 }
 
@@ -94,6 +96,35 @@ export async function run(): Promise<void> {
             });
         }
 
+
+        g.suite('Print in the real editor', () => {
+            // Print makes a PDF in the page and hands it to the host. The test seam (ULTIMATE_VIEWER_TESTING=1) reports the
+            // temporary copy instead of opening a PDF app. A print that fails inside the page (for example a missing script)
+            // is reported as printFailed too, so this catches the version-skew failure that unit tests cannot.
+            for (const file of ['guide.md', 'report.pdf']) {
+                g.test(`prints ${file} without a failure`, async () => {
+                    await closeAll();
+                    const api = await activateApi();
+                    await openWithViewer(file);
+                    const outcome = new Promise<{ type: string; message?: string; file?: string }>((resolve, reject) => {
+                        const timer = setTimeout(() => reject(new Error(`${file} produced no print outcome within 40s`)), 40000);
+                        const sub = api.testing.onDidPrint((e) => {
+                            if (!e.uri.fsPath.endsWith(file)) return;
+                            clearTimeout(timer);
+                            sub.dispose();
+                            resolve({ ...e.outcome, file: e.file });
+                        });
+                    });
+                    await vscode.commands.executeCommand('ultimateViewer.print');
+                    const result = await outcome;
+                    assert.notStrictEqual(result.type, 'printFailed', `print failed: ${result.message}`);
+                    assert.ok(['printOpened', 'printSaved'].includes(result.type), `unexpected outcome ${result.type}`);
+                    assert.ok(result.file && fs.statSync(result.file).size > 100, 'a print copy was written');
+                    assert.strictEqual(fs.readFileSync(result.file).subarray(0, 5).toString('latin1'), '%PDF-', 'the copy is a PDF');
+                    await closeAll();
+                });
+            }
+        });
 
         g.suite('Hidden tabs are destroyed and rebuilt with their edits', () => {
             const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));

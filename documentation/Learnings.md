@@ -54,6 +54,7 @@ We run an axe audit over 26 themes and every sample file with their interactive 
 - **Never use `rm -r` or `rm -rf`.** It triggers an approval prompt for the owner. Use temporary folders, `git worktree remove` and `mv`.
 - **Package contents must be checked.** An early package was 30 MB because it contained the review pack; the real package is 7.9 MB. `.vscodeignore` now excludes `review-pack/`.
 - **Real editors matter.** The browser harness passes things the real editor does not (workers, print). The real-editor run (`pnpm run test:integration`) and the web run (`pnpm run test:web`) must stay in the release routine.
+- **Keep the host and the files it serves in one list.** A window keeps the host code it started with while the files on disk can change under it. Any list the host hard-codes about those files (here, the webview script list) will drift from them. Put such lists in a data file that is read when it is used, add a fingerprint of the files so a difference is detected, and make scripts check for the globals they borrow from other scripts. A test that only runs the current files together cannot see this class of bug; the real-editor Print test and the skew unit test can.
 
 ## 3. Quality bar we reached (2026-11-08)
 - Unit tests: 1,666 passing. Browser end-to-end tests: 471 of 473 passing in the full run; the two failures passed when run alone (machine load).

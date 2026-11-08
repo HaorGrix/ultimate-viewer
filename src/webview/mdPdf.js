@@ -375,9 +375,17 @@
      * }} opts `content` holds the final (sanitised) document blocks; it is moved into a measuring host and removed again
      * @returns {Promise<Uint8Array>}
      */
+    /** The page raster is another script's global. A window whose files were updated under it may lack it: say so plainly. */
+    function needRaster(win) {
+        if (win.UVPageRaster) return;
+        if (win.UVSkew) win.UVSkew.need(win, ['UVPageRaster']);
+        throw new Error('The page drawing script is missing.');
+    }
+
     async function composePdf(opts) {
         const win = opts.win;
         const doc = win.document;
+        needRaster(win);
         const geometry = pageGeometry(opts.paper);
         const css = opts.css + '\n' + pageCss('.uv-pdf-root', geometry);
         const started = performance.now();

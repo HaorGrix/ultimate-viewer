@@ -181,6 +181,18 @@ Word is not rebuilt. `docxEditView.js` draws the pages with docx-preview and kee
 
 After a successful unlock the shell calls `markDecrypted`: `fileData.decrypted` and `fileData.readOnly` are set, `body.read-only` is added, and `ctx.postMessage`, `ctx.postSave`, `performSave` and the toolbar Save drop every write. The flag is cleared in `beginDocument`, so the next file starts clean. Viewers need no change except that Word edit mode checks `ctx.readOnly`.
 
+## Updates while a window is open
+
+Cause. An editor window keeps running the extension host code it loaded at startup (`dist/extension.js` in memory). The webview pages are different: their scripts, styles and `body.html` are fetched from disk each time a page opens. If the extension is installed over itself (same version with `--force`), auto-updated before a restart, or replaced on a remote host while a window is open, the old host builds pages that load the new files. In the field this showed up as "Print failed. Cannot read properties of undefined (reading 'drawPage')": the old host's hard-coded script list lacked `pageRaster.js`, while the new `printUi.js` called it.
+
+What prevents it.
+
+1. The script list is data. `src/webview/scripts.json` holds the ordered styles and scripts, the Markdown and notebook groups, and the libraries. `src/html.ts` reads it from disk every time a page opens, exactly like `body.html`, so the page always matches the files next to it, even with an old host. `test/bootViewer.js` reads the same file, and the browser test harness fills its script block from it (`test/e2e/harnessHtml.mjs`). Nothing else lists scripts.
+2. A build id detects the rest. `src/buildId.ts` hashes the name and content of every file in `scripts.json`, plus `scripts.json` and `body.html` (sha256, first 12 hex characters). `src/updateGuard.ts` takes it at activation (the startup build) and again whenever a page opens (the current build). When they differ, the files changed after this host started: the host shows one non-modal notification per window with a Reload Window button, and sends the page an `updatedOnDisk` message after it reports ready. The page shows a slim banner with the same text and a Reload button that posts `reloadWindow`, which the host turns into `workbench.action.reloadWindow`. Normal use is never blocked.
+3. Scripts fail in plain words. `src/webview/skewGuard.js` (`UVSkew`) provides `need(scope, names)`. Print (`printUi.js`), PDF export (`mdPdf.js`) and the Markdown export menu (`mdExportUi.js`) call it before using a global that another script creates. A missing one raises a `SkewError`, shown as "Ultimate Viewer was updated and this window still has the old version. Reload the window and try again." with a Reload button, in English and Bengali. A unit test scans every listed script and checks that each `UV*` global it names is defined by a listed script.
+
+How it is tested. Unit tests cover the manifest, the build id, the messages, the skew path (a window without `pageRaster.js` shows the sentence and the button) and the harness parity. The real-editor suite (`pnpm run test:integration`) opens a Markdown file and a PDF, runs `ultimateViewer.print` and fails on `printFailed`. When `ULTIMATE_VIEWER_TESTING=1`, the host skips opening a PDF app and reports the temporary copy through `testing.onDidPrint`; production behaviour is unchanged.
+
 ## Security
 
 See `SECURITY.md`.

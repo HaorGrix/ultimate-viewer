@@ -35,11 +35,20 @@ export async function printDocument(
     name: string,
     data: Uint8Array,
     copies: () => Promise<PrintCopies>,
-    log: (message: string) => void
+    log: (message: string) => void,
+    /**
+     * Test-only seam, passed only when the test runner sets ULTIMATE_VIEWER_TESTING=1. It receives the temporary copy's
+     * path instead of the operating system opening a PDF app, so automated runs never launch one. Production passes nothing.
+     */
+    onTestCopy?: (file: string) => void
 ): Promise<PrintOutcome> {
     if (canUseTempFiles()) {
         try {
             const file = await (await copies()).create(name, data);
+            if (onTestCopy) {
+                onTestCopy(file);
+                return { type: 'printOpened', name };
+            }
             if (await vscode.env.openExternal(vscode.Uri.file(file))) return { type: 'printOpened', name };
             log('No application opened the print copy; offering to save it instead.');
         } catch (error) {

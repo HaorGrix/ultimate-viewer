@@ -11,7 +11,7 @@ describe('links and file actions', () => {
         }
     });
     it('accepts the three file actions', () => {
-        for (const type of ['openAsText', 'openExternal', 'reveal']) expect(parseWebviewMessage({ type }, 10)).toEqual({ type });
+        for (const type of ['openAsText', 'openExternal', 'reveal', 'reloadWindow']) expect(parseWebviewMessage({ type }, 10)).toEqual({ type });
     });
 });
 

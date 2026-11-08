@@ -5,17 +5,11 @@ import { JSDOM } from 'jsdom';
 const dir = join(import.meta.dirname, '..', 'src', 'webview');
 export const read = (...p) => readFileSync(join(dir, ...p), 'utf8');
 
-/** Webview scripts in the same order as src/html.ts and test/e2e/harness.html. */
-export const SCRIPTS = [
-    'md.js', 'theme.js', 'i18n.js', 'a11y.js', 'registry.js', 'passwordPrompt.js', 'pdfView.js', 'imageView.js', 'formats.js', 'protection.js',
-    'cryptoCore.js', 'cryptoOffice.js', 'cryptoOdf.js', 'cryptoZip.js', 'passwordFlow.js', 'docView.js',
-    'fallbackView.js', 'pptxView.js', 'cellModel.js', 'sheetIO.js', 'sheetHistory.js', 'sheetWindow.js', 'sheetText.js',
-    'sheetGrid.js', 'spreadsheetView.js', 'textHistory.js', 'markdownView.js', 'docxModel.js', 'docxZip.js', 'docxEditView.js',
-    'archiveCore.js', 'archiveBackend.js', 'zipView.js', 'sqliteCore.js', 'sqliteGrid.js', 'sqliteView.js', 'mediaView.js',
-    'builtinViewers.js', 'imgFormats.js', 'rasterView.js', 'fontCore.js', 'fontView.js', 'drawioCore.js', 'drawioView.js',
-    'dataFormat.js', 'avroReader.js', 'dataSources.js', 'dataView.js', 'hexCore.js', 'hexView.js', 'notebookCore.js',
-    'notebookView.js', 'session.js', 'pageRaster.js', 'printCore.js', 'printUi.js', 'printProviders.js', 'viewer.js',
-];
+const manifest = JSON.parse(read('scripts.json'));
+/** The PDF annotation scripts need the PDF libraries, which the unit boot does not load. */
+const NOT_BOOTED = new Set(['pdfAnnotateCore.js', 'pdfAnnotate.js']);
+/** Webview scripts in the order a page loads them, from src/webview/scripts.json (the Markdown group is loaded per test). */
+export const SCRIPTS = [manifest.markdownScript, ...manifest.scripts.filter((f) => !NOT_BOOTED.has(f)), manifest.viewer];
 
 /**
  * Boots the real viewer.js in jsdom, with the libraries the tested formats need.

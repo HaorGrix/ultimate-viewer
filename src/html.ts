@@ -1,6 +1,13 @@
 import * as vscode from 'vscode';
 import { makeNonce } from './encoding';
 import { needsEval } from './formats';
+import { pageKindOf, pageScripts, parseScriptManifest, ScriptManifest } from './scriptManifest';
+
+/** Reads and checks webview/scripts.json. Read at every page open, so the page always matches the files on disk. */
+export async function readScriptManifest(extensionUri: vscode.Uri): Promise<ScriptManifest> {
+    const uri = vscode.Uri.joinPath(extensionUri, 'src', 'webview', 'scripts.json');
+    return parseScriptManifest(new TextDecoder().decode(await vscode.workspace.fs.readFile(uri)));
+}
 
 /** Builds the webview document. The body markup lives in webview/body.html. */
 export async function buildWebviewHtml(
@@ -10,6 +17,7 @@ export async function buildWebviewHtml(
 ): Promise<string> {
     const asset = (...parts: string[]): vscode.Uri =>
         webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'src', 'webview', ...parts));
+    const assetPath = (file: string): string => asset(...file.split('/')).toString();
     const lib = (name: string): string => asset('libs', name).toString();
 
     const nonce = await makeNonce();
@@ -27,16 +35,13 @@ export async function buildWebviewHtml(
 
     const bodyUri = vscode.Uri.joinPath(extensionUri, 'src', 'webview', 'body.html');
     const body = new TextDecoder().decode(await vscode.workspace.fs.readFile(bodyUri));
-    // Markdown pages carry extra libraries (code highlighting, maths, diagrams). Other files do not pay for them.
-    const isMarkdown = fileExtension === 'md' || fileExtension === 'markdown';
-    // Notebooks render their Markdown cells, code and formulas with the same libraries, without diagrams or export.
-    const isNotebook = fileExtension === 'ipynb';
-    const richScripts = isMarkdown
-        ? [lib('highlight.min.js'), lib('katex.min.js'), lib('mermaid.min.js'), asset('mdToc.js').toString(), asset('mdRich.js').toString(), asset('mdGraphviz.js').toString(), asset('mdExport.js').toString(), asset('mdPdf.js').toString(), asset('mdSlides.js').toString(), asset('mdExportUi.js').toString()]
-        : [];
-    const notebookPre = isNotebook ? [lib('highlight.min.js'), lib('katex.min.js')] : [];
-    const notebookPost = isNotebook ? [asset('mdToc.js').toString(), asset('mdRich.js').toString(), asset('mdGraphviz.js').toString()] : [];
-    const richStyles = isMarkdown || isNotebook ? [asset('libs', 'katex', 'katex.min.css').toString(), asset('mdrich.css').toString()] : [];
+    // The script and style lists come from scripts.json on disk, read now, so this page matches the files next to it even when
+    // this host is older than they are. Markdown and notebook pages carry extra libraries (highlighting, maths, diagrams).
+    const manifest = await readScriptManifest(extensionUri);
+    const kind = pageKindOf(fileExtension);
+    const scripts = pageScripts(manifest, kind);
+    const styles = [...manifest.styles, ...(kind === 'plain' ? [] : manifest.richStyles)];
+    const versioned = (file: string): string => (file.startsWith('libs/') ? assetPath(file) : `${assetPath(file)}?v=${nonce}`);
     const script = (uri: string): string => `<script nonce="${nonce}" src="${uri}"></script>`;
 
     return `<!DOCTYPE html>
@@ -46,15 +51,7 @@ export async function buildWebviewHtml(
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy" content="${csp}">
     <title>Ultimate Document Viewer</title>
-    <link rel="stylesheet" href="${asset('viewer.css')}?v=${nonce}">
-    <link rel="stylesheet" href="${asset('pptx.css')}?v=${nonce}">
-    <link rel="stylesheet" href="${asset('formatsExtra.css')}?v=${nonce}">
-    <link rel="stylesheet" href="${asset('libs', 'pdfjs', 'pdf-annotations.css')}">
-    <link rel="stylesheet" href="${asset('pdfAnnotate.css')}?v=${nonce}">
-    <link rel="stylesheet" href="${asset('sqliteView.css')}?v=${nonce}">
-    <link rel="stylesheet" href="${asset('dataView.css')}?v=${nonce}">
-    <link rel="stylesheet" href="${asset('hexNotebook.css')}?v=${nonce}">
-    ${richStyles.map((href) => `<link rel="stylesheet" href="${href}">`).join('\n    ')}
+    ${styles.map((href) => `<link rel="stylesheet" href="${versioned(href)}">`).join('\n    ')}
 
     <script nonce="${nonce}">
         window.addEventListener('error', function (e) {
@@ -72,9 +69,7 @@ export async function buildWebviewHtml(
         });
     </script>
 
-    ${script(lib('jszip.min.js'))}
-    ${script(lib('fzstd.js'))}
-    ${script(asset('pdfPolyfills.js').toString())}
+    ${scripts.before.map((file) => script(assetPath(file))).join('\n    ')}
     <script nonce="${nonce}">
         window.__uvLibBase = '${asset('libs').toString()}/';
         window.__pdfWorkerSrc = '${lib('pdf.worker.esm.min.js')}';
@@ -84,76 +79,10 @@ export async function buildWebviewHtml(
         window.__pdfjsReady.catch(function () { /* reported when a PDF is opened */ });
         window.__archiveLib = { main: '${lib('libarchive.js')}', worker: '${lib('libarchive-worker.js')}', wasm: '${lib('libarchive/libarchive.wasm')}', shim: '${asset('pdfPolyfills.js').toString()}' };
     </script>
-    ${script(lib('exceljs.min.js'))}
-    ${script(lib('xlsx.full.min.js'))}
-    ${script(lib('docx-preview.min.js'))}
-    ${script(lib('marked.min.js'))}
-    ${script(lib('purify.min.js'))}
-    ${[...richScripts.slice(0, 3), ...notebookPre].map(script).join('\n    ')}
-    ${script(asset('md.js').toString())}
-    ${[...richScripts.slice(3), ...notebookPost].map(script).join('\n    ')}
-    ${script(asset('theme.js').toString())}
-    ${script(asset('i18n.js').toString())}
-    ${script(asset('a11y.js').toString())}
-    ${script(asset('registry.js').toString())}
-    ${script(asset('pdfAnnotateCore.js').toString())}
-    ${script(asset('pdfAnnotate.js').toString())}
-    ${script(asset('passwordPrompt.js').toString())}
-    ${script(asset('pdfView.js').toString())}
-    ${script(asset('imageView.js').toString())}
-    ${script(asset('formats.js').toString())}
-    ${script(asset('protection.js').toString())}
-    ${script(asset('cryptoCore.js').toString())}
-    ${script(asset('cryptoOffice.js').toString())}
-    ${script(asset('cryptoOdf.js').toString())}
-    ${script(asset('cryptoZip.js').toString())}
-    ${script(asset('passwordFlow.js').toString())}
-    ${script(asset('docView.js').toString())}
-    ${script(asset('fallbackView.js').toString())}
-    ${script(asset('pptxView.js').toString())}
-    ${script(asset('cellModel.js').toString())}
-    ${script(asset('sheetIO.js').toString())}
-    ${script(asset('sheetHistory.js').toString())}
-    ${script(asset('sheetWindow.js').toString())}
-    ${script(asset('sheetText.js').toString())}
-    ${script(asset('sheetGrid.js').toString())}
-    ${script(asset('spreadsheetView.js').toString())}
-    ${script(asset('textHistory.js').toString())}
-    ${script(asset('markdownView.js').toString())}
-    ${script(asset('docxModel.js').toString())}
-    ${script(asset('docxZip.js').toString())}
-    ${script(asset('docxEditView.js').toString())}
-    ${script(asset('archiveCore.js').toString())}
-    ${script(asset('archiveBackend.js').toString())}
-    ${script(asset('zipView.js').toString())}
-    ${script(asset('sqliteCore.js').toString())}
-    ${script(asset('sqliteGrid.js').toString())}
-    ${script(asset('sqliteView.js').toString())}
-    ${script(asset('mediaView.js').toString())}
-    ${script(asset('builtinViewers.js').toString())}
-    ${script(asset('imgFormats.js').toString())}
-    ${script(asset('rasterView.js').toString())}
-    ${script(asset('fontCore.js').toString())}
-    ${script(asset('fontView.js').toString())}
-    ${script(asset('drawioCore.js').toString())}
-    ${script(asset('drawioView.js').toString())}
-    ${script(asset('dataFormat.js').toString())}
-    ${script(asset('avroReader.js').toString())}
-    ${script(asset('dataSources.js').toString())}
-    ${script(asset('dataView.js').toString())}
-    ${script(asset('hexCore.js').toString())}
-    ${script(asset('hexView.js').toString())}
-    ${script(asset('notebookCore.js').toString())}
-    ${script(asset('notebookView.js').toString())}
-    ${script(asset('session.js').toString())}
-    ${script(asset('pageRaster.js').toString())}
-    ${script(asset('printCore.js').toString())}
-    ${script(asset('printUi.js').toString())}
-    ${script(asset('printProviders.js').toString())}
-    ${script(lib('html2pdf.bundle.min.js'))}
+    ${scripts.after.map((file) => script(assetPath(file))).join('\n    ')}
 </head>
 ${body}
-    <script nonce="${nonce}" src="${asset('viewer.js')}?v=${nonce}"></script>
+    <script nonce="${nonce}" src="${versioned(scripts.viewer)}"></script>
 </body>
 </html>`;
 }

@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-08 (version skew)
+
+### Fixed
+- Print no longer fails with "Cannot read properties of undefined (reading 'drawPage')" in a window that was open while the extension was updated on disk. The page's script list now comes from `src/webview/scripts.json`, read from disk each time a page opens, so an older host cannot build a page that lacks a script.
+
+### Added
+- A build id (fingerprint of the webview files). When the files change after a window started, the host shows a notification and the page a banner, both with a Reload Window button.
+- `UVSkew` guard: Print, PDF export and the Markdown export menu show a plain "reload the window" message with a Reload button (English and Bengali) instead of a raw TypeError when a script they need is missing.
+- Tests: manifest, build id, static check of `UV*` globals, skew path, and a real-editor Print test for Markdown and PDF (test seam active only with `ULTIMATE_VIEWER_TESTING=1`).
+
 ## [Unreleased] - 2026-11-08 (documentation)
 
 ### Added

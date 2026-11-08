@@ -479,6 +479,8 @@
 
     btnGlobalEdit.addEventListener('click', () => { if (active && active.toggleEdit) active.toggleEdit(ctx); });
     btnGlobalPdf.addEventListener('click', () => { if (active && active.exportPdf) active.exportPdf(ctx); });
+    // The host reports when the extension's files changed on disk after it started; show the reload bar.
+    UVSkew.watch(window, (message) => vscode.postMessage(message));
     // Print: a print-ready PDF made here and opened by the host in the system's PDF app (the editor blocks window.print()).
     UVPrintUi.create({
         button: btnGlobalPrint,
