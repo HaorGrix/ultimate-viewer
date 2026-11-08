@@ -1,9 +1,13 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
+import { bootViewer, settle } from './bootViewer.js';
 import { parquetBytes, arrowBytes, avroBytes, hostile, sampleRow, BIG_INT, BIGINT_LONG, nodeCompressors, bigParquetBytes } from '../scripts/data-samples.mjs';
+
+// A 100 MB bomb and a jsdom boot are slow on a busy machine.
+vi.setConfig({ testTimeout: 60000 });
 
 const require = createRequire(import.meta.url);
 const Fmt = require('../src/webview/dataFormat.js');
@@ -259,7 +263,7 @@ describe('Parquet', () => {
         expect(last[9][0]).toBe(999999n * 3n);
         const mid = await src.read(555555, 555560, [0]);
         expect(mid[0][0]).toBe(555555n * 3n);
-    }, 60000);
+    });
 
     it.each([
         ['parquetBadMagic', /not a Parquet file/],
@@ -371,5 +375,49 @@ describe('Avro', () => {
             expect(rows[i][4]).toBe(expected.note);
             expect(rows[i][12]).toBe(expected.kind);
         });
+    });
+});
+
+describe('the data viewer in the page', () => {
+    const boot = () => bootViewer({ libs: ['hyparquet.iife.js', 'arrow.iife.js'] });
+    const visiblePane = (window) => [...window.document.querySelectorAll('.viewer-pane')].filter((p) => !p.classList.contains('hidden')).map((p) => p.id);
+    const firstRowText = (window) => [...window.document.querySelector('.dv-row[aria-rowindex="2"]').children].map((c) => c.textContent);
+
+    it.each([
+        ['data.parquet', () => parquetBytes(30)],
+        ['data.arrow', () => arrowBytes('file', 30)],
+        ['data.feather', () => arrowBytes('file', 30)],
+        ['data.arrows', () => arrowBytes('stream', 30)],
+    ])('opens %s through the registry with a windowed grid', async (name, make) => {
+        const { window, init } = boot();
+        init(name, make());
+        await settle(400);
+        expect(visiblePane(window)).toEqual(['data-viewer']);
+        const grid = window.document.querySelector('.dv-scroller');
+        expect(grid.getAttribute('role')).toBe('grid');
+        expect(grid.getAttribute('aria-rowcount')).toBe('31');
+        expect(firstRowText(window)[1]).toBe('9007199254740993');
+        expect(window.document.querySelectorAll('.dv-row').length).toBeLessThan(40);
+    });
+
+    it('opens an Avro file and refuses a damaged one with an alert', async () => {
+        const good = boot();
+        good.init('data.avro', await avroBytes('deflate', 30));
+        await settle(400);
+        expect(visiblePane(good.window)).toEqual(['data-viewer']);
+        expect(firstRowText(good.window)[1]).toBe('9007199254740993');
+        const bad = boot();
+        bad.init('bad.parquet', hostile.parquetBadMagic());
+        await settle(400);
+        const alert = bad.window.document.querySelector('#data-viewer .dv-error');
+        expect(alert.getAttribute('role')).toBe('alert');
+        expect(alert.textContent).toMatch(/not a Parquet file/);
+    });
+
+    it('recognises the formats by content when the extension is wrong', async () => {
+        const { window, init } = boot();
+        init('renamed.dat', parquetBytes(10));
+        await settle(400);
+        expect(visiblePane(window)).toEqual(['data-viewer']);
     });
 });

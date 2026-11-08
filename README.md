@@ -28,6 +28,7 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 | `.md`, `.markdown` | yes | yes |
 | `.pdf` | yes | yes: highlight, text, drawing, images, form fields (saved as an incremental update) |
 | `.zip` | yes | no |
+| `.parquet`, `.arrow`, `.feather`, `.arrows`, `.avro` | yes: schema, windowed grid, row detail, CSV and JSON export | no, read-only |
 | `.mp3`, `.wav`, `.mp4`, `.mov`, `.webm` | yes, streamed | no |
 | `.png`, `.jpg`, `.gif`, `.webp`, `.bmp`, `.svg` | yes, streamed | no |
 

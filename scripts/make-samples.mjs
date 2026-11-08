@@ -14,6 +14,7 @@ import { Buffer } from 'node:buffer';
 import JSZip from 'jszip';
 import PptxGenJS from 'pptxgenjs';
 import { formPdf, hostilePdf } from './pdf-samples.mjs';
+import { parquetBytes, arrowBytes, avroBytes, bigParquetBytes, hostile as hostileData } from './data-samples.mjs';
 
 const require = createRequire(import.meta.url);
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -232,6 +233,30 @@ const bombZip = await JSZip.loadAsync(bomb);
 const sheetName = Object.keys(bombZip.files).find((n) => /^xl\/worksheets\/sheet1\.xml$/.test(n));
 bombZip.file(sheetName, (await bombZip.file(sheetName).async('string')).replace('</worksheet>', '<mergeCells count="1"><mergeCell ref="A1:XFD1048576"/></mergeCells></worksheet>'));
 save('merge-bomb.xlsx', await zipBytes(bombZip, { compression: 'DEFLATE' }));
+
+// ------------------------------------------------------------------ columnar data: Parquet, Arrow, Feather, Avro
+save('data.parquet', parquetBytes(60));
+save('data.arrow', arrowBytes('file', 60));
+save('data.feather', arrowBytes('file', 60));
+save('data.arrows', arrowBytes('stream', 60));
+save('data.avro', await avroBytes('null', 60));
+save('data-deflate.avro', await avroBytes('deflate', 60));
+save('data-snappy.avro', await avroBytes('snappy', 60));
+save('million-rows.parquet', bigParquetBytes(1000000));
+save('hostile-billions.parquet', hostileData.parquetBillions());
+save('hostile-billion-columns.parquet', hostileData.parquetBillionColumns());
+save('hostile-deep-schema.parquet', hostileData.parquetDeepSchema());
+save('hostile-bad-range.parquet', hostileData.parquetBadRange());
+save('hostile-page-bomb.parquet', hostileData.parquetBomb());
+save('bad-magic.parquet', hostileData.parquetBadMagic());
+save('truncated.parquet', hostileData.parquetTruncated());
+save('bad-magic.arrow', hostileData.arrowBadMagic());
+save('truncated.arrow', hostileData.arrowTruncated());
+save('bad-magic.avro', await hostileData.avroBadMagic());
+save('truncated.avro', await hostileData.avroTruncated());
+save('hostile-deflate-bomb.avro', hostileData.avroDeflateBomb());
+save('hostile-huge-array.avro', hostileData.avroHugeArray());
+save('hostile-deep-schema.avro', hostileData.avroDeepSchema());
 
 console.log(`Wrote ${made.length} files to ${out}`);
 if (skipped.length) console.log(`Skipped: ${skipped.join('; ')}`);

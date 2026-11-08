@@ -14,7 +14,7 @@ It also has a fallback for everything else. A file that no viewer recognises ope
 
 | | |
 |---|---|
-| File extensions registered | 33 (section 3) |
+| File extensions registered | 38 (section 3) |
 | Extra: open any file | yes, an optional "Ultimate Viewer (any file)" editor, plus content-based detection |
 | Editors verified in a real run | VS Code 1.145.2, VS Code 1.75.0, VS Code in the browser (section 5) |
 | Minimum editor version | VS Code 1.75 (`engines.vscode ^1.75.0`) |
@@ -59,6 +59,16 @@ The 33 registered extensions, grouped. "Edit" means the viewer can write the fil
 | `.zip` | File tree with a preview of the files inside |
 | `.tar`, `.tgz`, `.gz` | Same, for tar archives and gzip files |
 
+### Columnar data
+
+| Extension | What you get |
+|---|---|
+| `.parquet` | Apache Parquet: schema panel (types, nullability, nested and logical types, key-value metadata, row groups, compression), a windowed grid that reads only the row groups and pages on screen, row detail tree for lists, structs and maps, exact 64-bit integers, decimals, dates, timestamps with time zone, binary as size and hex, NaN and null shown apart, copy cell or row, export a row range to CSV or JSON. Compression: uncompressed, snappy, gzip, brotli, zstd, lz4. |
+| `.arrow`, `.feather`, `.arrows` | Arrow IPC file, Feather version 2 (the same format) and Arrow IPC stream. Same viewer. Feather version 1 is not supported. |
+| `.avro` | Avro object container file with the null, deflate and snappy codecs. Same viewer. |
+
+All of them are read only. Sorting and filtering exist only for files of at most 100,000 rows and 4 million cells, because they need every row in memory; larger files scroll and export but do not sort. ORC is not supported (no small permissive reader exists).
+
 ### Images
 
 | Extension | What you get |
@@ -88,6 +98,14 @@ The 33 registered extensions, grouped. "Edit" means the viewer can write the fil
 | Entries listed in an archive | 5,000 |
 | Spreadsheet archive expansion (zip bomb guard) | 512 MB |
 | PDF engine start timeout | 20 seconds |
+| Columnar data: Parquet footer | 16 MB |
+| Columnar data: decompressed page or Avro block | 64 MB, checked against the size the file claims before inflating |
+| Columnar data: schema elements, depth, columns | 50,000, 32 levels, 20,000 |
+| Columnar data: rows a file may claim | 10 billion |
+| Columnar data: cells decoded for one Parquet row group | 12 million (hide columns to read a wider group) |
+| Columnar data: rows and cells for sort and filter | 100,000 rows and 4 million cells |
+| Columnar data: rows in one export | 100,000 |
+| Columnar data: columns drawn at once | 64 by default; the Columns menu chooses others |
 
 ### Not built yet
 
@@ -242,4 +260,4 @@ Architecture: `Architecture.md`. Setup and sample files: `Setup.md`. Dependencie
 - **Graphviz.** A fenced block tagged `dot`, `graphviz` or `gv` is laid out by the vendored WebAssembly build and drawn as SVG that follows the theme. DOT source over 64 KB is refused (the layout cannot be interrupted).
 - **PlantUML.** Not supported. PlantUML needs Java or a server. A `plantuml` or `puml` block shows its source and a notice (see Dependency-Review.md).
 - **Slide mode** (the Slides button). Slides split at horizontal rules and at level 1 and 2 headings (a dash line directly under text is a heading underline, as in CommonMark). Lines starting `Note:` and `<!-- notes: ... -->` comments are speaker notes and are never shown. Keys: Right, Down, Page Down, Space, Enter for next; Left, Up, Page Up, Backspace for previous; Home, End; F for full screen where the browser allows it; Escape to close. The view is a modal dialog with a progress bar and a "Slide 3 of 12" announcement, follows the editor theme, and prints one slide per page. At most 500 slides.
-- **Known limits.** Mermaid and Graphviz diagrams in Word are pictures drawn with the current theme colours. In-page `#links` are plain text in Word. Math is the TeX source in Word. The HTML export shows maths through MathML, which needs a current browser. Bengali strings for these features were machine-written and need native review.
+- **Known limits.** Mermaid and Graphviz diagrams in Word are pictures drawn with the current theme colours. In-page `#links` are plain text in Word. Math is the TeX source in Word. The HTML export shows maths through MathML, which needs a current browser. Bengali strings for these features were machine-written and need native review. The columnar data viewer follows the same rule: its labels and the one-line summaries of why a file was refused are Bengali, the technical detail line of a refusal is English.

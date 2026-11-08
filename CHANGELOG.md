@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-08 (columnar data)
+
+### Added
+- Read-only viewer for Apache Parquet (`.parquet`), Arrow IPC and Feather version 2 (`.arrow`, `.feather`, `.arrows`) and Avro (`.avro`). Schema panel, windowed grid with scaled scrolling (a million rows keep about 30 rows in the page), row detail tree for nested values, exact 64-bit integers, decimals, dates, timestamps with time zone, binary, NaN and null shown apart, column visibility, go to row, copy cell and row, export of a row range to CSV or JSON through the host.
+- Sorting and filtering for files up to 100,000 rows; larger files scroll and export only, and say so.
+- Hostile-file limits: footer size, schema size and depth, claimed row counts, byte ranges outside the file, per-page decompression cap checked before inflating, Avro block and collection caps. Each stops with a message.
+- Vendored hyparquet 1.33.0 (MIT, with the gzip, brotli, LZ4 and zstd decoders; no WebAssembly) and apache-arrow 21.2.0 (Apache-2.0, tree-shaken), reviewed in `documentation/Dependency-Review.md`. The Avro reader is written for the viewer.
+- Host: `exportFile` accepts `csv` and `json`.
+
 ## [Unreleased] - 2026-11-08 (Markdown export and diagrams)
 
 ### Added
