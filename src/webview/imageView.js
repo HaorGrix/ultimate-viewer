@@ -20,6 +20,15 @@
         return Math.min(1, box.width / natural.width, box.height / natural.height);
     }
 
+    /**
+     * The smoothing to use for a picture shown at `zoom` (CSS pixels per picture pixel) on a screen with `ratio` device
+     * pixels per CSS pixel. When each picture pixel covers two or more device pixels, smoothing only blurs edges, so the
+     * picture is drawn pixel by pixel; below that, normal smoothing keeps downscaled photos clean.
+     */
+    function renderingFor(zoom, ratio) {
+        return zoom * (ratio || 1) >= 2 ? 'pixelated' : 'auto';
+    }
+
     // ---- EXIF (JPEG APP1) ------------------------------------------------
 
     const TAGS = {
@@ -128,6 +137,8 @@
 
         const apply = () => {
             img.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+            const view = img.ownerDocument && img.ownerDocument.defaultView;
+            img.style.imageRendering = renderingFor(zoom, view && view.devicePixelRatio);
             if (onChange) onChange(zoom);
         };
         const set = (value) => { zoom = clampZoom(value); apply(); };
@@ -196,5 +207,5 @@
         };
     }
 
-    return { clampZoom, fitZoom, readExif, formatExif, attach, MIN_ZOOM, MAX_ZOOM };
+    return { clampZoom, fitZoom, renderingFor, readExif, formatExif, attach, MIN_ZOOM, MAX_ZOOM };
 });

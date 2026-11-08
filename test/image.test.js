@@ -43,3 +43,13 @@ describe('EXIF', () => {
         expect(() => I.readExif(noise)).not.toThrow();
     });
 });
+
+describe('sharpness on high density screens', () => {
+    it('draws picture pixels exactly once each picture pixel covers two or more device pixels', () => {
+        expect(I.renderingFor(1, 2)).toBe('pixelated');
+        expect(I.renderingFor(1, 1)).toBe('auto');
+        expect(I.renderingFor(0.5, 2)).toBe('auto');
+        expect(I.renderingFor(3, 1)).toBe('pixelated');
+        expect(I.renderingFor(1, undefined)).toBe('auto');
+    });
+});
