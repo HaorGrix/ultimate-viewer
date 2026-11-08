@@ -1,0 +1,62 @@
+# What we learned building Ultimate Viewer 0.3.0
+
+Written 2026-11-08 for the owner and for anyone who picks this project up. Each lesson says what happened, why, and what we do now. Facts were checked in this repository on that date unless marked "not verified".
+
+## 1. Technical lessons
+
+### 1.1 Workers cannot load extension files in newer editors
+- **What happened.** TIFF, PSD, 7z, RAR and tar.xz/bz2 files rendered in VS Code 1.75 and in plain Chrome but failed in VS Code 1.145 and the browser build. Eighteen of 143 sample files.
+- **Why.** These viewers run in a Web Worker started from a blob. The worker then fetched its own library or WebAssembly file from the extension. Newer webviews do not serve extension URLs to workers.
+- **Fix.** The page fetches the library text (and the wasm bytes) itself and builds the worker around them. `importScripts` of a blob address does not work either, because the page's script policy does not allow blob scripts. The library text is placed inside the worker source instead.
+- **Rule.** Anything a worker needs is handed to it by the page. Test on the oldest and newest supported editor and in the browser build, not only one.
+
+### 1.2 Print and PDF export: html2canvas was the wrong tool
+- **What happened.** Printed pages lost the text of a paragraph that held inline code, table cells overprinted the next column, words overprinted in Word pages, and code was nearly invisible in dark themes.
+- **Why.** html2canvas re-does text layout in its own code and measures text with different font metrics than the browser. It also copied theme colours onto the white page. CSS changes did not change the output, which pointed to the drawing library.
+- **Fix.** Pages are drawn with the browser's own layout: the page is placed inside an SVG `foreignObject`, loaded as an image from a `data:` address, and drawn to a canvas. Colours come from one fixed palette (white paper, dark text) with a contrast check.
+- **Trap found on the way.** A canvas that draws an SVG loaded from a `blob:` address is tainted (unreadable, cannot be turned into JPEG) even for a plain `div`. A `data:` address is clean. The first version looked fine but silently used the old library every time. The code now reads one pixel back to prove the canvas is clean. Always verify the route you think you are using.
+- **Result.** About 14 ms per page against about 1,000 ms for the old library on a small page, and no overlapping text.
+- **Sharpness.** Short documents (30 pages or fewer) are drawn at 288 dpi, then 240 dpi up to 100 pages, then 192 dpi. Pages are still pictures, so text is not selectable. A selectable text layer would need fonts that cover Bengali and other scripts, which the PDF library's built-in fonts cannot draw.
+
+### 1.3 A webview cannot open the system print dialog
+`window.print()` returns without error and does nothing in VS Code. Print therefore builds a PDF and sends it to the extension host, which writes a private temporary file and opens it in the PDF app (or shows a Save dialog in the browser build). Temporary copies are limited to 20 and removed when the extension stops.
+
+### 1.4 Passwords
+- Office (Word, Excel, PowerPoint), OpenDocument 1.2 and zip files ask for a password. The unlocked document opens read-only, because saving would write an unprotected file.
+- Not possible: 7z and RAR passwords. The bundled libarchive (3.7.2) answers "not supported" for both whatever passphrase is set. OpenDocument 1.4 (AES-GCM with Argon2id, the new LibreOffice default) and the old Blowfish files show a clear message, since we have no Argon2 code.
+- A password is only held in the input field and cleared afterwards. It is never stored or logged.
+- Fixtures must be real files made by the real applications. A tool that made one test file wrote a wrong integrity value for tiny documents, which would have hidden a bug.
+
+### 1.5 Wrong or damaged files
+Every damaged or hostile file must end on a clear message or a preview, never a blank tab. A file whose extension names a known type but whose bytes are not that type (all zeros, random bytes) now says the contents do not look like that type and may be damaged, instead of "no dedicated viewer".
+
+### 1.6 Sharp images on high-density screens
+At "100%" on a retina screen each picture pixel covers 2x2 screen pixels, and the browser's smoothing made small images and icon edges look blurred. When each picture pixel covers two or more screen pixels the picture is now drawn pixel by pixel. Photos shrunk to fit still use smoothing.
+
+### 1.7 Accessibility audit lessons
+We run an axe audit over 26 themes and every sample file with their interactive states (4,420 pages).
+- Stacked tints: a translucent "selected" colour sitting on a translucent "hover" row has a different contrast than either alone. The theme guard now accepts layered backgrounds (`--uv-selected+--uv-hover`).
+- Colour transitions: a checker that reads a button halfway through a 0.15 s colour fade sees a colour that never appears at rest. The font tabs no longer animate colour.
+- Names: a visible label such as "1:1" needs an accessible name that contains it ("1:1 Actual size"). Form fields inside PDFs need names from the PDF's own field names.
+- A real bug hid behind an audit timeout: adding a text box from the keyboard with no mode active redrew every page and destroyed the new box. The audit's failure was a product defect, not a slow test.
+- A page needs one level-one heading. The PDF pane now has a visually hidden one with the file name.
+- Count the checks you did not make: a full audit takes about an hour, so after a shared change (theme colours) run it again in full.
+
+### 1.8 Dependencies and security
+- All 24 vendored libraries are pinned by SHA-256 and checked against the OSV database (`pnpm run libs:audit`), plus `pnpm audit`. Patched versions everywhere. HEIC support is left out because of its LGPL licence.
+- Treat every file as hostile: size, time and entry limits, no network, no code from files.
+
+## 2. Process lessons
+
+- **Parallel agents on one folder break things.** A shared `git stash` mixed agents' work and one stray reset wiped a merge. Rules now: one git worktree per agent, no stash, reset or clean, every command starts with `cd` into its own worktree, commit immediately after each merge.
+- **Merging by script needs care.** A helper that merged `package.json` duplicated editor entries and brought back a removed library. JSON merges are checked for duplicates and resurrected keys; merged documents are checked for repeated table rows (one "File extensions registered" row appeared five times).
+- **Machine load causes false failures.** With several agents and a full audit running, unit and browser tests failed on timeouts and passed when run alone. Heavy audits and end-to-end runs are not run in parallel, and every flaky failure is re-run alone before it is called a bug.
+- **Never use `rm -r` or `rm -rf`.** It triggers an approval prompt for the owner. Use temporary folders, `git worktree remove` and `mv`.
+- **Package contents must be checked.** An early package was 30 MB because it contained the review pack; the real package is 7.9 MB. `.vscodeignore` now excludes `review-pack/`.
+- **Real editors matter.** The browser harness passes things the real editor does not (workers, print). The real-editor run (`pnpm run test:integration`) and the web run (`pnpm run test:web`) must stay in the release routine.
+
+## 3. Quality bar we reached (2026-11-08)
+- Unit tests: 1,666 passing. Browser end-to-end tests: 471 of 473 passing in the full run; the two failures passed when run alone (machine load).
+- Every sample file (143) opens in VS Code 1.145.2, VS Code 1.75.0 and the browser build.
+- Accessibility audit: filtered runs green; the last full run had 17 contrast failures, fixed afterwards. A final full run is the release gate.
+- Not done: Bengali native review, a human screen-reader pass, tests in Cursor, Windsurf, Kiro and other editors, and a test in Antigravity beyond installing the build.

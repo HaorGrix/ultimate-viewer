@@ -374,3 +374,10 @@ Architecture: `Architecture.md`. Setup and sample files: `Setup.md`. Dependencie
 - **PlantUML.** Not supported. PlantUML needs Java or a server. A `plantuml` or `puml` block shows its source and a notice (see Dependency-Review.md).
 - **Slide mode** (the Slides button). Slides split at horizontal rules and at level 1 and 2 headings (a dash line directly under text is a heading underline, as in CommonMark). Lines starting `Note:` and `<!-- notes: ... -->` comments are speaker notes and are never shown. Keys: Right, Down, Page Down, Space, Enter for next; Left, Up, Page Up, Backspace for previous; Home, End; F for full screen where the browser allows it; Escape to close. The view is a modal dialog with a progress bar and a "Slide 3 of 12" announcement, follows the editor theme, and prints one slide per page. At most 500 slides.
 - **Known limits.** Mermaid and Graphviz diagrams in Word are pictures drawn with the current theme colours. In-page `#links` are plain text in Word. Math is the TeX source in Word. The HTML export shows maths through MathML, which needs a current browser. Bengali strings for these features were machine-written and need native review. The columnar data viewer follows the same rule: its labels and the one-line summaries of why a file was refused are Bengali, the technical detail line of a refusal is English.
+
+## See also
+
+- [Learnings.md](Learnings.md): technical and process lessons from building 0.3.0.
+- [Market-Research.md](Market-Research.md): competitors, price, maintenance and positioning (data from 2026-11-08).
+- [Publishing-Plan.md](Publishing-Plan.md): decisions, registries, release gates, steps and open work.
+- [Architecture.md](Architecture.md), [Dependency-Review.md](Dependency-Review.md), [Audit-2026-11-08.md](Audit-2026-11-08.md), [Engineering-Standard.md](Engineering-Standard.md), [Setup.md](Setup.md).

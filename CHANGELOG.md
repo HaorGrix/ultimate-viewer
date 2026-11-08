@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-08 (documentation)
+
+### Added
+- `documentation/Learnings.md`, `Market-Research.md` and `Publishing-Plan.md`: what we learned, the competitor and pricing research, and the publishing plan with release gates and open work.
+- `documentation/Bengali-Review.csv` and `scripts/export-bengali-review.mjs`: every Bengali string next to its English text for a native reviewer.
+- `scripts/make-review-pack.mjs`: builds the renamed sample files and the screenshots (all themes, password flows, damaged files) in `review-pack/` (git-ignored, excluded from the package).
+
+### Fixed
+- Accessibility: stacked tints for the active cell, header labels, font tabs, PDF form field names, a level-one heading in the PDF pane, slide scroll region, notebook summaries, drawio and font control names.
+- Pictures are drawn pixel by pixel when each picture pixel covers two or more screen pixels.
+- Printed and exported pages are drawn at up to 288 dpi.
+
 ## [Unreleased] - 2026-11-08 (page drawing)
 
 ### Fixed
