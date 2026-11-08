@@ -372,6 +372,7 @@ Architecture: `Architecture.md`. Setup and sample files: `Setup.md`. Dependencie
 
 ## See also
 
+- [AI-Agent-Integration.md](AI-Agent-Integration.md): how Ultimate Viewer will work with AI agents (plan and verified findings).
 - [Glossary.md](Glossary.md): plain-English meanings of the technical terms used in these documents.
 - [Learnings.md](Learnings.md): technical and process lessons from building 0.3.0.
 - [Market-Research.md](Market-Research.md): competitors, price, maintenance and positioning (data from 2026-11-08).
