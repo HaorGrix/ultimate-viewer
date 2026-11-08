@@ -54,14 +54,14 @@
         throw new Error('Unknown decode step.');
     }
 
-    function workerSource() {
-        return `const state = {};
+    function workerSource(libText) {
+        return `${libText}
+const state = {};
 if (typeof window === 'undefined') self.window = self;
 const run = ${runOp.toString()};
 self.onmessage = (e) => {
   const m = e.data;
   try {
-    if (m.lib && !self[m.global]) importScripts(m.lib);
     const r = run(self, m, state);
     self.postMessage({ id: m.id, ok: true, value: r.value }, r.transfer || []);
   } catch (err) {
@@ -77,6 +77,7 @@ self.onmessage = (e) => {
         const t = ctx.t;
         const urls = [];
         let worker = null;
+        let workerKind = null;
         let local = null;
         let controls = null;
         let extra = null;
@@ -86,7 +87,7 @@ self.onmessage = (e) => {
         let pendingIndex = null;
         let detailsBuilder = null;
 
-        const libBlobs = new Map();
+        const libTexts = new Map();
 
         function blobUrl(blob) {
             const url = win.URL.createObjectURL(blob);
@@ -95,11 +96,11 @@ self.onmessage = (e) => {
         }
         function releaseUrls() {
             for (const url of urls.splice(0)) win.URL.revokeObjectURL(url);
-            libBlobs.clear();
         }
         function stopWorker() {
             if (worker) worker.terminate();
             worker = null;
+            workerKind = null;
             local = null;
         }
 
@@ -132,25 +133,27 @@ self.onmessage = (e) => {
             });
         }
 
-        /** The page fetches the library itself and hands the worker a blob address: newer webviews do not serve extension files to workers. */
-        async function workerLibUrl(lib) {
-            if (!libBlobs.has(lib.file)) {
+        /** The page fetches the library itself and builds the worker around it: newer webviews do not serve extension files to workers, and a worker cannot import a blob address under the strict script policy. */
+        async function libText(lib) {
+            if (!libTexts.has(lib.file)) {
                 const res = await win.fetch(libUrl(lib.file));
                 if (!res.ok) throw new Error('A decoder library could not be loaded.');
-                libBlobs.set(lib.file, blobUrl(new win.Blob([await res.text()], { type: 'text/javascript' })));
+                libTexts.set(lib.file, await res.text());
             }
-            return libBlobs.get(lib.file);
+            return libTexts.get(lib.file);
         }
 
         /** One decode step in the worker (or on the page when no Worker can be made). Rejects on error or after the time limit. */
         async function step(kind, message, transfer) {
             const lib = LIBS[kind];
             const id = ++messageId;
+            if (workerKind !== kind && !local) stopWorker();
             if (!worker && !local) {
                 try {
-                    const blob = new win.Blob([workerSource()], { type: 'text/javascript' });
+                    const blob = new win.Blob([workerSource(await libText(lib))], { type: 'text/javascript' });
                     const url = win.URL.createObjectURL(blob);
                     worker = new win.Worker(url);
+                    workerKind = kind;
                     win.URL.revokeObjectURL(url);
                 } catch {
                     local = {};
@@ -161,7 +164,6 @@ self.onmessage = (e) => {
                 const r = runOp(win, message, local);
                 return r.value;
             }
-            const workerLib = await workerLibUrl(lib);
             return new Promise((resolve, reject) => {
                 const w = worker;
                 const timer = win.setTimeout(() => {
@@ -177,7 +179,7 @@ self.onmessage = (e) => {
                     win.clearTimeout(timer);
                     reject(new Error(e.message || 'The decoder stopped unexpectedly.'));
                 };
-                w.postMessage(Object.assign({ id, lib: workerLib, global: lib.global }, message), transfer || []);
+                w.postMessage(Object.assign({ id, global: lib.global }, message), transfer || []);
             });
         }
 
