@@ -115,7 +115,7 @@ The extension is a standard VS Code extension that uses the Custom Editor and We
 | Editor | How it was verified |
 |---|---|
 | VS Code 1.145.2, desktop, macOS arm64 | Real window, 14 integration tests pass (activation, 7 formats opened in the custom editor, settings defaults, chat and agent takeover, Reopen With) |
-| VS Code 1.75.0, desktop, macOS arm64 (oldest supported, Chromium 102) | Same 14 tests pass. A real-window run found and fixed two old-browser bugs (module loading, `Promise.withResolvers`). |
+| VS Code 1.75.0, desktop, macOS arm64 (oldest supported; Electron 19.1.9, Chromium 102.0.5005.194, read from the app) | Same 14 tests pass. A real-window run found and fixed two old-browser bugs (module loading, `Promise.withResolvers`). |
 | VS Code in the browser (the web build, as on vscode.dev and github.dev) | `@vscode/test-web` in headless Chromium: spreadsheet, Markdown, zip, PDF, PowerPoint and JPEG render |
 | Google Chrome (the viewer pages alone, outside any editor) | 105 end-to-end tests pass, and all 65 sample files open cleanly |
 | Antigravity | Installed and used by the owner before the latest upgrades. This is where the "Failed to load file" bug was found and fixed. Not re-run by agent 9 after the security upgrades. |
@@ -219,7 +219,7 @@ Documents are treated as hostile. See `SECURITY.md` and `Dependency-Review.md`.
 | KaTeX | 0.19.1 | Maths |
 | Mermaid | 12.3.0 | Diagrams |
 
-Each file is pinned by SHA-256 in `src/webview/libs/MANIFEST.json`. CI fails if one changes unrecorded.
+The table lists 12 libraries in 13 pinned files, because pdf.js ships a main file and a worker. Each file is pinned by SHA-256 in `src/webview/libs/MANIFEST.json`, together with 221 data files (pdf.js decoders, character maps and fonts, and KaTeX fonts). CI fails if one changes unrecorded.
 
 ## 10. Open items
 

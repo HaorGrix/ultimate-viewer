@@ -68,6 +68,7 @@ save('legacy.xls', XLSX.write(book, { bookType: 'biff8', type: 'buffer' }));
 save('calc.ods', XLSX.write(book, { bookType: 'ods', type: 'buffer' }));
 copyFileSync(join(root, 'test', 'e2e', 'samples', 'sales.xlsx'), path('sales.xlsx')); made.push('sales.xlsx');
 copyFileSync(join(root, 'test', 'e2e', 'samples', 'colours.xlsx'), path('colours.xlsx')); made.push('colours.xlsx');
+copyFileSync(join(root, 'test', 'e2e', 'samples', 'picture.png'), path('picture.png')); made.push('picture.png');
 save('table.csv', 'id,name,city,amount\n' + Array.from({ length: 200 }, (_, i) => `${i + 1},Person ${i + 1},"City, ${i % 9}",${(i * 37.5).toFixed(2)}`).join('\n') + '\n');
 save('table.tsv', 'id\tname\tcity\n' + Array.from({ length: 200 }, (_, i) => `${i + 1}\tPerson ${i + 1}\tCity ${i % 9}`).join('\n') + '\n');
 save('big.csv', 'id,name,value\n' + Array.from({ length: 50000 }, (_, i) => `${i + 1},Row ${i + 1},${(i * 1.7).toFixed(1)}`).join('\n') + '\n');
