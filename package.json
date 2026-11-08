@@ -436,6 +436,7 @@
     "test:integration:old": "ULTIMATE_VIEWER_TEST_VSCODE=1.75.0 pnpm run test:integration",
     "test:web": "node -e \"require('esbuild').buildSync({entryPoints:['test/web/suite.ts'],bundle:true,outfile:'dist-test/web/suite.js',platform:'browser',format:'cjs',external:['vscode'],target:'es2020'})\" && vscode-test-web --browser=chromium --headless --quality=stable --extensionDevelopmentPath=. --extensionTestsPath=dist-test/web/suite.js test/e2e/samples",
     "audit:a11y": "node test/e2e/audit-all.mjs",
+    "probe:agents": "node scripts/probe-agent-commands.mjs",
     "libs:audit": "node scripts/audit-libs.mjs",
     "test:web:all-samples": "node -e \"require('esbuild').buildSync({entryPoints:['test/web/allSamples.ts'],bundle:true,outfile:'dist-test/web/allSamples.js',platform:'browser',format:'cjs',external:['vscode'],target:'es2020'})\" && vscode-test-web --browser=chromium --headless --quality=stable --extensionDevelopmentPath=. --extensionTestsPath=dist-test/web/allSamples.js $UV_SAMPLES"
   },

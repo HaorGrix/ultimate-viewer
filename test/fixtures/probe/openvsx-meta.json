@@ -1,0 +1,1 @@
+{ "downloads": { "alpine-arm64": "https://x/a", "linux-x64": "https://x/l" }, "files": { "download": "https://x/default" }, "targetPlatform": "alpine-arm64" }

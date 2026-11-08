@@ -1,0 +1,8 @@
+const a=require("vscode");
+a.commands.registerCommand("fake.addToChat",async()=>{send("fixed")});
+a.commands.registerCommand('fake.openChat',(prompt,mode)=>{open(prompt,mode)});
+class H{handleUri(u){const q=new URLSearchParams(u.query);switch(u.path){case"/open":return go(q.get("prompt"))}}}
+a.window.registerUriHandler(new H());
+const map={
+  "fake.ask": async (text, range) => { use(text); },
+};

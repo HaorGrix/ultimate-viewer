@@ -1,0 +1,22 @@
+{
+  "extensions": [
+    { "id": "anthropic.claude-code", "source": "openvsx" },
+    { "id": "kilocode.Kilo-Code", "source": "openvsx", "platform": "linux-x64" },
+    { "id": "GitHub.copilot-chat", "source": "marketplace" },
+    { "id": "saoudrizwan.claude-dev", "source": "openvsx" },
+    { "id": "RooVeterinaryInc.roo-cline", "source": "openvsx" },
+    { "id": "Continue.continue", "source": "openvsx" },
+    { "id": "openai.chatgpt", "source": "openvsx", "platform": "linux-x64" },
+    { "id": "amazonwebservices.amazon-q-vscode", "source": "openvsx" },
+    { "id": "sourcegraph.cody-ai", "source": "openvsx" },
+    { "id": "TabNine.tabnine-vscode", "source": "openvsx" },
+    { "id": "augment.vscode-augment", "source": "openvsx" },
+    { "id": "Codeium.codeium", "source": "openvsx" },
+    { "id": "google.geminicodeassist", "source": "openvsx" },
+    { "id": "Google.gemini-cli-vscode-ide-companion", "source": "openvsx" },
+    { "id": "moonshot-ai.kimi-code", "source": "openvsx" },
+    { "id": "Codium.codium", "source": "openvsx" },
+    { "id": "Blackboxapp.blackboxagent", "source": "openvsx" },
+    { "id": "Google.google-antigravity", "source": "openvsx" }
+  ]
+}
