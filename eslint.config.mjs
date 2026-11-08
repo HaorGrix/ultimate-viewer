@@ -25,7 +25,7 @@ export default tseslint.config(
     },
     rules: { 'no-unused-vars': 'warn', 'no-empty': 'warn', 'no-prototype-builtins': 'warn' },
   },
-  { files: ['scripts/**', 'esbuild.js', 'test/**'], languageOptions: { globals: { window: 'readonly', UVTheme: 'readonly', URL: 'readonly', URLSearchParams: 'readonly', document: 'readonly', getComputedStyle: 'readonly', Buffer: 'readonly', TextEncoder: 'readonly', TextDecoder: 'readonly', setTimeout: 'readonly', process: 'readonly', console: 'readonly', require: 'readonly', module: 'readonly', __dirname: 'readonly' } } },
+  { files: ['scripts/**', 'esbuild.js', 'test/**'], languageOptions: { globals: { setImmediate: 'readonly', clearImmediate: 'readonly', atob: 'readonly', performance: 'readonly', window: 'readonly', UVTheme: 'readonly', URL: 'readonly', URLSearchParams: 'readonly', document: 'readonly', getComputedStyle: 'readonly', Buffer: 'readonly', TextEncoder: 'readonly', TextDecoder: 'readonly', setTimeout: 'readonly', process: 'readonly', console: 'readonly', require: 'readonly', module: 'readonly', __dirname: 'readonly' } } },
   {
     rules: {
       '@typescript-eslint/no-unused-vars': 'error',

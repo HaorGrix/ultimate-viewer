@@ -1,55 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { JSDOM } from 'jsdom';
 import JSZip from 'jszip';
-
-const dir = join(import.meta.dirname, '..', 'src', 'webview');
-const read = (...p) => readFileSync(join(dir, ...p), 'utf8');
-
-/** Boots the real viewer.js in jsdom, with the libraries the tested formats need. */
-function boot() {
-    const dom = new JSDOM(`<!DOCTYPE html><html>${read('body.html')}</body></html>`, {
-        runScripts: 'outside-only',
-        pretendToBeVisual: true,
-    });
-    const { window } = dom;
-    const sent = [];
-    window.acquireVsCodeApi = () => ({ postMessage: (m) => sent.push(m) });
-    window.TextEncoder = TextEncoder;
-    window.TextDecoder = TextDecoder;
-    for (const lib of ['jszip.min.js', 'marked.min.js', 'purify.min.js']) window.eval(read('libs', lib));
-    window.eval(read('md.js'));
-    window.eval(read('theme.js'));
-    window.eval(read('i18n.js'));
-    window.eval(read('a11y.js'));
-    window.eval(read('registry.js'));
-    window.eval(read('pdfView.js'));
-    window.eval(read('imageView.js'));
-    window.eval(read('formats.js'));
-    window.eval(read('docView.js'));
-    window.eval(read('fallbackView.js'));
-    window.eval(read('pptxView.js'));
-    window.eval(read('cellModel.js'));
-    window.eval(read('sheetIO.js'));
-    window.eval(read('sheetHistory.js'));
-    window.eval(read('sheetGrid.js'));
-    window.eval(read('spreadsheetView.js'));
-    window.eval(read('textHistory.js'));
-    window.eval(read('markdownView.js'));
-    window.eval(read('docxEditView.js'));
-    window.eval(read('zipView.js'));
-    window.eval(read('mediaView.js'));
-    window.eval(read('builtinViewers.js'));
-    window.eval(read('session.js'));
-    window.eval(read('viewer.js'));
-    const init = (fileName, bytes) => window.dispatchEvent(new window.MessageEvent('message', {
-        data: { type: 'init', fileName, fileExtension: fileName.split('.').pop(), fileBase64: Buffer.from(bytes).toString('base64') },
-    }));
-    return { window, sent, init };
-}
-
-const settle = () => new Promise((r) => setTimeout(r, 50));
+import { bootViewer as boot, settle } from './bootViewer.js';
 
 describe('viewer.js in a DOM', () => {
     it('announces readiness to the host', () => {

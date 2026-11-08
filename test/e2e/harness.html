@@ -59,13 +59,30 @@ window.__pdfjsReady = import('/libs/pdf.esm.min.js').then(function (m) { window.
   const file = params.get('file');
   window.__sent = [];
   window.acquireVsCodeApi = () => ({
+    getState: () => window.__state,
+    setState: (s) => { window.__state = s; },
     postMessage: async (m) => {
       window.__sent.push(m.type);
       if (m.type === 'save') window.__lastSave = Array.from(new Uint8Array(m.data));
       if (m.type !== 'ready') return;
       const bytes = new Uint8Array(await (await fetch('/samples/' + file)).arrayBuffer());
+      const info = { fileName: file, fileExtension: file.split('.').pop(), readOnly: params.get('readonly') === '1', language: params.get('lang') || 'en', ...(params.get('state') ? { state: JSON.parse(params.get('state')) } : {}) };
+      if (params.get('chunked') === '1') {
+        // Same protocol as the host: initStart, one initChunk per slice (base64), initEnd.
+        const size = 32768;
+        const count = Math.ceil(bytes.length / size);
+        const send = (data) => window.dispatchEvent(new MessageEvent('message', { data }));
+        send({ type: 'initStart', id: 'e2e', total: bytes.length, chunks: count, ...info });
+        for (let i = 0; i < count; i++) {
+          let binary = '';
+          bytes.subarray(i * size, (i + 1) * size).forEach((b) => { binary += String.fromCharCode(b); });
+          send({ type: 'initChunk', id: 'e2e', index: i, base64: btoa(binary) });
+        }
+        send({ type: 'initEnd', id: 'e2e' });
+        return;
+      }
       window.dispatchEvent(new MessageEvent('message', {
-        data: { type: 'init', fileName: file, fileExtension: file.split('.').pop(), readOnly: params.get('readonly') === '1', language: params.get('lang') || 'en', ...(params.get('stream') === '1' ? { resourceUri: '/samples/' + file } : { fileBytes: bytes }) },
+        data: { type: 'init', ...info, ...(params.get('stream') === '1' ? { resourceUri: '/samples/' + file } : { fileBytes: bytes }) },
       }));
     },
   });
