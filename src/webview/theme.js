@@ -169,6 +169,10 @@
             const read = (token) => resolve(doc, probe, styles.getPropertyValue(token).trim() || 'transparent');
 
             const bg = over(read('--uv-bg') || WHITE, WHITE);
+            // The code block colour is a mix of the background and the text colour in the stylesheet. Fix it at the colour the theme
+            // gives it now, so correcting the text colour below does not move the surface it is measured against.
+            const codeBg = read('--uv-code-bg');
+            if (codeBg) body.style.setProperty('--uv-code-bg', toCss(over(codeBg, bg)));
             const adjustments = [];
             const cache = new Map();
             const get = (token) => {
