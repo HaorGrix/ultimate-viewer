@@ -11,7 +11,7 @@ Documents are treated as hostile input.
 - Markdown is converted to HTML and sanitised with DOMPurify before it is shown. Scripts, event handlers, frames, forms and inline styles are removed. Heading ids are prefixed with `user-content-` so a heading cannot overwrite page properties.
 - Archive entry names are inserted as text, never as markup.
 - The webview can read only the extension's own files. The folder holding the open document is exposed only for audio, video and image files, which are streamed.
-- Scripts need a per-load nonce. `unsafe-eval` is allowed only for PDF and spreadsheet files, because pdf.js and ExcelJS need it.
+- Scripts need a per-load nonce. `unsafe-eval` is allowed only for spreadsheet files, because ExcelJS needs it. PDFs run without it: pdf.js has eval and XFA forms turned off, and the page allows only `wasm-unsafe-eval` for its image decoders.
 - Messages from the webview are checked for shape and size before the extension acts on them.
 - The extension makes no network requests and collects no telemetry.
 

@@ -1,0 +1,232 @@
+# Ultimate Viewer: what it is and what it covers
+
+Version 0.3.0 (unreleased). Publisher HaorGrix, https://haorgrix.com/. Written 2026-11-08 from the repository at branch `agent9/post-handoff-fixes`. Facts marked "verified" were run on that date. Anything not run is marked "not tested".
+
+## 1. What it is
+
+Ultimate Viewer is an extension for VS Code and the editors built on it. It opens files that a text editor cannot show, such as PDF, spreadsheets, Word, PowerPoint, archives, images, audio and video, in an ordinary editor tab. It also renders text formats nicely (Markdown, CSV, email, RTF). Spreadsheets, CSV, Markdown and (opt-in) Word files can be edited and saved.
+
+It works offline. It makes no network requests and collects no telemetry. It treats every file as hostile input (see section 9).
+
+It also has a fallback for everything else. A file that no viewer recognises opens as a text, JSON or hex preview with buttons to open it elsewhere. It is designed never to end on an error page.
+
+## 2. At a glance
+
+| | |
+|---|---|
+| File extensions registered | 33 (section 3) |
+| Extra: open any file | yes, an optional "Ultimate Viewer (any file)" editor, plus content-based detection |
+| Editors verified in a real run | VS Code 1.145.2, VS Code 1.75.0, VS Code in the browser (section 5) |
+| Minimum editor version | VS Code 1.75 (`engines.vscode ^1.75.0`) |
+| Themes tested | 27 colour palettes, 26 in the accessibility audit (section 6) |
+| Interface languages | English and Bengali |
+| Settings | 6 |
+| Commands | 3 |
+| Runtime npm dependencies | 0 (browser libraries are vendored, section 9) |
+| Package size | 5.6 MB `.vsix`, 266 files |
+
+## 3. File types
+
+The 33 registered extensions, grouped. "Edit" means the viewer can write the file back.
+
+### Documents
+
+| Extension | What you get | Edit |
+|---|---|---|
+| `.pdf` | Continuous scrolling, selectable text, search with highlights, outline, page thumbnails, zoom, fit to width, rotate. Large PDFs are read straight from disk, not copied into memory. | no |
+| `.docx` | Word document with formatting and tables | opt-in (`editWordDocuments`), lossy |
+| `.odt` | OpenDocument text | no |
+| `.rtf` | Rich text | no |
+| `.epub` | E-book chapters | no |
+| `.eml` | Email headers and body | no |
+| `.md`, `.markdown` | Rendered Markdown: highlighted code, maths (KaTeX), diagrams (Mermaid), contents sidebar, working `#heading` links, edit mode, PDF export | yes |
+
+### Spreadsheets and slides
+
+| Extension | What you get | Edit |
+|---|---|---|
+| `.xlsx` | Cell formatting, formula bar, sheet tabs, sort, filter, freeze header row, paged rows, search | yes, lossy |
+| `.xls` | Legacy Excel | no |
+| `.ods` | OpenDocument spreadsheet | no |
+| `.csv`, `.tsv` | Same grid as spreadsheets | yes |
+| `.pptx` | Slides with text, tables and shapes | no |
+| `.odp` | OpenDocument presentation | no |
+
+### Archives
+
+| Extension | What you get |
+|---|---|
+| `.zip` | File tree with a preview of the files inside |
+| `.tar`, `.tgz`, `.gz` | Same, for tar archives and gzip files |
+
+### Images
+
+| Extension | What you get |
+|---|---|
+| `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.bmp`, `.ico`, `.avif`, `.svg` | Zoom, pan, fit, photo details. Streamed, so large images do not fill memory. SVG scripts and event handlers do not run. |
+
+### Audio and video
+
+| Extension | What you get |
+|---|---|
+| `.mp3`, `.wav` | Player, streamed |
+| `.mp4`, `.mov`, `.webm` | Player, streamed. Whether a codec plays depends on the editor's built-in browser engine. |
+
+### Everything else
+
+- **Open any file.** A second editor, "Ultimate Viewer (any file)", is available through "Reopen Editor With" for any extension. It is not the default, so it never takes over your normal files.
+- **Content detection.** The viewer sniffs file content, not only the name. A spreadsheet saved as `.dat` or a PDF saved as `.txt` opens in the right viewer (verified with both).
+- **Universal fallback.** Unknown, empty, damaged or binary files show a text, JSON or hex preview plus open-as-text, open-externally and reveal buttons. Verified with damaged PDF, Word and PNG files, a truncated `.xlsx`, empty files, random bytes and a text file named `.xlsx`.
+- **Chats and agents.** When an AI chat panel or agent opens a supported file as plain text, the viewer takes it over (setting `openFromChatsAndAgents`, on by default). Your own `workbench.editorAssociations` always win, and "Open as Text" exempts a file.
+
+### Limits
+
+| Limit | Value |
+|---|---|
+| Largest document loaded (setting `maxFileSizeMB`) | 100 MB. Media, images and PDFs stream and are not counted. |
+| Hard input cap inside the readers | 200 MB |
+| Entries listed in an archive | 5,000 |
+| Spreadsheet archive expansion (zip bomb guard) | 512 MB |
+| PDF engine start timeout | 20 seconds |
+
+### Not built yet
+
+Spreadsheet virtual scrolling (very large sheets are paged), print and export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.7z`, `.heic`, `.tiff`, and better Word editing. Saving a Word or Excel file rebuilds it from what the viewer shows, so tracked changes, headers, footers, charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
+
+## 4. Settings and commands
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `ultimateViewer.maxFileSizeMB` | 100 | Largest document to load |
+| `ultimateViewer.allowEditing` | true | Off makes the viewer read-only |
+| `ultimateViewer.confirmLossySave` | true | Ask before overwriting Word and Excel files |
+| `ultimateViewer.editWordDocuments` | false | Allow editing `.docx` |
+| `ultimateViewer.openFromChatsAndAgents` | true | Take over files that chats or agents open as text |
+| `ultimateViewer.pageAppearance` | original | `match-theme` recolours PDF and Word pages for dark themes |
+
+Commands: **Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Show Log**.
+
+## 5. Which editors it works in
+
+The extension is a standard VS Code extension that uses the Custom Editor and Webview APIs, so it can run in any editor that implements them at version 1.75 or later. How much of that is proven differs, so it is split in three.
+
+### Verified in a real run
+
+| Editor | How it was verified |
+|---|---|
+| VS Code 1.145.2, desktop, macOS arm64 | Real window, 14 integration tests pass (activation, 7 formats opened in the custom editor, settings defaults, chat and agent takeover, Reopen With) |
+| VS Code 1.75.0, desktop, macOS arm64 (oldest supported, Chromium 102) | Same 14 tests pass. A real-window run found and fixed two old-browser bugs (module loading, `Promise.withResolvers`). |
+| VS Code in the browser (the web build, as on vscode.dev and github.dev) | `@vscode/test-web` in headless Chromium: spreadsheet, Markdown, zip, PDF, PowerPoint and JPEG render |
+| Google Chrome (the viewer pages alone, outside any editor) | 105 end-to-end tests pass, and all 65 sample files open cleanly |
+| Antigravity | Installed and used by the owner before the latest upgrades. This is where the "Failed to load file" bug was found and fixed. Not re-run by agent 9 after the security upgrades. |
+
+### Expected to work, not tested
+
+These are VS Code based and implement the same extension APIs, so the extension should run. None is installed on the build machine, and nothing here has been run. The registry column is the owner's working assumption and has not been checked for each product.
+
+| Editor | Registry it uses |
+|---|---|
+| Cursor | Open VSX |
+| Windsurf | Open VSX |
+| Kiro | Open VSX |
+| VSCodium | Open VSX |
+| code-server | Open VSX |
+| Gitpod, OpenVSCode Server | Open VSX |
+| GitHub Codespaces (in the browser or in desktop VS Code) | VS Code Marketplace |
+| vscode.dev, github.dev | VS Code Marketplace |
+| Remote VS Code (SSH, WSL, Dev Containers) | Local and remote files stream (schemes `file` and `vscode-remote`). Virtual file systems receive the bytes instead. |
+
+### Unknown or unsupported
+
+- **Eclipse Theia:** it implements only part of the VS Code API, and its support for custom editors is not verified. Treat as unknown.
+- **JetBrains IDEs, Sublime Text, Vim, Emacs:** not supported. This is a VS Code extension.
+
+### Where to get it (publishing state)
+
+Not published yet. An older version, 0.2.0, is listed on Open VSX under the old `musfiqurtuhin` namespace. The new `haorgrix` namespace on Open VSX exists and is awaiting a DNS record for its ownership claim. The VS Code Marketplace publisher does not exist yet. Both need the owner's approval before anything is published.
+
+## 6. Themes
+
+The viewer takes every colour from the editor's theme variables (`--vscode-*`), so any theme works, light, dark or high contrast, and the viewer changes the moment the theme changes. If a theme leaves a combination too hard to read, the viewer corrects it to meet WCAG AA contrast (4.5:1 for text, 3:1 for interface parts).
+
+PDF and Word pages stay white by default. The **Theme** button (or `pageAppearance`) recolours them for dark themes.
+
+### Palettes tested (27)
+
+The tests use the real colour values of each theme, supplied as the same variables an editor injects. They do not load the themes inside an editor.
+
+| Kind | Themes |
+|---|---|
+| Dark (15) | Dark+, Dark Modern, Monokai, Solarized Dark, Dracula, Nord, Tokyo Night, Abyss, Red, Gruvbox Dark, Catppuccin Mocha, One Dark Pro, Material Ocean, Tomorrow Night Blue, Kimbie Dark |
+| Light (8) | Light+, Light Modern, Solarized Light, GitHub Light, Quiet Light, Gruvbox Light, Catppuccin Latte, Ayu Light |
+| High contrast (2) | High Contrast, High Contrast Light |
+| Stress cases (2) | see below |
+
+Stress cases: "Pathological (unreadable)", a deliberately unreadable palette that proves the contrast guard works, and "No theme (defaults)", where the editor injects nothing. The accessibility audit covers 26 of the 27: everything except the pathological one.
+
+### Accessibility audit
+
+Agent 2 reported a full audit of 1,144 pages (26 themes by 39 files, plus interactive states) with no WCAG 2.2 A/AA or best-practice violations. Agent 9 has not re-run it. Of those, 1,092 pages have a screenshot, so 52 pages have none. Re-run with `pnpm run audit:a11y`. No human has done a screen-reader or keyboard-only pass.
+
+What exists: every control has a name, the spreadsheet is exposed as a grid, focus is always visible, status changes are announced, motion respects "reduce motion".
+
+## 7. Languages
+
+English and Bengali, for the extension manifest (`package.nls.bn.json`), the extension host messages (`l10n/bundle.l10n.bn.json`) and the viewer interface (`src/webview/i18n.js`). The Bengali text was machine-written and has not been reviewed by a native speaker. It needs a reviewer before release. Right-to-left interface languages are not built. Right-to-left document text (Arabic, Hebrew) displays correctly in Markdown samples.
+
+## 8. How it is verified
+
+All figures were run on 2026-11-08.
+
+| Check | Result |
+|---|---|
+| Unit tests (Vitest) | 174 pass |
+| Browser end-to-end tests (Chrome) | 105 pass |
+| Real VS Code 1.145.2 | 14 of 14 |
+| Real VS Code 1.75.0 | 14 of 14 |
+| Web build in a browser-based VS Code | passes |
+| All sample files open (`test/e2e/smoke-samples.mjs`) | 65 of 65, hostile samples ran no code |
+| Typecheck, lint, vendored-library hashes, build | pass |
+| Dependency audit (`pnpm audit`, `pnpm run libs:audit`) | no open advisories, one reviewed exception (SheetJS, see `Dependency-Review.md`) |
+
+Sample files for manual testing: `node scripts/make-samples.mjs`.
+
+## 9. Security and privacy
+
+Documents are treated as hostile. See `SECURITY.md` and `Dependency-Review.md`.
+
+- **No network, no telemetry.** The webview's `connect-src` allows only the extension's own files, `data:` and `blob:`, so a rendered document cannot send data out.
+- **Content Security Policy per file type.** Scripts need a per-load nonce. `unsafe-eval` is allowed only for spreadsheet files (ExcelJS). PDFs run without it: pdf.js has eval and XFA forms disabled, and the page allows only `wasm-unsafe-eval`, which permits WebAssembly image decoders and not JavaScript eval.
+- **Sanitised output.** Markdown goes through DOMPurify. Archive entry names are inserted as text. SVG scripts and event handlers do not run. Verified with hostile Markdown, SVG and ZIP samples.
+- **Narrow file access.** The webview can read only the extension's own files. The open document's folder is exposed only for streamed media, images and PDFs.
+- **Checked messages.** Every message from the webview is validated for shape and size.
+- **Bomb guards.** Archives are capped at 5,000 entries and spreadsheet archives at 512 MB expanded. ExcelJS is replaced by `exceljs-hardened` 5.1.0, which stops merge-range and sheet-id memory attacks. A crafted `.xlsx` crashed the page on ExcelJS 4.4.0 and opens on the hardened build.
+
+### Vendored libraries
+
+| Library | Version | Used for |
+|---|---|---|
+| pdf.js (legacy build) | 6.5.438 | PDF |
+| exceljs-hardened | 5.1.0 | `.xlsx` read and edit |
+| SheetJS CE | 0.20.3 | `.xls`, `.ods`, CSV |
+| docx-preview | 0.4.1 | `.docx` |
+| html-docx-js | 0.3.1 | Saving edited `.docx` (opt-in) |
+| html2pdf.js (jsPDF 4) | 0.14.0 | Markdown to PDF |
+| jszip | 3.10.2 | Zip-based formats |
+| marked | 18.1.3 | Markdown |
+| DOMPurify | 3.4.17 | Sanitising |
+| highlight.js | 11.12.0 | Code highlighting |
+| KaTeX | 0.19.1 | Maths |
+| Mermaid | 12.3.0 | Diagrams |
+
+Each file is pinned by SHA-256 in `src/webview/libs/MANIFEST.json`. CI fails if one changes unrecorded.
+
+## 10. Open items
+
+1. Owner decisions: licence (MIT, FSL or AGPL, currently MIT under the personal name), the Word (.docx) engine, the DNS TXT record for Open VSX claim #15319, publisher agreements.
+2. Bengali native review.
+3. Test the editors in section 5 that are marked "not tested".
+4. Re-run the full accessibility audit and a screen-reader and keyboard pass.
+5. CI cost: the multi-version real-editor matrix should run on pull requests only.
+
+Architecture: `Architecture.md`. Setup and sample files: `Setup.md`. Changes: `../CHANGELOG.md`.
