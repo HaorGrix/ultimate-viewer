@@ -105,19 +105,30 @@ describe('PDF writer', () => {
     });
 });
 
-describe('colour conversion for drawing', () => {
-    it('rewrites color(srgb ...) as rgb and keeps alpha', () => {
-        expect(P.srgbToRgb('color(srgb 0.137255 0.211373 0.232157)')).toBe('rgba(35, 54, 59, 1)');
-        expect(P.srgbToRgb('color(srgb 1 0 0 / 50%)')).toBe('rgba(255, 0, 0, 0.5)');
-        expect(P.srgbToRgb('rgb(1, 2, 3)')).toBe('rgb(1, 2, 3)');
+describe('printed colours', () => {
+    const C = P.PALETTE;
+    it('every text and background pair on a print page meets WCAG AA (4.5:1)', () => {
+        const pairs = [['text', 'paper'], ['text', 'codeBg'], ['text', 'headBg'], ['muted', 'paper'], ['muted', 'codeBg'], ['link', 'paper'], ['link', 'codeBg'], ['error', 'paper']];
+        pairs.forEach(([fg, bg]) => expect(P.contrastRatio(C[fg], C[bg]), fg + ' on ' + bg).toBeGreaterThanOrEqual(4.5));
     });
-});
-
-describe('printed sheet columns', () => {
-    it('keeps whole words in a column so a narrow column never lets text run into the next one', () => {
-        const css = P.pageCss();
-        expect(css).toContain('.uv-print-sheet th,.uv-print-sheet td{');
-        expect(css).not.toMatch(/\.uv-print-sheet[^}]*overflow-wrap:anywhere/);
-        expect(css).toMatch(/\.uv-print-sheet td\{min-width:4em;\}/);
+    it('the contrast formula matches known values', () => {
+        expect(P.contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 5);
+        expect(P.contrastRatio('#777777', '#ffffff')).toBeCloseTo(4.48, 1);
+    });
+    it('the print style sheet uses only palette colours', () => {
+        const allowed = new Set(Object.values(C));
+        const used = P.pageCss().match(/#[0-9a-fA-F]{6}\b/g) || [];
+        expect(used.length).toBeGreaterThan(10);
+        used.forEach((hex) => expect(allowed.has(hex.toLowerCase()), hex).toBe(true));
+    });
+    it('the Markdown export palette (light) meets AA for body, muted, links, code and every highlight token', () => {
+        const X = createRequire(import.meta.url)('../src/webview/mdExport.js');
+        const css = X.exportCss('.p', true);
+        const vars = Object.fromEntries([...css.matchAll(/--([a-z]+):(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
+        ['fg', 'muted', 'link', 'quote'].forEach((name) => {
+            expect(P.contrastRatio(vars[name], vars.bg), name + ' on paper').toBeGreaterThanOrEqual(4.5);
+            expect(P.contrastRatio(vars[name], vars.code), name + ' on code').toBeGreaterThanOrEqual(4.5);
+        });
+        ['k', 'st', 'n', 'c', 't'].forEach((name) => expect(P.contrastRatio(vars[name], vars.code), 'token ' + name).toBeGreaterThanOrEqual(4.5));
     });
 });

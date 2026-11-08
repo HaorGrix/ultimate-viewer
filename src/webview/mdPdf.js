@@ -7,14 +7,14 @@
  *   2. planPages() (pure, unit tested) decides which blocks, or which rows, list items or code lines of a block that
  *      is taller than a page, go on which page. Headings stay with the block after them, a table row, a code line
  *      and an image are never cut where a page break can avoid it.
- *   3. composePdf() builds a small DOM for ONE page, rasterises it with html2canvas (through html2pdf's worker, the
- *      only way to reach the copy inside the vendored bundle), adds it to a jsPDF document as a JPEG page and
+ *   3. composePdf() builds a small DOM for ONE page, rasterises it with the browser's own layout (pageRaster.js; html2canvas
+ *      only as a fallback), adds it to a jsPDF document as a JPEG page and
  *      releases the canvas before the next page starts. Memory therefore holds one canvas plus the JPEG bytes
  *      already written, not the whole document.
  * Work cap: LIMITS. Text is not selectable (pages are pictures, as before): selectable text would need an invisible
  * text layer, and jsPDF's built-in fonts cannot draw Bengali or most non-Latin scripts, so the layer would be wrong
  * for exactly the documents that need it.
- * Classic script (window.UVMdPdf) and CommonJS for the Node tests. Needs window.html2pdf only in composePdf(). */
+ * Classic script (window.UVMdPdf) and CommonJS for the Node tests. Needs window.UVPageRaster and window.html2pdf only in composePdf(). */
 (function (root, factory) {
     if (typeof module === 'object' && module.exports) module.exports = factory();
     else root.UVMdPdf = factory();
@@ -370,7 +370,6 @@
      *   win: Window, content: HTMLElement, css: string, paper: string,
      *   title: string, author: string,
      *   onProgress?: (state: { phase: 'layout' | 'page', page?: number, pages?: number }) => void,
-     *   prepare?: (host: HTMLElement) => Promise<void>,
      *   isCancelled?: () => boolean, makeError: (code: string, message: string) => Error
      * }} opts `content` holds the final (sanitised) document blocks; it is moved into a measuring host and removed again
      * @returns {Promise<Uint8Array>}
@@ -401,7 +400,6 @@
         let blocks;
         let plan;
         try {
-            if (opts.prepare) await opts.prepare(host);
             cancelled();
             blocks = measureBlocks(opts.content, geometry.contentHeightPx);
             // The measuring host (and its large layout) is released before any page is drawn.
@@ -411,7 +409,7 @@
             if (error instanceof PdfPlanError) throw opts.makeError(error.code, error.message);
             throw error;
         }
-        // Blocks now live only in memory: html2canvas clones the whole document for each page, so the laid-out copy must not stay in it.
+        // Blocks now live only in memory: the laid-out copy must not stay in the document while pages are drawn.
         host.remove();
         cancelled();
 
@@ -433,10 +431,7 @@
                 let canvas = null;
                 let image;
                 try {
-                    canvas = await win.html2pdf().set({
-                        margin: 0,
-                        html2canvas: { scale: settings.scale, useCORS: false, logging: false, backgroundColor: '#ffffff' },
-                    }).from(slice).toCanvas().get('canvas');
+                    canvas = await win.UVPageRaster.drawPage(win, slice, { width: geometry.pageWidthPx, height: geometry.pageHeightPx, scale: settings.scale });
                     image = await canvasToJpeg(canvas, settings.quality);
                 } finally {
                     if (canvas) { canvas.width = 0; canvas.height = 0; }

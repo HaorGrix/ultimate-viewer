@@ -12,7 +12,7 @@
  *   { kind: 'pages', pages: [{ el, orientation?, fit? }], css?, cleanup? }
  *       ready-made pages (Word pages, an image): `fit` scales the element down to the page, otherwise it is placed at the margin; `cleanup` frees what the pages used
  *
- * Classic script (window.UVPrintUi). Needs UVPrintCore, UVI18n and html2pdf. */
+ * Classic script (window.UVPrintUi). Needs UVPrintCore, UVPageRaster, UVI18n and html2pdf (the fallback). */
 (function (root) {
     'use strict';
 
@@ -52,22 +52,6 @@
             });
         });
         return element;
-    }
-
-    const COLOR_PROPERTIES = ['color', 'background-color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'outline-color', 'text-decoration-color'];
-
-    /** html2canvas stops at the color() values Chromium computes for color-mix(): rewrite each as rgb(), or `fallback`. */
-    function flattenColors(element, fallback) {
-        const view = element.ownerDocument.defaultView;
-        [element, ...element.querySelectorAll('*')].forEach((el) => {
-            const computed = view.getComputedStyle(el);
-            COLOR_PROPERTIES.forEach((property) => {
-                const value = computed.getPropertyValue(property);
-                if (!/color\(/i.test(value)) return;
-                const converted = Core.srgbToRgb(value);
-                el.style.setProperty(property, /color\(/i.test(converted) ? fallback : converted);
-            });
-        });
     }
 
     // ---- laying out ----------------------------------------------------------------------
@@ -193,14 +177,10 @@
         page.appendChild(inner);
     }
 
-    /** Draws one page element to a JPEG. html2pdf draws it in its own overlay and removes the overlay afterwards. */
+    /** Draws one page element to a JPEG with the browser's own layout (see pageRaster.js). */
     async function pageToJpeg(page, orientation) {
-        const canvas = await root.html2pdf().set({
-            margin: 0,
-            // html2canvas copies the whole document for every call; skipping the viewer's own panes keeps each page quick on a big document.
-            html2canvas: { scale: Core.LIMITS.scale, useCORS: true, logging: false, backgroundColor: '#ffffff', ignoreElements: (el) => el.id === 'app-container' },
-            jsPDF: { unit: 'mm', format: 'a4', orientation },
-        }).from(page).toCanvas().get('canvas');
+        const size = Core.PAGE_PX[orientation];
+        const canvas = await root.UVPageRaster.drawPage(root, page, { width: size.width, height: size.height, scale: Core.LIMITS.scale });
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', Core.LIMITS.jpegQuality));
         if (!blob) throw new Error('The browser could not draw a page.');
         const jpeg = new Uint8Array(await blob.arrayBuffer());
@@ -239,7 +219,6 @@
                 doc.body.appendChild(measureHost);
                 try {
                     const natural = { width: list[i].el.offsetWidth || size.width, height: list[i].el.offsetHeight || size.height };
-                    flattenColors(holder, '#1f2328');
                     if (list[i].fit) {
                         const scale = Math.min(2, size.width / natural.width, size.height / natural.height);
                         holder.style.transform = 'scale(' + scale + ')';
@@ -271,7 +250,6 @@
             let blocks;
             let split;
             try {
-                flattenColors(inner, '#1f2328');
                 items = collectItems(inner);
                 if (!items.length) throw new PrintError('empty', 'There is nothing to print.');
                 blocks = measure(items, inner);
@@ -405,5 +383,5 @@
         return { run, say };
     }
 
-    root.UVPrintUi = { create, renderLayout, makeInert, flattenColors, PrintError };
+    root.UVPrintUi = { create, renderLayout, makeInert, PrintError };
 })(window);

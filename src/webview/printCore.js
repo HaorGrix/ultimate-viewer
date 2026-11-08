@@ -200,39 +200,63 @@
         return matches ? matches.length : 0;
     }
 
-    const SRGB_FUNCTION = /color\(\s*srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([\d.%]+))?\s*\)/gi;
-
-    /** Turns the color(srgb r g b / a) form that computed color-mix() values take into rgb(), which html2canvas can parse. */
-    function srgbToRgb(value) {
-        return String(value).replace(SRGB_FUNCTION, (all, r, g, b, a) => {
-            const channel = (v) => Math.max(0, Math.min(255, Math.round(parseFloat(v) * 255)));
-            const alpha = a === undefined ? 1 : (a.endsWith('%') ? parseFloat(a) / 100 : parseFloat(a));
-            return 'rgba(' + channel(r) + ', ' + channel(g) + ', ' + channel(b) + ', ' + alpha + ')';
-        });
-    }
-
     // ---- styles ---------------------------------------------------------------------
 
-    /** Styles for a print page. Always light, whatever the editor theme: paper is white. */
+    /** The only colours a print page uses. Every text and background pair in it meets WCAG AA (4.5:1); printCore tests check it. */
+    const PALETTE = {
+        paper: '#ffffff', text: '#1f2328', muted: '#59636e', link: '#0969da', border: '#d1d9e0', gridline: '#c8ced4',
+        codeBg: '#f6f8fa', headBg: '#eef1f4', error: '#cf222e',
+    };
+
+    /** Relative luminance of a #rrggbb colour (WCAG 2.x). */
+    function luminance(hex) {
+        const channel = (i) => {
+            const c = parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16) / 255;
+            return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        };
+        return 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2);
+    }
+
+    /** WCAG contrast ratio of two #rrggbb colours, 1 to 21. */
+    function contrastRatio(a, b) {
+        const hi = Math.max(luminance(a), luminance(b));
+        const lo = Math.min(luminance(a), luminance(b));
+        return (hi + 0.05) / (lo + 0.05);
+    }
+
+    /**
+     * Styles for a print page. Always light, whatever the editor theme: paper is white. The page is drawn as a
+     * separate image in which the document's style sheets do not apply, so nothing theme-derived can reach it:
+     * colours come from PALETTE and from the content's own inline styles only.
+     */
     function pageCss() {
+        const c = PALETTE;
+        const sans = 'system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Bengali",sans-serif';
         return [
-            // The viewers colour themselves from --uv-* tokens; a print page redefines them as paper colours.
-            '.uv-print-scope{--uv-fg:#1f2328;--uv-bg:#ffffff;--uv-fg-muted:#59636e;--uv-border:#d1d9e0;--uv-surface:#ffffff;--uv-link:#0969da;--uv-code-bg:#f6f8fa;--uv-quote-border:#d1d9e0;--uv-accent:#0969da;--uv-error:#cf222e;--uv-gridline:#d1d9e0;--uv-hover:#eef1f4;}',
-            '.uv-print-doc{line-height:1.65;}',
-            '.uv-print-page{box-sizing:border-box;position:relative;overflow:hidden;background:#fff;color:#1f2328;margin:0;}',
+            // Viewers that colour themselves from --uv-* tokens get paper colours.
+            '.uv-print-scope{--uv-fg:' + c.text + ';--uv-bg:' + c.paper + ';--uv-fg-muted:' + c.muted + ';--uv-border:' + c.border + ';--uv-surface:' + c.paper + ';--uv-link:' + c.link + ';--uv-code-bg:' + c.codeBg + ';--uv-quote-border:' + c.border + ';--uv-accent:' + c.link + ';--uv-error:' + c.error + ';--uv-gridline:' + c.border + ';--uv-hover:' + c.headBg + ';}',
+            '.uv-print-page{box-sizing:border-box;position:relative;overflow:hidden;background:' + c.paper + ';color:' + c.text + ';margin:0;}',
             '.uv-print-page *{box-sizing:border-box;}',
-            '.uv-print-inner{margin:0;padding:0;background:#fff;color:#1f2328;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Bengali",sans-serif;overflow-wrap:anywhere;}',
-            '.uv-print-text{margin:0;font:12px/16px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;tab-size:4;color:#1f2328;}',
-            '.uv-print-sheet{border-collapse:collapse;width:100%;table-layout:auto;font:11px/14px system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Bengali",sans-serif;color:#1f2328;}',
-            '.uv-print-sheet th,.uv-print-sheet td{border:1px solid #c8ced4;padding:2px 6px;text-align:left;vertical-align:top;overflow-wrap:break-word;}',
+            '.uv-print-inner{margin:0;padding:0;background:' + c.paper + ';color:' + c.text + ';font:14px/1.5 ' + sans + ';overflow-wrap:break-word;}',
+            '.uv-print-doc{line-height:1.65;}',
+            '.uv-print-doc a{color:' + c.link + ';}',
+            '.uv-print-doc h1,.uv-print-doc h2{line-height:1.25;}',
+            '.uv-print-doc .doc-meta,.uv-print-doc .doc-empty,.uv-print-doc .doc-image-placeholder,.uv-print-doc .doc-headers dt{color:' + c.muted + ';}',
+            '.uv-print-doc .doc-slide{margin:0 0 20px;padding:12px 20px;border:1px solid ' + c.border + ';border-radius:6px;background:' + c.paper + ';}',
+            '.uv-print-doc .doc-headers{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;}',
+            '.uv-print-doc .doc-headers dd{margin:0;}',
+            '.uv-print-doc .doc-mail-body{white-space:pre-wrap;font:inherit;background:' + c.codeBg + ';color:' + c.text + ';padding:12px;border-radius:6px;}',
+            '.uv-print-text{margin:0;font:12px/16px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;tab-size:4;color:' + c.text + ';}',
+            '.uv-print-sheet{border-collapse:collapse;width:100%;table-layout:auto;font:11px/14px ' + sans + ';color:' + c.text + ';}',
+            '.uv-print-sheet th,.uv-print-sheet td{border:1px solid ' + c.gridline + ';padding:2px 6px;text-align:left;vertical-align:top;overflow-wrap:break-word;}',
             '.uv-print-sheet td{min-width:4em;}',
-            '.uv-print-sheet th{background:#eef1f4;font-weight:600;}',
+            '.uv-print-sheet th{background:' + c.headBg + ';font-weight:600;}',
             '.uv-print-sheet td.uv-num{text-align:right;}',
-            '.uv-print-title{margin:0 0 8px;font:600 14px/18px system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Bengali",sans-serif;color:#1f2328;}',
+            '.uv-print-title{margin:0 0 8px;font:600 14px/18px ' + sans + ';color:' + c.text + ';}',
             '.uv-print-figure{margin:0;display:flex;align-items:center;justify-content:center;width:100%;height:100%;}',
             '.uv-print-figure img,.uv-print-figure canvas{max-width:100%;max-height:100%;object-fit:contain;}',
         ].join('\n');
     }
 
-    return { LIMITS, PAGE_PX, PAGE_PT, MARGIN_PX, MIN_SLICE_PX, contentSize, paginate, srgbToRgb, sanitizeBaseName, printFileName, looksLikePdf, buildPdf, countPages, pageCss };
+    return { LIMITS, PAGE_PX, PAGE_PT, MARGIN_PX, MIN_SLICE_PX, contentSize, paginate, sanitizeBaseName, printFileName, looksLikePdf, buildPdf, countPages, pageCss, PALETTE, luminance, contrastRatio };
 });

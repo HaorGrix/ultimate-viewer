@@ -316,38 +316,6 @@
 
     // ---- PDF rules -------------------------------------------------------------
 
-    /** Properties html2canvas reads colours from. */
-    const COLOR_PROPERTIES = ['color', 'background-color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'outline-color', 'text-decoration-color'];
-    const SRGB_FUNCTION = /color\(\s*srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([\d.%]+))?\s*\)/gi;
-
-    /** Turns the color(srgb r g b / a) form that computed color-mix() values take into rgb(), which html2canvas can parse. */
-    function srgbToRgb(value) {
-        return String(value).replace(SRGB_FUNCTION, (all, r, g, b, a) => {
-            const channel = (v) => Math.max(0, Math.min(255, Math.round(parseFloat(v) * 255)));
-            const alpha = a === undefined ? 1 : (a.endsWith('%') ? parseFloat(a) / 100 : parseFloat(a));
-            return 'rgba(' + channel(r) + ', ' + channel(g) + ', ' + channel(b) + ', ' + alpha + ')';
-        });
-    }
-
-    /**
-     * html2canvas stops with "unsupported color function" on the color() values Chromium computes for color-mix().
-     * Rewrites every such colour under `root` as an inline rgb() value; anything it cannot convert becomes `fallback`.
-     */
-    async function flattenColors(root, fallback) {
-        const view = root.ownerDocument.defaultView;
-        const slicer = createSlicer();
-        for (const el of root.querySelectorAll('*')) {
-            const computed = view.getComputedStyle(el);
-            COLOR_PROPERTIES.forEach((property) => {
-                const value = computed.getPropertyValue(property);
-                if (!/color\(/i.test(value)) return;
-                const converted = srgbToRgb(value);
-                el.style.setProperty(property, /color\(/i.test(converted) ? fallback : converted);
-            });
-            if (slicer.due()) await slicer.yield(0);
-        }
-    }
-
     // ---- DOM to model -------------------------------------------------------------
 
     const BLOCK_TAGS = new Set(['P', 'DIV', 'UL', 'OL', 'LI', 'TABLE', 'PRE', 'BLOCKQUOTE', 'HR', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'DETAILS', 'SUMMARY', 'FIGURE', 'SECTION', 'ARTICLE', 'DL', 'DT', 'DD', 'MAIN', 'ASIDE', 'HEADER', 'FOOTER', 'NAV', 'FIGCAPTION']);
@@ -823,6 +791,6 @@
         LIMITS, ExportError, createSlicer, pause, escapeHtml, safeFileName,
         decodeDataUri, imageInfo, svgDimensions, normalizeSvg, fitImage,
         exportCss, sanitizeExport, buildHtmlDocument, fixAnchorLinks,
-        keepHeadingsWithNext, srgbToRgb, flattenColors, htmlToModel, buildDocx,
+        keepHeadingsWithNext, htmlToModel, buildDocx,
     };
 });

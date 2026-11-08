@@ -234,7 +234,6 @@
                 paper: root.UVMdPdf.paperForLanguage(ctx.language ? ctx.language() : navigator.language),
                 title: meta.title,
                 author: meta.author,
-                prepare: (host) => root.UVMdExport.flattenColors(host, '#1f2328'),
                 isCancelled: () => cancelRequested,
                 makeError: (code, message) => new root.UVMdExport.ExportError(code, message),
                 onProgress: (state) => {
