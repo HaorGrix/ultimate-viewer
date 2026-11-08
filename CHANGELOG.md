@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-08 (page drawing)
+
+### Fixed
+- Printed and exported PDFs: inline code kept only fragments of its text, table cells overprinted the next column (a header read "Vers"), words overprinted at line starts in printed Word text, and in a dark theme inline code printed pale grey on light grey. Pages are now drawn with the browser's own layout and fonts (SVG foreignObject, `pageRaster.js`) instead of html2canvas, with a fixed light palette that meets AA contrast. Print and PDF export both use it.
+- Table columns in printed Markdown no longer break a word such as a version number into pieces.
+
+### Changed
+- Page drawing is 10 to 70 times faster per page. html2canvas stays only as a fallback if the browser-layout image cannot be made or read back.
+- Removed the colour-flattening step (`flattenColors`, `srgbToRgb`) that existed for html2canvas and copied theme colours onto the page.
+
 ## [Unreleased] - 2026-11-08 (PDF existing annotations)
 
 ### Fixed
