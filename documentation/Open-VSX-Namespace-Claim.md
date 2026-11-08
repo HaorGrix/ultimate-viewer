@@ -40,7 +40,9 @@ Justification: the namespace is my own GitHub login. It is not a VS Code Marketp
 | #15319 | `haorgrix` | a TXT record on haorgrix.com holding the issue URL | open; the Open VSX administrator asked twice (2026-11-05 and 2026-11-06) for the TXT record, and it is not in the DNS yet (checked in Cloudflare) |
 | #15441 | `musfiqurtuhin` | the namespace matches the GitHub ID | open, in triage |
 
-**To finish #15319:** in Cloudflare, zone haorgrix.com, add a TXT record named `@` with the content `https://github.com/EclipseFdn/open-vsx.org/issues/15319` (TTL Auto, keep the existing TXT records), then comment on the issue that the record is in place.
+**Done 2026-11-09 00:57 (Bangladesh time):** the TXT record `haorgrix.com` = `https://github.com/EclipseFdn/open-vsx.org/issues/15319` was added in Cloudflare through the governed Cloudflare MCP (record id 7081a8e8...), with a comment naming the issue. The remaining step is the reply on issue #15319 (text in the owner's chat).
+
+**How it was to be done by hand:** in Cloudflare, zone haorgrix.com, add a TXT record named `@` with the content `https://github.com/EclipseFdn/open-vsx.org/issues/15319` (TTL Auto, keep the existing TXT records), then comment on the issue that the record is in place.
 
 ## Step 2: `haorgrix` (check first)
 The namespace already exists and is marked verified, so it probably already belongs to you. To confirm: sign in at https://open-vsx.org, open Settings, Namespaces, and look for `haorgrix`. If it is listed, nothing more is needed. If it is not listed, someone else owns it: stop and tell the maintainers before publishing anything under that name.
