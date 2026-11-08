@@ -301,6 +301,7 @@
         }
 
         function selectObject(object) {
+            if (state.selected && state.selected.name === object.name && state.selected.type === object.type) return;
             state.selected = object;
             state.page = 1;
             state.sort = null;
@@ -376,6 +377,7 @@
                 if (token !== state.dataToken || destroyed) return;
                 state.total = total;
                 if (!state.filter) { counts.set(object.name, total); updateCountBadge(object.name); }
+                dataGrid.setTotalRows(total.n);
                 updatePager(dataGrid.getRowCount());
             } catch (error) {
                 if (error && error.kind === 'closed') return;
@@ -665,7 +667,7 @@
             const copyCell = h(doc, 'button', { type: 'button', class: 'tb-btn', id: 'sq-copy-cell', text: t('Copy cell') });
             const copyRow = h(doc, 'button', { type: 'button', class: 'tb-btn', id: 'sq-copy-row', text: t('Copy row') });
             const closeButton = h(doc, 'button', { type: 'button', class: 'tb-btn', id: 'sq-detail-close', text: t('Close') });
-            const detailBody = h(doc, 'div', { class: 'sq-detail-body' });
+            const detailBody = h(doc, 'div', { class: 'sq-detail-body', id: 'sq-detail-body' });
             const detailEl = h(doc, 'section', { class: 'sq-detail hidden', id: 'sq-detail', 'aria-labelledby': 'sq-detail-title' },
                 h(doc, 'div', { class: 'sq-bar' }, detailTitle, copyCell, copyRow, closeButton), detailBody);
 

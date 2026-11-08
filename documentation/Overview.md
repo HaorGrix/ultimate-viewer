@@ -14,7 +14,7 @@ It also has a fallback for everything else. A file that no viewer recognises ope
 
 | | |
 |---|---|
-| File extensions registered | 33 (section 3) |
+| File extensions registered | 39 (section 3) |
 | Extra: open any file | yes, an optional "Ultimate Viewer (any file)" editor, plus content-based detection |
 | Editors verified in a real run | VS Code 1.145.2, VS Code 1.75.0, VS Code in the browser (section 5) |
 | Minimum editor version | VS Code 1.75 (`engines.vscode ^1.75.0`) |
@@ -27,7 +27,7 @@ It also has a fallback for everything else. A file that no viewer recognises ope
 
 ## 3. File types
 
-The 33 registered extensions, grouped. "Edit" means the viewer can write the file back.
+The 39 registered extensions, grouped. "Edit" means the viewer can write the file back.
 
 ### Documents
 
@@ -59,6 +59,18 @@ The 33 registered extensions, grouped. "Edit" means the viewer can write the fil
 | `.zip` | File tree with a preview of the files inside |
 | `.tar`, `.tgz`, `.gz` | Same, for tar archives and gzip files |
 
+### Databases
+
+| Extension | What you get |
+|---|---|
+| `.db`, `.sqlite`, `.sqlite3`, `.db3`, `.s3db`, `.sl3` | Read-only SQLite viewer. A file of any name opens here when it starts with the 16-byte header `SQLite format 3`. |
+
+The viewer has a sidebar of tables, views and indexes (row counts are computed one table at a time in the background and stop at 1,000,000, shown as `1,000,000+`); a Data tab with paging (50, 100 or 250 rows per page, offset paging), click-to-sort headers and a filter box; a Schema tab (the `CREATE` statement, columns with types, keys and defaults, foreign keys, indexes); and a SQL tab for one `SELECT`, `WITH`, `VALUES`, `EXPLAIN` or read-only `PRAGMA` statement. NULL is shown in italics, long text is cut in the grid and shown in full (up to 20,000 characters) in a detail panel, BLOBs show their size and a hex preview, and PNG, JPEG, GIF, WebP and BMP BLOBs up to 1 MB are drawn. Cells can be copied (`Ctrl+C` cell, `Ctrl+Shift+C` row), and the current table view or last query result exports to CSV through the host's Save dialog (up to 100,000 rows; text that starts with `=`, `+`, `-` or `@` gets a leading apostrophe so a spreadsheet does not run it as a formula; BLOBs are written as `[BLOB n bytes]`).
+
+How it stays safe and responsive: the database is opened by sql.js (SQLite 3.54 compiled to WebAssembly) inside a Web Worker, from the bytes in memory, with `PRAGMA query_only=ON`, `trusted_schema=OFF` and `cell_size_check=ON`. The SQL box also refuses anything but one read statement (no `ATTACH`, no writes, no `load_extension`, no setting of pragmas), in the page and again in the worker. A query that runs past the time limit (2, 10, 30 or 60 seconds; 10 by default, also applied to page loads) or is cancelled ends the worker, which starts again on the next request, so `WITH RECURSIVE` loops cannot freeze the tab. At most 10,000 result rows are kept and the grid draws only the rows in view. The filter text, page size and offset are bound parameters; table and column names are quoted and checked against the database's own column list. Text from the database is always inserted as text.
+
+Known limits: the whole file is held in memory (once in the page, once in the worker, once inside SQLite), so databases above 200 MB are refused with a message (the setting `maxFileSizeMB` applies first, so the effective cap is the lower of the two). Damaged files are refused with a message and the preview page when SQLite cannot read the first page; when only later pages are damaged the viewer opens and reports the error when a table is read. Integers beyond plus or minus 2^53 are shown exactly as text. A database with a write-ahead log that has not been checkpointed shows only what is in the main file, because the `-wal` file is not read.
+
 ### Images
 
 | Extension | What you get |
@@ -86,6 +98,11 @@ The 33 registered extensions, grouped. "Edit" means the viewer can write the fil
 | Largest document loaded (setting `maxFileSizeMB`) | 100 MB. Media always streams, and PDFs and images above 32 MiB stream; streamed files are not counted. Files over 4 MiB reach the viewer in 4 MiB chunks. |
 | Hard input cap inside the readers | 200 MB |
 | Entries listed in an archive | 5,000 |
+| Database size opened (in memory) | 200 MB, or the setting `maxFileSizeMB` if lower |
+| Database result rows shown / exported to CSV | 10,000 / 100,000 |
+| Database objects listed in the sidebar | 5,000 (1,000 drawn at a time, with a search box) |
+| Database row count shown | up to 1,000,000, then `1,000,000+` |
+| Database query time limit | 10 seconds by default (2, 10, 30 or 60), row counts 5 seconds, opening 120 seconds |
 | Spreadsheet archive expansion (zip bomb guard) | 512 MB |
 | PDF engine start timeout | 20 seconds |
 
@@ -200,6 +217,7 @@ Documents are treated as hostile. See `SECURITY.md` and `Dependency-Review.md`.
 - **Sanitised output.** Markdown goes through DOMPurify. Diagram output (Mermaid, Graphviz) and every exported HTML file go through DOMPurify again, and exported HTML carries a policy meta that forbids scripts and network access. Archive entry names are inserted as text. SVG scripts and event handlers do not run. Verified with hostile Markdown, SVG and ZIP samples.
 - **Narrow file access.** The webview can read only the extension's own files. The open document's folder is exposed only when a file streams: media always, and PDFs or images only above 32 MiB. Smaller PDFs and images are sent as bytes and expose nothing.
 - **Checked messages.** Every message from the webview is validated for shape and size.
+- **Hostile databases.** A SQLite file is treated as hostile: opened read-only in a worker that can be ended at any time, one read statement at a time, with row, text and time caps, and no extensions, no `ATTACH` and no writes.
 - **Bomb guards.** Archives are capped at 5,000 entries and spreadsheet archives at 512 MB expanded. ExcelJS is replaced by `exceljs-hardened` 5.1.0, which stops merge-range and sheet-id memory attacks. A crafted `.xlsx` crashed the page on ExcelJS 4.4.0 and opens on the hardened build.
 
 ### Vendored libraries
@@ -220,8 +238,9 @@ Documents are treated as hostile. See `SECURITY.md` and `Dependency-Review.md`.
 | highlight.js | 11.12.0 | Code highlighting |
 | KaTeX | 0.19.1 | Maths |
 | Mermaid | 12.3.0 | Diagrams |
+| sql.js (SQLite WebAssembly) | 1.15.2 | `.db`, `.sqlite` and the other database extensions, loaded in a worker on first use |
 
-The table lists 14 libraries in 15 pinned files, because pdf.js ships a main file and a worker. Each file is pinned by SHA-256 in `src/webview/libs/MANIFEST.json`, together with 221 data files (pdf.js decoders, character maps and fonts, and KaTeX fonts). CI fails if one changes unrecorded.
+The table lists 15 libraries in 16 pinned files, because pdf.js ships a main file and a worker. Each file is pinned by SHA-256 in `src/webview/libs/MANIFEST.json`, together with the data files (pdf.js decoders, character maps and fonts, KaTeX fonts, and the sql.js `.wasm` with its licence). CI fails if one changes unrecorded.
 
 ## 10. Open items
 

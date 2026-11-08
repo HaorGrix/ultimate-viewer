@@ -249,12 +249,17 @@
             applyTabStops();
         }
 
+        /** Updates aria-rowcount once the full row count is known (it is not when the page is first drawn). */
+        function setTotalRows(total) {
+            el.setAttribute('aria-rowcount', String(total + 1));
+        }
+
         function focus() {
             if (columns.length) focusCell(active.r, active.c);
         }
 
         return {
-            el, setData, focus, focusCell, refresh: schedule,
+            el, setData, setTotalRows, focus, focusCell, refresh: schedule,
             getRow: (r) => rows[r],
             getCell: (r, c) => (rows[r] ? rows[r][c] : undefined),
             getColumns: () => columns.slice(),

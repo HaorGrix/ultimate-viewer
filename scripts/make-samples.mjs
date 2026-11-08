@@ -14,6 +14,7 @@ import { Buffer } from 'node:buffer';
 import JSZip from 'jszip';
 import PptxGenJS from 'pptxgenjs';
 import { formPdf, hostilePdf } from './pdf-samples.mjs';
+import { loadSql, sampleDatabase, hostileDatabase, damagedDatabases } from './sqlite-samples.mjs';
 
 const require = createRequire(import.meta.url);
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -161,6 +162,14 @@ const tar = tarOf([['readme.txt', 'Inside a tar archive.\n'], ['src/main.py', 'p
 save('bundle.tar', tar);
 save('bundle.tgz', gzipSync(tar));
 save('log.gz', gzipSync(Buffer.from('2026-11-08 INFO compressed log line\n'.repeat(200))));
+
+// ------------------------------------------------------------------ SQLite databases
+const SQL = await loadSql();
+const shop = sampleDatabase(SQL);
+save('shop.sqlite', shop);
+save('renamed-database.dat', shop);
+save('many-tables.db', hostileDatabase(SQL));
+for (const [name, bytes] of Object.entries(damagedDatabases(shop))) save(name, bytes);
 
 const project = new JSZip();
 project.file('README.md', '# Project\n\nA zip with folders.\n');

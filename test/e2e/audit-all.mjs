@@ -15,12 +15,13 @@ const onlyThemes = only('UV_THEMES');
 const onlyFiles = only('UV_FILES');
 const workers = Number(process.env.UV_WORKERS || 4);
 const files = (await readdir(process.env.UV_SAMPLES)).filter((f) => !f.startsWith('.') && (!onlyFiles || onlyFiles.has(f))).sort();
-const wait = (f) => /\.md$/.test(f) ? 3200 : /\.pptx$/.test(f) ? 2200 : /\.pdf$/.test(f) ? 2000 : /\.docx$/.test(f) ? 1800 : /\.(mp4|mov|webm|mp3|wav)$/.test(f) ? 1500 : /\.(xlsx|xls|ods|csv|tsv)$/.test(f) ? 1000 : 800;
+const wait = (f) => /\.md$/.test(f) ? 3200 : /\.pptx$/.test(f) ? 2200 : /\.pdf$/.test(f) ? 2000 : /\.docx$/.test(f) ? 1800 : /\.(mp4|mov|webm|mp3|wav)$/.test(f) ? 1500 : /\.(xlsx|xls|ods|csv|tsv)$/.test(f) ? 1000 : /\.(db|sqlite|dat)$/.test(f) ? 2500 : 800;
 
 // Files that are meant to show the preview page. Any other file showing it means the viewer failed.
 const EXPECTED_FALLBACK = new Set([
   'app.log', 'app.ts', 'config.json', 'data.xml', 'notes.txt', 'page.html', 'script.py', 'settings.yaml', 'unknown.xyz',
   'random.bin', 'empty.txt', 'empty.pdf', 'fake.xlsx', 'truncated.xlsx', 'broken.docx', 'broken.pdf', 'broken.png', 'log.gz',
+  'corrupt.db', 'garbage-after-header.sqlite', 'header-only.db', 'truncated.sqlite',
 ]);
 
 /** Interactions that open the parts of the interface a plain load does not show. */
@@ -44,6 +45,13 @@ const STATES = {
     ['export menu open', async (p) => { await p.click('#global-tb-pdf'); await p.mouse.move(0, 500); await p.waitForTimeout(300); }],
     ['slide mode', async (p) => { await p.click('#global-tb-slides'); await p.waitForTimeout(800); }],
   ],
+  'shop.sqlite': [
+    ['cell detail open', async (p) => { await p.click('.sq-item[data-name="files"]'); await p.waitForSelector('#sq-data-grid [data-r="0"] [data-c="2"]'); await p.click('#sq-data-grid [data-r="0"] [data-c="2"]'); await p.waitForSelector('#sq-detail img'); }],
+    ['schema tab', async (p) => { await p.click('#sq-tab-schema'); await p.waitForSelector('#sq-panel-schema table'); }],
+    ['SQL result and refused statement', async (p) => { await p.click('#sq-tab-sql'); await p.fill('#sq-sql', 'SELECT * FROM orders LIMIT 20'); await p.click('#sq-run'); await p.waitForFunction(() => /20 rows/.test(document.querySelector('#sq-sql-message').textContent)); await p.fill('#sq-sql', 'DELETE FROM orders'); await p.click('#sq-run'); await p.waitForFunction(() => /DELETE/.test(document.querySelector('#sq-sql-message').textContent)); }],
+  ],
+  'many-tables.db': [['object search', async (p) => { await p.fill('#sq-object-filter', 't0100'); await p.waitForTimeout(300); }]],
+  'damaged-pages.sqlite': [['damage reported in the grid', async (p) => { await p.waitForSelector('#sq-data-note:not(.hidden)'); }]],
   'deck.pptx': [['match theme', async (p) => { await p.click('#global-tb-appearance').catch(() => {}); await p.waitForTimeout(300); }]],
 };
 

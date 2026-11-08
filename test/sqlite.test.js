@@ -249,6 +249,25 @@ describe('view helpers', () => {
     });
 });
 
+describe('size cap and header check', () => {
+    const t = (key, vars) => key.replace(/\{(\w+)\}/g, (m, name) => String(vars[name]));
+    const win = { document: { getElementById: () => null } };
+    const viewFor = (bytes) => view.createSqliteView({ t, fileData: { name: 'big.db', bytes }, showPane: () => undefined }, win);
+
+    it('refuses a database above 200 MB with a clear message, before reading it', async () => {
+        const bytes = new Uint8Array(core.MAX_DB_BYTES + 1);
+        await expect(viewFor(bytes).render()).rejects.toThrow('This database is 200.0 MB. Databases above 200.0 MB are not opened, because the whole file is held in memory.');
+    });
+
+    it('refuses a file that lacks the SQLite header', async () => {
+        await expect(viewFor(new Uint8Array(5000)).render()).rejects.toThrow(/does not start with the SQLite header/);
+    });
+
+    it('refuses an empty load', async () => {
+        await expect(viewFor(null).render()).rejects.toThrow(/No file content/);
+    });
+});
+
 /** Runs the real worker script in this process, with the real sql.js, and answers like the page's client would. */
 function startWorker() {
     const fakeSelf = {};

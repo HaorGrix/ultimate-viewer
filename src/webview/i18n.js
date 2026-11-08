@@ -9,6 +9,7 @@
     const DICTIONARY = {
         bn: {
             // SQLite viewer (Bengali needs native review)
+            'SQLite database': 'SQLite ডেটাবেস',
             'BLOB, {size}': 'BLOB, {size}',
             'Building the CSV file...': 'CSV ফাইল তৈরি হচ্ছে...',
             'Cancel': 'বাতিল',

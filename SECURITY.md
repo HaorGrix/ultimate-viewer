@@ -11,6 +11,7 @@ Documents are treated as hostile input.
 - Markdown exports (HTML, PDF, Word) are built in the page from the sanitised preview. Exported HTML is sanitised again, carries a policy meta that forbids scripts and network access, and is written only after the user picks a location in a Save dialog (the host validates the file name, format and size). Graphviz and Mermaid output is sanitised before it is inserted.
 - Markdown is converted to HTML and sanitised with DOMPurify before it is shown. Scripts, event handlers, frames, forms and inline styles are removed. Heading ids are prefixed with `user-content-` so a heading cannot overwrite page properties.
 - Archive entry names are inserted as text, never as markup.
+- SQLite files are treated as hostile. The database is opened read-only inside a Web Worker (`query_only`, `trusted_schema` off), the SQL box allows one read statement, the page can end the worker when a query runs too long, results, text and file size are capped, and every value from the file is inserted as text.
 - The webview can read only the extension's own files. The folder holding the open document is exposed only for audio, video and image files, which are streamed.
 - Scripts need a per-load nonce. `unsafe-eval` is allowed only for spreadsheet files, because ExcelJS needs it. PDFs run without it: pdf.js has eval and XFA forms turned off, and the page allows only `wasm-unsafe-eval` for its image decoders.
 - Messages from the webview are checked for shape and size before the extension acts on them.
