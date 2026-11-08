@@ -5,7 +5,7 @@ Written 2026-11-08 for the owner. Nothing here has been done: no account created
 ## 1. Decisions the owner must make first
 1. **Licence.** Recommendation: MIT. Reason: every competitor is free, the biggest is MIT with 1.6M installs, and licence checks would break the "offline, no telemetry" promise. Choose FSL (source-available, turns MIT after two years) only if a paid core is a firm plan, because relicensing later is hard. Avoid AGPL: it fits a free viewer poorly and companies avoid it.
 2. **Copyright holder.** Recommendation: the HaorGrix company name, not a personal name. Contributors (people and agents) should accept a short contributor agreement or sign off their commits. The exact legal name is needed.
-3. **Money.** Recommendation: free core. Any paid value is a separate add-on (different extension id) or HaorGrix services. Neither registry sells extensions for authors.
+3. **Money.** Recommendation: free core. Any paid value is a separate add-on (different extension id) or HaorGrix services. Neither registry sells extensions for authors. The incumbent (cweijan.vscode-office) already sells a $28 lifetime "Pro" licence on top of a free MIT core, so a free core plus a paid add-on is a proven model in this market, with the licence check calling a server (which we would not do in the free core).
 4. **Pre-release first?** Recommendation: yes, a one-week pre-release on both registries before the stable release.
 5. **Name check.** "Ultimate Viewer" must be unique on the Marketplace and must not clash on Open VSX. Check the exact listings before publishing.
 

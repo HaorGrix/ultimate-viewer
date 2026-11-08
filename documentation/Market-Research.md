@@ -29,9 +29,9 @@ For HaorGrix it also serves the team and its agents, who read client deliverable
 - Archives: only tiny extensions (about 1,000 and 600 installs). No dominant archive viewer.
 
 ## 3. Price
-Every VS Code extension found is free (or shows no price field, which does not mean paid). Syncfusion's extension is free; the company sells commercial component libraries and a free community licence for small users (not confirmed on the extension's own page). Paid viewers exist only outside VS Code (Windows and Mac tools such as Seer Pro and Zipeg, prices not verified).
+Every extension found is free to install, but at least two have paid tiers inside the extension, which the Marketplace price field does not show. **cweijan.vscode-office has a "Pro" licence ($28 lifetime, bought on office-viewer.app and activated with a key)**, and qwtel.sqlite-viewer has free and PRO features (both found by reading their code, see [Competitor-Features.md](Competitor-Features.md)). Takeshi-Fuchi.zip-viewer-fuchi has an advertising slot in its webview. An earlier version of this note said all competitors were free; that was wrong for the incumbent. Syncfusion's extension is free; the company sells commercial component libraries and a free community licence for small users (not confirmed on the extension's own page). Paid viewers exist only outside VS Code (Windows and Mac tools such as Seer Pro and Zipeg, prices not verified).
 
-Neither VS Code Marketplace nor Open VSX sells extensions for you. Microsoft added paid extensions in 2016 for Visual Studio, not VS Code. Authors who charge publish free and sell licence keys on their own site. Open VSX's paid "Managed Registry" (launched April 2026, customers AWS, Google and Cursor) is for registry operators, not for authors.
+Neither VS Code Marketplace nor Open VSX sells extensions for you, so the paid tiers above run through the authors' own sites and licence keys. Microsoft added paid extensions in 2016 for Visual Studio, not VS Code. Authors who charge publish free and sell licence keys on their own site. Open VSX's paid "Managed Registry" (launched April 2026, customers AWS, Google and Cursor) is for registry operators, not for authors.
 
 ## 4. How the main competitors are maintained (GitHub, 2026-11-08)
 | Project | Maintainers | Activity | Automated checks |
