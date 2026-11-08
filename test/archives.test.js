@@ -198,7 +198,7 @@ describe('the libarchive backend', () => {
             URL: { createObjectURL: () => 'blob:x', revokeObjectURL: vi.fn() },
             Blob: class { constructor(parts) { this.parts = parts; } },
             File: class { constructor(parts, name) { this.parts = parts; this.name = name; } },
-            fetch: async (url) => ({ ok: true, text: async () => (url.endsWith('worker.js') ? `w ${Core.WASM_LOCATION}` : '/*shim*/') }),
+            fetch: async (url) => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8), text: async () => (url.endsWith('worker.js') ? `w ${Core.WASM_LOCATION}` : '/*shim*/') }),
             Worker: class { constructor() { this.terminated = false; workers.push(this); if (onWorker) onWorker(this); } addEventListener() {} terminate() { this.terminated = true; } },
         };
         return { win, workers };

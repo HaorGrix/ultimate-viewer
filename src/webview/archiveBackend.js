@@ -25,6 +25,7 @@
     function createLibarchiveBackend(win, urls, overrides) {
         let worker = null;
         let blobUrl = null;
+        let wasmUrl = null;
         let reader = null;
         let closed = false;
         let rejectCancelled = null;
@@ -40,6 +41,8 @@
             reader = null;
             if (blobUrl) win.URL.revokeObjectURL(blobUrl);
             blobUrl = null;
+            if (wasmUrl) win.URL.revokeObjectURL(wasmUrl);
+            wasmUrl = null;
             rejectCancelled(reason || new ArchiveError('cancelled', 'Reading the archive was cancelled.'));
         }
 
@@ -54,7 +57,12 @@
         async function start() {
             const [workerText, shimText] = await Promise.all([fetchText(urls.worker), fetchText(urls.shim)]);
             if (closed) throw new ArchiveError('cancelled', 'Reading the archive was cancelled.');
-            const source = Core.buildWorkerSource(shimText, workerText, urls.wasm);
+            const wasmResponse = await win.fetch(urls.wasm);
+            if (!wasmResponse.ok) throw new ArchiveError('unsupported', 'The archive library could not be loaded');
+            // The page fetches the wasm itself: newer webviews do not serve extension files to workers.
+            wasmUrl = win.URL.createObjectURL(new win.Blob([await wasmResponse.arrayBuffer()], { type: 'application/wasm' }));
+            if (closed) throw new ArchiveError('cancelled', 'Reading the archive was cancelled.');
+            const source = Core.buildWorkerSource(shimText, workerText, wasmUrl);
             blobUrl = win.URL.createObjectURL(new win.Blob([source], { type: 'text/javascript' }));
             const module = await (overrides && overrides.loadModule ? overrides.loadModule(urls.main) : import(urls.main));
             // init() and open() run in the same tick: open() asks getWorker() synchronously.

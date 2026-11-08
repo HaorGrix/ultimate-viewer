@@ -86,6 +86,8 @@ self.onmessage = (e) => {
         let pendingIndex = null;
         let detailsBuilder = null;
 
+        const libBlobs = new Map();
+
         function blobUrl(blob) {
             const url = win.URL.createObjectURL(blob);
             urls.push(url);
@@ -93,6 +95,7 @@ self.onmessage = (e) => {
         }
         function releaseUrls() {
             for (const url of urls.splice(0)) win.URL.revokeObjectURL(url);
+            libBlobs.clear();
         }
         function stopWorker() {
             if (worker) worker.terminate();
@@ -129,6 +132,16 @@ self.onmessage = (e) => {
             });
         }
 
+        /** The page fetches the library itself and hands the worker a blob address: newer webviews do not serve extension files to workers. */
+        async function workerLibUrl(lib) {
+            if (!libBlobs.has(lib.file)) {
+                const res = await win.fetch(libUrl(lib.file));
+                if (!res.ok) throw new Error('A decoder library could not be loaded.');
+                libBlobs.set(lib.file, blobUrl(new win.Blob([await res.text()], { type: 'text/javascript' })));
+            }
+            return libBlobs.get(lib.file);
+        }
+
         /** One decode step in the worker (or on the page when no Worker can be made). Rejects on error or after the time limit. */
         async function step(kind, message, transfer) {
             const lib = LIBS[kind];
@@ -148,6 +161,7 @@ self.onmessage = (e) => {
                 const r = runOp(win, message, local);
                 return r.value;
             }
+            const workerLib = await workerLibUrl(lib);
             return new Promise((resolve, reject) => {
                 const w = worker;
                 const timer = win.setTimeout(() => {
@@ -163,7 +177,7 @@ self.onmessage = (e) => {
                     win.clearTimeout(timer);
                     reject(new Error(e.message || 'The decoder stopped unexpectedly.'));
                 };
-                w.postMessage(Object.assign({ id, lib: libUrl(lib.file), global: lib.global }, message), transfer || []);
+                w.postMessage(Object.assign({ id, lib: workerLib, global: lib.global }, message), transfer || []);
             });
         }
 
