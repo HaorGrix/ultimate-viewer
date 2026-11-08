@@ -15,6 +15,7 @@ import JSZip from 'jszip';
 import PptxGenJS from 'pptxgenjs';
 import { formPdf, hostilePdf } from './pdf-samples.mjs';
 import { loadSql, sampleDatabase, hostileDatabase, damagedDatabases } from './sqlite-samples.mjs';
+import * as formats from './format-samples.mjs';
 
 const require = createRequire(import.meta.url);
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -262,6 +263,29 @@ const bombZip = await JSZip.loadAsync(bomb);
 const sheetName = Object.keys(bombZip.files).find((n) => /^xl\/worksheets\/sheet1\.xml$/.test(n));
 bombZip.file(sheetName, (await bombZip.file(sheetName).async('string')).replace('</worksheet>', '<mergeCells count="1"><mergeCell ref="A1:XFD1048576"/></mergeCells></worksheet>'));
 save('merge-bomb.xlsx', await zipBytes(bombZip, { compression: 'DEFLATE' }));
+
+// ------------------------------------------------------------------ TIFF, PSD, ICNS, fonts and draw.io (and their hostile variants)
+save('photo.tif', formats.tiffSingle());
+save('pages.tiff', formats.tiffMulti());
+save('hostile-huge.tif', formats.tiffHuge());
+save('hostile-loop.tif', formats.tiffLoop());
+save('layers.psd', formats.makePsd());
+save('hostile-huge.psd', formats.psdHuge());
+save('hostile-900mp.psd', formats.psdOverCap());
+save('app.icns', formats.makeIcns());
+save('broken.icns', formats.icnsDamaged());
+const sampleFont = formats.makeFont({ count: 3000 });
+save('sample.otf', sampleFont);
+save('sample.ttf', formats.makeFont({ count: 60, family: 'UV Sample TTF' }));
+save('sample.woff', formats.makeWoff(sampleFont));
+save('katex-main.woff2', readFileSync(join(root, 'src', 'webview', 'libs', 'katex', 'fonts', 'KaTeX_Main-Regular.woff2')));
+save('hostile-truncated.otf', formats.fontTruncated());
+save('hostile-glyphs.ttf', formats.fontAbsurdGlyphs());
+save('flow.drawio', formats.drawioPlain());
+save('flow-packed.dio', formats.drawioCompressed());
+save('flow.drawio.xml', formats.drawioPlain());
+save('hostile-entities.drawio', formats.drawioEntities());
+save('hostile-1gb-deflate.drawio', await formats.drawioInflateBomb(1024));
 
 console.log(`Wrote ${made.length} files to ${out}`);
 if (skipped.length) console.log(`Skipped: ${skipped.join('; ')}`);

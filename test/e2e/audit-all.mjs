@@ -16,6 +16,7 @@ const onlyFiles = only('UV_FILES');
 const workers = Number(process.env.UV_WORKERS || 4);
 const files = (await readdir(process.env.UV_SAMPLES)).filter((f) => !f.startsWith('.') && (!onlyFiles || onlyFiles.has(f))).sort();
 const wait = (f) => /\.md$/.test(f) ? 3200 : /\.pptx$/.test(f) ? 2200 : /\.pdf$/.test(f) ? 2000 : /\.docx$/.test(f) ? 1800 : /\.(mp4|mov|webm|mp3|wav)$/.test(f) ? 1500 : /\.(xlsx|xls|ods|csv|tsv)$/.test(f) ? 1000 : /\.(db|sqlite|dat)$/.test(f) ? 2500 : 800;
+const wait = (f) => /\.md$/.test(f) ? 3200 : /\.pptx$/.test(f) ? 2200 : /\.pdf$/.test(f) ? 2000 : /\.docx$/.test(f) ? 1800 : /\.(mp4|mov|webm|mp3|wav)$/.test(f) ? 1500 : /\.(xlsx|xls|ods|csv|tsv)$/.test(f) ? 1000 : /\.(tif|tiff|psd|icns|drawio|dio|xml)$/.test(f) ? 1400 : /\.(ttf|otf|woff|woff2)$/.test(f) ? 1000 : 800;
 
 // Files that are meant to show the preview page. Any other file showing it means the viewer failed.
 const EXPECTED_FALLBACK = new Set([
@@ -54,6 +55,12 @@ const STATES = {
   ],
   'many-tables.db': [['object search', async (p) => { await p.fill('#sq-object-filter', 't0100'); await p.waitForTimeout(300); }]],
   'damaged-pages.sqlite': [['damage reported in the grid', async (p) => { await p.waitForSelector('#sq-data-note:not(.hidden)'); }]],
+  'pages.tiff': [['page 4 and details panel', async (p) => { await p.selectOption('#raster-picker', '3'); await p.click('#img-details-toggle'); await p.waitForTimeout(600); }]],
+  'layers.psd': [['layer list', async (p) => { await p.click('#img-details-toggle'); await p.waitForSelector('.raster-layers'); }]],
+  'app.icns': [['unsupported size message', async (p) => { await p.selectOption('#raster-picker', '0'); await p.waitForSelector('#raster-message'); }]],
+  'sample.otf': [['glyph grid', async (p) => { await p.click('#font-tab-glyphs'); await p.waitForTimeout(400); }], ['character map', async (p) => { await p.click('#font-tab-characters'); await p.waitForTimeout(400); }], ['details', async (p) => { await p.click('#font-tab-details'); }]],
+  'katex-main.woff2': [['character map by block', async (p) => { await p.click('#font-tab-characters'); await p.waitForTimeout(400); }]],
+  'flow.drawio': [['search and approximations', async (p) => { await p.fill('#drawio-search', 'start'); await p.click('.drawio-notes summary'); await p.waitForTimeout(500); }]],
   'deck.pptx': [['match theme', async (p) => { await p.click('#global-tb-appearance').catch(() => {}); await p.waitForTimeout(300); }]],
 };
 

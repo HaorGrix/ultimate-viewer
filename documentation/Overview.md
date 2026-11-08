@@ -17,6 +17,8 @@ It also has a fallback for everything else. A file that no viewer recognises ope
 | File extensions registered | 39 (section 3) |
 
 | File extensions registered | 50 (section 3) |
+
+| File extensions registered | 45 (section 3) |
 | Extra: open any file | yes, an optional "Ultimate Viewer (any file)" editor, plus content-based detection |
 | Editors verified in a real run | VS Code 1.145.2, VS Code 1.75.0, VS Code in the browser (section 5) |
 | Minimum editor version | VS Code 1.75 (`engines.vscode ^1.75.0`) |
@@ -32,6 +34,8 @@ It also has a fallback for everything else. A file that no viewer recognises ope
 The 39 registered extensions, grouped. "Edit" means the viewer can write the file back.
 
 The 50 registered extensions, grouped. "Edit" means the viewer can write the file back.
+
+The 45 registered extensions, grouped. "Edit" means the viewer can write the file back.
 
 ### Documents
 
@@ -87,6 +91,21 @@ Known limits: the whole file is held in memory (once in the page, once in the wo
 | Extension | What you get |
 |---|---|
 | `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.bmp`, `.ico`, `.avif`, `.svg` | Zoom, pan, fit, photo details. Images above 32 MiB stream, so large images do not fill memory. SVG scripts and event handlers do not run. |
+| `.tif`, `.tiff` | Page switcher for multi-page files, zoom, pan, details with the TIFF tags. Uncompressed, LZW, PackBits, Deflate, JPEG and CCITT pages; 8 and 16 bit; grey, RGB, RGBA, palette and CMYK. Other compressions (for example JPEG 2000, LZMA, Zstandard) and BigTIFF show a clear message. Decoded in a Worker so the page stays responsive. |
+| `.psd` | The merged (composite) image, size and colour mode, and a read-only layer list with name, visibility, blend mode and opacity. No layers are rendered and no effects are drawn. A file saved without a composite image says so. |
+| `.icns` | The largest decodable icon and a size picker. PNG, raw RGB with mask and ARGB icons are drawn; JPEG 2000 icons are listed and explained, because the browser engine cannot draw them. Own parser (no library). |
+
+### Fonts
+
+| Extension | What you get |
+|---|---|
+| `.ttf`, `.otf`, `.woff`, `.woff2`, `.ttc` | Specimen with editable text, size and weight sliders and variable-font axis sliders. Glyph grid and character map (windowed, so a font with thousands of glyphs stays fast) with code point details. Names, designer, licence, version, glyph count, metrics, scripts and OpenType features. The browser draws the specimen from the file through the FontFace API. opentype.js reads `.ttf`, `.otf` and `.woff`; it cannot read `.woff2` or `.ttc`, so those show the container header and a character map by Unicode block as the browser draws it (coverage is not known). A font the browser rejects shows its message. |
+
+### Diagrams
+
+| Extension | What you get |
+|---|---|
+| `.drawio`, `.dio`, `.drawio.xml` | Page tabs, zoom, pan, fit, text search, and export of the current page as SVG. Plain and compressed files. Own renderer for rectangles, rounded rectangles, ellipses, diamonds, triangles, cylinders, clouds, notes, actors, hexagons and other common shapes, swimlanes and containers, wrapped labels, fills, strokes, dashes, edges with waypoints and common arrowheads, and images embedded as data. Styles it does not draw (stencil shapes, gradients, shadows, curved edges, exact orthogonal routing) are approximated and listed under "Approximations". `.drawio.png` is not supported. |
 
 ### Audio and video
 
@@ -123,10 +142,17 @@ Known limits: the whole file is held in memory (once in the page, once in the wo
 | Listing or reading an entry through libarchive | 30 seconds, then the worker is stopped |
 | Spreadsheet archive expansion (zip bomb guard) | 512 MB |
 | PDF engine start timeout | 20 seconds |
+| TIFF | file 256 MB, 100 megapixels per page, 2,000 pages scanned, 60 seconds per decode |
+| PSD | file 256 MB, 50 megapixels (the reader holds channel planes and the picture together) |
+| ICNS | file 64 MB, 256 chunks |
+| Fonts | file 64 MB, 65,535 glyphs, 200,000 mapped characters read |
+| Draw.io | file 20 MB, 32 MB inflated, 20,000 cells and 100 pages per file |
 
 ### Not built yet
 
 Spreadsheet virtual scrolling (very large sheets are paged), print and export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.heic`, `.tiff`, and better Word editing. Saving a Word or Excel file rebuilds it from what the viewer shows, so tracked changes, headers, footers, charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
+
+Spreadsheet virtual scrolling (very large sheets are paged), print and export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.7z`, `.heic` and `.heif` (the only decoder is LGPL; owner decision pending), `.drawio.png`, and better Word editing. Saving a Word or Excel file rebuilds it from what the viewer shows, so tracked changes, headers, footers, charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
 
 ## 4. Settings and commands
 
@@ -238,6 +264,8 @@ Documents are treated as hostile. See `SECURITY.md` and `Dependency-Review.md`.
 - **Narrow file access.** The webview can read only the extension's own files. The open document's folder is exposed only when a file streams: media always, and PDFs or images only above 32 MiB. Smaller PDFs and images are sent as bytes and expose nothing.
 - **Checked messages.** Every message from the webview is validated for shape and size.
 - **Hostile databases.** A SQLite file is treated as hostile: opened read-only in a worker that can be ended at any time, one read statement at a time, with row, text and time caps, and no extensions, no `ATTACH` and no writes.
+
+- **Images, fonts and diagrams are hostile input.** TIFF and PSD headers are checked before any decoding (pixel caps, directory loop guard, page cap), decoding runs in a Worker with a time limit, and the ICNS parser checks every offset. Font bytes go to the browser's font sanitiser and to opentype.js inside `try` blocks; names, licence text and feature tags are inserted as text with control characters removed. Draw.io files that declare a DTD or entities are refused (no entity expansion), compressed pages are inflated with a hard output cap while the stream is read, labels are escaped, colours and font names are checked against whitelists, images must be `data:` URLs, and the SVG goes through DOMPurify (SVG profile, no `style`, `a`, `use`, `script` or `foreignObject`) before it enters the page. No new code needs `unsafe-eval`.
 - **Bomb guards.** Archives are capped at 5,000 entries and spreadsheet archives at 512 MB expanded. ExcelJS is replaced by `exceljs-hardened` 5.1.0, which stops merge-range and sheet-id memory attacks. A crafted `.xlsx` crashed the page on ExcelJS 4.4.0 and opens on the hardened build.
 
 ### Vendored libraries
@@ -263,6 +291,13 @@ Documents are treated as hostile. See `SECURITY.md` and `Dependency-Review.md`.
 | sql.js (SQLite WebAssembly) | 1.15.2 | `.db`, `.sqlite` and the other database extensions, loaded in a worker on first use |
 
 The table lists 15 libraries in 16 pinned files, because pdf.js ships a main file and a worker. Each file is pinned by SHA-256 in `src/webview/libs/MANIFEST.json`, together with the data files (pdf.js decoders, character maps and fonts, KaTeX fonts, and the sql.js `.wasm` with its licence). CI fails if one changes unrecorded.
+
+| utif2 (with pako) | 4.1.0 | TIFF, loaded on first use |
+| ag-psd (reader only, with pako and base64-js) | 34.1.0 | PSD, loaded on first use |
+| opentype.js | 2.0.0 | Font metadata and glyph outlines, loaded on first use |
+| fflate | 0.8.3 | Compressed draw.io pages, loaded on first use |
+
+The table lists 18 libraries in 19 pinned files, because pdf.js ships a main file and a worker. Each file is pinned by SHA-256 in `src/webview/libs/MANIFEST.json`, together with 230 data files (pdf.js decoders, character maps and fonts, and KaTeX fonts). CI fails if one changes unrecorded.
 
 ## 10. Open items
 

@@ -6,6 +6,7 @@ const FILTER_LABELS: Record<ExportFormat, string> = {
     pdf: 'PDF document',
     docx: 'Word document',
     csv: 'CSV file',
+    svg: 'SVG image',
 };
 
 export type ExportOutcome = { type: 'exportSaved'; name: string } | { type: 'exportCancelled' };

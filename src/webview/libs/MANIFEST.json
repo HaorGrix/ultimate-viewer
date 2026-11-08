@@ -133,6 +133,34 @@
       "license": "MIT",
       "source": "https://github.com/101arrowz/fzstd",
       "sha256": "fbea1c25c4413b620ca3f59e6037d9f6c675c5c7f690e4d660143188f686461d"
+    },
+    "utif2.min.js": {
+      "name": "utif2 (TIFF decoder, bundled with its dependency pako 1.0.11 by esbuild, minified, IIFE exposing UTIF)",
+      "version": "4.1.0 (OSV: 0 advisories on 2026-11-08; the file contains an XMLHttpRequest call in UTIF.replaceIMG that is never called; connect-src blocks it anyway)",
+      "license": "MIT",
+      "source": "https://github.com/photopea/UTIF.js",
+      "sha256": "c606ba78154b681e349fdd5b85ac058760e4cffc8a1ee38ac804bfafaa73467e"
+    },
+    "ag-psd.min.js": {
+      "name": "ag-psd (PSD reader only, bundled with base64-js 1.5.1 and pako 2.1.0 by esbuild, minified, IIFE exposing AgPsd.readPsd)",
+      "version": "34.1.0 (OSV: 0 advisories on 2026-11-08; the 18 MB npm package is mostly typings, only the reader is vendored)",
+      "license": "MIT",
+      "source": "https://github.com/Agamnentzar/ag-psd",
+      "sha256": "ce8cf15ab7adb0b7d7ca6c40526f8fed611acc36aac4632da51ed99b9ed0eea3"
+    },
+    "opentype.min.js": {
+      "name": "opentype.js (font reader; sourceMappingURL comment removed)",
+      "version": "2.0.0 (OSV: 0 advisories on 2026-11-08; dist/opentype.min.js from the npm package; it cannot read WOFF2 or TTC)",
+      "license": "MIT",
+      "source": "https://github.com/opentypejs/opentype.js",
+      "sha256": "d2e78373bc384b90539efe513c559f75ed81264893b29f928b01d535654007bd"
+    },
+    "fflate.min.js": {
+      "name": "fflate (raw inflate for compressed draw.io pages; umd/index.js from the npm package)",
+      "version": "0.8.3 (OSV: 0 advisories on 2026-11-08)",
+      "license": "MIT",
+      "source": "https://github.com/101arrowz/fflate",
+      "sha256": "462ef8041fc970e3615a20a9dd2b2e3047a073b2da729ef4f02b634bba8b7b83"
     }
   },
   "assets": {

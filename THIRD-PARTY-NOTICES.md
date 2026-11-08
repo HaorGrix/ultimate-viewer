@@ -23,6 +23,10 @@ Ultimate Viewer ships these libraries in `src/webview/libs/`. Each file is pinne
 | libarchive.js (archive reader: 7z, RAR, CAB, tar.xz, tar.bz2) | 2.0.2 | MIT (wrapper; libarchive itself is BSD-2-Clause, see libarchive/NOTICE.txt) | `libarchive.js` | https://github.com/nika-begiashvili/libarchivejs |
 | libarchive.js worker (dist/worker-bundle.js, renamed; its wasm location is rewritten at load time by archiveCore.buildWorkerSource) | 2.0.2 | MIT | `libarchive-worker.js` | https://github.com/nika-begiashvili/libarchivejs |
 | fzstd (pure JavaScript zstd decompressor) | 0.1.1 | MIT | `fzstd.js` | https://github.com/101arrowz/fzstd |
+| utif2 (TIFF decoder, bundled with its dependency pako 1.0.11 by esbuild, minified, IIFE exposing UTIF) | 4.1.0 | MIT | `utif2.min.js` | https://github.com/photopea/UTIF.js |
+| ag-psd (PSD reader only, bundled with base64-js 1.5.1 and pako 2.1.0 by esbuild, minified, IIFE exposing AgPsd.readPsd) | 34.1.0 | MIT | `ag-psd.min.js` | https://github.com/Agamnentzar/ag-psd |
+| opentype.js (font reader; sourceMappingURL comment removed) | 2.0.0 | MIT | `opentype.min.js` | https://github.com/opentypejs/opentype.js |
+| fflate (raw inflate for compressed draw.io pages; umd/index.js from the npm package) | 0.8.3 | MIT | `fflate.min.js` | https://github.com/101arrowz/fflate |
 
 ## Notes
 

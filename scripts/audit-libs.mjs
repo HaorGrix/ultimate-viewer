@@ -29,6 +29,10 @@ const NPM_NAMES = {
     'libarchive.js': 'libarchive.js',
     'libarchive-worker.js': 'libarchive.js',
     'fzstd.js': 'fzstd',
+    'utif2.min.js': 'utif2',
+    'ag-psd.min.js': 'ag-psd',
+    'opentype.min.js': 'opentype.js',
+    'fflate.min.js': 'fflate',
 };
 
 /**
