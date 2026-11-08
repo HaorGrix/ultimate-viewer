@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-08 (PDF existing annotations)
+
+### Fixed
+- An existing highlight, free-text note, ink stroke or stamp that was changed in edit mode no longer shows twice after leaving edit mode. pdf.js keeps a cache of changed annotations (the ones its page canvas must skip because an editor draws them) and never clears it, so a page redrawn after an edit still painted the original. The cache is now cleared before every page render. Covered for edit then leave, undo, delete, zoom, rotate and save and reopen.
+- An existing stamp annotation made pdf.js throw while opening it for editing (the editor layer needs a structure tree to read alt text). It now gets an empty answer, so stamps open and the other editors on the page load.
+
+### Added
+- `annotatedPdf()` in `scripts/pdf-samples.mjs` (two pages, one existing highlight, free text, ink and stamp) and `test/e2e/pdf-annotate-existing.e2e.mjs`.
+
 ## [Unreleased] - 2026-11-08 (SQLite viewer)
 
 ### Added
