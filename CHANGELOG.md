@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-08 (Markdown export and diagrams)
+
+### Added
+- Markdown Export menu (HTML, PDF, Word) replacing the single Download PDF button. HTML is one self-contained, script-free file. Word is a real `.docx` with heading styles, nested lists, tables, code, quotes, rules, pictures and diagrams. Files are saved through a host Save dialog (new validated `exportFile` message), because a webview cannot download files. The old button relied on a browser download, which a webview cannot do.
+- Graphviz DOT diagrams in `dot`, `graphviz` and `gv` fenced blocks, drawn offline with the vendored WebAssembly build and sanitised. A `plantuml` block shows its source and a clear notice (PlantUML needs Java or a server).
+- Slide mode for Markdown: keyboard navigation, progress, hidden speaker notes, theme colours, print one slide per page.
+- Vendored docx 9.15.3 (MIT) and @hpcc-js/wasm-graphviz 1.30.0 (Apache-2.0); reviewed in `documentation/Dependency-Review.md`.
+- Size budgets and a progress bar for exports; PDF is refused above about 28 pages with advice to use HTML or Word.
+
+### Fixed
+- PDF export no longer splits headings from their text, code blocks, table rows or diagrams across pages when they fit, and always uses a white page so dark themes do not produce unreadable PDFs.
+
 ## [Unreleased] - 2026-11-08
 
 ### Security
@@ -26,7 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Zip previews read only the start of a large entry. Tar previews use the same path.
 - Reloading a PDF releases the old viewer. Undo history is cleared on reload.
 - Colours that depend on `color-mix()` now have fallbacks for VS Code 1.75.
-- Markdown PDF export works for `.markdown` files and reports failures.
+- Markdown Markdown PDF export works for `.markdown` files and reports failures.
 - The `pageAppearance` setting is now registered in `package.json`.
 
 ### Changed
