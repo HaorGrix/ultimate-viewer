@@ -13,6 +13,7 @@ import process from 'node:process';
 import { Buffer } from 'node:buffer';
 import JSZip from 'jszip';
 import PptxGenJS from 'pptxgenjs';
+import { formPdf, hostilePdf } from './pdf-samples.mjs';
 
 const require = createRequire(import.meta.url);
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -176,6 +177,8 @@ const xref = pdf.length;
 pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
 save('document.pdf', pdf);
 copyFileSync(join(root, 'test', 'e2e', 'samples', 'report.pdf'), path('report.pdf')); made.push('report.pdf');
+save('form.pdf', formPdf());
+save('hostile-js.pdf', hostilePdf());
 
 // ------------------------------------------------------------------ images, audio and video (ffmpeg and ImageMagick)
 save('vector.svg', '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200"><rect width="320" height="200" fill="#12323a"/><circle cx="110" cy="100" r="60" fill="#29abe2"/><rect x="170" y="60" width="100" height="80" fill="#ef9a3d"/></svg>');

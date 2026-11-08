@@ -4,7 +4,7 @@ Version 0.3.0 (unreleased). Publisher HaorGrix, https://haorgrix.com/. Written 2
 
 ## 1. What it is
 
-Ultimate Viewer is an extension for VS Code and the editors built on it. It opens files that a text editor cannot show, such as PDF, spreadsheets, Word, PowerPoint, archives, images, audio and video, in an ordinary editor tab. It also renders text formats nicely (Markdown, CSV, email, RTF). Spreadsheets, CSV, Markdown and (opt-in) Word files can be edited and saved. CSV, TSV and Markdown keep their original encoding (UTF-8, UTF-16, byte order mark) and line endings when saved.
+Ultimate Viewer is an extension for VS Code and the editors built on it. It opens files that a text editor cannot show, such as PDF, spreadsheets, Word, PowerPoint, archives, images, audio and video, in an ordinary editor tab. It also renders text formats nicely (Markdown, CSV, email, RTF). Spreadsheets, CSV, Markdown, PDF (annotations and forms) and (opt-in) Word files can be edited and saved. CSV, TSV and Markdown keep their original encoding (UTF-8, UTF-16, byte order mark) and line endings when saved.
 
 It works offline. It makes no network requests and collects no telemetry. It treats every file as hostile input (see section 9).
 
@@ -33,7 +33,7 @@ The 33 registered extensions, grouped. "Edit" means the viewer can write the fil
 
 | Extension | What you get | Edit |
 |---|---|---|
-| `.pdf` | Continuous scrolling, selectable text, search with highlights, outline, page thumbnails, zoom, fit to width, rotate. Large PDFs are read straight from disk, not copied into memory. | no |
+| `.pdf` | Continuous scrolling, selectable text, search with highlights, outline, page thumbnails, zoom, fit to width, rotate. Annotate (highlight, text box, drawing, image, delete, undo and redo) and fill AcroForm fields, saved into the PDF as an incremental update. PDFs that cannot be edited (over 100 MB, or editing off) are read straight from disk. | yes (not lossy: original bytes kept) |
 | `.docx` | Word document with formatting and tables | opt-in (`editWordDocuments`), lossy |
 | `.odt` | OpenDocument text | no |
 | `.rtf` | Rich text | no |

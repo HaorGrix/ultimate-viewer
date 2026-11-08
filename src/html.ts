@@ -44,6 +44,8 @@ export async function buildWebviewHtml(
     <title>Ultimate Document Viewer</title>
     <link rel="stylesheet" href="${asset('viewer.css')}?v=${nonce}">
     <link rel="stylesheet" href="${asset('pptx.css')}?v=${nonce}">
+    <link rel="stylesheet" href="${asset('libs', 'pdfjs', 'pdf-annotations.css')}">
+    <link rel="stylesheet" href="${asset('pdfAnnotate.css')}?v=${nonce}">
     ${richStyles.map((href) => `<link rel="stylesheet" href="${href}">`).join('\n    ')}
 
     <script nonce="${nonce}">
@@ -82,6 +84,8 @@ export async function buildWebviewHtml(
     ${script(asset('theme.js').toString())}
     ${script(asset('i18n.js').toString())}
     ${script(asset('a11y.js').toString())}
+    ${script(asset('pdfAnnotateCore.js').toString())}
+    ${script(asset('pdfAnnotate.js').toString())}
     ${script(asset('pdfView.js').toString())}
     ${script(asset('imageView.js').toString())}
     ${script(asset('formats.js').toString())}

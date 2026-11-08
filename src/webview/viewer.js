@@ -118,6 +118,8 @@
                 fileData.ext = message.fileExtension;
                 fileData.bytes = null;
                 fileData.readOnly = Boolean(message.readOnly);
+                fileData.editBlocked = message.editBlocked || null;
+                fileData.editLimitMb = message.editLimitMb || null;
                 fileData.textFormat = null;
                 resetEditHistory();
                 if (pdfHandle) { pdfHandle.destroy(); pdfHandle = null; }
@@ -197,6 +199,8 @@
             btnId = kind === 'undo' ? 'docx-tb-undo' : 'docx-tb-redo';
         } else if (!spreadsheetPane.classList.contains('hidden')) {
             btnId = kind === 'undo' ? 'tb-undo' : 'tb-redo';
+        } else if (pdfHandle && !pdfPane.classList.contains('hidden')) {
+            pdfHandle[kind]();
         }
         const btn = btnId && document.getElementById(btnId);
         if (btn) btn.click();
@@ -218,8 +222,10 @@
                 const docxBlob = htmlDocx.asBlob(xhtmlContent);
                 const arrayBuffer = await docxBlob.arrayBuffer();
                 postSave(new Uint8Array(arrayBuffer));
+            } else if (fileData.ext === 'pdf' && pdfHandle && pdfHandle.editable) {
+                postSave(await pdfHandle.save());
             }
-            // pdf / zip / media / image are read-only — nothing to save.
+            // zip / media / image are read-only — nothing to save.
         } catch (err) {
             console.error('Save error:', err);
             vscode.postMessage({ type: 'error', message: 'Save failed: ' + err.message });
@@ -1803,7 +1809,10 @@
         // The pane must be visible first so page sizes and fit-to-width can be measured.
         showPane(pdfPane);
         const pdfjs = await window.__pdfjsReady;
-        pdfHandle = await UVPdf.open(pdfjs, source, { t: UVI18n.t });
+        pdfHandle = await UVPdf.open(pdfjs, source, {
+            t: UVI18n.t, editing: !fileData.readOnly, editBlocked: fileData.editBlocked, editLimitMb: fileData.editLimitMb,
+            size: fileData.bytes ? fileData.bytes.byteLength : null, post: (m) => vscode.postMessage(m),
+        });
     }
 
     // ==========================================

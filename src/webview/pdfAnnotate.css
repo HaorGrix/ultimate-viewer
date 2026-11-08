@@ -1,0 +1,28 @@
+/* PDF annotation toolbar and the page layers pdf.js adds. Colours come from the --uv-* tokens.
+ * The pdf.js layer rules themselves are in libs/pdfjs/pdf-annotations.css. */
+.pdf-annotate-bar { border-top: 0; }
+.pdf-annotate-bar .tb-btn:disabled { opacity: 0.45; cursor: default; }
+.pdf-swatches { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; }
+.pdf-swatch { width: 22px; height: 22px; padding: 0; border: 2px solid var(--uv-border); border-radius: 50%; cursor: pointer; }
+.pdf-swatch:hover { border-color: var(--uv-fg); }
+.pdf-swatch:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: 2px; }
+.pdf-swatch[aria-pressed="true"] { border-color: var(--uv-fg); box-shadow: 0 0 0 2px var(--uv-bg), 0 0 0 4px var(--uv-fg); }
+#pdf-annotate-notice { border-bottom: 1px solid var(--uv-border); }
+
+/* The layers sit exactly over the page. */
+.pdf-page .canvasWrapper { position: absolute; inset: 0; pointer-events: none; }
+.pdf-page .annotationLayer, .pdf-page .annotationEditorLayer { position: absolute; top: 0; left: 0; }
+.pdf-page .annotationLayer .textWidgetAnnotation input,
+.pdf-page .annotationLayer .textWidgetAnnotation textarea,
+.pdf-page .annotationLayer .choiceWidgetAnnotation select { color: #000; }
+/* A disabled field (read-only mode) still shows its value at full strength. */
+.pdf-page .annotationLayer input:disabled, .pdf-page .annotationLayer select:disabled, .pdf-page .annotationLayer textarea:disabled { opacity: 1; color: #000; }
+
+@media (forced-colors: active) {
+    .pdf-annotate-bar .tb-btn[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    .pdf-swatch { forced-color-adjust: none; border-color: CanvasText; }
+    .pdf-swatch[aria-pressed="true"] { outline: 3px solid Highlight; outline-offset: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pdf-page .annotationEditorLayer * { transition: none !important; animation: none !important; }
+}

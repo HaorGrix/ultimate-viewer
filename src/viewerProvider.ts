@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { toBase64 } from './encoding';
 import { buildWebviewHtml } from './html';
-import { LOSSY_EXTENSIONS, canStream, extensionOf, isEditable } from './formats';
+import { LOSSY_EXTENSIONS, MAX_PDF_EDIT_BYTES, canStream, extensionOf, isEditable } from './formats';
 import { Logger } from './logger';
 import { parseWebviewMessage } from './messages';
 import { SaveCoordinator } from './saveCoordinator';
@@ -11,6 +11,16 @@ export const VIEW_TYPE = 'ultimateViewer.preview';
 /** Offered for any file through "Reopen With"; never the default. */
 export const ANY_VIEW_TYPE = 'ultimateViewer.any';
 export const VIEW_TYPES: readonly string[] = [VIEW_TYPE, ANY_VIEW_TYPE];
+
+/** How a document reaches the webview. */
+export interface DeliveryPlan {
+    /** True when the webview reads the file itself from a URL instead of receiving bytes. */
+    readonly streamed: boolean;
+    /** Set when editing is enabled in the settings but this file is too large to edit. */
+    readonly editBlocked: 'too-large' | null;
+    /** The size above which a PDF opens read-only, in megabytes. */
+    readonly editLimitMb: number;
+}
 
 export interface RenderResult {
     readonly uri: vscode.Uri;
@@ -70,7 +80,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         const key = document.uri.toString();
         const fileName = document.uri.path.split('/').pop() ?? document.uri.path;
         const extension = extensionOf(fileName);
-        const streamed = canStream(extension, document.uri.scheme);
+        const { streamed } = await this.planDelivery(document, extension);
 
         this.panels.set(key, panel);
         panel.onDidDispose(() => {
@@ -155,7 +165,31 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         if (!panel) return;
         const fileName = document.uri.path.split('/').pop() ?? document.uri.path;
         const extension = extensionOf(fileName);
-        await this.sendInit(panel, document, fileName, extension, canStream(extension, document.uri.scheme), true);
+        const { streamed } = await this.planDelivery(document, extension, true);
+        await this.sendInit(panel, document, fileName, extension, streamed, true);
+    }
+
+    /**
+     * PDFs stream from disk, except when they can be annotated: those are sent as bytes, so a restored backup
+     * (hot exit) can carry the edits and the webview knows the size. A PDF too large to edit streams, read-only.
+     */
+    private async planDelivery(document: ViewerDocument, extension: string, forceOriginal = false): Promise<DeliveryPlan> {
+        const settings = readSettings();
+        const editLimit = Math.min(MAX_PDF_EDIT_BYTES, settings.maxFileBytes);
+        const plan = { editLimitMb: Math.max(1, Math.round(editLimit / (1024 * 1024))) };
+        const streamable = canStream(extension, document.uri.scheme);
+        if (extension !== 'pdf' || !isEditable(extension, settings)) return { ...plan, streamed: streamable, editBlocked: null };
+        const source = !forceOriginal && document.restoredFrom ? document.restoredFrom : document.uri;
+        try {
+            const stat = await vscode.workspace.fs.stat(source);
+            if (stat.size > editLimit) {
+                return { ...plan, streamed: streamable, editBlocked: 'too-large' };
+            }
+            return { ...plan, streamed: false, editBlocked: null };
+        } catch (error) {
+            this.logger.warn(`Could not read the size of ${document.uri.toString()}: ${String(error)}`);
+            return { ...plan, streamed: streamable, editBlocked: null };
+        }
     }
 
     async backupCustomDocument(
@@ -237,11 +271,14 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         forceOriginal = false
     ): Promise<void> {
         const settings = readSettings();
+        const plan = await this.planDelivery(document, extension, forceOriginal);
         const payload: Record<string, unknown> = {
             type: 'init',
             fileName,
             fileExtension: extension,
-            readOnly: !isEditable(extension, settings),
+            readOnly: !isEditable(extension, settings) || plan.editBlocked !== null,
+            editBlocked: plan.editBlocked,
+            editLimitMb: plan.editLimitMb,
             language: vscode.env.language,
             pageAppearance: settings.pageAppearance,
         };

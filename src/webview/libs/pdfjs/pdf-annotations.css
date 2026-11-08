@@ -1,0 +1,1201 @@
+/* Derived from pdfjs-dist 6.5.438 web/pdf_viewer.css (Apache-2.0) by scripts/make-pdf-annotation-css.mjs. Do not edit by hand. */
+:root {
+  --button-primary-bg-color: var( --button-background-color-primary, #0060df );
+  --button-primary-fg-color: var( --button-text-color-primary, #fbfbfe );
+  --button-primary-border-color: var(--button-primary-bg-color);
+  --button-primary-active-bg-color: var( --button-background-color-primary-active, #054096 );
+  --button-primary-active-fg-color: var(--button-primary-fg-color);
+  --button-primary-active-border-color: var(--button-primary-active-bg-color);
+  --button-primary-hover-bg-color: var( --button-background-color-primary-hover, #0250bb );
+  --button-primary-hover-fg-color: var(--button-primary-fg-color);
+  --button-primary-hover-border-color: var(--button-primary-hover-bg-color);
+  --button-primary-disabled-bg-color: var(--button-primary-bg-color);
+  --button-primary-disabled-border-color: var(--button-primary-border-color);
+  --button-primary-disabled-fg-color: var(--button-primary-fg-color);
+  --button-secondary-bg-color: var( --button-background-color, rgb(21 20 26 / 0.07) );
+  --button-secondary-fg-color: var(--text-color, #15141a);
+  --button-secondary-border-color: var( --button-border-color, var(--button-secondary-bg-color) );
+  --button-secondary-active-bg-color: var( --button-background-color-active, rgb(21 20 26 / 0.21) );
+  --button-secondary-active-fg-color: var(--button-secondary-fg-color);
+  --button-secondary-active-border-color: var(--button-secondary-bg-color);
+  --button-secondary-hover-bg-color: var( --button-background-color-hover, rgb(21 20 26 / 0.14) );
+  --button-secondary-hover-fg-color: var(--button-secondary-fg-color);
+  --button-secondary-hover-border-color: var(--button-secondary-hover-bg-color);
+  --button-secondary-disabled-bg-color: var(--button-secondary-bg-color);
+  --button-secondary-disabled-border-color: var( --button-secondary-border-color );
+  --button-secondary-disabled-fg-color: var(--button-secondary-fg-color);
+  --button-disabled-opacity: 0.4;
+  --hover-filter: brightness(0.9);
+}
+@media (prefers-color-scheme: dark) {
+:root {
+    --button-disabled-opacity: 0.6;
+    --hover-filter: brightness(1.4);
+  }
+}
+@media screen and (forced-colors: active) {
+:root {
+    --button-primary-bg-color: var( --button-background-color-primary, ButtonText );
+    --button-primary-fg-color: var(--button-text-color-primary, ButtonFace);
+    --button-primary-border-color: var( --button-border-color-primary, ButtonText );
+    --button-primary-active-bg-color: var( --button-background-color-primary-active, SelectedItem );
+    --button-primary-active-fg-color: var( --button-text-color-primary-active, HighlightText );
+    --button-primary-active-border-color: var( --button-border-color-primary-active, ButtonText );
+    --button-primary-hover-bg-color: var( --button-background-color-primary-hover, SelectedItem );
+    --button-primary-hover-fg-color: var( --button-text-color-primary-hover, HighlightText );
+    --button-primary-hover-border-color: var( --button-border-color-primary-hover, SelectedItem );
+    --button-primary-disabled-bg-color: var( --button-background-color-primary-disabled, GrayText );
+    --button-primary-disabled-fg-color: var( --button-text-color-primary-disabled, ButtonFace );
+    --button-primary-disabled-border-color: var( --button-border-color-primary-disabled, GrayText );
+    --button-secondary-bg-color: var(--button-background-color, ButtonFace);
+    --button-secondary-fg-color: var(--button-text-color, ButtonText);
+    --button-secondary-border-color: var(--button-border-color, ButtonText);
+    --button-secondary-active-bg-color: var( --button-background-color-active, HighlightText );
+    --button-secondary-active-fg-color: var( --button-text-color-active, SelectedItem );
+    --button-secondary-active-border-color: var( --button-border-color-active, ButtonText );
+    --button-secondary-hover-bg-color: var( --button-background-color-hover, HighlightText );
+    --button-secondary-hover-fg-color: var( --button-text-color-hover, SelectedItem );
+    --button-secondary-hover-border-color: var( --button-border-color-hover, SelectedItem );
+    --button-secondary-disabled-fg-color: var( --button-text-color-disabled, GrayText );
+    --button-secondary-disabled-border-color: var( --button-border-color-disabled, GrayText );
+    --button-disabled-opacity: 1;
+    --hover-filter: none;
+  }
+}
+.annotationLayer {
+  color-scheme: only light;
+  --annotation-unfocused-field-background: url("data:image/svg+xml;charset=UTF-8,<svg width='1px' height='1px' xmlns='http://www.w3.org/2000/svg'><rect width='100%' height='100%' style='fill:rgba(0, 54, 255, 0.13);'/></svg>");
+  --annotation-unfocused-field-filter: url("data:image/svg+xml;charset=UTF-8,<svg xmlns='http://www.w3.org/2000/svg'><filter id='pdfjsFillableField' x='0%' y='0%' width='100%' height='100%' color-interpolation-filters='sRGB'><feFlood flood-color='rgb(0,54,255)' flood-opacity='0.13' result='f'/><feComposite in='f' in2='SourceGraphic' operator='over'/></filter></svg>#pdfjsFillableField");
+  --input-focus-border-color: Highlight;
+  --input-focus-outline: 1px solid Canvas;
+  --input-unfocused-border-color: transparent;
+  --input-disabled-border-color: transparent;
+  --input-hover-border-color: black;
+  --link-outline: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+@media screen and (forced-colors: active) {
+.annotationLayer {
+    --input-focus-border-color: CanvasText;
+    --input-unfocused-border-color: ActiveText;
+    --input-disabled-border-color: GrayText;
+    --input-hover-border-color: Highlight;
+    --link-outline: 1.5px solid LinkText;
+  }
+.annotationLayer .textWidgetAnnotation :is(input, textarea):required,
+  .annotationLayer .choiceWidgetAnnotation select:required,
+  .annotationLayer .buttonWidgetAnnotation:is(.checkBox, .radioButton) input:required {
+    outline: 1.5px solid selectedItem;
+  }
+.annotationLayer .linkAnnotation {
+    outline: var(--link-outline);
+  }
+.annotationLayer .linkAnnotation:hover {
+    backdrop-filter: var(--hcm-highlight-filter);
+  }
+.annotationLayer .linkAnnotation > a:hover {
+    opacity: 0 !important;
+    background: none !important;
+    box-shadow: none;
+  }
+.annotationLayer .popupAnnotation .popup {
+    outline: calc(1.5px * var(--total-scale-factor)) solid CanvasText !important;
+    background-color: ButtonFace !important;
+    color: ButtonText !important;
+  }
+.annotationLayer .highlightArea:hover::after {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    backdrop-filter: var(--hcm-highlight-filter);
+    content: "";
+    pointer-events: none;
+  }
+.annotationLayer .popupAnnotation.focused .popup {
+    outline: calc(3px * var(--total-scale-factor)) solid Highlight !important;
+  }
+}
+.annotationLayer[data-main-rotation="90"] .norotate {
+  transform: rotate(270deg);
+}
+.annotationLayer[data-main-rotation="90"] .norotate.popupAnnotation {
+  transform: rotate(270deg) translateX(-100%);
+}
+.annotationLayer[data-main-rotation="180"] .norotate {
+  transform: rotate(180deg);
+}
+.annotationLayer[data-main-rotation="180"] .norotate.popupAnnotation {
+  transform: rotate(180deg) translate(-100%, -100%);
+}
+.annotationLayer[data-main-rotation="270"] .norotate {
+  transform: rotate(90deg);
+}
+.annotationLayer[data-main-rotation="270"] .norotate.popupAnnotation {
+  transform: rotate(90deg) translateY(-100%);
+}
+.annotationLayer.disabled section,
+.annotationLayer.disabled .popup {
+  pointer-events: none;
+}
+.annotationLayer .annotationContent {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.annotationLayer .annotationContent.freetext {
+  background: transparent;
+  border: none;
+  inset: 0;
+  overflow: visible;
+  white-space: nowrap;
+  font: 10px sans-serif;
+  line-height: 1.35;
+}
+.annotationLayer section {
+  position: absolute;
+  text-align: initial;
+  pointer-events: auto;
+  box-sizing: border-box;
+  transform-origin: 0 0;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+.annotationLayer section:has(div.annotationContent) canvas.annotationContent {
+  display: none;
+}
+.annotationLayer section .overlaidText {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  display: inline-block;
+  overflow: hidden;
+}
+.annotationLayer .hasOwnCanvas:not(.sandboxModified) :is(input, textarea) {
+  display: none;
+}
+.annotationLayer .hasOwnCanvas.sandboxModified canvas.annotationContent {
+  display: none;
+}
+.textLayer.selecting ~ .annotationLayer section {
+  pointer-events: none;
+}
+.annotationLayer :is(.linkAnnotation, .buttonWidgetAnnotation.pushButton) > a {
+  position: absolute;
+  font-size: 1em;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.annotationLayer :is(.linkAnnotation, .buttonWidgetAnnotation.pushButton):not(.hasBorder) > a:hover {
+  opacity: 0.2;
+  background-color: rgb(255 255 0);
+}
+.annotationLayer .linkAnnotation.hasBorder:hover {
+  background-color: rgb(255 255 0 / 0.2);
+}
+.annotationLayer .hasBorder {
+  background-size: 100% 100%;
+}
+.annotationLayer .textAnnotation img {
+  position: absolute;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+}
+.annotationLayer .textWidgetAnnotation :is(input, textarea),
+.annotationLayer .choiceWidgetAnnotation select,
+.annotationLayer .buttonWidgetAnnotation:is(.checkBox, .radioButton) input {
+  background-image: var(--annotation-unfocused-field-background);
+  border: 2px solid var(--input-unfocused-border-color);
+  box-sizing: border-box;
+  font: calc(9px * var(--total-scale-factor)) sans-serif;
+  height: 100%;
+  margin: 0;
+  vertical-align: top;
+  width: 100%;
+}
+.annotationLayer .textWidgetAnnotation :is(input, textarea):required,
+.annotationLayer .choiceWidgetAnnotation select:required,
+.annotationLayer .buttonWidgetAnnotation:is(.checkBox, .radioButton) input:required {
+  outline: 1.5px solid red;
+}
+.annotationLayer .choiceWidgetAnnotation select option {
+  padding: 0;
+}
+.annotationLayer .textWidgetAnnotation textarea {
+  resize: none;
+}
+.annotationLayer .textWidgetAnnotation :is(input, textarea)[disabled],
+.annotationLayer .choiceWidgetAnnotation select[disabled],
+.annotationLayer .buttonWidgetAnnotation:is(.checkBox, .radioButton) input[disabled] {
+  background: none;
+  border: 2px solid var(--input-disabled-border-color);
+  cursor: not-allowed;
+}
+.annotationLayer .textWidgetAnnotation :is(input, textarea):hover,
+.annotationLayer .choiceWidgetAnnotation select:hover,
+.annotationLayer .buttonWidgetAnnotation:is(.checkBox, .radioButton) input:hover {
+  border: 2px solid var(--input-hover-border-color);
+}
+.annotationLayer .textWidgetAnnotation :is(input, textarea):hover,
+.annotationLayer .choiceWidgetAnnotation select:hover,
+.annotationLayer .buttonWidgetAnnotation.checkBox input:hover {
+  border-radius: 2px;
+}
+.annotationLayer .textWidgetAnnotation :is(input, textarea):focus,
+.annotationLayer .choiceWidgetAnnotation select:focus {
+  background: none;
+  border: 2px solid var(--input-focus-border-color);
+  border-radius: 2px;
+  outline: var(--input-focus-outline);
+}
+.annotationLayer .buttonWidgetAnnotation:is(.checkBox, .radioButton) :focus {
+  background-image: none;
+  background-color: transparent;
+}
+.annotationLayer .buttonWidgetAnnotation.checkBox :focus {
+  border: 2px solid var(--input-focus-border-color);
+  border-radius: 2px;
+  outline: var(--input-focus-outline);
+}
+.annotationLayer .buttonWidgetAnnotation.radioButton :focus {
+  border: 2px solid var(--input-focus-border-color);
+  outline: var(--input-focus-outline);
+}
+.annotationLayer .buttonWidgetAnnotation:is(.checkBox, .radioButton) [data-canvas-name] {
+  filter: var(--annotation-unfocused-field-filter);
+}
+.annotationLayer .buttonWidgetAnnotation:is(.checkBox, .radioButton):focus-within [data-canvas-name] {
+  filter: none;
+}
+.annotationLayer .buttonWidgetAnnotation:is(.checkBox, .radioButton) [data-canvas-name=checked]:has(~ input:checked) {
+  display: block;
+}
+.annotationLayer .buttonWidgetAnnotation:is(.checkBox, .radioButton) [data-canvas-name=checked]:has(~ input:not(:checked)) {
+  display: none;
+}
+.annotationLayer .buttonWidgetAnnotation:is(.checkBox, .radioButton) [data-canvas-name=unchecked]:has(~ input:checked) {
+  display: none;
+}
+.annotationLayer .buttonWidgetAnnotation:is(.checkBox, .radioButton) [data-canvas-name=unchecked]:has(~ input:not(:checked)) {
+  display: block;
+}
+.annotationLayer .textWidgetAnnotation input.comb {
+  --comb-width: 0px;
+  --comb-letter-spacing: calc(var(--comb-width) - 1ch);
+  font-family: monospace;
+  letter-spacing: var(--comb-letter-spacing);
+  overflow-x: hidden;
+  padding: 0;
+  text-indent: calc(var(--comb-offset, 0) * var(--comb-width) + var(--comb-letter-spacing) / 2);
+}
+.annotationLayer .textWidgetAnnotation input.comb:focus {
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      transparent 0 calc(var(--comb-width) - 1px),
+      var(--input-focus-border-color) calc(var(--comb-width) - 1px) var(--comb-width));
+}
+.annotationLayer .buttonWidgetAnnotation:is(.checkBox, .radioButton) input {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+.annotationLayer .buttonWidgetAnnotation:is(.checkBox, .radioButton):has([data-canvas-name=checked]) input:checked,
+.annotationLayer .buttonWidgetAnnotation:is(.checkBox, .radioButton):has([data-canvas-name=unchecked]) input:not(:checked) {
+  background-image: none;
+}
+.annotationLayer .fileAttachmentAnnotation .popupTriggerArea {
+  height: 100%;
+  width: 100%;
+}
+.annotationLayer .popupAnnotation {
+  position: absolute;
+  font-size: calc(9px * var(--total-scale-factor));
+  pointer-events: none;
+  width: -moz-max-content;
+  width: max-content;
+  max-width: 45%;
+  height: auto;
+}
+.annotationLayer .popup {
+  background-color: rgb(255 255 153);
+  color: black;
+  box-shadow: 0 calc(2px * var(--total-scale-factor)) calc(5px * var(--total-scale-factor)) rgb(136 136 136);
+  border-radius: calc(2px * var(--total-scale-factor));
+  outline: 1.5px solid rgb(255 255 74);
+  padding: calc(6px * var(--total-scale-factor));
+  cursor: pointer;
+  font: message-box;
+  white-space: normal;
+  word-wrap: break-word;
+  pointer-events: auto;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+}
+.annotationLayer .popupAnnotation.focused .popup {
+  outline-width: 3px;
+}
+.annotationLayer .popup * {
+  font-size: calc(9px * var(--total-scale-factor));
+}
+.annotationLayer .popup > .header {
+  display: inline-block;
+}
+.annotationLayer .popup > .header > .title {
+  display: inline;
+  font-weight: bold;
+}
+.annotationLayer .popup > .header .popupDate {
+  display: inline-block;
+  margin-left: calc(5px * var(--total-scale-factor));
+  width: -moz-fit-content;
+  width: fit-content;
+}
+.annotationLayer .popupContent {
+  border-top: 1px solid rgb(51 51 51);
+  margin-top: calc(2px * var(--total-scale-factor));
+  padding-top: calc(2px * var(--total-scale-factor));
+}
+.annotationLayer .richText > * {
+  white-space: pre-wrap;
+  font-size: calc(9px * var(--total-scale-factor));
+}
+.annotationLayer .popupTriggerArea {
+  cursor: pointer;
+}
+.annotationLayer .popupTriggerArea:hover {
+  backdrop-filter: var(--hcm-highlight-filter);
+}
+.annotationLayer section svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+}
+.annotationLayer .annotationTextContent {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  color: transparent;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  pointer-events: none;
+}
+.annotationLayer .annotationTextContent span {
+  width: 100%;
+  display: inline-block;
+}
+.annotationLayer svg.quadrilateralsContainer {
+  contain: strict;
+  width: 0;
+  height: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+}
+:root {
+  --xfa-unfocused-field-background: url("data:image/svg+xml;charset=UTF-8,<svg width='1px' height='1px' xmlns='http://www.w3.org/2000/svg'><rect width='100%' height='100%' style='fill:rgba(0, 54, 255, 0.13);'/></svg>");
+  --xfa-focus-outline: auto;
+}
+@media screen and (forced-colors: active) {
+:root {
+    --xfa-focus-outline: 2px solid CanvasText;
+  }
+}
+:root {
+  --clear-signature-button-icon: url(images/editor-toolbar-delete.svg);
+  --signature-bg: var( --background-color-box-info, #f9f9fb );
+  --signature-hover-bg: var( --button-background-color-hover, #f0f0f4 );
+  --button-signature-bg: transparent;
+  --button-signature-color: var(--main-color);
+  --button-signature-active-bg: #cfcfd8;
+  --button-signature-active-border: none;
+  --button-signature-active-color: var(--button-signature-color);
+  --button-signature-border: none;
+  --button-signature-hover-bg: #e0e0e6;
+  --button-signature-hover-color: var(--button-signature-color);
+}
+@media screen and (forced-colors: active) {
+:root {
+    --signature-bg: HighlightText;
+    --signature-hover-bg: var(--signature-bg);
+    --button-signature-bg: HighlightText;
+    --button-signature-color: ButtonText;
+    --button-signature-active-bg: ButtonText;
+    --button-signature-active-color: HighlightText;
+    --button-signature-border: 1px solid ButtonText;
+    --button-signature-hover-bg: Highlight;
+    --button-signature-hover-color: HighlightText;
+  }
+}
+.canvasWrapper svg {
+  transform: none;
+}
+.canvasWrapper svg.moving {
+  z-index: 100000;
+}
+:is(.canvasWrapper svg.highlight, .canvasWrapper svg.highlightOutline)[data-main-rotation="90"] mask,
+:is(.canvasWrapper svg.highlight, .canvasWrapper svg.highlightOutline)[data-main-rotation="90"] use:not(.clip, .mask) {
+  transform:
+    matrix(
+      0, 1,
+      -1, 0,
+      1, 0);
+}
+:is(.canvasWrapper svg.highlight, .canvasWrapper svg.highlightOutline)[data-main-rotation="180"] mask,
+:is(.canvasWrapper svg.highlight, .canvasWrapper svg.highlightOutline)[data-main-rotation="180"] use:not(.clip, .mask) {
+  transform:
+    matrix(
+      -1, 0,
+      0, -1,
+      1, 1);
+}
+:is(.canvasWrapper svg.highlight, .canvasWrapper svg.highlightOutline)[data-main-rotation="270"] mask,
+:is(.canvasWrapper svg.highlight, .canvasWrapper svg.highlightOutline)[data-main-rotation="270"] use:not(.clip, .mask) {
+  transform:
+    matrix(
+      0, -1,
+      1, 0,
+      0, 1);
+}
+.canvasWrapper svg.draw {
+  position: absolute;
+  mix-blend-mode: normal;
+}
+.canvasWrapper svg.draw[data-draw-rotation="90"] {
+  transform: rotate(90deg);
+}
+.canvasWrapper svg.draw[data-draw-rotation="180"] {
+  transform: rotate(180deg);
+}
+.canvasWrapper svg.draw[data-draw-rotation="270"] {
+  transform: rotate(270deg);
+}
+.canvasWrapper svg.highlight {
+  --blend-mode: multiply;
+  position: absolute;
+  mix-blend-mode: var(--blend-mode);
+}
+@media screen and (forced-colors: active) {
+.canvasWrapper svg.highlight {
+    --blend-mode: difference;
+  }
+}
+.canvasWrapper svg.highlight:not(.free) {
+  fill-rule: evenodd;
+}
+.canvasWrapper svg.highlightOutline {
+  position: absolute;
+  mix-blend-mode: normal;
+  fill-rule: evenodd;
+  fill: none;
+}
+.canvasWrapper svg.highlightOutline:not(.free).hovered:not(.selected) {
+  stroke: var(--hover-outline-color);
+  stroke-width: var(--outline-width);
+}
+.canvasWrapper svg.highlightOutline:not(.free).selected .mainOutline {
+  stroke: var(--outline-around-color);
+  stroke-width: calc(var(--outline-width) + 2 * var(--outline-around-width));
+}
+.canvasWrapper svg.highlightOutline:not(.free).selected .secondaryOutline {
+  stroke: var(--outline-color);
+  stroke-width: var(--outline-width);
+}
+.canvasWrapper svg.highlightOutline.free.hovered:not(.selected) {
+  stroke: var(--hover-outline-color);
+  stroke-width: calc(2 * var(--outline-width));
+}
+.canvasWrapper svg.highlightOutline.free.selected .mainOutline {
+  stroke: var(--outline-around-color);
+  stroke-width: calc(2 * (var(--outline-width) + var(--outline-around-width)));
+}
+.canvasWrapper svg.highlightOutline.free.selected .secondaryOutline {
+  stroke: var(--outline-color);
+  stroke-width: calc(2 * var(--outline-width));
+}
+:root {
+  --editor-selection-outline: solid var(--outline-width) var(--outline-color);
+  --unfocus-outline: solid var(--outline-width) transparent;
+  --focus-outline-around: solid var(--outline-around-width) var(--outline-around-color);
+  --hover-outline: solid var(--outline-width) var(--hover-outline-color);
+  --hover-outline-around: solid var(--outline-around-width) var(--hover-outline-around-color);
+  --resizer-shift: calc( 0px - (var(--outline-width) + var(--resizer-size)) / 2 - var(--outline-around-width) );
+}
+.page:has(.annotationEditorLayer.nonEditing) .annotationLayer .editorAnnotation {
+  position: absolute;
+  pointer-events: none;
+}
+.annotationEditorLayer {
+  background: transparent;
+  position: absolute;
+  inset: 0;
+  font-size: calc(100px * var(--total-scale-factor));
+  transform-origin: 0 0;
+  cursor: auto;
+}
+.annotationEditorLayer .selectedEditor {
+  z-index: 100000 !important;
+}
+.annotationEditorLayer.drawing * {
+  pointer-events: none !important;
+}
+.annotationEditorLayer.getElements {
+  pointer-events: auto !important;
+}
+.annotationEditorLayer.getElements > div {
+  pointer-events: auto !important;
+}
+.annotationEditorLayer.waiting {
+  content: "";
+  cursor: wait;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.annotationEditorLayer.disabled {
+  pointer-events: none;
+}
+.annotationEditorLayer .draw {
+  box-sizing: border-box;
+}
+.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .signatureEditor) {
+  position: absolute;
+  background: transparent;
+  z-index: 1;
+  transform-origin: 0 0;
+  cursor: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border: var(--unfocus-outline);
+}
+.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .signatureEditor).draggable.selectedEditor {
+  cursor: move;
+}
+.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .signatureEditor).selectedEditor {
+  border: var(--editor-selection-outline);
+  outline: var(--focus-outline-around);
+}
+.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .signatureEditor).selectedEditor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--focus-outline-around);
+  pointer-events: none;
+}
+.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .signatureEditor):hover:not(.selectedEditor) {
+  border: var(--hover-outline);
+  outline: var(--hover-outline-around);
+}
+.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .signatureEditor):hover:not(.selectedEditor)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--focus-outline-around);
+}
+.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .signatureEditor) > .resizers {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .signatureEditor) > .resizers.hidden {
+  display: none;
+}
+.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .signatureEditor) > .resizers > .resizer {
+  width: var(--resizer-size);
+  height: var(--resizer-size);
+  background: content-box var(--resizer-bg-color);
+  border: var(--focus-outline-around);
+  border-radius: var(--resizer-border-radius);
+  position: absolute;
+}
+.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .signatureEditor) > .resizers > .resizer.topLeft {
+  top: var(--resizer-shift);
+  left: var(--resizer-shift);
+}
+.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .signatureEditor) > .resizers > .resizer.topMiddle {
+  top: var(--resizer-shift);
+  left: calc(50% + var(--resizer-shift));
+}
+.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .signatureEditor) > .resizers > .resizer.topRight {
+  top: var(--resizer-shift);
+  right: var(--resizer-shift);
+}
+.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .signatureEditor) > .resizers > .resizer.middleRight {
+  top: calc(50% + var(--resizer-shift));
+  right: var(--resizer-shift);
+}
+.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .signatureEditor) > .resizers > .resizer.bottomRight {
+  bottom: var(--resizer-shift);
+  right: var(--resizer-shift);
+}
+.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .signatureEditor) > .resizers > .resizer.bottomMiddle {
+  bottom: var(--resizer-shift);
+  left: calc(50% + var(--resizer-shift));
+}
+.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .signatureEditor) > .resizers > .resizer.bottomLeft {
+  bottom: var(--resizer-shift);
+  left: var(--resizer-shift);
+}
+.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .signatureEditor) > .resizers > .resizer.middleLeft {
+  top: calc(50% + var(--resizer-shift));
+  left: var(--resizer-shift);
+}
+:root {
+  --editor-toolbar-vert-offset: 6px;
+  --outline-width: 2px;
+  --outline-color: var(--color-blue-60, #0060df);
+  --outline-around-width: 1px;
+  --outline-around-color: var(--color-gray-20, #f0f0f4);
+  --hover-outline-around-color: var(--outline-around-color);
+  --hover-outline-color: var(--color-gray-60, #8f8f9d);
+  --freetext-line-height: 1.35;
+  --freetext-padding: 2px;
+  --resizer-bg-color: var(--outline-color);
+  --resizer-size: 6px;
+  --resizer-border-radius: 2px;
+  --editorFreeText-editing-cursor: text;
+  --editorInk-editing-cursor: url(images/cursor-editorInk.svg) 0 16, pointer;
+  --editorHighlight-editing-cursor: url(images/cursor-editorTextHighlight.svg) 24 24, text;
+  --editorFreeHighlight-editing-cursor: url(images/cursor-editorFreeHighlight.svg) 1 18, pointer;
+  --new-alt-text-warning-image: url(images/altText_warning.svg);
+}
+@media (min-resolution: 1.1dppx) {
+:root {
+    --editorFreeText-editing-cursor: url(images/cursor-editorFreeText.svg) 0 16, text;
+  }
+}
+@media screen and (forced-colors: active) {
+:root {
+    --outline-color: CanvasText;
+    --outline-around-color: ButtonFace;
+    --resizer-bg-color: ButtonText;
+    --hover-outline-color: var(--color-accent-primary-hover, Highlight);
+    --hover-outline-around-color: SelectedItemText;
+  }
+}
+.annotationEditorLayer.freetextEditing {
+  cursor: var(--editorFreeText-editing-cursor);
+}
+.annotationEditorLayer.inkEditing {
+  cursor: var(--editorInk-editing-cursor);
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar {
+  --editor-toolbar-delete-image: url(images/editor-toolbar-delete.svg);
+  --editor-toolbar-bg-color: #f0f0f4;
+  --editor-toolbar-highlight-image: url(images/toolbarButton-editorHighlight.svg);
+  --editor-toolbar-fg-color: #2e2e56;
+  --editor-toolbar-border-color: var(--border-color-interactive, #8f8f9d);
+  --editor-toolbar-hover-border-color: var(--editor-toolbar-border-color);
+  --editor-toolbar-hover-bg-color: #e0e0e6;
+  --editor-toolbar-hover-fg-color: var(--editor-toolbar-fg-color);
+  --editor-toolbar-hover-outline: none;
+  --editor-toolbar-focus-outline-color: var( --focus-outline-color, #0060df );
+  --editor-toolbar-shadow: 0 2px 6px 0 rgb(58 57 68 / 0.2);
+  --editor-toolbar-height: 28px;
+  --editor-toolbar-padding: 2px;
+  --alt-text-done-color: var( --color-accent-attention, #2ac3a2 );
+  --alt-text-warning-color: #0090ed;
+  --alt-text-hover-done-color: var(--alt-text-done-color);
+  --alt-text-hover-warning-color: var(--alt-text-warning-color);
+  display: flex;
+  width: -moz-fit-content;
+  width: fit-content;
+  height: var(--editor-toolbar-height);
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  cursor: default;
+  pointer-events: auto;
+  box-sizing: content-box;
+  padding: var(--editor-toolbar-padding);
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + var(--editor-toolbar-vert-offset));
+  border-radius: 6px;
+  background-color: var(--editor-toolbar-bg-color);
+  border: 1px solid var(--editor-toolbar-border-color);
+  box-shadow: var(--editor-toolbar-shadow);
+}
+@media screen and (forced-colors: active) {
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar {
+    --editor-toolbar-bg-color: var(--button-background-color, ButtonFace);
+    --editor-toolbar-fg-color: var(--button-text-color, ButtonText);
+    --editor-toolbar-border-color: var(--button-border-color, ButtonText);
+    --editor-toolbar-hover-border-color: var( --button-border-color-hover, AccentColor );
+    --editor-toolbar-hover-bg-color: var( --button-background-color-hover, ButtonFace );
+    --editor-toolbar-hover-fg-color: var( --button-text-color-hover, AccentColor );
+    --editor-toolbar-hover-outline: 2px solid var(--editor-toolbar-hover-border-color);
+    --editor-toolbar-focus-outline-color: var( --button-border-color, ButtonBorder );
+    --editor-toolbar-shadow: none;
+    --alt-text-done-color: var(--editor-toolbar-fg-color);
+    --alt-text-warning-color: var(--editor-toolbar-fg-color);
+    --alt-text-hover-done-color: var(--editor-toolbar-hover-fg-color);
+    --alt-text-hover-warning-color: var(--editor-toolbar-hover-fg-color);
+  }
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar.hidden {
+  display: none;
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar:has(:focus-visible) {
+  border-color: transparent;
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar:dir(ltr) {
+  transform-origin: 100% 0;
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar:dir(rtl) {
+  transform-origin: 0 0;
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar .buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  height: 100%;
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar .buttons button {
+  padding: 0;
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar .buttons .divider {
+  width: 0;
+  height: calc(2 * var(--editor-toolbar-padding) + var(--editor-toolbar-height));
+  border-left: 1px solid var(--editor-toolbar-border-color);
+  border-right: none;
+  display: inline-block;
+  margin-inline: 2px;
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar .buttons .basic {
+  width: var(--editor-toolbar-height);
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar .buttons .basic::before {
+  content: "";
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  display: inline-block;
+  background-color: var(--editor-toolbar-fg-color);
+  width: 100%;
+  height: 100%;
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar .buttons .basic:hover::before {
+  background-color: var(--editor-toolbar-hover-fg-color);
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar .buttons .basic.highlightButton::before {
+  -webkit-mask-image: var(--editor-toolbar-highlight-image);
+  mask-image: var(--editor-toolbar-highlight-image);
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar .buttons .basic.commentButton::before {
+  -webkit-mask-image: var(--comment-edit-button-icon);
+  mask-image: var(--comment-edit-button-icon);
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar .buttons .basic.deleteButton::before {
+  -webkit-mask-image: var(--editor-toolbar-delete-image);
+  mask-image: var(--editor-toolbar-delete-image);
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar .buttons > * {
+  height: var(--editor-toolbar-height);
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar .buttons > :not(.divider) {
+  border: none;
+  background-color: transparent;
+  cursor: pointer;
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar .buttons > :not(.divider):hover {
+  border-radius: 2px;
+  background-color: var(--editor-toolbar-hover-bg-color);
+  color: var(--editor-toolbar-hover-fg-color);
+  outline: var(--editor-toolbar-hover-outline);
+  outline-offset: 1px;
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar .buttons > :not(.divider):hover:active {
+  outline: none;
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar .buttons > :not(.divider):focus-visible {
+  border-radius: 2px;
+  outline: 2px solid var(--editor-toolbar-focus-outline-color);
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar .buttons .comment {
+  width: var(--editor-toolbar-height);
+}
+:is(.annotationEditorLayer :is(.freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor), .textLayer) .editToolbar .buttons .comment::before {
+  content: "";
+  -webkit-mask-image: var(--comment-edit-button-icon);
+  mask-image: var(--comment-edit-button-icon);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  display: inline-block;
+  background-color: var(--editor-toolbar-fg-color);
+  width: 100%;
+  height: 100%;
+}
+.annotationEditorLayer .freeTextEditor {
+  padding: calc(var(--freetext-padding) * var(--total-scale-factor));
+  width: auto;
+  height: auto;
+  touch-action: none;
+}
+.annotationEditorLayer .freeTextEditor .internal {
+  background: transparent;
+  border: none;
+  inset: 0;
+  overflow: visible;
+  white-space: nowrap;
+  font: 10px sans-serif;
+  line-height: var(--freetext-line-height);
+  text-align: start;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+.annotationEditorLayer .freeTextEditor .overlay {
+  position: absolute;
+  display: none;
+  background: transparent;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.annotationEditorLayer freeTextEditor .overlay.enabled {
+  display: block;
+}
+.annotationEditorLayer .freeTextEditor .internal:empty::before {
+  content: attr(default-content);
+  color: gray;
+}
+.annotationEditorLayer .freeTextEditor .internal:focus {
+  outline: none;
+  -webkit-user-select: auto;
+  -moz-user-select: auto;
+  user-select: auto;
+}
+.annotationEditorLayer .inkEditor {
+  width: 100%;
+  height: 100%;
+}
+.annotationEditorLayer .inkEditor.editing {
+  cursor: inherit;
+}
+.annotationEditorLayer .inkEditor .inkEditorCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.annotationEditorLayer .stampEditor {
+  width: auto;
+  height: auto;
+}
+.annotationEditorLayer .stampEditor canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  top: 0;
+  left: 0;
+}
+:is(.annotationEditorLayer[data-main-rotation="0"] :is([data-editor-rotation="0"], [data-editor-rotation="180"]), .annotationEditorLayer[data-main-rotation="90"] :is([data-editor-rotation="270"], [data-editor-rotation="90"]), .annotationEditorLayer[data-main-rotation="180"] :is([data-editor-rotation="180"], [data-editor-rotation="0"]), .annotationEditorLayer[data-main-rotation="270"] :is([data-editor-rotation="90"], [data-editor-rotation="270"])) > .resizers > .resizer.topLeft,
+:is(.annotationEditorLayer[data-main-rotation="0"] :is([data-editor-rotation="0"], [data-editor-rotation="180"]), .annotationEditorLayer[data-main-rotation="90"] :is([data-editor-rotation="270"], [data-editor-rotation="90"]), .annotationEditorLayer[data-main-rotation="180"] :is([data-editor-rotation="180"], [data-editor-rotation="0"]), .annotationEditorLayer[data-main-rotation="270"] :is([data-editor-rotation="90"], [data-editor-rotation="270"])) > .resizers > .resizer.bottomRight {
+  cursor: nwse-resize;
+}
+:is(.annotationEditorLayer[data-main-rotation="0"] :is([data-editor-rotation="0"], [data-editor-rotation="180"]), .annotationEditorLayer[data-main-rotation="90"] :is([data-editor-rotation="270"], [data-editor-rotation="90"]), .annotationEditorLayer[data-main-rotation="180"] :is([data-editor-rotation="180"], [data-editor-rotation="0"]), .annotationEditorLayer[data-main-rotation="270"] :is([data-editor-rotation="90"], [data-editor-rotation="270"])) > .resizers > .resizer.topMiddle,
+:is(.annotationEditorLayer[data-main-rotation="0"] :is([data-editor-rotation="0"], [data-editor-rotation="180"]), .annotationEditorLayer[data-main-rotation="90"] :is([data-editor-rotation="270"], [data-editor-rotation="90"]), .annotationEditorLayer[data-main-rotation="180"] :is([data-editor-rotation="180"], [data-editor-rotation="0"]), .annotationEditorLayer[data-main-rotation="270"] :is([data-editor-rotation="90"], [data-editor-rotation="270"])) > .resizers > .resizer.bottomMiddle {
+  cursor: ns-resize;
+}
+:is(.annotationEditorLayer[data-main-rotation="0"] :is([data-editor-rotation="0"], [data-editor-rotation="180"]), .annotationEditorLayer[data-main-rotation="90"] :is([data-editor-rotation="270"], [data-editor-rotation="90"]), .annotationEditorLayer[data-main-rotation="180"] :is([data-editor-rotation="180"], [data-editor-rotation="0"]), .annotationEditorLayer[data-main-rotation="270"] :is([data-editor-rotation="90"], [data-editor-rotation="270"])) > .resizers > .resizer.topRight,
+:is(.annotationEditorLayer[data-main-rotation="0"] :is([data-editor-rotation="0"], [data-editor-rotation="180"]), .annotationEditorLayer[data-main-rotation="90"] :is([data-editor-rotation="270"], [data-editor-rotation="90"]), .annotationEditorLayer[data-main-rotation="180"] :is([data-editor-rotation="180"], [data-editor-rotation="0"]), .annotationEditorLayer[data-main-rotation="270"] :is([data-editor-rotation="90"], [data-editor-rotation="270"])) > .resizers > .resizer.bottomLeft {
+  cursor: nesw-resize;
+}
+:is(.annotationEditorLayer[data-main-rotation="0"] :is([data-editor-rotation="0"], [data-editor-rotation="180"]), .annotationEditorLayer[data-main-rotation="90"] :is([data-editor-rotation="270"], [data-editor-rotation="90"]), .annotationEditorLayer[data-main-rotation="180"] :is([data-editor-rotation="180"], [data-editor-rotation="0"]), .annotationEditorLayer[data-main-rotation="270"] :is([data-editor-rotation="90"], [data-editor-rotation="270"])) > .resizers > .resizer.middleRight,
+:is(.annotationEditorLayer[data-main-rotation="0"] :is([data-editor-rotation="0"], [data-editor-rotation="180"]), .annotationEditorLayer[data-main-rotation="90"] :is([data-editor-rotation="270"], [data-editor-rotation="90"]), .annotationEditorLayer[data-main-rotation="180"] :is([data-editor-rotation="180"], [data-editor-rotation="0"]), .annotationEditorLayer[data-main-rotation="270"] :is([data-editor-rotation="90"], [data-editor-rotation="270"])) > .resizers > .resizer.middleLeft {
+  cursor: ew-resize;
+}
+:is(.annotationEditorLayer[data-main-rotation="0"] :is([data-editor-rotation="90"], [data-editor-rotation="270"]), .annotationEditorLayer[data-main-rotation="90"] :is([data-editor-rotation="0"], [data-editor-rotation="180"]), .annotationEditorLayer[data-main-rotation="180"] :is([data-editor-rotation="270"], [data-editor-rotation="90"]), .annotationEditorLayer[data-main-rotation="270"] :is([data-editor-rotation="180"], [data-editor-rotation="0"])) > .resizers > .resizer.topLeft,
+:is(.annotationEditorLayer[data-main-rotation="0"] :is([data-editor-rotation="90"], [data-editor-rotation="270"]), .annotationEditorLayer[data-main-rotation="90"] :is([data-editor-rotation="0"], [data-editor-rotation="180"]), .annotationEditorLayer[data-main-rotation="180"] :is([data-editor-rotation="270"], [data-editor-rotation="90"]), .annotationEditorLayer[data-main-rotation="270"] :is([data-editor-rotation="180"], [data-editor-rotation="0"])) > .resizers > .resizer.bottomRight {
+  cursor: nesw-resize;
+}
+:is(.annotationEditorLayer[data-main-rotation="0"] :is([data-editor-rotation="90"], [data-editor-rotation="270"]), .annotationEditorLayer[data-main-rotation="90"] :is([data-editor-rotation="0"], [data-editor-rotation="180"]), .annotationEditorLayer[data-main-rotation="180"] :is([data-editor-rotation="270"], [data-editor-rotation="90"]), .annotationEditorLayer[data-main-rotation="270"] :is([data-editor-rotation="180"], [data-editor-rotation="0"])) > .resizers > .resizer.topMiddle,
+:is(.annotationEditorLayer[data-main-rotation="0"] :is([data-editor-rotation="90"], [data-editor-rotation="270"]), .annotationEditorLayer[data-main-rotation="90"] :is([data-editor-rotation="0"], [data-editor-rotation="180"]), .annotationEditorLayer[data-main-rotation="180"] :is([data-editor-rotation="270"], [data-editor-rotation="90"]), .annotationEditorLayer[data-main-rotation="270"] :is([data-editor-rotation="180"], [data-editor-rotation="0"])) > .resizers > .resizer.bottomMiddle {
+  cursor: ew-resize;
+}
+:is(.annotationEditorLayer[data-main-rotation="0"] :is([data-editor-rotation="90"], [data-editor-rotation="270"]), .annotationEditorLayer[data-main-rotation="90"] :is([data-editor-rotation="0"], [data-editor-rotation="180"]), .annotationEditorLayer[data-main-rotation="180"] :is([data-editor-rotation="270"], [data-editor-rotation="90"]), .annotationEditorLayer[data-main-rotation="270"] :is([data-editor-rotation="180"], [data-editor-rotation="0"])) > .resizers > .resizer.topRight,
+:is(.annotationEditorLayer[data-main-rotation="0"] :is([data-editor-rotation="90"], [data-editor-rotation="270"]), .annotationEditorLayer[data-main-rotation="90"] :is([data-editor-rotation="0"], [data-editor-rotation="180"]), .annotationEditorLayer[data-main-rotation="180"] :is([data-editor-rotation="270"], [data-editor-rotation="90"]), .annotationEditorLayer[data-main-rotation="270"] :is([data-editor-rotation="180"], [data-editor-rotation="0"])) > .resizers > .resizer.bottomLeft {
+  cursor: nwse-resize;
+}
+:is(.annotationEditorLayer[data-main-rotation="0"] :is([data-editor-rotation="90"], [data-editor-rotation="270"]), .annotationEditorLayer[data-main-rotation="90"] :is([data-editor-rotation="0"], [data-editor-rotation="180"]), .annotationEditorLayer[data-main-rotation="180"] :is([data-editor-rotation="270"], [data-editor-rotation="90"]), .annotationEditorLayer[data-main-rotation="270"] :is([data-editor-rotation="180"], [data-editor-rotation="0"])) > .resizers > .resizer.middleRight,
+:is(.annotationEditorLayer[data-main-rotation="0"] :is([data-editor-rotation="90"], [data-editor-rotation="270"]), .annotationEditorLayer[data-main-rotation="90"] :is([data-editor-rotation="0"], [data-editor-rotation="180"]), .annotationEditorLayer[data-main-rotation="180"] :is([data-editor-rotation="270"], [data-editor-rotation="90"]), .annotationEditorLayer[data-main-rotation="270"] :is([data-editor-rotation="180"], [data-editor-rotation="0"])) > .resizers > .resizer.middleLeft {
+  cursor: ns-resize;
+}
+.annotationEditorLayer :is([data-main-rotation="0"] [data-editor-rotation="90"], [data-main-rotation="90"] [data-editor-rotation="0"], [data-main-rotation="180"] [data-editor-rotation="270"], [data-main-rotation="270"] [data-editor-rotation="180"]) .editToolbar {
+  rotate: 270deg;
+}
+.annotationEditorLayer :is([data-main-rotation="0"] [data-editor-rotation="90"], [data-main-rotation="90"] [data-editor-rotation="0"], [data-main-rotation="180"] [data-editor-rotation="270"], [data-main-rotation="270"] [data-editor-rotation="180"]) .editToolbar:dir(ltr) {
+  inset-inline-end: calc(0px - var(--editor-toolbar-vert-offset));
+  inset-block-start: 0;
+}
+.annotationEditorLayer :is([data-main-rotation="0"] [data-editor-rotation="90"], [data-main-rotation="90"] [data-editor-rotation="0"], [data-main-rotation="180"] [data-editor-rotation="270"], [data-main-rotation="270"] [data-editor-rotation="180"]) .editToolbar:dir(rtl) {
+  inset-inline-end: calc(100% + var(--editor-toolbar-vert-offset));
+  inset-block-start: 0;
+}
+.annotationEditorLayer :is([data-main-rotation="0"] [data-editor-rotation="180"], [data-main-rotation="90"] [data-editor-rotation="90"], [data-main-rotation="180"] [data-editor-rotation="0"], [data-main-rotation="270"] [data-editor-rotation="270"]) .editToolbar {
+  rotate: 180deg;
+  inset-inline-end: 100%;
+  inset-block-start: calc(0px - var(--editor-toolbar-vert-offset));
+}
+.annotationEditorLayer :is([data-main-rotation="0"] [data-editor-rotation="270"], [data-main-rotation="90"] [data-editor-rotation="180"], [data-main-rotation="180"] [data-editor-rotation="90"], [data-main-rotation="270"] [data-editor-rotation="0"]) .editToolbar {
+  rotate: 90deg;
+}
+.annotationEditorLayer :is([data-main-rotation="0"] [data-editor-rotation="270"], [data-main-rotation="90"] [data-editor-rotation="180"], [data-main-rotation="180"] [data-editor-rotation="90"], [data-main-rotation="270"] [data-editor-rotation="0"]) .editToolbar:dir(ltr) {
+  inset-inline-end: calc(100% + var(--editor-toolbar-vert-offset));
+  inset-block-start: 100%;
+}
+.annotationEditorLayer :is([data-main-rotation="0"] [data-editor-rotation="270"], [data-main-rotation="90"] [data-editor-rotation="180"], [data-main-rotation="180"] [data-editor-rotation="90"], [data-main-rotation="270"] [data-editor-rotation="0"]) .editToolbar:dir(rtl) {
+  inset-inline-start: calc(0px - var(--editor-toolbar-vert-offset));
+  inset-block-start: 0;
+}
+.colorPicker {
+  --hover-outline-color: var( --color-accent-primary-hover, #0250bb );
+  --selected-outline-color: #0060df;
+  --swatch-border-color: #cfcfd8;
+}
+@media screen and (forced-colors: active) {
+.colorPicker {
+    --hover-outline-color: Highlight;
+    --selected-outline-color: var(--hover-outline-color);
+    --swatch-border-color: ButtonText;
+  }
+}
+.colorPicker .swatch {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--swatch-border-color);
+  border-radius: 100%;
+  outline-offset: 2px;
+  box-sizing: border-box;
+  forced-color-adjust: none;
+}
+.colorPicker button:is(:hover, .selected) > .swatch {
+  border: none;
+}
+.annotationEditorLayer[data-main-rotation="0"] .highlightEditor:not(.free) > .editToolbar {
+  rotate: 0deg;
+}
+.annotationEditorLayer[data-main-rotation="90"] .highlightEditor:not(.free) > .editToolbar {
+  rotate: 270deg;
+}
+.annotationEditorLayer[data-main-rotation="180"] .highlightEditor:not(.free) > .editToolbar {
+  rotate: 180deg;
+}
+.annotationEditorLayer[data-main-rotation="270"] .highlightEditor:not(.free) > .editToolbar {
+  rotate: 90deg;
+}
+.annotationEditorLayer .highlightEditor {
+  position: absolute;
+  background: transparent;
+  z-index: 1;
+  cursor: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border: none;
+  outline: none;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+.annotationEditorLayer .highlightEditor:not(.free) {
+  transform: none;
+}
+.annotationEditorLayer .highlightEditor .internal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+}
+.annotationEditorLayer .highlightEditor.disabled .internal {
+  pointer-events: none;
+}
+.annotationEditorLayer .highlightEditor.selectedEditor .internal {
+  cursor: pointer;
+}
+.annotationEditorLayer .highlightEditor .editToolbar {
+  --editor-toolbar-colorpicker-arrow-image: url(images/toolbarButton-menuArrow.svg);
+  transform-origin: center !important;
+}
+.annotationEditorLayer .highlightEditor .editToolbar .buttons .colorPicker {
+  position: relative;
+  width: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+}
+.annotationEditorLayer .highlightEditor .editToolbar .buttons .colorPicker::after {
+  content: "";
+  -webkit-mask-image: var(--editor-toolbar-colorpicker-arrow-image);
+  mask-image: var(--editor-toolbar-colorpicker-arrow-image);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  display: inline-block;
+  background-color: var(--editor-toolbar-fg-color);
+  width: 12px;
+  height: 12px;
+}
+.annotationEditorLayer .highlightEditor .editToolbar .buttons .colorPicker:hover::after {
+  background-color: var(--editor-toolbar-hover-fg-color);
+}
+.annotationEditorLayer .highlightEditor .editToolbar .buttons .colorPicker:has(.dropdown:not(.hidden)) {
+  background-color: var(--editor-toolbar-hover-bg-color);
+}
+.annotationEditorLayer .highlightEditor .editToolbar .buttons .colorPicker:has(.dropdown:not(.hidden))::after {
+  scale: -1;
+}
+.annotationEditorLayer .highlightEditor .editToolbar .buttons .colorPicker .dropdown {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 11px;
+  padding-block: 8px;
+  border-radius: 6px;
+  background-color: var(--editor-toolbar-bg-color);
+  border: 1px solid var(--editor-toolbar-border-color);
+  box-shadow: var(--editor-toolbar-shadow);
+  inset-block-start: calc(100% + 4px);
+  width: calc(100% + 2 * var(--editor-toolbar-padding));
+}
+.annotationEditorLayer .highlightEditor .editToolbar .buttons .colorPicker .dropdown button {
+  width: 100%;
+  height: auto;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: none;
+}
+.annotationEditorLayer .highlightEditor .editToolbar .buttons .colorPicker .dropdown button:is(:active, :focus-visible) {
+  outline: none;
+}
+.annotationEditorLayer .highlightEditor .editToolbar .buttons .colorPicker .dropdown button > .swatch {
+  outline-offset: 2px;
+}
+.annotationEditorLayer .highlightEditor .editToolbar .buttons .colorPicker .dropdown button[aria-selected=true] > .swatch {
+  outline: 2px solid var(--selected-outline-color);
+}
+.annotationEditorLayer .highlightEditor .editToolbar .buttons .colorPicker .dropdown button:is(:hover, :active, :focus-visible) > .swatch {
+  outline: 2px solid var(--hover-outline-color);
+}
+.editorParamsToolbar:has(#highlightParamsToolbarContainer) {
+  padding: unset;
+}
+#highlightParamsToolbarContainer .colorPicker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#highlightParamsToolbarContainer .colorPicker .dropdown {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-direction: row;
+  height: auto;
+}
+#highlightParamsToolbarContainer .colorPicker .dropdown button {
+  width: auto;
+  height: auto;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: none;
+  flex: 0 0 auto;
+  padding: 0;
+}
+#highlightParamsToolbarContainer .colorPicker .dropdown button .swatch {
+  width: 24px;
+  height: 24px;
+}
+#highlightParamsToolbarContainer .colorPicker .dropdown button:is(:active, :focus-visible) {
+  outline: none;
+}
+#highlightParamsToolbarContainer .colorPicker .dropdown button[aria-selected=true] > .swatch {
+  outline: 2px solid var(--selected-outline-color);
+}
+#highlightParamsToolbarContainer .colorPicker .dropdown button:is(:hover, :active, :focus-visible) > .swatch {
+  outline: 2px solid var(--hover-outline-color);
+}
+#highlightParamsToolbarContainer #editorHighlightThickness .editorParamsLabel {
+  height: auto;
+  align-self: stretch;
+}
+:is(#highlightParamsToolbarContainer #editorHighlightThickness .thicknessPicker > .editorParamsSlider[disabled]) {
+  opacity: 0.4;
+}
+#highlightParamsToolbarContainer #editorHighlightThickness .thicknessPicker .editorParamsSlider {
+  width: unset;
+  height: 14px;
+}
+:root {
+  color-scheme: light dark;
+  --viewer-container-height: 0;
+  --pdfViewer-padding-bottom: 0;
+  --page-margin: 1px auto -8px;
+  --page-border: 9px solid transparent;
+  --spreadHorizontalWrapped-margin-LR: -3.5px;
+  --loading-icon-delay: 400ms;
+  --focus-ring-color: var(--focus-outline-color, #0060df);
+  --focus-ring-outline: var(--focus-outline-width, 2px) solid var(--focus-ring-color);
+  --text-primary-color: var(--text-color, #15141a);
+  --link-fg-color: var(--link-color, #0060df);
+  --link-hover-fg-color: var(--link-color-hover, #0250bb);
+  --new-badge-bg: #070;
+  --new-badge-color: #fff;
+  --new-badge-border-color: #fbfbfe / 40%;
+}
+@media screen and (forced-colors: active) {
+:root {
+    --pdfViewer-padding-bottom: 9px;
+    --page-margin: 8px auto -1px;
+    --page-border: 1px solid CanvasText;
+    --spreadHorizontalWrapped-margin-LR: 3.5px;
+    --focus-ring-color: var(--focus-outline-color, CanvasText);
+    --text-primary-color: var(--text-color, CanvasText);
+    --link-fg-color: var(--link-color, LinkText);
+    --link-hover-fg-color: var(--link-color-hover, LinkText);
+    --new-badge-bg: AccentColor;
+    --new-badge-color: ButtonFace;
+    --new-badge-border-color: CanvasText;
+  }
+}
