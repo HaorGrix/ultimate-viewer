@@ -9,9 +9,9 @@ export const read = (...p) => readFileSync(join(dir, ...p), 'utf8');
 export const SCRIPTS = [
     'md.js', 'theme.js', 'i18n.js', 'a11y.js', 'registry.js', 'pdfView.js', 'imageView.js', 'formats.js', 'docView.js',
     'fallbackView.js', 'pptxView.js', 'cellModel.js', 'sheetIO.js', 'sheetHistory.js', 'sheetGrid.js', 'spreadsheetView.js',
-    'textHistory.js', 'markdownView.js', 'docxEditView.js', 'archiveCore.js', 'archiveBackend.js', 'zipView.js', 'sqliteCore.js',
-    'sqliteGrid.js', 'sqliteView.js', 'mediaView.js', 'builtinViewers.js', 'imgFormats.js', 'rasterView.js', 'fontCore.js',
-    'fontView.js', 'drawioCore.js', 'drawioView.js', 'session.js', 'viewer.js',
+    'textHistory.js', 'markdownView.js', 'docxModel.js', 'docxZip.js', 'docxEditView.js', 'archiveCore.js', 'archiveBackend.js',
+    'zipView.js', 'sqliteCore.js', 'sqliteGrid.js', 'sqliteView.js', 'mediaView.js', 'builtinViewers.js', 'imgFormats.js',
+    'rasterView.js', 'fontCore.js', 'fontView.js', 'drawioCore.js', 'drawioView.js', 'session.js', 'viewer.js',
 ];
 
 /**

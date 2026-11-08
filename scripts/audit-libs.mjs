@@ -12,7 +12,6 @@ const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
 const NPM_NAMES = {
     'docx-preview.min.js': 'docx-preview',
     'exceljs.min.js': 'exceljs-hardened',
-    'html-docx.js': 'html-docx-js',
     'html2pdf.bundle.min.js': 'html2pdf.js',
     'jszip.min.js': 'jszip',
     'marked.min.js': 'marked',

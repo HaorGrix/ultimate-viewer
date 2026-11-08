@@ -15,7 +15,7 @@ Run from source: open the folder in VS Code and press F5.
 |---|---|---|
 | `ultimateViewer.maxFileSizeMB` | 100 | Largest document the viewer loads. Audio, video and images are streamed and not limited. |
 | `ultimateViewer.allowEditing` | true | Turn off for a read-only viewer. |
-| `ultimateViewer.confirmLossySave` | true | Ask before overwriting Word and Excel files. |
+| `ultimateViewer.confirmLossySave` | true | Ask before overwriting Excel files. |
 
 ## Release
 

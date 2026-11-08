@@ -38,9 +38,11 @@ export const MAX_PDF_EDIT_BYTES = 100 * 1024 * 1024;
 /**
  * Formats where saving re-creates the file from what is on screen. PDF is not listed: pdf.js saves annotations as
  * an incremental update that appends to the original bytes, and the webview refuses to write a result that does
- * not start with every original byte (see verifyIncrementalSave in pdfAnnotateCore.js).
+ * not start with every original byte (see verifyIncrementalSave in pdfAnnotateCore.js). Word is not listed: a save
+ * replaces only word/document.xml inside the original package and writes the original bytes when nothing changed
+ * (docxZip.js, docxModel.js; proven byte for byte in test/docxZip.test.js and test/e2e/word-edit.e2e.mjs).
  */
-export const LOSSY_EXTENSIONS: ReadonlySet<string> = new Set(['docx', 'xlsx']);
+export const LOSSY_EXTENSIONS: ReadonlySet<string> = new Set(['xlsx']);
 
 /** Formats whose rendering libraries need 'unsafe-eval' (ExcelJS). pdf.js runs with isEvalSupported off (CVE-2024-4367). */
 const EVAL_EXTENSIONS: ReadonlySet<string> = new Set(['xlsx', 'xls', 'ods', 'csv', 'tsv']);

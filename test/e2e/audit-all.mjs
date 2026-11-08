@@ -42,6 +42,7 @@ const STATES = {
   'hostile-js.pdf': [['annotation toolbar', async (p) => { await p.waitForSelector('#pdf-annotate-bar'); await p.click('#pdf-annotate-highlight'); await p.waitForTimeout(400); }]],
   'photo.jpg': [['details panel', async (p) => { await p.click('#img-details-toggle'); await p.waitForTimeout(400); }]],
   'sales.xlsx': [['filter and sort', async (p) => { await p.click('#cell-2-3'); await p.fill('#tb-filter-input', 'a'); await p.click('#tb-sort-desc'); await p.waitForTimeout(300); }]],
+  'report.docx': [['edit mode, read-only hint and disabled commands', async (p) => { await p.click('#global-tb-edit'); await p.waitForTimeout(400); }]],
   'guide.md': [['edit mode', async (p) => { await p.click('#global-tb-edit'); await p.waitForTimeout(400); }]],
   'export.md': [
     ['export menu open', async (p) => { await p.click('#global-tb-pdf'); await p.mouse.move(0, 500); await p.waitForTimeout(300); }],

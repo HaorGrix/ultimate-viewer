@@ -71,9 +71,11 @@ describe('Word helpers', () => {
         expect(Docx.pageWidthPx('auto')).toBe(0);
         expect(Docx.pageWidthPx('-5px')).toBe(0);
     });
-    it('maps every toolbar button to a command', () => {
-        expect(Docx.COMMANDS.bold).toBe('bold');
-        expect(Docx.COMMANDS['list-check']).toBe('insertOrderedList');
+    it('maps toolbar buttons to run properties and disables the ones that cannot be saved faithfully', () => {
+        expect(Docx.FORMATS.bold).toBe('b');
+        expect(Docx.ALIGNS['align-justify']).toBe('justify');
+        expect(Docx.UNSUPPORTED).toContain('list-check');
+        expect(Docx.UNSUPPORTED).not.toContain('bold');
     });
 });
 

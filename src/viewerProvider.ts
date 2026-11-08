@@ -372,9 +372,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
     }
 
     private async confirmLossySave(extension: string): Promise<boolean> {
-        const what = extension === 'docx'
-            ? vscode.l10n.t('Word documents are rebuilt from the visible content. Headers, footers, tracked changes and some styles can be lost.')
-            : vscode.l10n.t('Workbooks are rewritten by the viewer. Charts, pivot tables, macros and some conditional formats can be lost.');
+        const what = vscode.l10n.t('Workbooks are rewritten by the viewer. Charts, pivot tables, macros and some conditional formats can be lost.');
         const saveLabel = vscode.l10n.t('Save');
         const copyLabel = vscode.l10n.t('Save As Copy');
         const choice = await vscode.window.showWarningMessage(

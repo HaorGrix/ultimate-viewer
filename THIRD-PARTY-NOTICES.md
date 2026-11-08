@@ -6,7 +6,6 @@ Ultimate Viewer ships these libraries in `src/webview/libs/`. Each file is pinne
 |---|---|---|---|---|
 | docx-preview | 0.4.1 | Apache-2.0 | `docx-preview.min.js` | https://github.com/VolodymyrBaydalka/docxjs |
 | exceljs-hardened (ExcelJS 4.4.0 with the decompression, range and sheet-id denial-of-service fixes) | 5.1.0 | MIT | `exceljs.min.js` | https://github.com/mateocallec/exceljs-hardened |
-| html-docx-js | 0.3.1 | MIT | `html-docx.js` | https://github.com/evidenceprime/html-docx-js |
 | html2pdf.js | 0.14.0 | MIT | `html2pdf.bundle.min.js` | https://github.com/eKoopmans/html2pdf.js |
 | jszip | 3.10.2 | MIT OR GPL-3.0-or-later | `jszip.min.js` | https://www.npmjs.com/package/jszip |
 | marked | 18.1.3 | MIT | `marked.min.js` | https://www.npmjs.com/package/marked |
