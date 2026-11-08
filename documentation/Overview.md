@@ -162,7 +162,6 @@ All of them are read only. Sorting and filtering exist only for files of at most
 | Database row count shown | up to 1,000,000, then `1,000,000+` |
 | Print copy | 250 pages; sheets 20,000 rows by 60 columns; text 2,000,000 characters |
 | Database query time limit | 10 seconds by default (2, 10, 30 or 60), row counts 5 seconds, opening 120 seconds |
-
 | Archive total (sum of declared sizes, 7z, RAR, CAB, tarballs) | 1 GiB, refused above as a likely decompression bomb |
 | One archive entry read for a preview (7z, RAR, CAB, tarballs) | 32 MiB (the library reads a whole entry, so there is no prefix read) |
 | Archive opened inside another archive | 64 MiB, four levels deep |
@@ -182,7 +181,6 @@ All of them are read only. Sorting and filtering exist only for files of at most
 | ICNS | file 64 MB, 256 chunks |
 | Fonts | file 64 MB, 65,535 glyphs, 200,000 mapped characters read |
 | Draw.io | file 20 MB, 32 MB inflated, 20,000 cells and 100 pages per file |
-
 | Columnar data: Parquet footer | 16 MB |
 | Columnar data: decompressed page or Avro block | 64 MB, checked against the size the file claims before inflating |
 | Columnar data: schema elements, depth, columns | 50,000, 32 levels, 20,000 |
@@ -212,7 +210,6 @@ All of them are read only. Sorting and filtering exist only for files of at most
 | `ultimateViewer.pageAppearance` | original | `match-theme` recolours PDF and Word pages for dark themes |
 | `ultimateViewer.autoRefresh` | unlessEdited | What an open viewer does when its file changes on disk: `always`, `unlessEdited` or `off` (section 4.1) |
 | `ultimateViewer.bengaliFont` | notoSerif | Font for Bengali text: `notoSerif` (the bundled Noto Serif Bengali) or `editor` (your own fonts). Applies at once, no reload (section 7.1) |
-
 | `ultimateViewer.extract.maxCharacters` | 400000 | Most characters of document text one headless extraction returns (for AI tools; section 11) |
 | `ultimateViewer.extract.timeoutSeconds` | 30 | Seconds one extraction may run before it is stopped |
 | `ultimateViewer.extract.includeComments` | true | Include comments and tracked changes in extracted text, marked as such |

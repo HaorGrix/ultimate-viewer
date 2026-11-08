@@ -43,10 +43,8 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 | `.pdf` | yes | yes: highlight, text, drawing, images, form fields (saved as an incremental update) |
 | `.zip` | yes | no |
 | `.db`, `.sqlite`, `.sqlite3`, `.db3`, `.s3db`, `.sl3` | yes, read-only (up to 200 MB) | no |
-
 | `.zip`, `.jar`, `.apk`, `.vsix`, `.whl`, `.nupkg` | yes | no |
 | `.7z`, `.rar`, `.cab`, `.tar.xz`, `.tar.bz2`, `.zst` | yes | no |
-
 | `.parquet`, `.arrow`, `.feather`, `.arrows`, `.avro` | yes: schema, windowed grid, row detail, CSV and JSON export | no, read-only |
 | `.mp3`, `.wav`, `.mp4`, `.mov`, `.webm` | yes, streamed | no |
 | `.png`, `.jpg`, `.gif`, `.webp`, `.bmp`, `.svg` | yes, streamed | no |
@@ -70,7 +68,6 @@ Saving a Word or Excel file rebuilds it from what the viewer shows. Features it 
 | `ultimateViewer.editWordDocuments` | false | Allow editing Word documents. |
 | `ultimateViewer.pageAppearance` | original | `match-theme` recolours PDF and Word pages for dark themes. |
 | `ultimateViewer.bengaliFont` | notoSerif | Font for Bengali text: `notoSerif` (bundled Noto Serif Bengali, so conjuncts and vowel signs render correctly on every machine) or `editor` (your own fonts). |
-
 | `ultimateViewer.extract.maxCharacters` | 400000 | Most characters one headless extraction returns. |
 | `ultimateViewer.extract.timeoutSeconds` | 30 | Seconds one extraction may run. |
 | `ultimateViewer.extract.includeComments` | true | Include comments and tracked changes in extracted text, marked as such. |
