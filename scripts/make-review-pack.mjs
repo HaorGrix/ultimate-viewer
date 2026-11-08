@@ -76,7 +76,7 @@ async function buildShots() {
 
   async function shoot(group, file, theme, def, out, steps) {
     if (only && !only.has(group)) return;
-    const { page } = await env.open(`file=${encodeURIComponent(file)}&themeJson=${encodeURIComponent(JSON.stringify(def))}`, { width: 1280, height: 800 });
+    const { page } = await env.open(`file=${encodeURIComponent(file)}&themeJson=${encodeURIComponent(JSON.stringify(def))}`, { width: 1280, height: 800 }, 2);
     try {
       await page.waitForFunction(() => window.__sent && (window.__sent.includes('rendered') || window.__sent.includes('renderFailed') || document.querySelector('.uv-password')), null, { timeout: 40000 }).catch(() => {});
       await page.waitForTimeout(wait(file));
@@ -151,6 +151,6 @@ if (!filesOnly) {
   const sections = new Map();
   for (const p of list) { const k = p.split('/').slice(0, -1).join(' / '); if (!sections.has(k)) sections.set(k, []); sections.get(k).push(p); }
   const body = [...sections].map(([k, ps]) => `<h2>${k}</h2><div class="g">${ps.map((p) => `<figure><a href="${encodeURI(p)}"><img loading="lazy" src="${encodeURI(p)}"></a><figcaption>${p.split('/').pop()}</figcaption></figure>`).join('')}</div>`).join('\n');
-  writeFileSync(join(root, 'gallery.html'), `<!doctype html><meta charset="utf-8"><title>Ultimate Viewer screenshots</title><style>body{font:14px system-ui;margin:16px;background:#fafafa;color:#222}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}figure{margin:0}img{width:100%;border:1px solid #ccc}figcaption{font-size:11px;word-break:break-all}</style><h1>Ultimate Viewer screenshots</h1>${body}`);
+  writeFileSync(join(root, 'gallery.html'), `<!doctype html><meta charset="utf-8"><title>Ultimate Viewer screenshots</title><style>body{font:14px system-ui;margin:16px;background:#fafafa;color:#222}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:10px}figure{margin:0}img{width:100%;border:1px solid #ccc}figcaption{font-size:11px;word-break:break-all}</style><h1>Ultimate Viewer screenshots</h1>${body}`);
   console.log(`${list.length} screenshots, gallery at ${join(root, 'gallery.html')}`);
 }

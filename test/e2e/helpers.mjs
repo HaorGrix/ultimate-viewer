@@ -38,8 +38,8 @@ export async function start() {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   return {
     base,
-    async open(query, viewport = { width: 1280, height: 760 }) {
-      const page = await browser.newPage({ viewport });
+    async open(query, viewport = { width: 1280, height: 760 }, deviceScaleFactor = 1) {
+      const page = await browser.newPage({ viewport, deviceScaleFactor });
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
       page.on('console', (m) => { if (m.type() === 'error' && /Content Security Policy|violat/i.test(m.text())) errors.push(m.text()); });
