@@ -14,15 +14,7 @@ It also has a fallback for everything else. A file that no viewer recognises ope
 
 | | |
 |---|---|
-| File extensions registered | 39 (section 3) |
-
-| File extensions registered | 50 (section 3) |
-
-| File extensions registered | 45 (section 3) |
-
-| File extensions registered | 38 (section 3) |
-
-| File extensions registered | 34 (section 3) |
+| File extensions registered | 74 (section 3) |
 | Extra: open any file | yes, an optional "Ultimate Viewer (any file)" editor, plus content-based detection |
 | Editors verified in a real run | VS Code 1.145.2, VS Code 1.75.0, VS Code in the browser (section 5) |
 | Minimum editor version | VS Code 1.75 (`engines.vscode ^1.75.0`) |
