@@ -2,6 +2,13 @@ import * as vscode from 'vscode';
 import { type BengaliFontChoice, parseBengaliFont } from './bengaliFont';
 import { type AutoRefreshMode, parseAutoRefreshMode } from './liveRefresh';
 
+/** The "Review changes" settings. */
+export interface ReviewSettings {
+    enabled: boolean;
+    maxBaselineBytes: number;
+    autoShowChip: boolean;
+}
+
 export interface ViewerSettings {
     /** Largest non-streamed file the viewer will load, in bytes. */
     maxFileBytes: number;
@@ -15,6 +22,8 @@ export interface ViewerSettings {
     autoRefresh: AutoRefreshMode;
     /** Font for Bengali text: the bundled Noto Serif Bengali, or whatever the editor's own font stack gives. */
     bengaliFont: BengaliFontChoice;
+    /** "Review changes": whether it is on, the memory it may use for earlier versions, and whether the change chip appears by itself. */
+    review: ReviewSettings;
 }
 
 export function readSettings(): ViewerSettings {
@@ -28,5 +37,10 @@ export function readSettings(): ViewerSettings {
         pageAppearance: config.get<'original' | 'match-theme'>('pageAppearance', 'original'),
         autoRefresh: parseAutoRefreshMode(config.get<string>('autoRefresh')),
         bengaliFont: parseBengaliFont(config.get<string>('bengaliFont')),
+        review: {
+            enabled: config.get<boolean>('review.enabled', true),
+            maxBaselineBytes: Math.max(1, Math.min(2048, config.get<number>('review.maxBaselineMB', 50))) * 1024 * 1024,
+            autoShowChip: config.get<boolean>('review.autoShowChip', true),
+        },
     };
 }

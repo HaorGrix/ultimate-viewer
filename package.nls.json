@@ -33,5 +33,8 @@
   "config.ai.confirmBeforeSend": "Show exactly what will be sent, and to which agent, the first time you send in a session.",
   "config.ai.maxChars": "Most characters of a selection that are sent to an agent (500 to 200000). Longer selections are cut at a line or word boundary and the prompt says so.",
   "config.ai.customTargets": "Your own AI targets: a command to run with arguments. In args, use {prompt}, {text}, {path}, {relativePath}, {location} and {task}; null becomes undefined.",
-  "config.ai.allowAutoRun": "Allow Ask AI routes that make an agent start working at once (a task URI, an explain or fix command). Off by default: the prompt is only filled into the agent's input and you press Enter."
+  "config.ai.allowAutoRun": "Allow Ask AI routes that make an agent start working at once (a task URI, an explain or fix command). Off by default: the prompt is only filled into the agent's input and you press Enter.",
+  "config.review.enabled": "Show the Changes button in the viewer and compare the open file with an earlier version. Everything stays on your machine, and earlier versions are kept only in memory.",
+  "config.review.maxBaselineMB": "Most memory, in megabytes, used to keep earlier versions of open files so they can be compared. When the limit is reached the oldest versions are dropped.",
+  "config.review.autoShowChip": "After a file changes on disk and the viewer reloads it, show a small \"Changed\" count on the Changes button without opening anything."
 }

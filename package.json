@@ -466,6 +466,23 @@
           "default": "unlessEdited",
           "description": "%config.autoRefresh%"
         },
+        "ultimateViewer.review.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.review.enabled%"
+        },
+        "ultimateViewer.review.maxBaselineMB": {
+          "type": "number",
+          "default": 50,
+          "minimum": 1,
+          "maximum": 2048,
+          "description": "%config.review.maxBaselineMB%"
+        },
+        "ultimateViewer.review.autoShowChip": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.review.autoShowChip%"
+        },
         "ultimateViewer.ai.enabled": {
           "type": "boolean",
           "default": true,
