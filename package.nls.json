@@ -14,5 +14,10 @@
   "config.pageAppearance": "How PDF and Word pages are coloured in a dark theme.",
   "config.pageAppearance.original": "Keep the document's own colours (white pages).",
   "config.pageAppearance.match": "Recolour pages to suit the dark theme. Images inside pages are recoloured too in PDFs.",
-  "config.openFromChatsAndAgents": "Open files in the viewer even when a chat panel or AI agent opens them as plain text. Your own editor associations are always respected."
+  "config.openFromChatsAndAgents": "Open files in the viewer even when a chat panel or AI agent opens them as plain text. Your own editor associations are always respected.",
+  "ultimateViewer.refresh.title": "Refresh",
+  "config.autoRefresh": "What an open viewer does when its file changes on disk, for example when an AI agent rewrites it. The Refresh button always reloads from disk.",
+  "config.autoRefresh.always": "Reload at once, even if you have unsaved edits (they are discarded).",
+  "config.autoRefresh.unlessEdited": "Reload at once, unless you have unsaved edits. Then a banner lets you choose.",
+  "config.autoRefresh.off": "Never reload on its own. Use the Refresh button."
 }

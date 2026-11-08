@@ -314,6 +314,13 @@
         "enablement": "activeCustomEditorId =~ /^ultimateViewer\\./"
       },
       {
+        "command": "ultimateViewer.refresh",
+        "title": "%ultimateViewer.refresh.title%",
+        "category": "%category%",
+        "icon": "$(refresh)",
+        "enablement": "activeCustomEditorId =~ /^ultimateViewer\\./"
+      },
+      {
         "command": "ultimateViewer.showLog",
         "title": "%ultimateViewer.showLog.title%",
         "category": "%category%"
@@ -325,9 +332,22 @@
         "key": "ctrl+p",
         "mac": "cmd+p",
         "when": "activeCustomEditorId =~ /^ultimateViewer\\./"
+      },
+      {
+        "command": "ultimateViewer.refresh",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r",
+        "when": "activeCustomEditorId =~ /^ultimateViewer\\./"
       }
     ],
     "menus": {
+      "editor/title": [
+        {
+          "command": "ultimateViewer.refresh",
+          "when": "activeCustomEditorId =~ /^ultimateViewer\\./",
+          "group": "navigation@1"
+        }
+      ],
       "explorer/context": [
         {
           "command": "ultimateViewer.openWith",
@@ -381,6 +401,21 @@
           ],
           "default": "original",
           "description": "%config.pageAppearance%"
+        },
+        "ultimateViewer.autoRefresh": {
+          "type": "string",
+          "enum": [
+            "always",
+            "unlessEdited",
+            "off"
+          ],
+          "enumDescriptions": [
+            "%config.autoRefresh.always%",
+            "%config.autoRefresh.unlessEdited%",
+            "%config.autoRefresh.off%"
+          ],
+          "default": "unlessEdited",
+          "description": "%config.autoRefresh%"
         }
       }
     }

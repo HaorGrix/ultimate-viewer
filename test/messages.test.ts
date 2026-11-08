@@ -133,3 +133,16 @@ describe('printFile', () => {
         expect(hasPdfHeader(late)).toBe(false);
     });
 });
+
+describe('refresh request', () => {
+    it('is accepted and only an explicit true means discard', () => {
+        expect(parseWebviewMessage({ type: 'refresh' }, 10)).toEqual({ type: 'refresh', discard: false });
+        expect(parseWebviewMessage({ type: 'refresh', discard: true }, 10)).toEqual({ type: 'refresh', discard: true });
+        for (const discard of [false, 'true', 1, null, {}]) {
+            expect(parseWebviewMessage({ type: 'refresh', discard }, 10)).toEqual({ type: 'refresh', discard: false });
+        }
+    });
+    it('drops extra fields', () => {
+        expect(parseWebviewMessage({ type: 'refresh', discard: true, path: '/etc/passwd' }, 10)).toEqual({ type: 'refresh', discard: true });
+    });
+});

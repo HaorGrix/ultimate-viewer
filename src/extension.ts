@@ -54,6 +54,9 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
         vscode.commands.registerCommand('ultimateViewer.print', async () => {
             if (!(await provider.requestPrint())) void vscode.window.showInformationMessage(vscode.l10n.t('Open a file in Ultimate Viewer first.'));
         }),
+        vscode.commands.registerCommand('ultimateViewer.refresh', async () => {
+            if (!(await provider.requestRefresh())) void vscode.window.showInformationMessage(vscode.l10n.t('Open a file in Ultimate Viewer first.'));
+        }),
         vscode.commands.registerCommand('ultimateViewer.showLog', () => logger.show())
     );
     logger.info(`Ultimate Viewer activated on editor ${vscode.version}.`);

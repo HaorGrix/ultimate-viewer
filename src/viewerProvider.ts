@@ -2,8 +2,10 @@ import * as vscode from 'vscode';
 import { chunkedInitMessages, fitsSingleInit } from './chunking';
 import { toBase64 } from './encoding';
 import { saveExport } from './exportFile';
+import { statStamp, watchDocument } from './documentWatcher';
 import { buildWebviewHtml } from './html';
 import { LOSSY_EXTENSIONS, MAX_PDF_EDIT_BYTES, STREAMED_EXTENSIONS, canStream, extensionOf, isEditable } from './formats';
+import { type FileStamp, decideAutoRefresh, sameStamp } from './liveRefresh';
 import { Logger } from './logger';
 import { parseWebviewMessage } from './messages';
 import { PendingBytes } from './pendingBytes';
@@ -42,6 +44,12 @@ class ViewerDocument implements vscode.CustomDocument {
     restoreAnnounced = false;
     /** True while the user is looking at this file in the hex view, so a rebuilt webview opens it there again. */
     hexMode = false;
+    /** Size and mtime of the file when this viewer last loaded it from disk or saved it. Unknown for a restored backup. */
+    diskStamp: FileStamp | undefined;
+    /** The changed-on-disk stamp the page was already told about, so one change shows one banner. */
+    notifiedStamp: FileStamp | undefined;
+    /** True while the file is gone from disk and the page shows the "deleted or moved" banner. */
+    missing = false;
 
     constructor(
         readonly uri: vscode.Uri,
@@ -97,6 +105,16 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         return panel.webview.postMessage({ type: 'print' });
     }
 
+    /** Reloads the viewer the person is looking at from disk (asking first when it has unsaved edits). Returns false when no viewer is in front. */
+    async requestRefresh(): Promise<boolean> {
+        for (const [key, panel] of this.panels) {
+            if (!panel.active) continue;
+            await this.refreshers.get(key)?.(false);
+            return true;
+        }
+        return false;
+    }
+
     /** Files the "Open as Hex" command is about to open, by URI. The next document created for one starts in the hex view. */
     private readonly hexRequests = new Set<string>();
     private readonly editEmitters = new Map<string, vscode.EventEmitter<vscode.CustomDocumentEditEvent<ViewerDocument>>>();
@@ -131,6 +149,8 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
     private initId = 0;
     private readonly handlers = new Map<string, (raw: unknown) => Promise<void>>();
     private readonly initFromCache = new Map<string, boolean>();
+    private readonly refreshers = new Map<string, (discard: boolean) => Promise<void>>();
+    private readonly reloads = new Map<string, { size: number; count: number }>();
 
     /**
      * Hooks for the real-editor tests, which cannot click inside a webview. They go through the
@@ -141,6 +161,8 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         pendingBytes: (uri: vscode.Uri): Uint8Array | undefined => this.documents.get(uri.toString())?.pending.bytes,
         flushPending: async (uri: vscode.Uri): Promise<void> => { await this.documents.get(uri.toString())?.pending.flush(); },
         lastInitUsedCache: (uri: vscode.Uri): boolean | undefined => this.initFromCache.get(uri.toString()),
+        /** How many live reloads the viewer made for this file, and the size of the bytes of the last one. */
+        reloads: (uri: vscode.Uri): { size: number; count: number } | undefined => this.reloads.get(uri.toString()),
     };
     private readonly documents = new Map<string, ViewerDocument>();
 
@@ -182,12 +204,19 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         this.panels.set(key, panel);
         this.streamedDocuments.set(key, streamed);
         this.saves.open(key);
+        const watcher = document.uri.scheme === 'untitled' ? undefined : watchDocument(document.uri, {
+            onChange: (stamp) => this.onDiskChanged(document, panel, extension, streamed, stamp),
+            onMissing: () => this.onDiskMissing(document, panel),
+            onError: (error) => this.logger.warn(`Could not check ${fileName} for changes: ${error.message}`),
+        });
         panel.onDidDispose(() => {
+            watcher?.dispose();
             // A reopened editor registers a new panel for the same document first; leave it alone.
             if (this.panels.get(key) !== panel) return;
             this.panels.delete(key);
             this.streamedDocuments.delete(key);
             this.handlers.delete(key);
+            this.refreshers.delete(key);
             this.saves.close(key, 'The viewer was closed before the save finished.');
         });
         panel.onDidChangeViewState(() => {
@@ -219,6 +248,9 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                     // A rebuilt webview never answers a request made to its predecessor.
                     this.saves.cancel(key, 'The viewer was reloaded before it answered.');
                     await this.sendInit(panel, document, fileName, extension, streamed);
+                    break;
+                case 'refresh':
+                    await this.manualRefresh(document, panel, extension, streamed, message.discard);
                     break;
                 case 'contentChanged':
                     document.pending.markChanged();
@@ -285,6 +317,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             }
         };
         this.handlers.set(key, handle);
+        this.refreshers.set(key, (discard) => this.manualRefresh(document, panel, extension, streamed, discard));
         panel.webview.onDidReceiveMessage(handle);
     }
 
@@ -329,7 +362,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         const extension = extensionOf(fileName);
         const { streamed } = await this.planDelivery(document, extension);
         try {
-            await this.sendInit(panel, document, fileName, extension, streamed);
+            await this.sendInit(panel, document, fileName, extension, streamed, { reload: true });
         } catch (error) {
             // Closing a changed tab and choosing not to save reverts a document whose page is already gone.
             if (!(error instanceof Error && /disposed/i.test(error.message))) throw error;
@@ -412,6 +445,145 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         return this.saves.request(key, () => { void panel.webview.postMessage({ type: 'requestSave' }); });
     }
 
+    // ---- live refresh (see liveRefresh.ts for the timing rules) ----------------------------------
+
+    /** True when the page holds edits that are not on disk: reported by the page, or restored from a backup. */
+    private isDirty(document: ViewerDocument): boolean {
+        return document.pending.dirty || document.restoredFrom !== undefined;
+    }
+
+    private isTabDirty(uri: vscode.Uri): boolean {
+        const key = uri.toString();
+        return vscode.window.tabGroups.all.some((group) => group.tabs.some((tab) => {
+            const input = tab.input as { uri?: vscode.Uri } | undefined;
+            return tab.isDirty && input?.uri?.toString() === key;
+        }));
+    }
+
+    private async postDiskStatus(panel: vscode.WebviewPanel, status: 'changed' | 'deleted' | 'ok'): Promise<void> {
+        try {
+            await panel.webview.postMessage({ type: 'diskStatus', status });
+        } catch (error) {
+            this.logger.warn(`Could not tell the page about the file on disk: ${String(error)}`);
+        }
+    }
+
+    /** The watcher saw the file settle at a new size or time. */
+    private async onDiskChanged(document: ViewerDocument, panel: vscode.WebviewPanel, extension: string, streamed: boolean, stamp: FileStamp): Promise<void> {
+        const key = document.uri.toString();
+        // A hidden tab has no page to update: it reads the file again when it comes back (see sendInit).
+        if (this.panels.get(key) !== panel || !panel.visible) return;
+        if (sameStamp(document.diskStamp, stamp)) {
+            // Our own save, or the file came back unchanged after being moved away.
+            if (document.missing) {
+                document.missing = false;
+                await this.postDiskStatus(panel, 'ok');
+            }
+            return;
+        }
+        const dirty = this.isDirty(document);
+        const action = decideAutoRefresh(readSettings().autoRefresh, dirty);
+        if (action === 'ignore') return;
+        if (action === 'notify') {
+            if (sameStamp(document.notifiedStamp, stamp)) return;
+            document.notifiedStamp = stamp;
+            document.missing = false;
+            await this.postDiskStatus(panel, 'changed');
+            return;
+        }
+        await this.reloadFromDisk(document, panel, extension, streamed, dirty);
+    }
+
+    private async onDiskMissing(document: ViewerDocument, panel: vscode.WebviewPanel): Promise<void> {
+        if (this.panels.get(document.uri.toString()) !== panel || !panel.visible) return;
+        if (readSettings().autoRefresh === 'off' || document.missing) return;
+        document.missing = true;
+        await this.postDiskStatus(panel, 'deleted');
+    }
+
+    /**
+     * Sends the file from disk to the page as a reload of the same document and waits until it is drawn.
+     * `discard` drops the edits the page holds, which is only done after the person chose it (a click, or the
+     * "always" setting).
+     */
+    private async reloadFromDisk(document: ViewerDocument, panel: vscode.WebviewPanel, extension: string, streamed: boolean, discard: boolean): Promise<void> {
+        if (discard) {
+            document.pending.clear();
+            document.restoredFrom = undefined;
+        }
+        const fileName = document.uri.path.split('/').pop() ?? document.uri.path;
+        const render = this.awaitRender(document.uri, 15000);
+        let sent = false;
+        try {
+            sent = await this.sendInit(panel, document, fileName, extension, streamed, { reload: true });
+        } finally {
+            if (!sent) render.cancel();
+        }
+        if (sent) await render.done;
+    }
+
+    /** Resolves when the viewer reports it drew this file, or after `ms`, so one stuck page never blocks later reloads. */
+    private awaitRender(uri: vscode.Uri, ms: number): { done: Promise<void>; cancel(): void } {
+        let finish: () => void = () => undefined;
+        const done = new Promise<void>((resolve) => { finish = resolve; });
+        const key = uri.toString();
+        const subscription = this.onDidRender((result) => { if (result.uri.toString() === key) finish(); });
+        const timer = setTimeout(finish, ms);
+        void done.then(() => { clearTimeout(timer); subscription.dispose(); });
+        return { done, cancel: finish };
+    }
+
+    /** The Refresh button, command and shortcut: reload from disk, asking first when edits would be lost. */
+    private async manualRefresh(document: ViewerDocument, panel: vscode.WebviewPanel, extension: string, streamed: boolean, discard: boolean): Promise<void> {
+        const fileName = document.uri.path.split('/').pop() ?? document.uri.path;
+        const dirty = this.isDirty(document);
+        if (dirty && !discard) {
+            const label = vscode.l10n.t('Discard and Reload');
+            const choice = await vscode.window.showWarningMessage(
+                vscode.l10n.t('Discard your unsaved changes to {0} and reload it from disk?', fileName),
+                { modal: true },
+                label
+            );
+            if (choice !== label) return;
+        }
+        let stamp: FileStamp | null;
+        try {
+            stamp = await statStamp(document.uri);
+        } catch (error) {
+            const reason = error instanceof Error ? error.message : String(error);
+            this.logger.warn(`Could not refresh ${fileName}: ${reason}`);
+            void vscode.window.showErrorMessage(vscode.l10n.t('Could not refresh {0}: {1}', fileName, reason));
+            return;
+        }
+        if (stamp === null) {
+            document.missing = true;
+            await this.postDiskStatus(panel, 'deleted');
+            return;
+        }
+        // VS Code owns the dirty marker of a custom editor. Reverting is the one way to clear it, and
+        // revertCustomDocument reloads the page, so that path does both at once.
+        if (dirty && panel.active && this.isTabDirty(document.uri)) {
+            try {
+                await vscode.commands.executeCommand('workbench.action.files.revert');
+                return;
+            } catch (error) {
+                this.logger.warn(`Revert failed, reloading directly: ${String(error)}`);
+            }
+        }
+        await this.reloadFromDisk(document, panel, extension, streamed, dirty);
+    }
+
+    /** Asks before saving over a file that changed on disk after this viewer loaded it. Never overwrites silently. */
+    private async confirmOverwriteNewer(fileName: string): Promise<boolean> {
+        const label = vscode.l10n.t('Overwrite');
+        const choice = await vscode.window.showWarningMessage(
+            vscode.l10n.t('{0} changed on disk after you opened it. Overwrite it with your version?', fileName),
+            { modal: true },
+            label
+        );
+        return choice === label;
+    }
+
     private async writeFromWebview(document: ViewerDocument, target: vscode.Uri, inPlace: boolean): Promise<void> {
         const extension = extensionOf(document.uri.path);
         const settings = readSettings();
@@ -424,12 +596,24 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             if (!(await this.confirmLossySave(extension))) throw new vscode.CancellationError();
         }
 
+        if (inPlace && document.diskStamp) {
+            const onDisk = await statStamp(target);
+            if (onDisk && !sameStamp(onDisk, document.diskStamp)) {
+                const fileName = target.path.split('/').pop() ?? target.path;
+                if (!(await this.confirmOverwriteNewer(fileName))) throw new vscode.CancellationError();
+            }
+        }
+
         const revision = document.pending.revision;
         const bytes = await this.currentBytes(document);
         await vscode.workspace.fs.writeFile(target, bytes);
         if (inPlace) {
             document.restoredFrom = undefined;
             document.pending.clear(revision);
+            document.diskStamp = (await statStamp(target)) ?? undefined;
+            document.notifiedStamp = undefined;
+            const panel = this.panels.get(document.uri.toString());
+            if (panel) await this.postDiskStatus(panel, 'ok');
         }
         this.logger.info(`Saved ${bytes.byteLength} bytes to ${target.toString()}`);
     }
@@ -451,15 +635,23 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         return choice === saveLabel;
     }
 
+    /**
+     * Sends the document to the page. Returns false when nothing was sent (a read error or a file over the size
+     * limit). With `reload`, the page treats the content as a new version of the document it already shows and keeps
+     * its place; an error then leaves the old content on screen and is reported as `reloadFailed`.
+     */
     private async sendInit(
         panel: vscode.WebviewPanel,
         document: ViewerDocument,
         fileName: string,
         extension: string,
-        streamed: boolean
-    ): Promise<void> {
+        streamed: boolean,
+        options: { reload?: boolean } = {}
+    ): Promise<boolean> {
+        const reload = options.reload === true;
         const settings = readSettings();
         const plan = await this.planDelivery(document, extension);
+        const key = document.uri.toString();
         const header = {
             fileName,
             fileExtension: extension,
@@ -468,21 +660,44 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             editLimitMb: plan.editLimitMb,
             language: vscode.env.language,
             pageAppearance: settings.pageAppearance,
+            onDisk: document.uri.scheme !== 'untitled',
+            ...(reload ? { reload: true } : {}),
             ...(document.hexMode ? { viewer: 'hex' } : {}),
             ...(document.state ? { state: document.state } : {}),
         };
+        const fail = async (message: string): Promise<false> => {
+            await panel.webview.postMessage({ type: reload ? 'reloadFailed' : 'loadError', message });
+            return false;
+        };
+
+        const cached = document.pending.bytes;
+        const fromDisk = !cached && !document.restoredFrom;
+        // The stamp is taken before the read: a write that lands meanwhile is then seen as a newer change.
+        let stampBefore: FileStamp | null = null;
+        if (fromDisk || streamed) {
+            try {
+                stampBefore = await statStamp(document.uri);
+            } catch (error) {
+                this.logger.warn(`Could not stat ${fileName}: ${String(error)}`);
+            }
+        }
 
         if (streamed) {
+            if (stampBefore) document.diskStamp = stampBefore;
+            document.notifiedStamp = undefined;
+            document.missing = false;
+            // The query makes a reload fetch the new file instead of a cached copy of the old one.
+            const resource = panel.webview.asWebviewUri(document.uri);
             await panel.webview.postMessage({
                 type: 'init',
                 ...header,
-                resourceUri: panel.webview.asWebviewUri(document.uri).toString(),
+                resourceUri: (reload && stampBefore ? resource.with({ query: `uv=${stampBefore.mtime}-${stampBefore.size}` }) : resource).toString(),
             });
-            return;
+            if (reload) this.reloads.set(key, { size: stampBefore?.size ?? 0, count: (this.reloads.get(key)?.count ?? 0) + 1 });
+            return true;
         }
 
-        const cached = document.pending.bytes;
-        this.initFromCache.set(document.uri.toString(), cached !== undefined);
+        this.initFromCache.set(key, cached !== undefined);
         const source = document.restoredFrom ?? document.uri;
         let bytes: Uint8Array;
         try {
@@ -494,16 +709,19 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                     const limit = Math.round(settings.maxFileBytes / (1024 * 1024));
                     const message = vscode.l10n.t('{0} is {1} MB, above the {2} MB limit. Raise "ultimateViewer.maxFileSizeMB" to open it.', fileName, (stat.size / (1024 * 1024)).toFixed(1), limit);
                     this.logger.warn(message);
-                    await panel.webview.postMessage({ type: 'loadError', message });
-                    return;
+                    return await fail(message);
                 }
                 bytes = await vscode.workspace.fs.readFile(source);
             }
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
             this.logger.error(`Failed to read ${fileName}:`, error);
-            await panel.webview.postMessage({ type: 'loadError', message });
-            return;
+            return await fail(message);
+        }
+        if (fromDisk && stampBefore) {
+            document.diskStamp = stampBefore;
+            document.notifiedStamp = undefined;
+            document.missing = false;
         }
 
         if (fitsSingleInit(bytes.byteLength)) {
@@ -512,14 +730,30 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         } else {
             const id = ++this.initId;
             for (const message of chunkedInitMessages(bytes, id, header, toBase64)) {
-                if (!(await panel.webview.postMessage(message))) return;
+                if (!(await panel.webview.postMessage(message))) return false;
             }
         }
+        if (reload) this.reloads.set(key, { size: bytes.byteLength, count: (this.reloads.get(key)?.count ?? 0) + 1 });
         // A backup VS Code restored is announced once. A webview rebuilt after being hidden
         // is already part of a dirty document, so announcing again would stack a second edit.
         if (document.restoredFrom && !cached && !document.restoreAnnounced) {
             document.restoreAnnounced = true;
             this.fireEdit(document, panel);
+        }
+        // A page rebuilt from its edits does not read the disk. If the file changed while the tab was hidden, say so.
+        if (!fromDisk && !reload && document.diskStamp && settings.autoRefresh !== 'off') await this.warnIfDiskChanged(document, panel);
+        return true;
+    }
+
+    private async warnIfDiskChanged(document: ViewerDocument, panel: vscode.WebviewPanel): Promise<void> {
+        try {
+            const now = await statStamp(document.uri);
+            if (now && !sameStamp(now, document.diskStamp) && !sameStamp(now, document.notifiedStamp)) {
+                document.notifiedStamp = now;
+                await this.postDiskStatus(panel, 'changed');
+            }
+        } catch (error) {
+            this.logger.warn(`Could not compare ${document.uri.toString()} with the disk: ${String(error)}`);
         }
     }
 }
