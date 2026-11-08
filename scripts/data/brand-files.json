@@ -27,7 +27,14 @@
     "src/webview/skewGuard.js",
     "src/webview/viewer.css",
     "src/webview/viewer.js",
-    "test/skewGuard.test.js"
+    "test/skewGuard.test.js",
+    "src/agent/mcpConfig.ts",
+    "src/agent/vscode/mcpRegistration.ts",
+    "src/agent/vscode/registerTools.ts",
+    "src/agentLoader.ts",
+    "src/citations.ts",
+    "src/mcp/protocol.ts",
+    "src/webview/hidden/report.js"
   ],
   "docHeaderFiles": [
     "documentation/AI-Agent-Integration.md",
@@ -38,6 +45,15 @@
     "documentation/Publishing-Plan.md",
     "documentation/Roadmap-Decisions.md"
   ],
-  "scanRoots": ["src", "l10n", "package.json", "package.nls.json", "package.nls.bn.json", "README.md"],
-  "scanSkip": ["src/webview/libs/MANIFEST.json"]
+  "scanRoots": [
+    "src",
+    "l10n",
+    "package.json",
+    "package.nls.json",
+    "package.nls.bn.json",
+    "README.md"
+  ],
+  "scanSkip": [
+    "src/webview/libs/MANIFEST.json"
+  ]
 }
