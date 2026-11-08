@@ -49,6 +49,7 @@
     const btnGlobalSave = document.getElementById('global-tb-save');
     const btnGlobalPdf = document.getElementById('global-tb-pdf');
     const btnGlobalPrint = document.getElementById('global-tb-print');
+    const btnRefresh = document.getElementById('global-tb-refresh');
     const toolbarButtons = { edit: btnGlobalEdit, save: btnGlobalSave, pdf: btnGlobalPdf };
 
     const fileData = {
@@ -160,6 +161,54 @@
         showPane('doc-viewer');
     }
 
+    // ---- live refresh -----------------------------------------------------------------------
+    // The host watches the file and sends the new content as a reload. These helpers keep the place, say that it
+    // happened, and show the banner for a file that changed under unsaved edits or disappeared.
+
+    const liveStatus = document.getElementById('uv-live-status');
+    const diskBanner = document.getElementById('uv-disk-banner');
+    const diskBannerText = document.getElementById('uv-disk-banner-text');
+    const btnDiskReload = document.getElementById('uv-disk-reload');
+    const btnDiskKeep = document.getElementById('uv-disk-keep');
+    /** Set while a reload is being drawn: whether the document had been unlocked with a password. */
+    let reloadNote = null;
+
+    const two = (n) => String(n).padStart(2, '0');
+
+    /** "Updated 14:03:21" in the header, announced politely. It never takes focus. */
+    function announceUpdate(passwordNeeded) {
+        const now = new Date();
+        const time = two(now.getHours()) + ':' + two(now.getMinutes()) + ':' + two(now.getSeconds());
+        liveStatus.textContent = UVI18n.t(passwordNeeded ? 'Updated {time}. The password is not kept, enter it again.' : 'Updated {time}', { time });
+    }
+
+    function hideDiskBanner() {
+        diskBanner.classList.add('hidden');
+        btnDiskReload.classList.add('hidden');
+        btnDiskKeep.classList.add('hidden');
+        diskBannerText.textContent = '';
+    }
+
+    function showDiskBanner(text, withChoices) {
+        diskBannerText.textContent = text;
+        btnDiskReload.classList.toggle('hidden', !withChoices);
+        btnDiskKeep.classList.toggle('hidden', !withChoices);
+        diskBanner.classList.remove('hidden');
+    }
+
+    function showDiskStatus(status) {
+        if (status === 'changed') showDiskBanner(UVI18n.t('This file changed on disk.'), true);
+        else if (status === 'deleted') showDiskBanner(UVI18n.t('File was deleted or moved'), false);
+        else hideDiskBanner();
+    }
+
+    // The person chose to replace their edits with the file on disk: the host does not ask again.
+    btnDiskReload.addEventListener('click', () => vscode.postMessage({ type: 'refresh', discard: true }));
+    // Keeping the edits needs no message: the host compares the file with what it loaded before every save and asks first.
+    btnDiskKeep.addEventListener('click', hideDiskBanner);
+    // Refresh always reads the file again. The host asks first when there are unsaved edits.
+    btnRefresh.addEventListener('click', () => vscode.postMessage({ type: 'refresh' }));
+
     // ---- receiving the file -----------------------------------------------------------------
 
     function decodeBase64(base64) {
@@ -171,6 +220,13 @@
 
     /** Starts showing a file. `message` carries the file name, settings and the content (resourceUri, fileBytes or fileBase64). */
     function beginDocument(message) {
+        // A reload replaces the content of the document on screen. The place the person is at is read from the live
+        // viewer first, before it is released, so the new content opens at the same spot.
+        const reload = message.reload === true && active !== null;
+        const snapshot = reload ? captureSnapshot() : null;
+        reloadNote = message.reload === true ? { wasDecrypted: fileData.decrypted } : null;
+        hideDiskBanner();
+        btnRefresh.classList.toggle('hidden', message.onDisk === false);
         fileData.name = message.fileName;
         fileData.originalName = message.fileName;
         fileData.ext = message.fileExtension;
@@ -183,7 +239,7 @@
         fileData.editLimitMb = message.editLimitMb || null;
         fileData.textFormat = null;
         fileData.resourceUri = null;
-        pendingState = message.state || null;
+        pendingState = snapshot || message.state || null;
         forcedKind = message.viewer === 'hex' ? 'hex' : null;
         releaseActive();
         UVRegistry.all().forEach((entry) => { if (entry.reset) entry.reset(); });
@@ -254,6 +310,13 @@
                 break;
             case 'loadError':
                 showError(new Error(message.message || 'Failed to load file'));
+                break;
+            case 'diskStatus':
+                showDiskStatus(message.status);
+                break;
+            case 'reloadFailed':
+                // The old content stays on screen: say why it was not replaced.
+                showDiskBanner(UVI18n.t('Could not reload the file: {reason}', { reason: String(message.message || '') }), false);
                 break;
             case 'requestSave':
                 // The host (Ctrl+S / Save As / hot exit) asked for the current document bytes.
@@ -392,6 +455,10 @@
 
     async function loadDocument() {
         let kind = 'binary';
+        const note = reloadNote;
+        reloadNote = null;
+        // The password is never kept: the new bytes are locked again, so the prompt comes back and the note says why.
+        if (note && note.wasDecrypted) announceUpdate(true);
         try {
             const found = !forcedKind && fileData.bytes && !fileData.decrypted && window.UVProtection ? await UVProtection.detect(JSZip, fileData.bytes, fileData.name) : null;
             const lock = found ? await unlockWithPassword(found) : null;
@@ -403,6 +470,7 @@
             kind = forcedKind || await detectKind();
             await renderKind(kind);
             restoreSession();
+            if (note && !note.wasDecrypted) announceUpdate(false);
             vscode.postMessage({ type: 'rendered' });
         } catch (err) {
             console.error('Error rendering document:', err);
@@ -494,17 +562,26 @@
 
     // ---- remembered position ----------------------------------------------------------------
 
+    /** Where the person is in the document on screen: what the viewer reports plus the scroll offsets. Null when nothing is drawn. */
+    function captureViewState() {
+        if (!active) return null;
+        return {
+            name: fileData.originalName,
+            viewer: active.captureState ? active.captureState() : null,
+            scroll: UVSession.collectScroll(document.getElementById(active.paneId)),
+        };
+    }
+
+    /** The same place in the form the restore step reads (see UVSession.sanitizeState). */
+    function captureSnapshot() {
+        const state = captureViewState();
+        return state ? Object.assign({ v: UVSession.STATE_VERSION }, state) : null;
+    }
+
     const session = UVSession.createSession({
         api: vscode,
         doc: document,
-        capture() {
-            if (!active) return null;
-            return {
-                name: fileData.originalName,
-                viewer: active.captureState ? active.captureState() : null,
-                scroll: UVSession.collectScroll(document.getElementById(active.paneId)),
-            };
-        },
+        capture: captureViewState,
         apply(state) {
             if (active && active.restoreState && state.viewer) active.restoreState(state.viewer);
             UVSession.applyScroll(document, state.scroll);

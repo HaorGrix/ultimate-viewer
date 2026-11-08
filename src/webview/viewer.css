@@ -1173,3 +1173,8 @@ input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 
 .uv-password[aria-busy="true"] .uv-password-status { color: var(--uv-fg); }
 .uv-pdf-password-actions, .uv-password-actions { display: flex; gap: 8px; justify-content: flex-end; }
 .uv-protected-note { margin: 0; padding: 6px 16px; font-size: 0.8rem; border-bottom: 1px solid var(--uv-border); background: var(--uv-code-bg); color: var(--uv-fg); }
+
+/* Live refresh: the quiet "Updated" time in the header, and the banner for a file that changed or vanished on disk. */
+.uv-live-status { font-size: 0.75rem; color: var(--uv-header-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+.uv-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 6px 16px; font-size: 0.8rem; border-bottom: 1px solid var(--uv-border); background: var(--uv-code-bg); color: var(--uv-fg); flex-shrink: 0; }
+.uv-banner.hidden { display: none; }
