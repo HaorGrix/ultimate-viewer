@@ -14,16 +14,35 @@ The extension registers one Custom Editor (`ultimateViewer.preview`) for the sup
 
 ## Webview (`src/webview/`)
 
-- `viewer.js`: the viewers (spreadsheet, PDF, Word, Markdown, archive, media, image). Plain script.
-- `md.js`: Markdown rendering. Adds GitHub-style heading ids, sanitises the output, resolves `#anchor` clicks.
+The webview has no bundler. Every file is a plain script loaded by `src/html.ts` (and by `test/e2e/harness.html`, and by the unit-test boot in `test/bootViewer.js`) in the same order. Each uses the same UMD wrapper, so the browser gets a global (`UVRegistry`, `UVCells` and so on) and vitest can `require` it.
+
+- `viewer.js`: the shell, about 400 lines. It takes the file from the host (one `init` message, or `initStart`, `initChunk`, `initEnd`), works out what the file really is, hands it to the viewer registered for that kind, and routes saving, undo, the global toolbar and theme changes to it. It knows no format.
+- `registry.js` (`UVRegistry`): viewers register here. The entry shape and the `ctx` object are documented at the top of the file.
+- Per-format viewers, each registering itself: `spreadsheetView.js` (with `cellModel.js`, `sheetIO.js`, `sheetHistory.js`, `sheetGrid.js`), `markdownView.js` (with `md.js`, `mdRich.js`, `mdToc.js`), `docxEditView.js`, `zipView.js` (zip, tar, gzip), `mediaView.js` (audio, video, images), and `builtinViewers.js` (PDF, PowerPoint, RTF, OpenDocument, EPUB, email, which draw through `pdfView.js`, `pptxView.js` and `docView.js`).
+- Pure logic with no DOM, tested in vitest: `cellModel.js` (cell text and parsing, column letters, range statistics), `sheetIO.js` (build a workbook, CSV and TSV encoding, what a save writes), `sheetHistory.js` (undo and redo), `textHistory.js` (undo for text editors), `session.js` (chunk assembly and remembered position), `formats.js` (type detection and parsers).
+- `md.js`: Markdown rendering. Adds GitHub-style heading ids from the rendered text, sanitises the output, resolves `#anchor` clicks.
 - `libs/`: vendored browser libraries, recorded in `MANIFEST.json`.
 
-## Data flow
+### Adding a format
 
-1. The webview posts `ready`. The host replies with `init`: base64 bytes (or a streaming URL for media and images), `readOnly`, and the file type.
-2. Edits post `contentChanged`, which marks the document dirty in VS Code. Nothing is written yet.
-3. On Save, VS Code calls `saveCustomDocument`. The host posts `requestSave`, the webview answers with `save` and an `ArrayBuffer`, and the host writes it.
-4. For hot exit, `backupCustomDocument` runs the same request and writes the bytes to the backup file. On restart the backup is loaded and the document opens dirty.
+A new format needs:
+
+1. Its own module, for example `src/webview/fooView.js`, in the UMD pattern of the others. When loaded in a page that has `UVRegistry` it calls `UVRegistry.register({ id, extensions, kinds, paneId, render(ctx), save?(ctx), destroy?(), ... })`. A read-only viewer needs only `id`, `extensions`, `kinds`, `paneId` and `render`.
+2. The pane element in `src/webview/body.html` (`paneId`) and its strings in `i18n.js` with Bengali entries.
+3. One script line in `src/html.ts` and one in `test/e2e/harness.html`, plus the name in `SCRIPTS` in `test/bootViewer.js`. `test/viewers.test.js` fails when the three lists differ.
+4. One entry in the `selectors` of `package.json` (`customEditors`), and the extension in `src/formats.ts` (streaming, editable, lossy) and `src/takeoverRules.ts`.
+5. If `UVFormats.sniff` does not recognise the content, a `detect(ctx)` hook on the entry that returns one of its `kinds`. Without it the file shows the preview page.
+6. The rest of `Engineering-Standard.md`: tests, a hostile sample, an axe pass.
+
+Rules for `render(ctx)`: show the pane with `ctx.showPane(paneId)`; throw to fall back to the preview page; keep object URLs, observers, listeners and workers so `destroy()` can release them (the shell calls it before every render, on re-init and when a render fails). Post `{ type: 'contentChanged' }` on every edit and produce bytes only in `save(ctx)`. `save` must be cheap and safe to call repeatedly, because the host asks again for hot exit and Save As; the spreadsheet answers an unchanged document from the bytes it produced last time. Optional `captureState()` and `restoreState(state)` remember zoom, page or selection across a hidden tab; scroll positions of elements with an `id` are remembered by the shell.
+
+## Session protocol
+
+Large files and hidden tabs are handled by `session.js`:
+
+- Chunked init: `{ type: 'initStart', id, total, chunks, fileName, fileExtension, readOnly, language, pageAppearance, state? }`, then `{ type: 'initChunk', id, index, base64 }` in order, then `{ type: 'initEnd', id }`. Each chunk is decoded into one preallocated `Uint8Array` as it arrives, so there is no giant string and no double peak. A new `initStart` abandons an unfinished transfer, and late chunks of the old one are ignored. A protocol error shows the preview page with the reason. The single `init` message still works.
+- Remembered position: the webview saves scroll, zoom, PDF page, sheet and selection through `acquireVsCodeApi().setState` (debounced, and at once when the tab is hidden), and restores it after the file is drawn. `state` in `init` wins over the webview's own copy. State for another file name is ignored, and everything restored is sanitised (plain numbers, short strings).
+- `requestSave` may arrive at any time and any number of times.
 
 ## Saving rebuilds some formats
 
@@ -35,4 +54,4 @@ See `SECURITY.md`.
 
 ## Tests
 
-`pnpm run test` runs Vitest: Markdown rendering, message validation, the save coordinator, and the real `viewer.js` booted in jsdom against hostile Markdown and archive names.
+`pnpm run test` runs Vitest: Markdown rendering, message validation, the save coordinator, the pure webview modules, and the real `viewer.js` booted in jsdom (`test/bootViewer.js`) against hostile Markdown and archive names, chunked init, remembered position and spreadsheet editing and saving. `pnpm run e2e` drives the same page in Chrome.

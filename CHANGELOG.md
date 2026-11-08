@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] - 2026-11-08
 
+### Changed
+- `viewer.js` (2,500 lines) is split into a shell of about 400 lines and one module per format behind a viewer registry (`registry.js`). A new format is one module, one script line and the usual selectors. See `documentation/Architecture.md`, "Adding a format".
+- Spreadsheet undo stores small cell deltas instead of a full workbook write per edit (measured on 50,000 rows: 1.4 to 4.6 seconds and 1.6 MB per edit before, 0.03 ms and a few bytes now). Row, column and merge changes still take a snapshot, under a 64 MB budget.
+- Saving an unchanged spreadsheet twice reuses the bytes.
+
+### Added
+- Chunked file transfer (`initStart`, `initChunk`, `initEnd`) that decodes straight into one preallocated array, and remembered scroll, zoom, PDF page, sheet and selection through the webview state, so the host can stop retaining hidden tabs. The single `init` message still works.
+
 ### Security
 - pdf.js upgraded from 3.4.120 to 6.5.438 (legacy build). 3.4.120 allowed a crafted PDF to run script (CVE-2024-4367). PDFs now open with eval and XFA forms off and without `unsafe-eval`; the page allows only `wasm-unsafe-eval` for the JPEG 2000 and JBIG2 decoders.
 - ExcelJS 4.4.0 replaced by exceljs-hardened 5.1.0, which fixes zip-bomb, huge-range and forged-sheet-id denial of service. A spreadsheet with a merge over every cell used to crash the page and now opens.
@@ -16,6 +24,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI now looks every vendored library up in OSV (`pnpm run libs:audit`). The SheetJS 0.20.3 entries are accepted after review (OSV only knows the stale npm package).
 
 ### Fixed
+- PDF search highlighted the wrong text after a character whose lower-case form has a different length (the dotted capital I).
+- Heading links (`#heading`) did not reach headings that contain a link, emphasis or code, because the id was made from the Markdown source. It now follows the rendered text, as GitHub does.
+- Images, audio and video made a new object URL on every reload and never released it; the image was not refitted on reload; load handlers stacked up. PowerPoint kept the URLs of a deck that failed. Everything is released when a viewer is replaced or fails.
+- A file named `.csv` that was really a spreadsheet was saved as spreadsheet bytes under the `.csv` name. It is now saved as CSV text (one sheet), or refused with a message when text would drop sheets.
+- Two quick spreadsheet edits could record their undo snapshots in the wrong order. Edits, undo, redo and save now run one at a time.
+- Mermaid diagram renders could overlap after a theme change. They run one at a time.
+- The Markdown and Word editors' Ctrl+Z and Ctrl+Y shortcuts were only active after a spreadsheet had been opened in the same tab.
 - Saving a `.tsv` wrote UTF-16 text with NUL bytes. It now writes tab-separated text.
 - Saving a CSV or TSV added an empty column to every row.
 - Opening a date, rich-text or link cell and leaving it replaced the value with quoted JSON and marked the file changed. An untouched cell now stays exactly as it was, and typed text keeps its type (`007` stays text, a link keeps its link).

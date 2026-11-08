@@ -132,10 +132,10 @@ describe('registry dispatch', () => {
         const { window, init } = bootViewer({
             beforeViewer: (w) => w.UVRegistry.register({
                 id: 'toy', extensions: ['toy'], kinds: ['toy'], paneId: 'doc-viewer',
+                detect: async (ctx) => (ctx.fileData.name.endsWith('.toy') ? 'toy' : null),
                 render: async (ctx) => { rendered.push(ctx.fileData.name); ctx.showDocumentPane('toy note'); },
             }),
         });
-        window.UVFormats.sniff = async () => ({ kind: 'toy' });
         init('a.toy', new Uint8Array([1, 2, 3]));
         await settle();
         expect(rendered).toEqual(['a.toy']);

@@ -265,7 +265,18 @@
             return 'text';
         }
         if (kind === 'ole' && (ext === 'xls' || ext === 'xlsx')) return 'xls';
+        if (kind === 'binary') return (await detectByViewers()) || kind;
         return kind;
+    }
+
+    /** A viewer for a format that UVFormats.sniff does not know can recognise its own files (see registry.js). */
+    async function detectByViewers() {
+        for (const entry of UVRegistry.all()) {
+            if (!entry.detect) continue;
+            const kind = await entry.detect(ctx);
+            if (kind) return kind;
+        }
+        return null;
     }
 
     async function renderKind(kind) {
