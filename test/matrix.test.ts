@@ -1,0 +1,98 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { BINARY_VIEWER_EXTENSIONS, TEXT_VIEWER_EXTENSIONS, shouldTakeOver } from '../src/takeoverRules';
+import { EDITABLE_EXTENSIONS, LOSSY_EXTENSIONS, STREAMED_EXTENSIONS, canStream, isEditable, needsEval } from '../src/formats';
+
+interface PackageJson {
+    contributes: { customEditors: { viewType: string; selector: { filenamePattern: string }[] }[]; configuration: { properties: Record<string, { default: unknown }> } };
+}
+const pkg = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf8')) as PackageJson;
+const registered = pkg.contributes.customEditors
+    .find((e) => e.viewType === 'ultimateViewer.preview')!
+    .selector.map((s) => s.filenamePattern.replace('*.', ''));
+
+describe('every registered extension is handled consistently', () => {
+    it('registers 33 extensions', () => {
+        expect(registered).toHaveLength(33);
+    });
+
+    it.each(registered)('%s is covered by the takeover rules (binary or text, never both)', (ext) => {
+        const binary = BINARY_VIEWER_EXTENSIONS.has(ext);
+        const text = TEXT_VIEWER_EXTENSIONS.has(ext);
+        expect(binary !== text, `${ext} must be in exactly one takeover set`).toBe(true);
+    });
+
+    it('the takeover rules name no extension that is not registered', () => {
+        for (const ext of [...BINARY_VIEWER_EXTENSIONS, ...TEXT_VIEWER_EXTENSIONS]) expect(registered).toContain(ext);
+    });
+
+    it('every editable, lossy and streamed extension is registered', () => {
+        for (const ext of [...EDITABLE_EXTENSIONS, ...LOSSY_EXTENSIONS, ...STREAMED_EXTENSIONS]) expect(registered).toContain(ext);
+    });
+});
+
+describe('editing and streaming by extension and setting', () => {
+    const settingCombos = [true, false].flatMap((allowEditing) => [true, false].map((editWordDocuments) => ({ allowEditing, editWordDocuments })));
+
+    it.each(registered.flatMap((ext) => settingCombos.map((s) => [ext, s] as const)))('%s with %j', (ext, s) => {
+        const expected = s.allowEditing && EDITABLE_EXTENSIONS.has(ext) && (ext !== 'docx' || s.editWordDocuments);
+        expect(isEditable(ext, s)).toBe(expected);
+    });
+
+    it('only these extensions can ever be edited', () => {
+        const editable = registered.filter((ext) => isEditable(ext, { allowEditing: true, editWordDocuments: true })).sort();
+        expect(editable).toEqual(['csv', 'docx', 'markdown', 'md', 'tsv', 'xlsx']);
+    });
+
+    it('Word is read-only unless the setting is on', () => {
+        expect(isEditable('docx', { allowEditing: true, editWordDocuments: false })).toBe(false);
+        expect(isEditable('docx', { allowEditing: true, editWordDocuments: true })).toBe(true);
+    });
+
+    it.each(registered)('%s streams only from local and remote-workspace files', (ext) => {
+        for (const scheme of ['file', 'vscode-remote']) expect(canStream(ext, scheme)).toBe(STREAMED_EXTENSIONS.has(ext));
+        for (const scheme of ['vscode-vfs', 'vscode-test-web', 'untitled']) expect(canStream(ext, scheme)).toBe(false);
+    });
+
+    it('allows unsafe-eval only for spreadsheet formats, never for PDF', () => {
+        const withEval = registered.filter((ext) => needsEval(ext)).sort();
+        expect(withEval).toEqual(['csv', 'ods', 'tsv', 'xls', 'xlsx']);
+        expect(needsEval('pdf')).toBe(false);
+    });
+});
+
+describe('takeover by extension, scheme and the user setting', () => {
+    const base = { associations: {}, ownViewTypes: ['ultimateViewer.preview', 'ultimateViewer.any'], exempt: false, enabled: true };
+
+    it.each(registered)('%s opened as text on a local file is handed to the viewer', (ext) => {
+        expect(shouldTakeOver({ ...base, extension: ext, scheme: 'file', fileName: `sample.${ext}` })).toBe(true);
+    });
+
+    it.each(registered)('%s is left alone when takeover is off or the user chose Open as Text', (ext) => {
+        expect(shouldTakeOver({ ...base, enabled: false, extension: ext, scheme: 'file', fileName: `sample.${ext}` })).toBe(false);
+        expect(shouldTakeOver({ ...base, exempt: true, extension: ext, scheme: 'file', fileName: `sample.${ext}` })).toBe(false);
+    });
+
+    it.each(registered)('%s respects a different editor chosen in workbench.editorAssociations', (ext) => {
+        const associations = { [`*.${ext}`]: 'someOther.editor' };
+        expect(shouldTakeOver({ ...base, associations, extension: ext, scheme: 'file', fileName: `sample.${ext}` })).toBe(false);
+    });
+
+    it('ignores schemes it does not know', () => {
+        expect(shouldTakeOver({ ...base, extension: 'pdf', scheme: 'ftp', fileName: 'a.pdf' })).toBe(false);
+    });
+});
+
+describe('settings defaults in package.json', () => {
+    it('match the documented defaults', () => {
+        const p = pkg.contributes.configuration.properties;
+        expect(p['ultimateViewer.maxFileSizeMB'].default).toBe(100);
+        expect(p['ultimateViewer.allowEditing'].default).toBe(true);
+        expect(p['ultimateViewer.confirmLossySave'].default).toBe(true);
+        expect(p['ultimateViewer.editWordDocuments'].default).toBe(false);
+        expect(p['ultimateViewer.openFromChatsAndAgents'].default).toBe(true);
+        expect(p['ultimateViewer.pageAppearance'].default).toBe('original');
+        expect(Object.keys(p)).toHaveLength(6);
+    });
+});

@@ -18,7 +18,10 @@ const files = (await readdir(process.env.UV_SAMPLES)).filter((f) => !f.startsWit
 const wait = (f) => /\.md$/.test(f) ? 3200 : /\.pptx$/.test(f) ? 2200 : /\.pdf$/.test(f) ? 2000 : /\.docx$/.test(f) ? 1800 : /\.(mp4|mov|webm|mp3|wav)$/.test(f) ? 1500 : /\.(xlsx|xls|ods|csv|tsv)$/.test(f) ? 1000 : 800;
 
 // Files that are meant to show the preview page. Any other file showing it means the viewer failed.
-const EXPECTED_FALLBACK = new Set(['config.json', 'notes.txt', 'mystery.bin', 'damaged.pdf', 'renamed.xlsx', 'server.log.gz']);
+const EXPECTED_FALLBACK = new Set([
+  'app.log', 'app.ts', 'config.json', 'data.xml', 'notes.txt', 'page.html', 'script.py', 'settings.yaml', 'unknown.xyz',
+  'random.bin', 'empty.txt', 'empty.pdf', 'fake.xlsx', 'truncated.xlsx', 'broken.docx', 'broken.pdf', 'broken.png', 'log.gz',
+]);
 
 /** Interactions that open the parts of the interface a plain load does not show. */
 const STATES = {

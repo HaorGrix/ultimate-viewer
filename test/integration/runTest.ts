@@ -5,12 +5,14 @@ async function main(): Promise<void> {
     const root = path.resolve(__dirname, '..', '..');
     // ULTIMATE_VIEWER_TEST_VSCODE=1.75.0 runs the same suite on the oldest supported editor.
     const version = process.env.ULTIMATE_VIEWER_TEST_VSCODE;
+    // ULTIMATE_VIEWER_ALL_SAMPLES=<folder> opens every file of that folder in the real editor instead of the normal suite.
+    const allSamples = process.env.ULTIMATE_VIEWER_ALL_SAMPLES;
     await runTests({
         ...(version ? { version } : {}),
         extensionDevelopmentPath: root,
-        extensionTestsPath: path.resolve(root, 'dist-test', 'integration', 'suite.js'),
+        extensionTestsPath: path.resolve(root, 'dist-test', 'integration', allSamples ? 'allSamples.js' : 'suite.js'),
         // A short user-data-dir keeps VS Code's IPC socket path under the 103 character limit.
-        launchArgs: [path.resolve(root, 'test', 'e2e', 'samples'), '--user-data-dir=/tmp/uv-vscode-ud', '--disable-extensions', '--disable-workspace-trust'],
+        launchArgs: [allSamples ? path.resolve(allSamples) : path.resolve(root, 'test', 'e2e', 'samples'), '--user-data-dir=/tmp/uv-vscode-ud', '--disable-extensions', '--disable-workspace-trust'],
     });
 }
 
