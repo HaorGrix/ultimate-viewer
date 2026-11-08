@@ -1,6 +1,6 @@
 // Shared logic for scripts/apply-brand.mjs and scripts/verify-brand.mjs. Pure functions over a project root, no network.
-import { readFileSync, existsSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { join, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
@@ -201,4 +201,40 @@ export function checkBrand(root) {
     const secFile = join(root, 'SECURITY.md');
     if (existsSync(secFile) && cfg.securityEmail && markerValues(readFileSync(secFile, 'utf8')).securityEmail !== cfg.securityEmail) fail('SECURITY.md contact differs from securityEmail; run apply-brand --write');
     return errors;
+}
+
+function walkFiles(root, rel, out) {
+    const full = join(root, rel);
+    if (!existsSync(full)) return;
+    if (statSync(full).isFile()) { out.push(rel); return; }
+    for (const name of readdirSync(full)) {
+        const child = `${rel}/${name}`;
+        if (child === 'src/webview/libs') {
+            // Vendored third-party code is not ours; only our own notice files in it can carry the product name.
+            for (const sub of readdirSync(join(root, child), { recursive: true })) if (/^NOTICE.*\.md$/.test(sub.split(/[\\/]/).pop())) out.push(`${child}/${sub.split(sep).join('/')}`);
+        } else walkFiles(root, child, out);
+    }
+}
+
+/**
+ * Shipped sources that contain the current product name but are not in the apply-brand allow-list. A rename would leave
+ * these behind. Returns the relative file paths.
+ */
+export function findUnlistedNameUses(root) {
+    const files = loadData('brand-files.json');
+    const cfg = loadConfig(root);
+    const allowed = new Set([...files.phraseFiles, ...files.docHeaderFiles, 'SECURITY.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md']);
+    const skip = new Set(files.scanSkip);
+    const found = [];
+    for (const scanRoot of files.scanRoots) {
+        const list = [];
+        walkFiles(root, scanRoot, list);
+        for (const rel of list) {
+            if (skip.has(rel) || allowed.has(rel)) continue;
+            if (/\.(png|jpe?g|gif|woff2?|ttf|wasm|ico|bcmap|pf2|icc|map)$/i.test(rel)) continue;
+            const text = readFileSync(join(root, rel), 'utf8');
+            if (phraseRegex(cfg.productName).test(text) || phraseRegex(cfg.documentViewerName).test(text)) found.push(rel);
+        }
+    }
+    return found;
 }
