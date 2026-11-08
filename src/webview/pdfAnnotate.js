@@ -381,7 +381,25 @@
             syncButtons();
             say(target === TYPE.NONE ? t('Annotation mode off.') : t(MODE_ON[target]));
             eventBus.dispatch('annotationeditormodechanged', { source: null, mode: target });
-            if ((target !== TYPE.NONE) !== wasEditing) o.relayout();
+            if ((target !== TYPE.NONE) !== wasEditing) {
+                const before = layers.get(currentPage - 1);
+                o.relayout();
+                // The relayout redraws every page and drops the text box the keyboard shortcut just added, so add it again once the page is back.
+                if (fromKeyboard && target === TYPE.FREETEXT) await addTextBoxWhenPageReady(before);
+            }
+        }
+
+        /** Waits for the current page to get a fresh editor layer after a relayout, then adds an empty text box on it. */
+        async function addTextBoxWhenPageReady(staleLayer) {
+            const deadline = Date.now() + 10000;
+            while (Date.now() < deadline && !abort.signal.aborted) {
+                const layer = layers.get(currentPage - 1);
+                if (layer && layer !== staleLayer) {
+                    if (mode === TYPE.FREETEXT) uiManager.addNewEditorFromKeyboard();
+                    return;
+                }
+                await new Promise((resolve) => setTimeout(resolve, 50));
+            }
         }
 
         function selectionInTextLayer() {
