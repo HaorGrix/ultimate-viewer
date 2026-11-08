@@ -27,6 +27,7 @@ window.__pdfjsReady = import('/libs/pdf.esm.min.js').then(function (m) { window.
     setState: (s) => { window.__state = s; },
     postMessage: async (m) => {
       window.__sent.push(m.type);
+      (window.__posted = window.__posted || []).push(m);
       (window.__messages = window.__messages || []).push({ type: m.type, discard: m.discard });
       // The host remembers the hex view mode and sends it with every init.
       if (m.type === 'viewMode') window.__hostViewer = m.mode === 'hex' ? 'hex' : null;

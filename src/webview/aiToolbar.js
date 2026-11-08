@@ -59,8 +59,9 @@
             return node;
         };
 
-        const rootEl = make('div', 'uv-ai hidden', { role: 'toolbar', 'aria-label': t('Ask AI'), 'aria-orientation': 'horizontal' });
-        const bar = make('div', 'uv-ai-bar');
+        // The wrapper is a landmark (complementary) so the floating content belongs to a region; the bar inside is the toolbar.
+        const rootEl = make('aside', 'uv-ai hidden', { 'aria-label': t('Ask AI') });
+        const bar = make('div', 'uv-ai-bar', { role: 'toolbar', 'aria-label': t('Ask AI'), 'aria-orientation': 'horizontal' });
         const buttons = new Map();
         ACTIONS.forEach((action) => {
             const button = make('button', 'uv-ai-btn', { type: 'button', 'data-action': action.id, text: t(action.label) });

@@ -21,7 +21,7 @@ describe('askAi', () => {
         expect(parse(ask({ action: 'ask', prompt: 'What is this?' }))).toMatchObject({ action: 'ask', prompt: 'What is this?' });
     });
     it('copies only the known fields', () => {
-        const parsed = parse(ask({ evil: 'x', context: { ...context, extra: 1 } })) as { evil?: string; context: Record<string, unknown> };
+        const parsed = parse(ask({ evil: 'x', context: { ...context, extra: 1 } })) as unknown as { evil?: string; context: Record<string, unknown> };
         expect(parsed.evil).toBeUndefined();
         expect(parsed.context.extra).toBeUndefined();
     });

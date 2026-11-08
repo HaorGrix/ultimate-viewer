@@ -691,8 +691,9 @@
             const text = Cells.formatClipboard(rows);
             if (text.trim() === '') return null;
             const location = { range: Cells.rangeLabel(b), firstRow: b.minRow, lastRow: b.maxRow, firstColumn: Cells.getColLetter(b.minCol - 1), lastColumn: Cells.getColLetter(b.maxCol - 1) };
-            if (!isText()) location.sheet = sheetNames()[S.currentSheetIndex];
-            return { text, kind: isText() ? 'csv' : 'spreadsheet', location, anchorEl: document.querySelector('#spreadsheet-viewer .selected-cell') };
+            const delimited = /^(csv|tsv)$/i.test(String(fileData.originalExt || fileData.ext || ''));
+            if (!delimited) location.sheet = sheetNames()[S.currentSheetIndex];
+            return { text, kind: delimited ? 'csv' : 'spreadsheet', location, anchorEl: document.querySelector('#spreadsheet-viewer .selected-cell') };
         }
 
         function destroy() {

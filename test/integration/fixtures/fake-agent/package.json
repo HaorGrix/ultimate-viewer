@@ -1,0 +1,9 @@
+{
+  "name": "fake-agent",
+  "displayName": "Fake AI agent (test fixture)",
+  "publisher": "uvtest",
+  "version": "1.0.0",
+  "engines": { "vscode": "^1.75.0" },
+  "main": "./extension.js",
+  "activationEvents": ["*"]
+}
