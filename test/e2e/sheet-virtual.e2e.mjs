@@ -264,6 +264,8 @@ test('sorting a million rows runs in slices, keeps the header on top and reorder
   assert.equal(await big.textContent(`#cell-${BIG_ROWS + 1}-4`), '0');
 
   await big.click('#tb-sort-clear');
+  // Clearing a sort keeps the scroll position, as a spreadsheet does, so go back to the top to see the first row.
+  await big.keyboard.press('Control+Home');
   await big.waitForFunction(() => document.getElementById('cell-2-1') && document.getElementById('cell-2-1').textContent === '1', null, { timeout: 60000 });
   await big.click('#cell-2-2');
   await big.fill('#tb-filter-input', 'name-77777');
