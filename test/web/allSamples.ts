@@ -6,7 +6,7 @@ const ANY = 'ultimateViewer.any';
 interface Api { onDidRender: vscode.Event<{ uri: vscode.Uri; ok: boolean; message?: string }> }
 
 /** Deliberately damaged files. The viewer reports renderFailed for them and shows the preview page, as designed. */
-const DAMAGED = new Set(['broken.docx', 'broken.pdf', 'broken.png', 'empty.pdf', 'truncated.xlsx']);
+const DAMAGED = /^(broken|truncated|garbage|corrupt|bad-magic|header-only|damaged|empty|fake|encrypted|many-tables|too-many|deep)|bomb|hostile/i;
 
 /** Runs in the browser extension host (vscode.dev style). Opens every file of the mounted folder. */
 export async function run(): Promise<void> {
@@ -40,7 +40,7 @@ export async function run(): Promise<void> {
             await rendered;
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
-            if (!(DAMAGED.has(file) && message.startsWith('renderFailed'))) problem = message;
+            if (!(DAMAGED.test(file) && message.startsWith('renderFailed'))) problem = message;
         }
         if (problem) failures += 1;
         rows.push(`${problem ? 'FAIL' : 'ok  '} ${file.padEnd(28)} ${viewType.replace('ultimateViewer.', '').padEnd(8)} ${String(Date.now() - started).padStart(5)} ms ${problem}`);

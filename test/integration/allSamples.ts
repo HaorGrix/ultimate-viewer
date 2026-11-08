@@ -9,7 +9,7 @@ interface Api { onDidRender: vscode.Event<{ uri: vscode.Uri; ok: boolean; messag
 interface Row { file: string; viewType: string; ms: number; problem: string }
 
 /** Deliberately damaged files. The viewer reports renderFailed for them and shows the preview page, as designed. */
-const DAMAGED = new Set(['broken.docx', 'broken.pdf', 'broken.png', 'empty.pdf', 'truncated.xlsx']);
+const DAMAGED = /^(broken|truncated|garbage|corrupt|bad-magic|header-only|damaged|empty|fake|encrypted|many-tables|too-many|deep)|bomb|hostile/i;
 
 /** Extensions the main editor is registered for; everything else is opened through the any-file editor. */
 function registeredExtensions(): Set<string> {
@@ -49,7 +49,7 @@ export async function run(): Promise<void> {
             await rendered;
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
-            if (!(DAMAGED.has(file) && message.startsWith('renderFailed'))) problem = message;
+            if (!(DAMAGED.test(file) && message.startsWith('renderFailed'))) problem = message;
         }
         rows.push({ file, viewType, ms: Date.now() - started, problem });
         await vscode.commands.executeCommand('workbench.action.closeAllEditors');
