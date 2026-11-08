@@ -106,3 +106,7 @@ These words carry the wrong promise and should not appear in our documents, inte
 - **Transport.** How a prompt reaches a target: a command with the prompt as an argument, a staging document, or the clipboard.
 - **Staging document.** A small read-only document that exists only in memory, opened for a moment so an agent command that reads the active text editor can see the excerpt. It is closed right after.
 - **Untrusted document text.** Text from a file, which could contain hidden instructions to an AI. Ask AI marks it as data and keeps the task outside the markers.
+- **Language model tool.** A function an editor's AI chat can call, registered by an extension. Ultimate Viewer's tools let the chat read documents.
+- **MCP (Model Context Protocol).** An open protocol by which an AI client starts a small program and calls its tools. Ultimate Viewer's server speaks it over standard input and output.
+- **Root (MCP server).** A folder the MCP server may read, given with `--root`. Paths are resolved through symbolic links and must end up inside a root.
+- **Hidden-content extension point.** The place in the tool runner where a scanner for invisible document content can be plugged in later.

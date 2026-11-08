@@ -20,6 +20,8 @@ Run from source: open the folder in VS Code and press F5.
 | `ultimateViewer.extract.maxCharacters` | 400000 | Most characters one headless extraction returns. |
 | `ultimateViewer.extract.timeoutSeconds` | 30 | Seconds one extraction may run. |
 | `ultimateViewer.extract.includeComments` | true | Include comments and tracked changes in extracted text, marked as such. |
+| `ultimateViewer.agentTools.enabled` | true | Editor language model tools for reading documents. |
+| `ultimateViewer.agentTools.mcpAutoRegister` | false | Offer the MCP document reader to the editor's agent. |
 
 | `ultimateViewer.ai.enabled` | true | Show the Ask AI toolbar on a selection. |
 | `ultimateViewer.ai.defaultTarget` | empty | The AI target used last (set automatically). |
@@ -42,6 +44,10 @@ Select text in a viewer and use the bar that appears, or run **Ultimate Viewer: 
 ## Sample files for manual testing
 
 `node scripts/make-samples.mjs [folder]` writes one sample of every supported type (documents, spreadsheets, slides, e-book, email, archives, SQLite databases, images, audio, video), plus damaged, renamed, empty, very large and hostile files, to `~/Desktop/UltimateViewer-Review/samples` by default. Audio, video and most image formats need ffmpeg and ImageMagick. `UV_SAMPLES=<folder> node test/e2e/smoke-samples.mjs` opens every file in the browser harness and fails on an error page, a "Failed to load" message, a page error or a script dialog.
+
+## Agent tools
+
+`pnpm run compile` builds `dist/agent/register.js` (editor tools) and `dist/mcp/server.js` (MCP server). Run the server by hand with `node dist/mcp/server.js --root <folder>`; `--help` lists the options and exit codes. Settings: `ultimateViewer.agentTools.enabled` (true), `ultimateViewer.agentTools.mcpAutoRegister` (false). Tests: `pnpm exec vitest run test/agent` (the end-to-end file builds the worker and server first) and the real-editor suite with `env -u ELECTRON_RUN_AS_NODE pnpm run test:integration`. Client setup steps: [Agent-Tools.md](Agent-Tools.md).
 
 ## Headless extraction (developers and tools)
 

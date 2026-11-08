@@ -151,7 +151,7 @@ describe('MCP server over stdio', () => {
             expect(JSON.parse(r.content[1].text)).toMatchObject({ source: 'ultimate-viewer', tool });
         }
         const zipEntry = await c.call('describe_document', { path: 'project.zip' });
-        const first = /Entries \(\d+\):\n  ([^\s:]+): /.exec(body(zipEntry))?.[1];
+        const first = /Entries \(\d+\):\n {2}([^\s:]+): /.exec(body(zipEntry))?.[1];
         expect(first).toBeDefined();
         const entry = await c.call('read_document_part', { path: 'project.zip', entry: first });
         expect(entry.isError).toBe(false);

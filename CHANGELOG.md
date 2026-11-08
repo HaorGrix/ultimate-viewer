@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-08 (agent tools)
+
+### Added
+- Editor language model tools `ultimateViewer_describeDocument`, `ultimateViewer_readDocument` and `ultimateViewer_readDocumentPart` (desktop only, feature-detected), with strict schemas, a confirmation for paths outside the workspace and untrusted-content wrapping of everything returned.
+- A stdio MCP server, `dist/mcp/server.js` (no new dependency): `describe_document`, `read_document`, `read_document_part`; roots from `--root` or `ULTIMATE_VIEWER_MCP_ROOTS`; protocol versions 2025-11-25 to 2024-11-05; size-capped messages, cancellation, documented exit codes, metadata-only logs.
+- Shared path policy (realpath, roots, regular files only).
+- Commands `Copy MCP Server Configuration` and `Show Agent Tools Status`; settings `ultimateViewer.agentTools.enabled` (true) and `ultimateViewer.agentTools.mcpAutoRegister` (false, registers the server through `vscode.lm.registerMcpServerDefinitionProvider` when it exists). English and Bengali strings.
+- `documentation/Agent-Tools.md`; unit tests, an MCP end-to-end test and a real-editor test (`test/agent`, `test/integration/agentTools.ts`).
+
 ## [Unreleased] - 2026-11-08 (roadmap decisions)
 
 ### Added

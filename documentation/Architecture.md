@@ -245,6 +245,10 @@ Design decisions and limits worth knowing:
 - **Excel.** SheetJS reads all spreadsheet formats here (the viewer also uses ExcelJS for `.xlsx` editing). The package is inflated once by `zip.ts` with hard caps before SheetJS sees it, because SheetJS has its own unbounded inflater.
 - **Web build.** `worker_threads`, `node:zlib` and the file system do not exist in the web extension host, so tools built on this register on desktop only. The module is built by `esbuild.js` as two extra Node targets (`dist/extract/worker.js`, `dist/extract/index.js`) and is not reachable from `src/extension.ts`.
 
+### Agent tools
+
+`src/agent/` and `src/mcp/` put the extraction core in front of agents. Layers: `agent/toolSpecs.ts` (one definition of the tools, strict input parsing, descriptions for both surfaces), `agent/pathPolicy.ts` (realpath-based root check, no vscode import), `agent/toolRunner.ts` (validate, apply the policy, call `ExtractService`, wrap with `untrusted()`, shape errors and the JSON info part; no vscode import), `agent/mcpConfig.ts` (client snippets). Two front ends: `agent/vscode/*` (language model tools, MCP definition provider, the two commands; bundled to `dist/agent/register.js` and loaded at run time by `src/agentLoader.ts` on desktop only, so the web bundle never contains it) and `mcp/*` (`protocol.ts` is a transport-free JSON-RPC server, `lines.ts` a size-capped line splitter, `args.ts`, `main.ts` the stdio entry bundled to `dist/mcp/server.js`). `package.json` `languageModelTools` is generated from `toolSpecs.ts` and a test compares them. See [Agent-Tools.md](Agent-Tools.md).
+
 ## Security
 
 See `SECURITY.md`.
