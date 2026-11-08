@@ -23,7 +23,7 @@ The grid is drawn on demand: only the cells that are on screen exist as page ele
 | Redo | tb-redo | Redo (title says Ctrl+Y). |
 | Font Family | tb-font-family | Arial, Inter, Roboto, Segoe UI, Times New Roman, Courier New, Georgia, Verdana. A font used by the cell but missing from the list is added so the box never shows a wrong value. |
 | Font Size | tb-font-size | 8, 9, 10, 11, 12, 14, 16, 18, 20, 24. |
-| Bold, Italic, Underline, Strikethrough | tb-bold, tb-italic, tb-underline, tb-strike | Toggle for the selected cells, judged by the active cell. The titles mention Ctrl+B, Ctrl+I and Ctrl+U, but no key handler for them exists in the spreadsheet code (src/webview/spreadsheetView.js, sheetGrid.js); use the buttons. |
+| Bold, Italic, Underline, Strikethrough | tb-bold, tb-italic, tb-underline, tb-strike | Toggle for the selected cells, judged by the active cell. The titles mention Ctrl+B, Ctrl+I and Ctrl+U, and the keys work: Ctrl or Cmd with B, I or U presses the matching button unless the sheet is read-only or the button is disabled (src/webview/spreadsheetView.js). |
 | Text Color | tb-text-color-btn (opens the colour box tb-text-color) | Font colour. The small bar under the button shows the active cell's colour. |
 | Fill Color | tb-fill-color-btn (tb-fill-color) | Solid cell fill. |
 | Align Left, Align Center, Align Right | tb-align-left, tb-align-center, tb-align-right | Horizontal alignment. |
