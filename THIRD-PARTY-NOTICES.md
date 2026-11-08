@@ -26,7 +26,6 @@ Ultimate Viewer ships these libraries in `src/webview/libs/`. Each file is pinne
 | ag-psd (PSD reader only, bundled with base64-js 1.5.1 and pako 2.1.0 by esbuild, minified, IIFE exposing AgPsd.readPsd) | 34.1.0 | MIT | `ag-psd.min.js` | https://github.com/Agamnentzar/ag-psd |
 | opentype.js (font reader; sourceMappingURL comment removed) | 2.0.0 | MIT | `opentype.min.js` | https://github.com/opentypejs/opentype.js |
 | fflate (raw inflate for compressed draw.io pages; umd/index.js from the npm package) | 0.8.3 | MIT | `fflate.min.js` | https://github.com/101arrowz/fflate |
-| html-docx-js | 0.3.1 | MIT | `html-docx.js` | https://github.com/evidenceprime/html-docx-js |
 | hyparquet (Parquet reader) bundled with the pure-JavaScript gzip, brotli, LZ4 decoders of hyparquet-compressors 1.1.3 and fzstd 0.1.1 (zstd). No WebAssembly: hysnappy is left out and hyparquet's own snappy decoder is used. Two small patches, see Dependency-Review.md | 1.33.0 | MIT | `hyparquet.iife.js` | https://github.com/hyparam/hyparquet |
 | apache-arrow (tree-shaken to tableFromIPC and the type enums; the runtime-compiled validity function of the writer is replaced by a thrower) | 21.2.0 | Apache-2.0 | `arrow.iife.js` | https://github.com/apache/arrow-js |
 
