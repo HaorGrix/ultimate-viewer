@@ -1,5 +1,15 @@
 # Glossary
 
+**Status:** v0.2, 2026-11-08
+
+Shared language for every Ultimate Viewer document, interface string and marketing text. Each term is used exactly as defined here. Where a word is ambiguous in everyday use, the definition below wins. If a term is missing, add it here before using it elsewhere.
+
+Why this exists (adopted from the NewCo glossary): ambiguous words are the most common cause of drift on a project with several people and several AI agents working at once. One agreed vocabulary keeps documentation, code comments, the interface and the marketplace listing saying the same thing, and it stops claims from growing louder than the evidence.
+
+---
+
+### Product and editor terms
+
 Plain-English meanings of the technical terms used in the Ultimate Viewer documents. Written 2026-11-08 for readers who are not specialists.
 
 - **Extension, viewer, custom editor.** An extension adds features to VS Code. A "custom editor" is how an extension takes over a file type so that double-clicking a PDF opens a viewer instead of garbled text. "Default priority" means the extension grabs the file type automatically. "Option priority" means the user has to pick it through "Open With".
@@ -14,3 +24,64 @@ Plain-English meanings of the technical terms used in the Ultimate Viewer docume
 - **Incremental update (PDF).** A way to save changes by adding to the end of the original PDF rather than rewriting it, so the original bytes stay intact.
 - **Effort.** small = a few days, medium = one to three weeks, large = more than a month or needs a new engine or a licence review. These are rough engineering estimates, not measurements.
 - **nv** in a table means not verified: neither the Overview nor an inventory states it.
+
+---
+
+### Documents and security terms
+
+**Hostile file.** Any file the viewer opens is treated as if someone built it to cause harm. It gets size, time and entry limits, runs no code from the file, and cannot reach the network.
+
+**Read-only after unlock.** A password-protected document that was opened with its password is shown read-only, because saving it would write an unprotected copy.
+
+**Untrusted document content.** Text taken from a document and given to an AI agent. It is labelled as data, and the task is written outside the label, because a document can hide instructions.
+
+**Hidden content.** Text or data a person cannot see on screen but a program reads: white-on-white or tiny text, hidden sheets and rows, comments, tracked changes, metadata, embedded files, invisible Unicode characters.
+
+**Live refresh.** The viewer reloads when the file on disk changes, for example when an AI agent rewrites it, and keeps the reader's place.
+
+**Citation link.** A link that opens a document at an exact place, such as page 12 of a PDF or cell B7 of a sheet.
+
+---
+
+### AI agent terms
+
+**AI agent.** A program driven by a language model that reads and edits files in the editor, for example Claude Code, GitHub Copilot Chat, Kilo Code, Cline, Continue, Codex, or an agent built into the editor.
+
+**Agent target.** One AI agent that Ultimate Viewer can hand text to, with the command and argument shape used to do it.
+
+**Transport.** The method used to hand text to a target: a direct prompt, a staging document, or the clipboard.
+
+**Staging document.** A small read-only text view that holds an excerpt for a moment so an agent command that only reads the active text editor can take it.
+
+**MCP (Model Context Protocol).** A standard way for AI agents to call outside tools. An MCP server is a small program that offers those tools.
+
+**Language model tool.** A tool an editor's built-in AI (for example GitHub Copilot) can call, registered by an extension.
+
+**Prompt injection.** Hidden instructions placed in a document so that an AI agent reading it obeys the document instead of the person.
+
+---
+
+### Release terms
+
+**Namespace.** The publisher part of an extension id on a registry (`haorgrix` in `haorgrix.ultimate-viewer`). The package's publisher field must equal the namespace of the registry it is published to.
+
+**Pre-release.** A version published to a separate channel on a registry for early testing, before the stable release.
+
+**Release gate.** A check that must be true before publishing: the audit is green, tests pass, the package is clean, the licence is set.
+
+**Trusted Publishing.** Publishing from a CI workflow with a short-lived identity token instead of a stored access token.
+
+---
+
+### Deliberately avoided terms and claims
+
+These words carry the wrong promise and should not appear in our documents, interface or marketing without evidence.
+
+- **"Secure", "100% secure", "military-grade", "unhackable".** Nothing is. We say what we do: no network access, no telemetry, strict content security policy per file type, size and time limits, and name the test that proves each.
+- **"Supports all files" or "opens everything".** We list the types. Unknown files open as a text, JSON or hex preview.
+- **"Enterprise-ready" without a list.** We say which release gates passed and which checks were not run.
+- **"Best", "fastest", "the only".** Only with a measurement or a checked comparison (see `Competitor-Gap-Analysis.md` section 7 for claims held back).
+- **"AI-powered".** Ultimate Viewer hands text to the agent the person chooses. It does not contain a model and sends nothing on its own.
+- **"Automatic" for anything that sends data.** Nothing is sent without a click.
+- **"Free" without saying what it covers.** The viewer is free to use; any paid add-on is a separate product.
+- **"Lossless" for Word or Excel editing.** Saving rebuilds the file from what the viewer shows, so some features can be lost. We say so and ask before overwriting.
