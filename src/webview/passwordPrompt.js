@@ -26,11 +26,12 @@
         const idPrefix = options.idPrefix || className;
         const el = (tag, props) => Object.assign(doc.createElement(tag), props);
 
-        const form = el('form', { className });
-        form.setAttribute('role', 'dialog');
-        form.setAttribute('aria-modal', 'true');
-        form.setAttribute('aria-labelledby', idPrefix + '-title');
-        form.setAttribute('aria-describedby', idPrefix + '-help');
+        const dialogEl = el('div', { className });
+        dialogEl.setAttribute('role', 'dialog');
+        dialogEl.setAttribute('aria-modal', 'true');
+        dialogEl.setAttribute('aria-labelledby', idPrefix + '-title');
+        dialogEl.setAttribute('aria-describedby', idPrefix + '-help');
+        const form = el('form', { className: className + '-form' });
         form.noValidate = true;
         const card = el('div', { className: className + '-card' });
         const title = el('h2', { id: idPrefix + '-title', textContent: options.titleText || t(options.title) });
@@ -47,7 +48,8 @@
         actions.append(open, cancel);
         card.append(title, help, label, input, status, actions);
         form.append(card);
-        host.append(form);
+        dialogEl.append(form);
+        host.append(dialogEl);
 
         let pending = null;
         let working = false;
@@ -65,7 +67,7 @@
             if (closed) return;
             closed = true;
             input.value = '';
-            form.remove();
+            dialogEl.remove();
             if (pending) settle(null);
         }
 
@@ -85,7 +87,7 @@
             settle(input.value);
         });
         cancel.addEventListener('click', cancelDialog);
-        form.addEventListener('keydown', (event) => {
+        dialogEl.addEventListener('keydown', (event) => {
             if (event.key === 'Escape') {
                 event.preventDefault();
                 cancelDialog();
@@ -107,7 +109,7 @@
                 open.disabled = false;
                 input.readOnly = false;
                 input.value = '';
-                form.removeAttribute('aria-busy');
+                dialogEl.removeAttribute('aria-busy');
                 status.textContent = message ? t(message) : '';
                 input.focus();
                 return new Promise((resolve) => { pending = resolve; });
@@ -117,7 +119,7 @@
                 working = true;
                 open.disabled = true;
                 input.readOnly = true;
-                form.setAttribute('aria-busy', 'true');
+                dialogEl.setAttribute('aria-busy', 'true');
                 status.textContent = t(text);
             },
             /** Updates the status line while busy (for example with a percentage). */

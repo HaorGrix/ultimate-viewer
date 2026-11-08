@@ -1148,6 +1148,7 @@ input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 
 /* Password prompt shared by the PDF viewer (.uv-pdf-password) and the shell (.uv-password). Colours come only from the tokens the guard keeps readable. */
 #pdf-viewer { position: relative; }
 .uv-pdf-password, .uv-password { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--uv-bg); }
+.uv-pdf-password-form, .uv-password-form { display: contents; }
 .uv-pdf-password-card, .uv-password-card { width: min(420px, 100%); display: flex; flex-direction: column; gap: 8px; padding: 20px; border: 1px solid var(--uv-border); border-radius: 8px; background: var(--uv-bg); color: var(--uv-fg); }
 .uv-pdf-password-card h2, .uv-password-card h2 { margin: 0; font-size: 1.1rem; }
 .uv-pdf-password-card p, .uv-password-card p { margin: 0; font-size: 0.85rem; }
