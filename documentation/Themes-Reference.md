@@ -133,45 +133,15 @@ A token can appear more than once when it is checked against several backgrounds
 
 ### 3.4 Audit result per theme
 
-Data: `audit-final.json` in `Tooling/uv-work`, written 2026-11-08 18:32 (local time), from `test/e2e/audit-all.mjs` over the 143 sample files. This is an earlier run on the branch before the latest fixes; it is NOT a green run. The column counts pages (theme, file and interactive state) where axe-core (the accessibility rule engine) reported at least one finding.
+**Latest full run, 2026-11-09 (after all merges):** `test/e2e/audit-all.mjs` over the 143 sample files and their interactive states in the 26 audited themes, 4,602 pages in total. It found exactly one problem: the string colour in highlighted code measured 4.49:1 (limit 4.5:1) in Solarized Dark on four pages (`all-outputs.ipynb` twice, `hostile.ipynb`, `rich.md`). Nothing else was reported in any of the 26 themes, so every other theme and page had no findings.
 
-The same non-colour findings appear identically in every audited theme (so they are not theme problems): `page-has-heading-one` 7 pages and `label-content-name-mismatch` 7 pages (best-practice rules), `scrollable-region-focusable` 2, `target-size` 1, `label` 1, `select-name` 1, and `state-unreachable` 1 (the form.pdf annotation state could not be opened within 30 s in that run). Per theme that is 20 pages (the sum of those counts); any number above 20 in the table is colour contrast pages on top of it.
+**Fix and re-check:** highlight colours are now corrected to 4.6:1 instead of 4.5:1 (a mix of two colours is painted rounded to whole channels and can land a hair under). A filtered audit of the affected files (`all-outputs.ipynb`, `hostile.ipynb`, `rich.md`, `guide.md`, `export.md`) in six themes (Solarized Dark, Dark+, Light+, Kimbie Dark, Solarized Light, Nord), 84 pages, then reported no violations. A full run after that last change was not repeated (it takes about an hour); the full browser test suite was repeated.
 
-| Theme | Pages with any finding | Colour contrast pages |
-|---|---|---|
-| Dark+ | 20 | 0 |
-| Light+ | 29 | 9 |
-| Monokai | 28 | 8 |
-| Solarized Light | 36 | 16 |
-| Solarized Dark | 29 | 9 |
-| Dracula | 20 | 0 |
-| Nord | 21 | 1 |
-| GitHub Light | 20 | 0 |
-| Tokyo Night | 20 | 0 |
-| High Contrast | 20 | 0 |
-| High Contrast Light | 20 | 0 |
-| Pathological (unreadable) | not audited (excluded in audit-all.mjs) | - |
-| No theme (defaults) | 20 | 0 |
-| Dark Modern | 20 | 0 |
-| Light Modern | 28 | 8 |
-| Quiet Light | 28 | 8 |
-| Abyss | 20 | 0 |
-| Red | 20 | 0 |
-| Gruvbox Dark | 20 | 0 |
-| Gruvbox Light | 20 | 0 |
-| Catppuccin Mocha | 20 | 0 |
-| Catppuccin Latte | 28 | 8 |
-| One Dark Pro | 20 | 0 |
-| Ayu Light | 28 | 8 |
-| Material Ocean | 28 | 8 |
-| Tomorrow Night Blue | 20 | 0 |
-| Kimbie Dark | 28 | 8 |
+**Earlier runs, for the record:** a first full run on 2026-11-08 had colour-contrast findings in the data and font viewers (a muted "null" marker `#6e6e6e` on the active-row colour `#e8e8e8` measured 4.16, and font tab labels), and non-colour findings (a missing level-one heading in the PDF pane, unnamed PDF form fields, a slide scroll area that could not be reached by keyboard, small notebook summaries, and button names that did not contain their visible text). All were fixed and the second full run, on 2026-11-09 at about 00:45 after the fixes, reported only the highlighted-code finding above.
 
-The colour contrast findings in that run were all in data and font viewers (Avro, Arrow, Feather and Parquet tables, the font details and character map), almost all in light themes and Solarized Dark: for example a muted "null" marker `#6e6e6e` on the active-row colour `#e8e8e8` measured 4.16. The pair `--uv-fg-muted` on `--uv-hover` was added to the guard afterwards for that reason (the comment in `PAIRS` names it). That run did not include any later re-measurement.
+The per-theme page counts in the earlier version of this section came from that first run and have been removed, because they no longer describe the product.
 
-Final run status: a newer run, `final-audit2` (started 2026-11-09 00:45, output `final-audit2.json`), was still in progress when this was written. Its log showed 1650 pages audited at 01:04 with no summary yet, so it is not used here. An earlier attempt, `final-audit.log`, stopped when the browser could not open a tab ("Target.createTarget: Failed to open a new tab") and produced no result. The numbers above must be replaced by the `final-audit2` result when it finishes.
-
-Other tests that cover themes (not run for this document): `test/e2e/themes.e2e.mjs` loads five files (sales.xlsx, colours.xlsx, guide.md, report.pdf, project.zip) in the 13 base themes, fails if any of the 27 pairs is under its minimum or if axe reports a colour contrast violation, and also checks live theme switching, spreadsheet cell colours, PDF page appearance, and toolbar button hover contrast in all 27 themes except Pathological.
+Other tests that cover themes: `test/e2e/themes.e2e.mjs` loads five files (sales.xlsx, colours.xlsx, guide.md, report.pdf, project.zip) in the 13 base themes plus the unreadable one and the no-theme default, fails if any of the 27 pairs is under its minimum or if axe reports a colour contrast violation (69 of 69 pass on 2026-11-09), and also checks that switching theme while a document is open repaints everything.
 
 ## 4. A theme that is not in the list
 
@@ -330,7 +300,7 @@ PDF and Word pages are white paper. In a dark theme a white page is bright. The 
 - Users can override colours with `workbench.colorCustomizations`. The editor applies these to the same variables, so the viewer follows them and the guard protects the listed pairs. No test covers custom overrides.
 - Contrast is measured for the 27 pairs and for the page text that axe-core checks in the audit. Text over images, gradients and the content of a document's own colours (a PDF, a slide deck, a Word page with a dark fill) cannot be measured by axe and are the author's colours.
 - Only contrast and layout were checked. Not checked: colour blindness, whether a colour alone carries meaning, or how the viewer looks next to every editor skin.
-- The audit run in section 3.4 is an earlier one with open findings (colour contrast on data and font viewers). The re-run was not finished when this was written. Do not read the table as a pass.
-- The throwaway computation of section 3.2 models the browser, as explained there. `themes.e2e.mjs` and `audit-all.mjs` are the real browser checks; they were not run for this document because they are heavy and shared.
+- The last change to the highlighted-code colour was checked by a filtered audit, not a full one (section 3.4).
+- The throwaway computation of section 3.2 models the browser, as explained there. `themes.e2e.mjs` and `audit-all.mjs` are the real browser checks and their results are in section 3.4.
 - The Pathological theme is a stress test of the guard, not a supported look. Its text is made readable, but surfaces and borders remain close to each other and the page will look flat.
 - Forced colours rules and `prefers-reduced-motion` rules are not covered by an automated test.
