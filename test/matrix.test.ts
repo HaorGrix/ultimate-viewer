@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BINARY_VIEWER_EXTENSIONS, TEXT_VIEWER_EXTENSIONS, shouldTakeOver } from '../src/takeoverRules';
-import { EDITABLE_EXTENSIONS, LOSSY_EXTENSIONS, STREAMED_EXTENSIONS, canStream, isEditable, needsEval } from '../src/formats';
+import { EDITABLE_EXTENSIONS, LOSSY_EXTENSIONS, ALWAYS_STREAMED_EXTENSIONS, STREAMED_EXTENSIONS, STREAM_THRESHOLD_BYTES, canStream, isEditable, needsEval } from '../src/formats';
 
 interface PackageJson {
     contributes: { customEditors: { viewType: string; selector: { filenamePattern: string }[] }[]; configuration: { properties: Record<string, { default: unknown }> } };
@@ -50,9 +50,17 @@ describe('editing and streaming by extension and setting', () => {
         expect(isEditable('docx', { allowEditing: true, editWordDocuments: true })).toBe(true);
     });
 
-    it.each(registered)('%s streams only from local and remote-workspace files', (ext) => {
-        for (const scheme of ['file', 'vscode-remote']) expect(canStream(ext, scheme)).toBe(STREAMED_EXTENSIONS.has(ext));
-        for (const scheme of ['vscode-vfs', 'vscode-test-web', 'untitled']) expect(canStream(ext, scheme)).toBe(false);
+    it.each(registered)('%s streams only from local and remote-workspace files, and only when needed', (ext) => {
+        const big = STREAM_THRESHOLD_BYTES + 1;
+        for (const scheme of ['file', 'vscode-remote']) {
+            expect(canStream(ext, scheme, big)).toBe(STREAMED_EXTENSIONS.has(ext));
+            expect(canStream(ext, scheme, 1024)).toBe(ALWAYS_STREAMED_EXTENSIONS.has(ext));
+        }
+        for (const scheme of ['vscode-vfs', 'vscode-test-web', 'untitled']) expect(canStream(ext, scheme, big)).toBe(false);
+    });
+
+    it('always-streamed formats are all streamed formats', () => {
+        for (const ext of ALWAYS_STREAMED_EXTENSIONS) expect(STREAMED_EXTENSIONS.has(ext)).toBe(true);
     });
 
     it('allows unsafe-eval only for spreadsheet formats, never for PDF', () => {

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] - 2026-11-08
 
+### Changed
+- Hidden tabs no longer keep their page alive (`retainContextWhenHidden` is off). The host caches edited bytes (debounced 500 ms) and the view state (scroll, zoom, page, selection, 64 KB cap) and restores them when the tab is shown again. Backups and saves of a hidden tab use the cache.
+- Files over 4 MiB reach the viewer as `initStart`, 4 MiB `initChunk` messages and `initEnd` instead of one huge base64 string.
+- PDFs and images stream only above 32 MiB; below that they are sent as bytes, so the document's folder is no longer exposed. Media still always streams.
+- "Save As Copy" and cancelling the lossy-save prompt no longer show an error toast.
+
 ### Security
 - pdf.js upgraded from 3.4.120 to 6.5.438 (legacy build). 3.4.120 allowed a crafted PDF to run script (CVE-2024-4367). PDFs now open with eval and XFA forms off and without `unsafe-eval`; the page allows only `wasm-unsafe-eval` for the JPEG 2000 and JBIG2 decoders.
 - ExcelJS 4.4.0 replaced by exceljs-hardened 5.1.0, which fixes zip-bomb, huge-range and forged-sheet-id denial of service. A spreadsheet with a merge over every cell used to crash the page and now opens.

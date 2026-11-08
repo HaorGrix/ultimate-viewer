@@ -63,7 +63,7 @@ The 33 registered extensions, grouped. "Edit" means the viewer can write the fil
 
 | Extension | What you get |
 |---|---|
-| `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.bmp`, `.ico`, `.avif`, `.svg` | Zoom, pan, fit, photo details. Streamed, so large images do not fill memory. SVG scripts and event handlers do not run. |
+| `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.bmp`, `.ico`, `.avif`, `.svg` | Zoom, pan, fit, photo details. Images above 32 MiB stream, so large images do not fill memory. SVG scripts and event handlers do not run. |
 
 ### Audio and video
 
@@ -83,7 +83,7 @@ The 33 registered extensions, grouped. "Edit" means the viewer can write the fil
 
 | Limit | Value |
 |---|---|
-| Largest document loaded (setting `maxFileSizeMB`) | 100 MB. Media, images and PDFs stream and are not counted. |
+| Largest document loaded (setting `maxFileSizeMB`) | 100 MB. Media always streams, and PDFs and images above 32 MiB stream; streamed files are not counted. Files over 4 MiB reach the viewer in 4 MiB chunks. |
 | Hard input cap inside the readers | 200 MB |
 | Entries listed in an archive | 5,000 |
 | Spreadsheet archive expansion (zip bomb guard) | 512 MB |
@@ -198,7 +198,7 @@ Documents are treated as hostile. See `SECURITY.md` and `Dependency-Review.md`.
 - **No network, no telemetry.** The webview's `connect-src` allows only the extension's own files, `data:` and `blob:`, so a rendered document cannot send data out.
 - **Content Security Policy per file type.** Scripts need a per-load nonce. `unsafe-eval` is allowed only for spreadsheet files (ExcelJS). PDFs run without it: pdf.js has eval and XFA forms disabled, and the page allows only `wasm-unsafe-eval`, which permits WebAssembly image decoders and not JavaScript eval.
 - **Sanitised output.** Markdown goes through DOMPurify. Archive entry names are inserted as text. SVG scripts and event handlers do not run. Verified with hostile Markdown, SVG and ZIP samples.
-- **Narrow file access.** The webview can read only the extension's own files. The open document's folder is exposed only for streamed media, images and PDFs.
+- **Narrow file access.** The webview can read only the extension's own files. The open document's folder is exposed only when a file streams: media always, and PDFs or images only above 32 MiB. Smaller PDFs and images are sent as bytes and expose nothing.
 - **Checked messages.** Every message from the webview is validated for shape and size.
 - **Bomb guards.** Archives are capped at 5,000 entries and spreadsheet archives at 512 MB expanded. ExcelJS is replaced by `exceljs-hardened` 5.1.0, which stops merge-range and sheet-id memory attacks. A crafted `.xlsx` crashed the page on ExcelJS 4.4.0 and opens on the hardened build.
 

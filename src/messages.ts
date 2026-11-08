@@ -11,9 +11,24 @@ export type WebviewMessage =
     | { type: 'log'; level: 'warn' | 'error'; message: string }
     | { type: 'renderFailed'; message: string }
     | { type: 'save'; data: Uint8Array }
+    | { type: 'state'; state: Record<string, unknown> }
     | { type: 'error'; message: string };
 
 const MAX_ERROR_LENGTH = 500;
+/** Largest view state (scroll, zoom, page, selection) the host keeps per document. */
+export const MAX_STATE_BYTES = 64 * 1024;
+
+/** Accepts a plain JSON object up to 64 KB and returns a clean copy, else null. */
+export function parseViewState(value: unknown): Record<string, unknown> | null {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
+    try {
+        const json = JSON.stringify(value);
+        if (json.length > MAX_STATE_BYTES) return null;
+        return JSON.parse(json) as Record<string, unknown>;
+    } catch {
+        return null;
+    }
+}
 
 /** Only web and mail links may leave the viewer. Anything else (file:, javascript:, command:) is refused. */
 export function isSafeLink(url: string): boolean {
@@ -58,6 +73,10 @@ export function parseWebviewMessage(raw: unknown, maxBytes: number): WebviewMess
             const data = toBytes(message.data);
             if (!data || data.byteLength > maxBytes) return null;
             return { type: 'save', data };
+        }
+        case 'state': {
+            const state = parseViewState(message.state);
+            return state ? { type: 'state', state } : null;
         }
         case 'log':
             if (typeof message.message !== 'string') return null;

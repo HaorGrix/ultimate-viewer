@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseWebviewMessage } from '../src/messages';
+import { MAX_STATE_BYTES, parseViewState, parseWebviewMessage } from '../src/messages';
 
 describe('links and file actions', () => {
     it('lets web and mail links out and refuses everything else', () => {
@@ -45,5 +45,35 @@ describe('parseWebviewMessage', () => {
         const long = parseWebviewMessage({ type: 'error', message: 'x'.repeat(2000) }, 10);
         expect(long?.type === 'error' && long.message.length).toBe(500);
         expect(parseWebviewMessage({ type: 'error', message: 5 }, 10)).toBeNull();
+    });
+});
+
+describe('view state message', () => {
+    it('accepts a plain object and returns a clean copy', () => {
+        const state = { scrollTop: 120, zoom: 1.5, page: 3, nested: { a: [1, 2] } };
+        const parsed = parseWebviewMessage({ type: 'state', state }, 10);
+        expect(parsed).toEqual({ type: 'state', state });
+        expect(parsed?.type === 'state' && parsed.state).not.toBe(state);
+    });
+    it('drops functions and undefined through the JSON copy', () => {
+        const parsed = parseWebviewMessage({ type: 'state', state: { a: 1, b: undefined, c: () => 1 } }, 10);
+        expect(parsed).toEqual({ type: 'state', state: { a: 1 } });
+    });
+    it('rejects non-objects, arrays and null', () => {
+        for (const state of [null, undefined, 'x', 5, [1], true]) {
+            expect(parseWebviewMessage({ type: 'state', state }, 10)).toBeNull();
+        }
+    });
+    it('rejects circular state', () => {
+        const state: Record<string, unknown> = {};
+        state.self = state;
+        expect(parseViewState(state)).toBeNull();
+    });
+    it('caps the size at 64 KB', () => {
+        expect(MAX_STATE_BYTES).toBe(65536);
+        const fits = { s: 'x'.repeat(MAX_STATE_BYTES - 8) };
+        expect(JSON.stringify(fits).length).toBe(MAX_STATE_BYTES);
+        expect(parseViewState(fits)).not.toBeNull();
+        expect(parseViewState({ s: 'x'.repeat(MAX_STATE_BYTES) })).toBeNull();
     });
 });
