@@ -14,6 +14,7 @@ Every feature and fix in Ultimate Viewer meets all of this before it is called d
 - Libraries are vendored in `src/webview/libs/`, pinned by SHA-256 in `MANIFEST.json`, listed in `scripts/audit-libs.mjs` (`NPM_NAMES`), checked with `pnpm run libs:audit` (must show no unreviewed advisory) and recorded in `documentation/Dependency-Review.md` with version, licence, size and why.
 - Use pnpm only. Download a package with `pnpm view <pkg>@<version> dist.tarball` and `curl`, into a new folder under the scratchpad. Never run `rm -r` or `rm -rf`.
 - Prefer a small, maintained library over a large one, and no library over a library when the logic is small.
+- Patched versions only: adopt the newest release that has no open advisory, check it against OSV and GitHub advisories before vendoring, and re-run `pnpm audit --audit-level high` and `pnpm run libs:audit` before every merge. A pin below the newest release needs a written reason in `documentation/Dependency-Review.md`.
 
 ## Accessibility and themes
 - Everything works by keyboard. Every control has an accessible name. Status changes are announced. Focus is visible. Motion respects reduced-motion.

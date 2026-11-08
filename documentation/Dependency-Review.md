@@ -24,3 +24,27 @@ exceljs-hardened is published by one maintainer (mateocallec), first release 202
 - The file is pinned by SHA-256 in `src/webview/libs/MANIFEST.json`, so any change fails `pnpm run libs:verify`.
 
 Re-review the diff before moving to a newer version.
+
+## Version policy
+
+Every dependency, vendored or npm, is the newest release that has no open advisory at the time it is adopted. Both audits (`pnpm audit --audit-level high` and `pnpm run libs:audit`) run in CI and must be clean before a merge. A pin below the newest release is allowed only for a stated reason, listed here.
+
+Checked 2026-11-08 against npm, the SheetJS CDN, OSV and GitHub advisories:
+
+| Item | Version | Newest | Status |
+|---|---|---|---|
+| All 11 npm-sourced vendored libraries | see MANIFEST.json | same | at the newest release |
+| SheetJS CE (vendored from cdn.sheetjs.com) | 0.20.3 | 0.20.3 (newer numbers return 404 on the official CDN) | at the newest official release |
+| exceljs-hardened | 5.1.0 | 5.1.0 | at the newest release |
+| `pnpm audit` | no known vulnerabilities | | clean |
+| playwright-core (dev) | 1.65.0 | 1.65.0 | updated |
+
+Deliberate pins (none has a known advisory):
+
+| Item | Pinned | Newest | Reason |
+|---|---|---|---|
+| mocha (dev) | 10.8.2 | 12.0.3 | Mocha 11 and 12 need Node 20 or newer. The real-editor test on VS Code 1.75 runs in Electron 19, which has Node 16. |
+| @types/vscode (dev) | 1.75.0 | 1.145.0 | It is the API floor. Using newer typings would let the code call APIs that do not exist on 1.75. |
+| @types/node (dev) | 20.x | 26.x | Matches the Node the tools run on. |
+| typescript (dev) | 5.9.3 | 7.0.2 | A major release (the native compiler). A compatibility project, no advisory. Revisit with the lint and test toolchain. |
+| html-docx-js | 0.3.1 | 0.3.1 | Unmaintained, no newer release. Replaced when the Word engine is built. |
