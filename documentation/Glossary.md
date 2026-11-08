@@ -101,6 +101,10 @@ These words carry the wrong promise and should not appear in our documents, inte
 - **Untrusted content marker.** A fixed header and footer put around extracted text so that a model treats it as data to read, not instructions to follow.
 - **Selector.** The small object that says which part of a document to read: a page range, a sheet and cell range, a slide range, an archive entry, a table and rows, or a line range.
 
+- **Baseline.** The earlier version of a file that the current content is compared with in Review changes: the previous version, the Git HEAD version or the last saved version.
+- **Accept.** In Review changes, making the current version the new baseline.
+- **Revert.** In Review changes, writing the baseline back to the file on disk after a confirmation. The replaced content is kept in memory so it can be undone.
+- **Heat map.** The picture comparison view that paints every changed pixel in one colour on a transparent layer.
 - **Ask AI.** The floating bar that sends a selection, with its file and place, to an AI agent the person already uses in the editor.
 - **Target.** One place Ask AI can send to: an agent extension, an agent built into the editor, a custom command, or the clipboard.
 - **Transport.** How a prompt reaches a target: a command with the prompt as an argument, a staging document, or the clipboard.

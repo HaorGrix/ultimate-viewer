@@ -210,7 +210,6 @@
         function renderChip() {
             chip.classList.toggle('hidden', !chipText);
             chip.textContent = chipText;
-            button.setAttribute('aria-label', t('Changes') + (chipText ? ': ' + chipText : ''));
         }
 
         // ---- picture comparison ----------------------------------------------------------------

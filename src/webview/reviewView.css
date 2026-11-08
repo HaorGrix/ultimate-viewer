@@ -46,7 +46,8 @@
 }
 .uv-review-btn2:hover:not(:disabled) { background-color: var(--uv-hover); }
 .uv-review-btn2:disabled { opacity: 0.6; cursor: default; }
-.uv-review-btn2[aria-pressed="true"] { background-color: var(--uv-selected); color: var(--uv-on-selected); }
+.uv-review-btn2[aria-pressed="true"],
+.uv-review-btn2[aria-pressed="true"]:hover:not(:disabled) { background-color: var(--uv-selected); color: var(--uv-on-selected); }
 .uv-review-btn2:focus-visible, .uv-review-select:focus-visible, .uv-review-go:focus-visible, .uv-review-slider:focus-visible, .uv-review:focus-visible {
     outline: 2px solid var(--uv-focus);
     outline-offset: 1px;

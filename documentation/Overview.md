@@ -208,6 +208,9 @@ All of them are read only. Sorting and filtering exist only for files of at most
 | `ultimateViewer.editWordDocuments` | false | Allow editing `.docx` |
 | `ultimateViewer.openFromChatsAndAgents` | true | Take over files that chats or agents open as text |
 | `ultimateViewer.pageAppearance` | original | `match-theme` recolours PDF and Word pages for dark themes |
+| `ultimateViewer.review.enabled` | true | Changes button and in-memory earlier versions (section 4.1.1) |
+| `ultimateViewer.review.maxBaselineMB` | 50 | Memory for earlier versions of all open files |
+| `ultimateViewer.review.autoShowChip` | true | Count chip after a live reload |
 | `ultimateViewer.autoRefresh` | unlessEdited | What an open viewer does when its file changes on disk: `always`, `unlessEdited` or `off` (section 4.1) |
 | `ultimateViewer.bengaliFont` | notoSerif | Font for Bengali text: `notoSerif` (the bundled Noto Serif Bengali) or `editor` (your own fonts). Applies at once, no reload (section 7.1) |
 | `ultimateViewer.extract.maxCharacters` | 400000 | Most characters of document text one headless extraction returns (for AI tools; section 11) |
@@ -236,6 +239,10 @@ AI agents and other programs rewrite open files all the time, so an open viewer 
 - **Care taken.** File events are gathered for 300 ms, the file is read only after two checks 150 ms apart show the same size and time (agents write in several pieces), reloads start at least one second apart, and while one reload is drawing only the newest change is kept. A file over `maxFileSizeMB` leaves the old content on screen with a message.
 
 Limits: the editor's file watcher decides what is seen. Folders in `files.watcherExclude` (for example `node_modules`) and some remote or virtual file systems send no events; use Refresh there. A hidden tab is not updated while hidden; it reads the file when it comes back. In `always` mode the editor's own "unsaved" dot on the tab can stay until the next save, because an extension cannot clear it without reverting.
+
+### 4.1.1 Review changes
+
+After a live reload a **Changes** button shows what changed and lets you accept or revert it. Baselines are the previous version, Git HEAD and the last saved version, all kept in memory. Each file type has its own comparison, every comparison is bounded, and nothing leaves the machine. Settings: `ultimateViewer.review.enabled` (true), `ultimateViewer.review.maxBaselineMB` (50), `ultimateViewer.review.autoShowChip` (true). Full description, limits and what is not covered: `documentation/Review-Changes.md`.
 
 ### 4.2 Ask AI
 

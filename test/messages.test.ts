@@ -146,3 +146,20 @@ describe('refresh request', () => {
         expect(parseWebviewMessage({ type: 'refresh', discard: true, path: '/etc/passwd' }, 10)).toEqual({ type: 'refresh', discard: true });
     });
 });
+
+describe('review messages', () => {
+    it('accepts the five review messages with a known baseline', () => {
+        for (const type of ['reviewCompare', 'reviewRevert', 'reviewImage']) {
+            for (const baseline of ['previous', 'git', 'saved']) expect(parseWebviewMessage({ type, baseline }, 10)).toEqual({ type, baseline });
+        }
+        expect(parseWebviewMessage({ type: 'reviewAccept', extra: 1 }, 10)).toEqual({ type: 'reviewAccept' });
+        expect(parseWebviewMessage({ type: 'reviewUndoRevert' }, 10)).toEqual({ type: 'reviewUndoRevert' });
+    });
+
+    it('refuses an unknown, missing or non-string baseline', () => {
+        for (const baseline of ['head', '', 'PREVIOUS', 3, null, undefined, { kind: 'git' }, ['git']]) {
+            for (const type of ['reviewCompare', 'reviewRevert', 'reviewImage']) expect(parseWebviewMessage({ type, baseline }, 10)).toBeNull();
+        }
+        expect(parseWebviewMessage({ type: 'reviewRevert' }, 10)).toBeNull();
+    });
+});

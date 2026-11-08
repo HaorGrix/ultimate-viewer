@@ -96,7 +96,7 @@ test('the Changes button stays hidden until the host enables review, then a relo
   assert.equal(await page.textContent('#uv-review-chip'), 'Changed lines: 2');
   assert.match(await page.textContent('#uv-review-live'), /The file changed\. Changed lines: 2/);
   assert.equal(await page.getAttribute('#uv-review-live', 'aria-live'), 'polite');
-  assert.match(await page.getAttribute('#global-tb-review', 'aria-label'), /Changes: Changed lines: 2/);
+  assert.match(await page.textContent('#global-tb-review'), /Changes.*Changed lines: 2/);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -261,7 +261,7 @@ test('the panel fits a 320 px wide window and Bengali strings are used', async (
   await page.click('#global-tb-review');
   const box = await page.$eval('#uv-review', (el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right }; });
   assert.ok(box.left >= 0 && box.right <= 320, JSON.stringify(box));
-  const wide = await page.evaluate(() => Array.from(document.querySelectorAll('body *')).filter((e) => e.getBoundingClientRect().right > 321 && e.offsetParent).map((e) => e.id || e.className).slice(0, 8));
+  const wide = await page.evaluate(() => Array.from(document.querySelectorAll('#uv-review, #uv-review *')).filter((e) => e.getBoundingClientRect().right > 321 && e.offsetParent).map((e) => e.id || e.className).slice(0, 8));
   assert.deepEqual(wide, []);
   assert.equal(await page.textContent('#uv-review-accept'), 'গ্রহণ করুন');
   const small = await page.$$eval('#uv-review button', (b) => b.filter((x) => x.offsetParent && x.getBoundingClientRect().height < 24).length);

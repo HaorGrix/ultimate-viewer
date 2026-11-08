@@ -10,6 +10,7 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 
 - **Opens anything.** The viewer picks a viewer from the file's content. If a file cannot be shown, you get a preview and ways to open it elsewhere, never an error page. It also takes over when a chat panel or AI agent opens a file as plain text.
 - **PDF:** continuous scrolling, selectable text, search with highlights (Ctrl/Cmd+F), outline, page thumbnails, zoom, fit to width, rotate.
+- **Review changes:** after an AI agent rewrites an open file, a Changes button shows what changed against the previous version, the Git version or the last saved version: lines, JSON keys, spreadsheet cells, document paragraphs, slides, PDF pages, archive entries, SQLite schema, byte ranges or a pixel difference for pictures. Accept it or revert the file after a confirmation, with Undo revert. Everything stays in memory on your machine. See `documentation/Review-Changes.md`.
 - **Ask AI:** select text in any viewer and a small bar offers Explain, Improve, Summarize, Translate and Ask, sending the selection with its file and place (PDF page, sheet and cell range, Markdown line, byte range and more) to Claude Code, GitHub Copilot Chat, Kilo Code or the clipboard. Nothing is sent until you click, and Ultimate Viewer makes no network call. See `documentation/Overview.md` section 4.2.
 - **Print:** PDF, Markdown, Word and other documents, the visible sheet of a spreadsheet, images and text, from the Print button, `Ctrl+P` / `Cmd+P` or **Ultimate Viewer: Print**. The editor blocks the system print dialog inside a webview, so Print makes a PDF and opens it in your PDF app to print from there (in the browser build it asks where to save it).
 - **Spreadsheets** (`.xlsx`, `.xls`, `.ods`, `.csv`, `.tsv`): formatting, formula bar, sheet tabs, sort, filter, freeze the header row, search with match navigation, selection summary (count, sum, average, minimum, maximum). Sheets of any size are windowed: only the visible rows and columns are drawn, so a 1,000,000-row CSV opens in about two seconds and stays smooth.
@@ -73,6 +74,9 @@ Saving a Word or Excel file rebuilds it from what the viewer shows. Features it 
 | `ultimateViewer.extract.timeoutSeconds` | 30 | Seconds one extraction may run. |
 | `ultimateViewer.extract.includeComments` | true | Include comments and tracked changes in extracted text, marked as such. |
 | `ultimateViewer.autoRefresh` | unlessEdited | What an open viewer does when its file changes on disk (an agent rewrote it): `always`, `unlessEdited` or `off`. |
+| `ultimateViewer.review.enabled` | true | The Changes button and in-memory earlier versions. |
+| `ultimateViewer.review.maxBaselineMB` | 50 | Memory for earlier versions of open files. |
+| `ultimateViewer.review.autoShowChip` | true | Count chip after a live reload. |
 | `ultimateViewer.ai.enabled` | true | The Ask AI toolbar on a selection. |
 | `ultimateViewer.ai.defaultTarget` | empty | The AI target used last. |
 | `ultimateViewer.ai.confirmBeforeSend` | true | Show what will be sent before the first send of a session. |

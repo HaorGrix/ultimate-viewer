@@ -98,6 +98,17 @@ Files open in the viewer change under it (agents rewrite them), so the host foll
 - Page side (`viewer.js`): a message with `reload: true` makes `beginDocument` capture the live place first (`captureSnapshot`: each viewer's `captureState` plus scroll offsets), release the old viewer exactly as for a new document, and open the new content with that snapshot as its remembered state, so every viewer's existing `restoreState` does the rest. `diskStatus` shows or hides the banner (`#uv-disk-banner`); `reloadFailed` shows the reason in the same banner; `announceUpdate` writes the status line.
 - Settings and keys: `ultimateViewer.autoRefresh` is read at event time, so changes apply live. Command `ultimateViewer.refresh`, editor title button and keybinding (`ctrl+alt+r`, `cmd+alt+r`) are active when `activeCustomEditorId =~ /^ultimateViewer\./`.
 
+## Review changes
+
+`src/review/` holds the host side, none of it importing `vscode` except the controller, the Git reader and the extraction bridge.
+
+- `BaselineStore` keeps per-document slots (current, previous, saved, undo, git) under one cap (`review.maxBaselineMB`), a buffer shared by two slots counted once, one document limited to half the cap, eviction oldest first.
+- `viewerProvider.ts` feeds it: `sendInit` calls `noteLoaded` after every real read of the file, `writeFromWebview` calls `noteSaved`, and after a live or manual reload `publishReviewAfterReload` asks the controller for a summary against Previous. A `ready` from a new page publishes the baseline list.
+- `compare.ts` chooses the engine from the file name and header (`kindOf.ts`). Documents go through the `ExtractPort` (`port.ts`); `extractBridge.ts` loads the worker service from `dist/extract` at run time so the web bundle holds no Node code (a guard test checks it).
+- Every engine is pure, iterative and bounded; results are `ChangeSummary` structures capped by `capSummary` before posting.
+- Revert goes through `ReviewController.revert`: refuse while dirty, modal naming the file, keep the current bytes in the undo slot, write only if the disk stamp still equals the one the viewer loaded, reload the viewer.
+- Page: `reviewCore.js` (headline text, pixel diff, cell mark CSS, Node-testable), `reviewView.js` (button, chip, panel, canvas views). Cell marks are a generated style of `#cell-<row>-<col>` selectors, so they survive the sheet's virtual scrolling. Messages: `reviewState` and `reviewImageData` to the page; `reviewCompare`, `reviewAccept`, `reviewRevert`, `reviewUndoRevert`, `reviewImage` to the host.
+
 ## Ask AI
 
 A selection in any viewer can be handed to an AI agent. The pieces:

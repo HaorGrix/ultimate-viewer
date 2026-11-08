@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-08 (review changes)
+
+### Added
+- **Review changes.** A Changes button with a count chip after a live reload, and a panel that compares the open file with a baseline (previous version, Git HEAD, last saved): line and key-path diffs for text and JSON, cell-level diffs for CSV, TSV and workbooks, paragraph, slide and page diffs for Word, PowerPoint and PDF, entry lists for archives, schema and row counts for SQLite, byte ranges for binary files, and a pixel diff (side by side, swipe, heat map) for pictures. Accept, Revert to baseline (modal, in-memory backup, Undo revert), Copy as unified diff, Copy summary. Spreadsheet cells changed in the last comparison are outlined.
+- Settings `ultimateViewer.review.enabled`, `ultimateViewer.review.maxBaselineMB`, `ultimateViewer.review.autoShowChip`.
+- Page and host messages `reviewCompare`, `reviewAccept`, `reviewRevert`, `reviewUndoRevert`, `reviewImage` (validated in `src/messages.ts`).
+- `documentation/Review-Changes.md`; unit tests in `test/review/`, `test/reviewCore.test.js`; browser tests `test/e2e/review.e2e.mjs`; integration tests for the change summary and a byte-exact Revert and Undo revert.
+
 ## [Unreleased] - 2026-11-08 (roadmap decisions)
 
 ### Added

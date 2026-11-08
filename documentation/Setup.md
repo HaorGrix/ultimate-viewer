@@ -21,6 +21,9 @@ Run from source: open the folder in VS Code and press F5.
 | `ultimateViewer.extract.timeoutSeconds` | 30 | Seconds one extraction may run. |
 | `ultimateViewer.extract.includeComments` | true | Include comments and tracked changes in extracted text, marked as such. |
 
+| `ultimateViewer.review.enabled` | true | Show the Changes button and keep earlier versions of open files in memory. |
+| `ultimateViewer.review.maxBaselineMB` | 50 | Memory for earlier versions of all open files, in MB. |
+| `ultimateViewer.review.autoShowChip` | true | Show the count chip after a live reload. |
 | `ultimateViewer.ai.enabled` | true | Show the Ask AI toolbar on a selection. |
 | `ultimateViewer.ai.defaultTarget` | empty | The AI target used last (set automatically). |
 | `ultimateViewer.ai.confirmBeforeSend` | true | Show what will be sent before the first send of a session. |
