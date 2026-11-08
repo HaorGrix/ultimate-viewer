@@ -13,6 +13,11 @@ describe('pdf search helpers', () => {
         expect(findAll('abc', '')).toEqual([]);
         expect(findAll('aaaa', 'aa')).toEqual([[0, 2], [2, 4]]);
     });
+    it('keeps offsets in the original text when lower-casing changes a length', () => {
+        expect(findAll('\u0130\u0130 abc', 'abc')).toEqual([[3, 6]]);
+        expect(findAll('\u0130x\u0130x', 'x')).toEqual([[1, 2], [3, 4]]);
+        expect(findAll('stra\u1e9ee Stra\u1e9ee', 'stra')).toEqual([[0, 4], [7, 11]]);
+    });
     it('maps a match to the text items it spans', () => {
         // items: "Hel" (0-3), "lo wor" (3-9), "ld" (9-11)
         const offsets = [0, 3, 9];

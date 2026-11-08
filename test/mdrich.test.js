@@ -309,3 +309,10 @@ describe('table of contents', () => {
         toc.destroy();
     });
 });
+
+describe('rich renderer heading ids', () => {
+    it('slugs the rendered text of headings with links and inline markup', () => {
+        const result = rich.render('# [Foo](https://x.test/a) *bar*\n\n## `code` and $x$\n');
+        expect(result.headings.map((h) => h.id)).toEqual(['foo-bar', 'code-and-x']);
+    });
+});

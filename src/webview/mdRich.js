@@ -259,7 +259,7 @@
             return {
                 heading(token) {
                     const inner = this.parser.parseInline(token.tokens);
-                    return '<h' + token.depth + ' id="' + slug(token.text) + '">' + inner + '</h' + token.depth + '>\n';
+                    return '<h' + token.depth + ' id="' + slug(markdown().headingText(token)) + '">' + inner + '</h' + token.depth + '>\n';
                 },
                 image: (token) => '<img src="' + escapeHtml(token.href) + '" alt="' + escapeHtml(token.text) + '">',
                 code(token) {
