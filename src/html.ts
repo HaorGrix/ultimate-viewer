@@ -63,10 +63,12 @@ export async function buildWebviewHtml(
     </script>
 
     ${script(lib('jszip.min.js'))}
+    ${script(asset('pdfPolyfills.js').toString())}
     <script nonce="${nonce}">
-        window.__pdfWorkerSrc = '${lib('pdf.worker.min.mjs')}';
+        window.__pdfWorkerSrc = '${lib('pdf.worker.esm.min.js')}';
+        window.__pdfPolyfillSrc = '${asset('pdfPolyfills.js').toString()}';
         window.__pdfData = '${asset('libs', 'pdfjs').toString()}/';
-        window.__pdfjsReady = import('${lib('pdf.min.mjs')}').then(function (m) { window.pdfjsLib = m; return m; });
+        window.__pdfjsReady = import('${lib('pdf.esm.min.js')}').then(function (m) { window.pdfjsLib = m; return m; });
         window.__pdfjsReady.catch(function () { /* reported when a PDF is opened */ });
     </script>
     ${script(lib('exceljs.min.js'))}

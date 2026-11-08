@@ -366,7 +366,9 @@
         async function prepareWorker() {
             const workerScript = window.__pdfWorkerSrc;
             if (!workerScript || pdfjsLib.GlobalWorkerOptions.workerSrc) return;
-            const text = await (await fetch(workerScript)).text();
+            // The worker cannot see the page's built-ins, so the shim for older editors goes in front of it.
+            const shim = window.__pdfPolyfillSrc ? await (await fetch(window.__pdfPolyfillSrc)).text() : '';
+            const text = shim + '\n' + await (await fetch(workerScript)).text();
             pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([text], { type: 'text/javascript' }));
         }
 

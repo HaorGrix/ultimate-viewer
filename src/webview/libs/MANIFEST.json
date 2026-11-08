@@ -78,14 +78,14 @@
       "source": "https://www.npmjs.com/package/mermaid",
       "sha256": "336df803d87a38b70a01e736e666c8f7601d2ce42f5e47c8fafe5d721074b9a3"
     },
-    "pdf.min.mjs": {
+    "pdf.esm.min.js": {
       "name": "pdfjs-dist (legacy build, ES module)",
       "version": "6.5.438",
       "license": "Apache-2.0",
       "source": "https://github.com/mozilla/pdf.js",
       "sha256": "522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42"
     },
-    "pdf.worker.min.mjs": {
+    "pdf.worker.esm.min.js": {
       "name": "pdfjs-dist worker (legacy build, ES module)",
       "version": "6.5.438",
       "license": "Apache-2.0",
