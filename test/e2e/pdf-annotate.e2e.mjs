@@ -90,6 +90,28 @@ async function enterMode(page, id) {
 const editorCount = (page, cls) => page.locator(`.annotationEditorLayer .${cls}`).count();
 const pressed = (page, id) => page.getAttribute(`#pdf-annotate-${id}`, 'aria-pressed');
 
+test('the keyboard shortcut for Add text from no mode leaves a text box on the page', async () => {
+  const { page, errors } = await open('form.pdf');
+  await page.focus('#pdf-annotate-text');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.annotationEditorLayer .freeTextEditor', { timeout: 10000 });
+  assert.equal(await pressed(page, 'text'), 'true');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('every form control has an accessible name and the document has one level-one heading', async () => {
+  const { page, errors } = await open('form.pdf');
+  const unnamed = await page.evaluate(() => [...document.querySelectorAll('.annotationLayer input, .annotationLayer select, .annotationLayer textarea')]
+    .filter((el) => !(el.getAttribute('aria-label') || '').trim()).length);
+  assert.equal(unnamed, 0);
+  assert.ok(await page.locator('.annotationLayer input[aria-label="fullname"]').count() > 0, 'the name comes from the PDF field');
+  assert.equal(await page.locator('#pdf-viewer h1').count(), 1);
+  assert.match(await page.textContent('#pdf-viewer h1'), /form\.pdf/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('the annotation toolbar is a labelled toolbar of buttons with pressed states', async () => {
   const { page, errors } = await open('form.pdf');
   assert.equal(await page.getAttribute('#pdf-annotate-bar', 'role'), 'toolbar');

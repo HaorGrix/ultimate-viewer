@@ -70,6 +70,16 @@
         const searchInput = $('pdf-search-input');
         const searchStatus = $('pdf-search-status');
 
+        const host = $('pdf-viewer');
+        // A page needs one level-one heading; this one is hidden so the layout does not change.
+        let heading = host.querySelector('.pdf-title');
+        if (!heading) {
+            heading = document.createElement('h1');
+            heading.className = 'pdf-title uv-visually-hidden';
+            host.insertBefore(heading, host.firstChild);
+        }
+        heading.textContent = deps.fileName || t('Document');
+
         let pdf = null;
         let annotate = null;
         let scale = 1.25;
