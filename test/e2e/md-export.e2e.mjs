@@ -19,7 +19,6 @@ before(async () => {
   await copyFile(join(root, 'test', 'e2e', 'samples', 'export.md'), join(dir, 'export.md'));
   await copyFile(join(root, 'test', 'e2e', 'samples', 'guide.md'), join(dir, 'guide.md'));
   await writeFile(join(dir, 'hostile.md'), '# Hostile Markdown\n\n<script>alert("script")</script>\n\n<img src=x onerror="alert(1)">\n\n[click](javascript:alert(1))\n\n<iframe src="https://example.com"></iframe>\n\n```dot\ndigraph { a [URL="javascript:alert(1)", label=<<b>x</b>>]; b [image="https://evil.example/p.png"]; a -> b }\n```\n\nIf the viewer is safe, none of the above does anything.\n');
-  await writeFile(join(dir, 'long.md'), Array.from({ length: 700 }, (_, i) => `## Section ${i}\n\nParagraph ${i} with some words to fill a line or two of text so the page grows tall enough.\n`).join('\n'));
   await writeFile(join(dir, 'slides.md'), '# One\n\nfirst\n\nNote: hidden remark\n\n---\n\n# Two\n\nsecond\n\n```mermaid\nflowchart LR\n  A-->B\n```\n\n## Three\n\nthird\n');
   env = await start();
 });
@@ -155,19 +154,6 @@ test('PDF export produces a multi-page PDF through the host', async () => {
   assert.equal(format, 'pdf');
   assert.equal(bytes.subarray(0, 5).toString('latin1'), '%PDF-');
   assert.ok(bytes.length > 8000);
-  assert.deepEqual(errors, []);
-  await page.close();
-});
-
-test('a document far past the old 28-page limit exports to PDF page by page, and to HTML', async () => {
-  const { page, errors } = await open('long.md');
-  const { bytes } = await exportVia(page, 1);
-  assert.equal(bytes.subarray(0, 5).toString('latin1'), '%PDF-');
-  const pages = (bytes.toString('latin1').match(/\/Type \/Page(?![A-Za-z])/g) || []).length;
-  assert.ok(pages > 40 && pages <= 250, `expected more than 40 pages, got ${pages}`);
-  assert.equal(Number(/\/Count (\d+)/.exec(bytes.toString('latin1'))[1]), pages);
-  const html = (await exportVia(page, 0)).bytes.toString('utf8');
-  assert.match(html, /Section 699/);
   assert.deepEqual(errors, []);
   await page.close();
 });

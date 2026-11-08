@@ -3,6 +3,7 @@
  *  - htmlToModel: reads the rendered (already sanitised) preview into a plain block model.
  *  - buildDocx: maps that model to real Word structures with the vendored `docx` library.
  *  - keepHeadingsWithNext: keeps a heading with the block after it when the document is split into pages.
+ *  - PDF output lives in mdPdf.js (page-by-page composer); this file keeps the colour flattening it needs.
  * Loaded in the webview as a classic script (window.UVMdExport) and in Node tests through module.exports.
  * Nothing here touches the network; images must already be data: URIs (the renderer replaces everything else). */
 (function (root, factory) {
@@ -24,7 +25,7 @@
     const SAFE_LINK = /^(?:https?:|mailto:)/i;
 
     class ExportError extends Error {
-        /** @param {string} code  'too-large' | 'images-too-large' | 'unsupported' */
+        /** @param {string} code  'too-large' | 'images-too-large' | 'unsupported' | 'cancelled' | 'too-many-pages' | 'too-big' */
         constructor(code, message) {
             super(message);
             this.name = 'ExportError';
@@ -272,13 +273,13 @@
     /**
      * Builds the standalone HTML file from the rendered preview.
      * @param {HTMLElement} content rendered Markdown (a clone is taken; the original is not changed)
-     * @param {{ purifier: object, title: string, lang?: string, idPrefix?: string }} options
+     * @param {{ purifier: object, title: string, author?: string, lang?: string, idPrefix?: string }} options
      * @returns {string} a complete document: no scripts, no remote resources, a policy meta that forbids both
      */
     function buildHtmlDocument(content, options) {
         const doc = content.ownerDocument;
         const clone = content.cloneNode(true);
-        clone.querySelectorAll('.uv-toc, [hidden]').forEach((el) => el.remove());
+        clone.querySelectorAll('.uv-toc, .uv-frontmatter, [hidden]').forEach((el) => el.remove());
         const body = sanitizeExport(options.purifier, clone.innerHTML);
         const host = doc.createElement('div');
         host.innerHTML = body;
@@ -288,6 +289,7 @@
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
             '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n' +
             '<meta name="color-scheme" content="light dark">\n<meta name="generator" content="Ultimate Viewer">\n' +
+            (options.author ? '<meta name="author" content="' + escapeHtml(options.author) + '">\n' : '') +
             '<title>' + escapeHtml(options.title) + '</title>\n<style>\n' + exportCss('.uv-export') + '\n</style>\n</head>\n' +
             '<body class="uv-export">\n<main>\n' + host.innerHTML + '\n</main>\n</body>\n</html>\n';
     }
@@ -309,6 +311,40 @@
             group.appendChild(heading);
             group.appendChild(next);
         });
+    }
+
+    // ---- PDF rules -------------------------------------------------------------
+
+    /** Properties html2canvas reads colours from. */
+    const COLOR_PROPERTIES = ['color', 'background-color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'outline-color', 'text-decoration-color'];
+    const SRGB_FUNCTION = /color\(\s*srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([\d.%]+))?\s*\)/gi;
+
+    /** Turns the color(srgb r g b / a) form that computed color-mix() values take into rgb(), which html2canvas can parse. */
+    function srgbToRgb(value) {
+        return String(value).replace(SRGB_FUNCTION, (all, r, g, b, a) => {
+            const channel = (v) => Math.max(0, Math.min(255, Math.round(parseFloat(v) * 255)));
+            const alpha = a === undefined ? 1 : (a.endsWith('%') ? parseFloat(a) / 100 : parseFloat(a));
+            return 'rgba(' + channel(r) + ', ' + channel(g) + ', ' + channel(b) + ', ' + alpha + ')';
+        });
+    }
+
+    /**
+     * html2canvas stops with "unsupported color function" on the color() values Chromium computes for color-mix().
+     * Rewrites every such colour under `root` as an inline rgb() value; anything it cannot convert becomes `fallback`.
+     */
+    async function flattenColors(root, fallback) {
+        const view = root.ownerDocument.defaultView;
+        const slicer = createSlicer();
+        for (const el of root.querySelectorAll('*')) {
+            const computed = view.getComputedStyle(el);
+            COLOR_PROPERTIES.forEach((property) => {
+                const value = computed.getPropertyValue(property);
+                if (!/color\(/i.test(value)) return;
+                const converted = srgbToRgb(value);
+                el.style.setProperty(property, /color\(/i.test(converted) ? fallback : converted);
+            });
+            if (slicer.due()) await slicer.yield(0);
+        }
     }
 
     // ---- DOM to model -------------------------------------------------------------
@@ -771,7 +807,7 @@
         if (!children.length) children.push(new D.Paragraph({ children: [] }));
 
         const document = new D.Document({
-            creator: 'Ultimate Viewer',
+            creator: opts.author || 'Ultimate Viewer',
             title: opts.title || 'Document',
             styles: { default: { document: { run: { font: 'Calibri', size: 22 } } } },
             numbering: { config: numbering },
@@ -786,6 +822,6 @@
         LIMITS, ExportError, createSlicer, pause, escapeHtml, safeFileName,
         decodeDataUri, imageInfo, svgDimensions, normalizeSvg, fitImage,
         exportCss, sanitizeExport, buildHtmlDocument, fixAnchorLinks,
-        keepHeadingsWithNext, htmlToModel, buildDocx,
+        keepHeadingsWithNext, srgbToRgb, flattenColors, htmlToModel, buildDocx,
     };
 });

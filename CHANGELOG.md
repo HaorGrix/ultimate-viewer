@@ -45,6 +45,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 7-Zip and RAR passwords: libarchive.js has `usePassword`, but libarchive 3.7.2 answers "currently not supported" for both formats whatever passphrase is set.
 - ODF 1.0/1.1 Blowfish and ODF 1.4 AES-GCM with Argon2id (LibreOffice 24.8 and later); Office RC4, zip64 with a password and PKWARE strong encryption. Each says so.
 
+## [Unreleased] - 2026-11-08 (Markdown long PDF)
+
+### Added
+- PDF export builds the document one page at a time (`src/webview/mdPdf.js`): a page-sized layout, one canvas alive at a time, JPEG pages added to a jsPDF document, `Page n of m` progress, a Cancel button, and a pause between pages so the tab stays responsive. A table longer than a page splits between rows with its header repeated, a list between items, a code block between lines; headings stay with the next block; pictures and diagrams are capped to one page.
+- Work cap with a clear message: 2,000 pages or 150 MB of page images. Raster scale and JPEG quality fall in steps as the page count grows.
+- Letter paper for en-US, en-CA and a few other locales; A4 elsewhere.
+- Front matter `title` and `author` are used as the document title and author in HTML (`<title>`, author meta), PDF (document properties) and Word (core properties). The file name is the title when there is none or the block is malformed. Values are plain text with control characters removed.
+- Bengali strings for the new messages.
+
+### Changed
+- The YAML front matter block is also left out of the HTML body (it was already left out of PDF and Word).
+
+### Removed
+- The 28-page PDF refusal, `LIMITS.maxPdfHeightPx`, `pdfOptions` and `keepHeadingsWithNext`.
+
+### Tests
+- Vitest `test/mdpdf.test.js` (page planning, caps, geometry, metadata); browser `test/e2e/md-long-pdf.e2e.mjs` (150-page export, over-28-page export, Cancel, memory, responsiveness, front matter cases). The test harness keeps large exported files as a buffer instead of a JSON array.
+
 ## [Unreleased] - 2026-11-08 (SQLite viewer)
 
 ### Added

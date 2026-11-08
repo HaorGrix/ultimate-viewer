@@ -15,6 +15,8 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 - **Word** (`.docx`), **PowerPoint** (`.pptx`), **OpenDocument** (`.odt`, `.odp`), **RTF**, **EPUB**, **email** (`.eml`).
 - **Password-protected files:** PDF, Word, Excel and PowerPoint (Office 2007 and later, Standard and Agile encryption), OpenDocument (ODF 1.2 AES) and zip (ZipCrypto and WinZip AES) ask for the password and open read-only, so saving can never remove the protection. The password stays in memory and is never stored. 7-Zip and RAR passwords are not supported.
 - **Markdown:** syntax-highlighted code, maths, Mermaid and Graphviz (DOT) diagrams, contents sidebar, working `#heading` links, edit mode, slide mode, and export to HTML, PDF and Word (`.docx`). PlantUML blocks are shown as text with a notice, because PlantUML needs Java or a server.
+
+- **Markdown:** syntax-highlighted code, maths, Mermaid and Graphviz (DOT) diagrams, contents sidebar, working `#heading` links, edit mode, slide mode, and export to HTML, PDF and Word (`.docx`). PDF export has no 28-page limit: it draws one page at a time, up to 2,000 pages or 150 MB, with progress and Cancel, and takes the title and author from the front matter. PlantUML blocks are shown as text with a notice, because PlantUML needs Java or a server.
 - **Archives:** ZIP, TAR, TGZ and GZ, with a preview of the files inside.
 - **SQLite databases** (`.db`, `.sqlite`, `.sqlite3`, `.db3`, `.s3db`, `.sl3`, or any file with the SQLite header): read-only. Tables, views and indexes with row counts, schema, a paged and sortable grid with a filter, a SQL box for one read statement with a time limit, BLOB and image preview, copy, and CSV export. Opened in memory (up to 200 MB), never modified.
 

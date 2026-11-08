@@ -1,7 +1,7 @@
 /* The Export menu and the Slides button for Markdown pages: keyboard-operable menu, progress status, and the three
  * export pipelines (HTML, PDF, Word). Results go to the extension host as an `exportFile` message, because a webview
  * cannot download files; the host shows a Save dialog and answers `exportSaved` or `exportCancelled`.
- * Classic script (window.UVMdExportUi). Needs UVMdExport, UVMdSlides, UVI18n and DOMPurify. */
+ * Classic script (window.UVMdExportUi). Needs UVMdExport, UVMdPdf, UVMarkdownToc, UVMdSlides, UVI18n and DOMPurify. */
 (function (root) {
     'use strict';
 
@@ -74,6 +74,7 @@
         const t = (key, vars) => root.UVI18n.t(key, vars);
         const button = ctx.exportButton;
         let busy = false;
+        let cancelRequested = false;
 
         // ---- status and progress ----
         const status = document.createElement('div');
@@ -84,7 +85,13 @@
         const meter = document.createElement('progress');
         meter.max = 100;
         meter.setAttribute('aria-label', t('Export progress'));
-        status.append(statusText, meter);
+        const cancelButton = document.createElement('button');
+        cancelButton.type = 'button';
+        cancelButton.className = 'uv-export-cancel';
+        cancelButton.textContent = t('Cancel');
+        cancelButton.hidden = true;
+        cancelButton.addEventListener('click', () => { cancelRequested = true; cancelButton.hidden = true; });
+        status.append(statusText, meter, cancelButton);
         button.parentElement.appendChild(status);
         let hideTimer = 0;
 
@@ -172,8 +179,9 @@
         async function exportHtml() {
             say(t('Building the HTML page...'), 0.2);
             const clone = await content();
+            const meta = metaFor();
             const html = root.UVMdExport.buildHtmlDocument(clone, {
-                purifier: root.DOMPurify, title: ctx.getName().replace(/\.(md|markdown)$/i, ''), lang: ctx.language ? ctx.language() : 'en',
+                purifier: root.DOMPurify, title: meta.title, author: meta.author, lang: ctx.language ? ctx.language() : 'en',
             });
             deliver('html', new TextEncoder().encode(html));
         }
@@ -182,24 +190,31 @@
             say(t('Reading the document...'), 0.05);
             const [clone, docx] = await Promise.all([content(), loadDocx()]);
             const progress = (from, span) => (fraction) => say(t('Building the Word document...'), from + span * fraction);
+            const meta = metaFor();
             const model = await root.UVMdExport.htmlToModel(clone, { onProgress: progress(0.05, 0.35) });
             const bytes = await root.UVMdExport.buildDocx(docx, model, {
-                title: ctx.getName().replace(/\.(md|markdown)$/i, ''), rasterize, onProgress: progress(0.4, 0.55),
+                title: meta.title, author: meta.author, rasterize, onProgress: progress(0.4, 0.55),
             });
             deliver('docx', bytes);
         }
 
+        /** Title and author for the output files: front matter when it has them, otherwise the file name. */
+        function metaFor() {
+            const front = root.UVMarkdownToc.parseFrontMatter(ctx.getSource());
+            return root.UVMdPdf.documentMeta(front.data, ctx.getName().replace(/\.(md|markdown)$/i, ''));
+        }
+
         /**
          * The rendered document as a print layout (see printUi.js): sanitised again, headings kept with what follows,
-         * always white paper. PDF export and Print both draw it, page by page, so there is no page limit beyond the print budget.
+         * always white paper. Print draws it page by page. PDF export uses the same sanitised copy but plans its own page breaks (mdPdf.js).
          */
-        async function flowLayout() {
+        async function flowLayout(keepHeadings = true) {
             const clone = await content();
             const page = document.createElement('div');
             page.innerHTML = root.UVMdExport.sanitizeExport(root.DOMPurify, clone.innerHTML);
-            page.querySelectorAll('.uv-frontmatter').forEach((el) => el.remove());
+            page.querySelectorAll('.uv-frontmatter, .uv-toc').forEach((el) => el.remove());
             root.UVMdExport.fixAnchorLinks(page, 'user-content-');
-            root.UVMdExport.keepHeadingsWithNext(page);
+            if (keepHeadings) root.UVMdExport.keepHeadingsWithNext(page);
             return {
                 kind: 'flow',
                 root: page,
@@ -210,13 +225,24 @@
 
         async function exportPdf() {
             say(t('Preparing the PDF...'), 0.05);
-            const layout = await flowLayout();
-            const result = await root.UVPrintUi.renderLayout(layout, {
-                title: ctx.getName().replace(/\.(md|markdown)$/i, ''),
-                onProgress: (done, total) => say(t('Drawing page {page} of {total}...', { page: Math.min(done + 1, total), total }), 0.1 + 0.9 * (done / Math.max(1, total))),
+            const page = (await flowLayout(false)).root;
+            const meta = metaFor();
+            const bytes = await root.UVMdPdf.composePdf({
+                win: window,
+                content: page,
+                css: root.UVMdExport.exportCss('.uv-pdf-root', true),
+                paper: root.UVMdPdf.paperForLanguage(ctx.language ? ctx.language() : navigator.language),
+                title: meta.title,
+                author: meta.author,
+                prepare: (host) => root.UVMdExport.flattenColors(host, '#1f2328'),
+                isCancelled: () => cancelRequested,
+                makeError: (code, message) => new root.UVMdExport.ExportError(code, message),
+                onProgress: (state) => {
+                    if (state.phase === 'layout') { say(t('Laying out the pages...'), 0.1); return; }
+                    say(t('Page {page} of {pages}', { page: state.page, pages: state.pages }), 0.15 + 0.85 * ((state.page - 1) / state.pages));
+                },
             });
-            deliver('pdf', result.bytes);
-            if (result.truncated) say(t('Choose where to save {name}', { name: root.UVMdExport.safeFileName(ctx.getName(), 'pdf') }) + ' ' + t('Printing stopped after {count} pages.', { count: result.pages }), undefined, 20000);
+            deliver('pdf', bytes);
         }
 
         const RUNNERS = { html: exportHtml, pdf: exportPdf, docx: exportDocx };
@@ -224,13 +250,18 @@
         async function run(format) {
             if (busy) { say(t('An export is already running.'), undefined, 4000); return; }
             busy = true;
+            cancelRequested = false;
+            cancelButton.hidden = format !== 'pdf';
             button.setAttribute('aria-busy', 'true');
             try {
                 await RUNNERS[format]();
             } catch (error) {
                 const known = error instanceof root.UVMdExport.ExportError;
+                if (known && error.code === 'cancelled') { say(t('Export cancelled.'), undefined, 4000); return; }
                 const messages = {
                     'too-large': t('This document is too large to export. Split it and try again.'),
+                    'too-many-pages': t('This document needs more than {max} pages, the limit for PDF export. Export it as HTML or Word instead.', { max: root.UVMdPdf.LIMITS.maxPages }),
+                    'too-big': t('The PDF would be larger than {max} MB, the limit for PDF export. Export it as HTML or Word instead.', { max: Math.round(root.UVMdPdf.LIMITS.maxOutputBytes / 1048576) }),
                     'images-too-large': t('The images in this document are too large to export.'),
                 };
                 const text = known && messages[error.code] ? messages[error.code] : t('Export failed.') + ' ' + String((error && error.message) || error);
@@ -238,6 +269,7 @@
                 if (!known) ctx.post({ type: 'error', message: 'Export failed: ' + String((error && error.message) || error) });
             } finally {
                 busy = false;
+                cancelButton.hidden = true;
                 button.removeAttribute('aria-busy');
             }
         }

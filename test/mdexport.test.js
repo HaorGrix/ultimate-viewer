@@ -140,6 +140,20 @@ describe('PDF rules', () => {
         expect(groups[0].children[0].tagName).toBe('H1');
         expect(groups[0].children[1].tagName).toBe('P');
     });
+});
+
+describe('PDF styles and front matter in HTML', () => {
+    it('leaves the front matter out of the HTML body and uses its title and author as plain text', () => {
+        const doc = rich.render('---\ntitle: A < B & "C"\nauthor: Ann\n---\n\n# Body\n').html;
+        const host = window.document.createElement('div');
+        host.innerHTML = doc;
+        expect(host.querySelector('.uv-frontmatter')).not.toBeNull();
+        const out = X.buildHtmlDocument(host, { purifier, title: 'A < B & "C"', author: 'Ann "x"', lang: 'en' });
+        expect(out).not.toContain('<details');
+        expect(out).not.toContain('Front matter');
+        expect(out).toContain('<title>A &lt; B &amp; &quot;C&quot;</title>');
+        expect(out).toContain('<meta name="author" content="Ann &quot;x&quot;">');
+    });
     it('uses a fixed light palette for the page when asked', () => {
         expect(X.exportCss('.p', true)).not.toContain('prefers-color-scheme');
         expect(X.exportCss('.p')).toContain('prefers-color-scheme: dark');
