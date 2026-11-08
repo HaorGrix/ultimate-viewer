@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "targets": [
+    {
+      "id": "claude-code",
+      "label": "Claude Code",
+      "extensionId": "anthropic.claude-code",
+      "detectCommands": [],
+      "transport": [
+        { "kind": "command", "command": "claude-vscode.primaryEditor.open", "args": [null, "{prompt}"] },
+        { "kind": "staging", "command": "claude-vscode.insertAtMention" },
+        { "kind": "clipboard" }
+      ],
+      "testedVersions": ["2.1.319"],
+      "notes": "primaryEditor.open is the command the extension's own URI handler calls with (session, prompt). Read in the installed code; whether the prompt is sent at once or only filled into the input box is not verified. insertAtMention reads the active text editor and takes no arguments.",
+      "verified": false
+    },
+    {
+      "id": "copilot-chat",
+      "label": "GitHub Copilot Chat",
+      "extensionId": "github.copilot-chat",
+      "detectCommands": [],
+      "transport": [
+        { "kind": "command", "command": "workbench.action.chat.open", "args": [{ "query": "{prompt}", "isPartialQuery": true }] },
+        { "kind": "clipboard" }
+      ],
+      "testedVersions": ["0.43.0"],
+      "notes": "workbench.action.chat.open is the editor's own command. isPartialQuery fills the input box without sending, so the person presses Enter. The mode option (ask, edit, agent) is not set, so the chat keeps its current mode.",
+      "verified": false
+    },
+    {
+      "id": "kilo-code",
+      "label": "Kilo Code",
+      "extensionId": "kilocode.kilo-code",
+      "detectCommands": [],
+      "transport": [
+        {
+          "kind": "staging",
+          "command": "kilo-code.new.addToContext",
+          "whenActionMaps": {
+            "explain": "kilo-code.new.explainCode",
+            "improve": "kilo-code.new.improveCode",
+            "default": "kilo-code.new.addToContext"
+          }
+        },
+        { "kind": "clipboard" }
+      ],
+      "testedVersions": ["7.8.27"],
+      "notes": "The three commands take no arguments and read the active text editor (file path, line range, selected text), so the excerpt goes through a staging document. Summarize, Translate and Ask add the excerpt as context and the person types the task in Kilo Code.",
+      "verified": false
+    },
+    {
+      "id": "gemini-cli",
+      "label": "Gemini CLI companion",
+      "extensionId": "google.gemini-cli-vscode-ide-companion",
+      "detectCommands": [],
+      "transport": [
+        { "kind": "clipboard" }
+      ],
+      "testedVersions": ["0.20.0"],
+      "notes": "The companion's commands only run the CLI and handle diffs. No command that accepts context was found, so this target copies the prompt to the clipboard.",
+      "verified": false
+    },
+    {
+      "id": "copy",
+      "label": "Copy as prompt",
+      "detectCommands": [],
+      "transport": [
+        { "kind": "clipboard" }
+      ],
+      "testedVersions": [],
+      "notes": "Always available. Puts the formatted prompt on the clipboard.",
+      "verified": true
+    }
+  ]
+}

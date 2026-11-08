@@ -321,6 +321,17 @@
         "enablement": "activeCustomEditorId =~ /^ultimateViewer\\./"
       },
       {
+        "command": "ultimateViewer.askAi",
+        "title": "%ultimateViewer.askAi.title%",
+        "category": "%category%",
+        "enablement": "activeCustomEditorId =~ /^ultimateViewer\\./"
+      },
+      {
+        "command": "ultimateViewer.showAiTargets",
+        "title": "%ultimateViewer.showAiTargets.title%",
+        "category": "%category%"
+      },
+      {
         "command": "ultimateViewer.showLog",
         "title": "%ultimateViewer.showLog.title%",
         "category": "%category%"
@@ -337,6 +348,12 @@
         "command": "ultimateViewer.refresh",
         "key": "ctrl+alt+r",
         "mac": "cmd+alt+r",
+        "when": "activeCustomEditorId =~ /^ultimateViewer\\./"
+      },
+      {
+        "command": "ultimateViewer.askAi",
+        "key": "alt+shift+a",
+        "mac": "alt+shift+a",
         "when": "activeCustomEditorId =~ /^ultimateViewer\\./"
       }
     ],
@@ -416,6 +433,57 @@
           ],
           "default": "unlessEdited",
           "description": "%config.autoRefresh%"
+        },
+        "ultimateViewer.ai.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.ai.enabled%"
+        },
+        "ultimateViewer.ai.defaultTarget": {
+          "type": "string",
+          "default": "",
+          "description": "%config.ai.defaultTarget%"
+        },
+        "ultimateViewer.ai.confirmBeforeSend": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.ai.confirmBeforeSend%"
+        },
+        "ultimateViewer.ai.maxChars": {
+          "type": "number",
+          "default": 20000,
+          "minimum": 500,
+          "maximum": 200000,
+          "description": "%config.ai.maxChars%"
+        },
+        "ultimateViewer.ai.customTargets": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label",
+              "command"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+              },
+              "label": {
+                "type": "string"
+              },
+              "command": {
+                "type": "string"
+              },
+              "args": {
+                "type": "array"
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "%config.ai.customTargets%"
         }
       }
     }

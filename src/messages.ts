@@ -1,3 +1,5 @@
+import { ACTIONS, type AiAction, type AiContext, MAX_CUSTOM_PROMPT, MAX_MAX_CHARS, validateContext } from './webview/aiContext';
+
 /** Messages the webview may send to the extension host. Everything else is dropped. */
 export type WebviewMessage =
     | { type: 'ready' }
@@ -17,6 +19,8 @@ export type WebviewMessage =
     | { type: 'state'; state: Record<string, unknown> }
     | { type: 'exportFile'; name: string; format: ExportFormat; data: Uint8Array }
     | { type: 'printFile'; name: string; data: Uint8Array }
+    | { type: 'aiTargets' }
+    | { type: 'askAi'; action: AiAction; prompt?: string; targetId: string; context: AiContext }
     | { type: 'error'; message: string };
 
 /** The host tells the page that the extension's files on disk changed after the host started. The page shows a reload bar. */
@@ -128,6 +132,17 @@ export function parseWebviewMessage(raw: unknown, maxBytes: number): WebviewMess
             const data = toBytes(message.data);
             if (!data || data.byteLength === 0 || data.byteLength > maxBytes || !hasPdfHeader(data)) return null;
             return typeof message.name === 'string' && isSafeExportName(message.name, 'pdf') ? { type: 'printFile', name: message.name, data } : null;
+        }
+        case 'aiTargets':
+            return { type: 'aiTargets' };
+        case 'askAi': {
+            if (typeof message.action !== 'string' || !(ACTIONS as readonly string[]).includes(message.action)) return null;
+            if (typeof message.targetId !== 'string' || !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(message.targetId)) return null;
+            if (message.prompt !== undefined && (typeof message.prompt !== 'string' || message.prompt.length > MAX_CUSTOM_PROMPT)) return null;
+            if (message.action === 'ask' && (typeof message.prompt !== 'string' || message.prompt.trim() === '')) return null;
+            const context = validateContext(message.context, MAX_MAX_CHARS);
+            if (!context) return null;
+            return { type: 'askAi', action: message.action as AiAction, ...(typeof message.prompt === 'string' ? { prompt: message.prompt } : {}), targetId: message.targetId, context };
         }
         case 'log':
             if (typeof message.message !== 'string') return null;

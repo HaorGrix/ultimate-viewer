@@ -19,5 +19,12 @@
   "config.autoRefresh": "What an open viewer does when its file changes on disk, for example when an AI agent rewrites it. The Refresh button always reloads from disk.",
   "config.autoRefresh.always": "Reload at once, even if you have unsaved edits (they are discarded).",
   "config.autoRefresh.unlessEdited": "Reload at once, unless you have unsaved edits. Then a banner lets you choose.",
-  "config.autoRefresh.off": "Never reload on its own. Use the Refresh button."
+  "config.autoRefresh.off": "Never reload on its own. Use the Refresh button.",
+  "ultimateViewer.askAi.title": "Ask AI About Selection",
+  "ultimateViewer.showAiTargets.title": "Show AI Targets",
+  "config.ai.enabled": "Show the Ask AI toolbar when you select text in a viewer. Nothing is sent until you click a button.",
+  "config.ai.defaultTarget": "The AI agent used last. Set automatically after each send; clear it to start from the first detected agent.",
+  "config.ai.confirmBeforeSend": "Show exactly what will be sent, and to which agent, the first time you send in a session.",
+  "config.ai.maxChars": "Most characters of a selection that are sent to an agent (500 to 200000). Longer selections are cut at a line or word boundary and the prompt says so.",
+  "config.ai.customTargets": "Your own AI targets: a command to run with arguments. In args, use {prompt}, {text}, {path}, {relativePath}, {location} and {task}; null becomes undefined."
 }
