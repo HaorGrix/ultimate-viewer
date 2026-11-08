@@ -46,6 +46,7 @@ export async function buildWebviewHtml(
     <link rel="stylesheet" href="${asset('pptx.css')}?v=${nonce}">
     <link rel="stylesheet" href="${asset('libs', 'pdfjs', 'pdf-annotations.css')}">
     <link rel="stylesheet" href="${asset('pdfAnnotate.css')}?v=${nonce}">
+    <link rel="stylesheet" href="${asset('dataView.css')}?v=${nonce}">
     ${richStyles.map((href) => `<link rel="stylesheet" href="${href}">`).join('\n    ')}
 
     <script nonce="${nonce}">
@@ -104,6 +105,10 @@ export async function buildWebviewHtml(
     ${script(asset('zipView.js').toString())}
     ${script(asset('mediaView.js').toString())}
     ${script(asset('builtinViewers.js').toString())}
+    ${script(asset('dataFormat.js').toString())}
+    ${script(asset('avroReader.js').toString())}
+    ${script(asset('dataSources.js').toString())}
+    ${script(asset('dataView.js').toString())}
     ${script(asset('session.js').toString())}
     ${script(lib('html2pdf.bundle.min.js'))}
     ${script(lib('html-docx.js'))}

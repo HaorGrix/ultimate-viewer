@@ -25,6 +25,8 @@ const NPM_NAMES = {
     'mermaid.min.js': 'mermaid',
     'docx.iife.js': 'docx',
     'graphviz.esm.js': '@hpcc-js/wasm-graphviz',
+    'hyparquet.iife.js': 'hyparquet',
+    'arrow.iife.js': 'apache-arrow',
 };
 
 /**

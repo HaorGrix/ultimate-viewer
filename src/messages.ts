@@ -15,8 +15,8 @@ export type WebviewMessage =
     | { type: 'exportFile'; name: string; format: ExportFormat; data: Uint8Array }
     | { type: 'error'; message: string };
 
-export type ExportFormat = 'html' | 'pdf' | 'docx';
-const EXPORT_FORMATS: readonly string[] = ['html', 'pdf', 'docx'];
+export type ExportFormat = 'html' | 'pdf' | 'docx' | 'csv' | 'json';
+const EXPORT_FORMATS: readonly string[] = ['html', 'pdf', 'docx', 'csv', 'json'];
 const MAX_ERROR_LENGTH = 500;
 /** Largest view state (scroll, zoom, page, selection) the host keeps per document. */
 export const MAX_STATE_BYTES = 64 * 1024;

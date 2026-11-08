@@ -4,6 +4,7 @@
 export const BINARY_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'pdf', 'xlsx', 'xls', 'docx', 'pptx', 'odt', 'ods', 'odp', 'epub', 'zip', 'tar', 'gz', 'tgz',
     'mp3', 'wav', 'mp4', 'mov', 'webm', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'ico', 'avif',
+    'parquet', 'arrow', 'feather', 'arrows', 'avro',
 ]);
 
 /** Text formats the viewer renders nicely. Handed over only when the setting allows it. */

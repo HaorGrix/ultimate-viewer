@@ -105,6 +105,20 @@
       "license": "Apache-2.0",
       "source": "https://github.com/hpcc-systems/hpcc-js-wasm",
       "sha256": "1412c70085a5f145c226719700fc6cfc6742d474ad7d1c19e35dabe77be51de6"
+    },
+    "hyparquet.iife.js": {
+      "name": "hyparquet (Parquet reader) bundled with the pure-JavaScript gzip, brotli, LZ4 decoders of hyparquet-compressors 1.1.3 and fzstd 0.1.1 (zstd). No WebAssembly: hysnappy is left out and hyparquet's own snappy decoder is used. Two small patches, see Dependency-Review.md",
+      "version": "1.33.0 (esbuild bundle, target chrome102, global UVParquetLib)",
+      "license": "MIT",
+      "source": "https://github.com/hyparam/hyparquet",
+      "sha256": "91a25c114e6c806014d235b571f4373f6312ed815b8ca8e0427f10f3c4b779ae"
+    },
+    "arrow.iife.js": {
+      "name": "apache-arrow (tree-shaken to tableFromIPC and the type enums; the runtime-compiled validity function of the writer is replaced by a thrower)",
+      "version": "21.2.0 (esbuild bundle, target chrome102, global UVArrowLib)",
+      "license": "Apache-2.0",
+      "source": "https://github.com/apache/arrow-js",
+      "sha256": "7ba0c69379dbfa720b895050368702030132ccca52bcfcc56c10f193f37f0101"
     }
   },
   "assets": {

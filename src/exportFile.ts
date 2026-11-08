@@ -5,6 +5,8 @@ const FILTER_LABELS: Record<ExportFormat, string> = {
     html: 'HTML page',
     pdf: 'PDF document',
     docx: 'Word document',
+    csv: 'CSV file',
+    json: 'JSON file',
 };
 
 export type ExportOutcome = { type: 'exportSaved'; name: string } | { type: 'exportCancelled' };
