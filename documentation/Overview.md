@@ -20,8 +20,8 @@ It also has a fallback for everything else. A file that no viewer recognises ope
 | Minimum editor version | VS Code 1.75 (`engines.vscode ^1.75.0`) |
 | Themes tested | 27 colour palettes, 26 in the accessibility audit (section 6) |
 | Interface languages | English and Bengali |
-| Settings | 7 |
-| Commands | 6 |
+| Settings | 25 (see package.json and the settings tables below) |
+| Commands | 12 (see the commands list below) |
 | Runtime npm dependencies | 0 (browser libraries are vendored, section 9) |
 | Package size | 7.9 MB `.vsix`, 351 files (2026-11-08) |
 
