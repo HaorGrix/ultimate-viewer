@@ -126,6 +126,10 @@
         // Muted text such as null markers sits on the hovered or active row.
         ['--uv-fg-muted', '--uv-hover', 4.5],
         ['--uv-on-selected', '--uv-selected', 4.5],
+        // The active cell is a tint that sits on the active or hovered row, which is a tint too.
+        ['--uv-on-selected', '--uv-selected+--uv-hover', 4.5],
+        // Tab and toolbar labels use the muted colour on the header.
+        ['--uv-fg-muted', '--uv-header-bg', 4.5],
         // Non-text parts of the interface need 3:1 (WCAG 1.4.11).
         ['--uv-border', '--uv-bg', 3],
         ['--uv-focus', '--uv-bg', 3],
@@ -165,7 +169,8 @@
 
             for (const [fgToken, bgToken, min] of PAIRS) {
                 const fg = get(fgToken);
-                const base = bgToken === '--uv-bg' ? bg : over(get(bgToken) || bg, bg);
+                // A background may name several layers, top first and joined by "+", for a tint that sits on another tint.
+                const base = bgToken.split('+').reduceRight((under, layer) => (layer === '--uv-bg' ? bg : over(get(layer) || under, under)), bg);
                 if (!fg) continue;
                 const fixed = ensureContrast(fg, base, min);
                 if (fixed !== fg) {
