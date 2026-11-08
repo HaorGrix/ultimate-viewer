@@ -16,6 +16,9 @@ const shared = {
 // One source, two builds: Node extension host (desktop) and web worker (vscode.dev, github.dev).
 const targets = [
   { ...shared, outfile: "dist/extension.js", platform: "node", external: ["vscode"] },
+  // Headless document extraction (Node only): the worker thread script and the module the developer CLI loads.
+  { ...shared, entryPoints: ["src/extract/worker.ts"], outfile: "dist/extract/worker.js", platform: "node", external: [] },
+  { ...shared, entryPoints: ["src/extract/index.ts"], outfile: "dist/extract/index.js", platform: "node", external: [] },
   { ...shared, outfile: "dist/web/extension.js", platform: "browser", external: ["vscode", "crypto", "fs/promises", "os", "path"], target: "es2020" },
 ];
 
