@@ -1173,3 +1173,9 @@ input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 
 .uv-password[aria-busy="true"] .uv-password-status { color: var(--uv-fg); }
 .uv-pdf-password-actions, .uv-password-actions { display: flex; gap: 8px; justify-content: flex-end; }
 .uv-protected-note { margin: 0; padding: 6px 16px; font-size: 0.8rem; border-bottom: 1px solid var(--uv-border); background: var(--uv-code-bg); color: var(--uv-fg); }
+
+/* Shown when the extension's files changed on disk after the window started (see skewGuard.js) */
+.uv-skew-banner {
+  display: flex; gap: 12px; align-items: center; justify-content: center; padding: 4px 12px; font-size: 0.85rem;
+  background: var(--uv-surface); color: var(--uv-fg); border-bottom: 1px solid var(--uv-border);
+}

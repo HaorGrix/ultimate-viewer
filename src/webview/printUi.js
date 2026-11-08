@@ -12,11 +12,12 @@
  *   { kind: 'pages', pages: [{ el, orientation?, fit? }], css?, cleanup? }
  *       ready-made pages (Word pages, an image): `fit` scales the element down to the page, otherwise it is placed at the margin; `cleanup` frees what the pages used
  *
- * Classic script (window.UVPrintUi). Needs UVPrintCore, UVPageRaster, UVI18n and html2pdf (the fallback). */
+ * Classic script (window.UVPrintUi). Needs UVPrintCore, UVPageRaster, UVI18n, UVSkew and html2pdf (the fallback). */
 (function (root) {
     'use strict';
 
-    const Core = root.UVPrintCore;
+    /** The print core is another script's global: look it up at the moment of use, so a missing one becomes a SkewError, not a TypeError. */
+    const Core = new Proxy({}, { get: (_, key) => { root.UVSkew.need(root, ['UVPrintCore']); return root.UVPrintCore[key]; } });
     const doc = document;
 
     class PrintError extends Error {
@@ -179,6 +180,7 @@
 
     /** Draws one page element to a JPEG with the browser's own layout (see pageRaster.js). */
     async function pageToJpeg(page, orientation, pageCount) {
+        root.UVSkew.need(root, ['UVPageRaster']);
         const size = Core.PAGE_PX[orientation];
         const canvas = await root.UVPageRaster.drawPage(root, page, { width: size.width, height: size.height, scale: Core.scaleFor(pageCount) });
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', Core.LIMITS.jpegQuality));
@@ -299,10 +301,16 @@
         doc.body.appendChild(status);
         let hideTimer = 0;
 
-        function say(message, fraction, keepMs) {
+        let action = null;
+
+        /** `extra` is an optional element (a Reload button) shown after the text. */
+        function say(message, fraction, keepMs, extra) {
             clearTimeout(hideTimer);
             status.classList.remove('hidden');
             statusText.textContent = message;
+            if (action) action.remove();
+            action = extra || null;
+            if (action) status.insertBefore(action, meter);
             if (typeof fraction === 'number') { meter.hidden = false; meter.value = Math.round(fraction * 100); } else { meter.hidden = true; }
             if (keepMs) hideTimer = setTimeout(() => status.classList.add('hidden'), keepMs);
         }
@@ -347,6 +355,10 @@
                 if (result.truncated) note = ' ' + t('Printing stopped after {count} pages.', { count: result.pages });
                 deliver(result.bytes);
             } catch (error) {
+                if (root.UVSkew.isSkew(error)) {
+                    say(t(root.UVSkew.MESSAGE), undefined, 60000, root.UVSkew.reloadButton(doc, options.post));
+                    return;
+                }
                 const known = error instanceof PrintError;
                 const text = known && MESSAGES()[error.code] ? MESSAGES()[error.code] : t('Print failed.') + ' ' + String((error && error.message) || error);
                 say(text, undefined, 20000);

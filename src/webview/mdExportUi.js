@@ -1,7 +1,7 @@
 /* The Export menu and the Slides button for Markdown pages: keyboard-operable menu, progress status, and the three
  * export pipelines (HTML, PDF, Word). Results go to the extension host as an `exportFile` message, because a webview
  * cannot download files; the host shows a Save dialog and answers `exportSaved` or `exportCancelled`.
- * Classic script (window.UVMdExportUi). Needs UVMdExport, UVMdPdf, UVMarkdownToc, UVMdSlides, UVI18n and DOMPurify. */
+ * Classic script (window.UVMdExportUi). Needs UVMdExport, UVMdPdf, UVMarkdownToc, UVMdSlides, UVI18n, UVSkew and DOMPurify. */
 (function (root) {
     'use strict';
 
@@ -95,10 +95,17 @@
         button.parentElement.appendChild(status);
         let hideTimer = 0;
 
-        function say(message, fraction, keepMs) {
+        const SCRIPTS = ['UVMdExport', 'UVMdPdf', 'UVMarkdownToc', 'UVMdSlides'];
+        let action = null;
+
+        /** `extra` is an optional element (a Reload button) shown after the text. */
+        function say(message, fraction, keepMs, extra) {
             clearTimeout(hideTimer);
             status.classList.remove('hidden');
             statusText.textContent = message;
+            if (action) action.remove();
+            action = extra || null;
+            if (action) status.insertBefore(action, meter);
             if (typeof fraction === 'number') { meter.hidden = false; meter.value = Math.round(fraction * 100); } else { meter.hidden = true; }
             if (keepMs) hideTimer = setTimeout(() => status.classList.add('hidden'), keepMs);
         }
@@ -253,8 +260,10 @@
             cancelButton.hidden = format !== 'pdf';
             button.setAttribute('aria-busy', 'true');
             try {
+                root.UVSkew.need(root, SCRIPTS);
                 await RUNNERS[format]();
             } catch (error) {
+                if (root.UVSkew.isSkew(error)) { say(t(root.UVSkew.MESSAGE), undefined, 60000, root.UVSkew.reloadButton(document, ctx.post)); return; }
                 const known = error instanceof root.UVMdExport.ExportError;
                 if (known && error.code === 'cancelled') { say(t('Export cancelled.'), undefined, 4000); return; }
                 const messages = {
@@ -288,6 +297,12 @@
         new MutationObserver(syncSlides).observe(button, { attributes: true, attributeFilter: ['class'] });
         slides.addEventListener('click', () => {
             if (!ctx.rich) { say(t('Slides need the rich Markdown renderer.'), undefined, 5000); return; }
+            try {
+                root.UVSkew.need(root, SCRIPTS);
+            } catch {
+                say(t(root.UVSkew.MESSAGE), undefined, 60000, root.UVSkew.reloadButton(document, ctx.post));
+                return;
+            }
             const front = root.UVMarkdownToc.parseFrontMatter(ctx.getSource());
             const split = root.UVMdSlides.splitSlides(front.body);
             if (!split.slides.length) { say(t('There is nothing to show as slides.'), undefined, 5000); return; }
