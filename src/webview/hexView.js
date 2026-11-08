@@ -596,9 +596,27 @@
             $('hex-bpr').value = '16';
         }
 
+        /** Ask AI: the selected bytes as hex and ASCII, with their offsets. A single byte is sent only when asked for with the shortcut. */
+        function getAiSelection(options) {
+            const Ai = win.UVAiContext;
+            if (!Ai || !lay || bytes.length === 0) return null;
+            const start = selStart();
+            const end = selEnd();
+            const length = end - start + 1;
+            if (length < 2 && !(options && options.explicit)) return null;
+            const shown = Math.min(length, 65536);
+            return {
+                text: Ai.hexDump(bytes.subarray(start, start + shown), start),
+                kind: 'hex',
+                location: { startOffset: start, endOffset: end, length },
+                anchorEl: grid.querySelector('.hex-cur'),
+            };
+        }
+
         return {
             render: open,
             destroy,
+            getAiSelection,
             captureState: () => (lay ? { top: firstRow * perRow, anchor, cursor, perRow } : null),
             restoreState(state) {
                 const num = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : 0);
@@ -629,6 +647,7 @@
                 return view.render();
             },
             destroy: () => { if (view) view.destroy(); },
+            getAiSelection: (ctx, options) => (view ? view.getAiSelection(options) : null),
             captureState: () => (view ? view.captureState() : null),
             restoreState: (state) => { if (view) view.restoreState(state); },
         });

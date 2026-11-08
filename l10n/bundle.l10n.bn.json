@@ -14,5 +14,18 @@
   "Discard your unsaved changes to {0} and reload it from disk?": "{0}-এর সংরক্ষণ না করা পরিবর্তন বাদ দিয়ে ডিস্ক থেকে আবার লোড করবেন?",
   "Could not refresh {0}: {1}": "{0} রিফ্রেশ করা যায়নি: {1}",
   "Overwrite": "ওভাররাইট করুন",
-  "{0} changed on disk after you opened it. Overwrite it with your version?": "আপনি খোলার পরে {0} ডিস্কে বদলেছে। আপনার সংস্করণ দিয়ে ওভাররাইট করবেন?"
+  "{0} changed on disk after you opened it. Overwrite it with your version?": "আপনি খোলার পরে {0} ডিস্কে বদলেছে। আপনার সংস্করণ দিয়ে ওভাররাইট করবেন?",
+  "The command \"{0}\" does not exist. Check that the extension that provides it is installed and enabled.": "\"{0}\" কমান্ডটি নেই। যে এক্সটেনশন এটি দেয় সেটি ইনস্টল ও চালু আছে কিনা দেখুন।",
+  "The command \"{0}\" failed: {1}": "\"{0}\" কমান্ড ব্যর্থ হয়েছে: {1}",
+  "Opened {0} with your prompt. Press Enter there if it was not sent already.": "আপনার প্রম্পটসহ {0} খোলা হয়েছে। এখনও পাঠানো না হয়ে থাকলে সেখানে Enter চাপুন।",
+  "Added the selection to {0}. Type your task there, for example: {1}": "নির্বাচিত অংশ {0}-এ যোগ করা হয়েছে। সেখানে আপনার কাজটি লিখুন, যেমন: {1}",
+  "Could not deliver the prompt to {0}. {1}": "{0}-এ প্রম্পট পৌঁছানো যায়নি। {1}",
+  "Could not reach {0}. {1} The prompt was copied to the clipboard instead.": "{0}-এ পৌঁছানো যায়নি। {1} তার বদলে প্রম্পট ক্লিপবোর্ডে কপি করা হয়েছে।",
+  "The prompt was copied to the clipboard.": "প্রম্পট ক্লিপবোর্ডে কপি হয়েছে।",
+  "The prompt was copied to the clipboard. Paste it into {0}.": "প্রম্পট ক্লিপবোর্ডে কপি হয়েছে। এটি {0}-এ পেস্ট করুন।",
+  "Could not deliver the prompt to {0}.": "{0}-এ প্রম্পট পৌঁছানো যায়নি।",
+  "Ask AI failed: {0}": "AI-কে জিজ্ঞাসা ব্যর্থ হয়েছে: {0}",
+  "Ask AI is turned off in the settings (ultimateViewer.ai.enabled).": "সেটিংসে AI-কে জিজ্ঞাসা বন্ধ করা আছে (ultimateViewer.ai.enabled)।",
+  "Unknown target \"{0}\".": "অজানা টার্গেট \"{0}\"।",
+  "Could not list the AI targets: {0}": "AI টার্গেটের তালিকা দেখানো যায়নি: {0}"
 }

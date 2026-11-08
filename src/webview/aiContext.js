@@ -48,16 +48,17 @@
     }
 
     /**
-     * Makes the text unable to close or reopen the untrusted block: every run of three angle brackets gets a zero
-     * width space inside it, so no variant of the end marker can match, while the text stays readable.
+     * Makes the text unable to close or reopen the untrusted block: every run of three or more angle brackets gets a
+     * zero width space between its characters, so no variant of the end marker can match, while the text stays readable.
      */
     function neutralizeMarkers(text) {
-        return String(text).replace(/<<</g, '<<​<').replace(/>>>/g, '>>​>');
+        const split = (run) => Array.from(run).join('\u200b');
+        return String(text).replace(/<{3,}/g, split).replace(/>{3,}/g, split);
     }
 
     /** One line of plain text: control characters and line breaks become spaces, cut to `max` characters. */
     // eslint-disable-next-line no-control-regex
-    const oneLine = (value, max) => String(value).replace(/[\u0000-\u001f\u007f  ]+/g, ' ').trim().slice(0, max);
+    const oneLine = (value, max) => String(value).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').trim().slice(0, max);
 
     const isHighSurrogate = (code) => code >= 0xd800 && code <= 0xdbff;
 
@@ -125,7 +126,7 @@
         const push = (s) => { if (s) parts.push(s); };
         switch (kind) {
             case 'pdf':
-                push(has(l.page) ? 'page ' + l.page : '');
+                push(has(l.lastPage) && l.lastPage !== l.page ? 'pages ' + l.page + ' to ' + l.lastPage : has(l.page) ? 'page ' + l.page : '');
                 if (has(l.from) && has(l.to)) push('characters ' + l.from + ' to ' + l.to + ' of the page text');
                 break;
             case 'word':

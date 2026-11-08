@@ -556,6 +556,23 @@
         source: () => printSource(document.querySelector('.viewer-pane:not(.hidden)')),
         post: (message, transfer) => vscode.postMessage(message, transfer),
     });
+    // Ask AI: a floating toolbar on selection that hands the text, with its place in the file, to an AI agent (see aiToolbar.js).
+    // It is optional: a window that still runs old files only loses this feature.
+    try {
+        UVSkew.need(window, ['UVAiContext', 'UVAiViewers', 'UVAiToolbar']);
+        UVAiViewers.attach(UVRegistry, window);
+        UVAiToolbar.create({
+            win: window,
+            doc: document,
+            t: (key, vars) => UVI18n.t(key, vars),
+            getEntry: () => active,
+            getContext: () => ctx,
+            getFileName: () => fileData.originalName,
+            post: (message) => vscode.postMessage(message),
+        });
+    } catch (error) {
+        console.warn('[UltimateViewer] Ask AI is not available:', error);
+    }
     // Save goes through VS Code so the dirty marker, backups and Save As stay in sync.
     btnGlobalSave.addEventListener('click', () => { if (!fileData.decrypted) vscode.postMessage({ type: 'saveRequested' }); });
 

@@ -670,6 +670,31 @@
             return { name: sheetNames()[S.currentSheetIndex], rows, columns, truncated: total > count || extent.cols > columns };
         }
 
+        /** Most characters read from the sheet for Ask AI before the excerpt is cut anyway. */
+        const AI_READ_LIMIT = 200000;
+
+        /** Ask AI: the selected cells as tab-separated text, with the sheet name and the A1:C5 range. A lone cell is sent only when asked for with the shortcut. */
+        function getAiSelection(options) {
+            if (!hasDocument()) return null;
+            const b = bounds();
+            const count = (b.maxRow - b.minRow + 1) * (b.maxCol - b.minCol + 1);
+            if (count < 2 && !(options && options.explicit)) return null;
+            const source = currentSource();
+            const rows = [];
+            let size = 0;
+            for (let r = b.minRow; r <= b.maxRow && size < AI_READ_LIMIT; r++) {
+                const line = [];
+                for (let c = b.minCol; c <= b.maxCol; c++) line.push(source.editText(srcRow(r), c));
+                size += line.join('').length + line.length;
+                rows.push(line);
+            }
+            const text = Cells.formatClipboard(rows);
+            if (text.trim() === '') return null;
+            const location = { range: Cells.rangeLabel(b), firstRow: b.minRow, lastRow: b.maxRow, firstColumn: Cells.getColLetter(b.minCol - 1), lastColumn: Cells.getColLetter(b.maxCol - 1) };
+            if (!isText()) location.sheet = sheetNames()[S.currentSheetIndex];
+            return { text, kind: isText() ? 'csv' : 'spreadsheet', location, anchorEl: document.querySelector('#spreadsheet-viewer .selected-cell') };
+        }
+
         function destroy() {
             if (statsTimer) clearTimeout(statsTimer);
             statsToken += 1;
@@ -677,7 +702,7 @@
         }
 
         return {
-            render, save, captureState, restoreState, destroy, printData,
+            render, save, captureState, restoreState, destroy, printData, getAiSelection,
             reset: () => history.clear(),
             undoRedo: (kind) => (kind === 'undo' ? performUndo() : performRedo()),
             themeChanged: () => grid.paintCellColors(),
@@ -700,6 +725,7 @@
             render: (ctx) => get(ctx).render(),
             save: (ctx) => get(ctx).save(),
             printData: (ctx, limits) => get(ctx).printData(limits),
+            getAiSelection: (ctx, options) => (view ? view.getAiSelection(options) : null),
             destroy: () => view && view.destroy(),
             reset: () => view && view.reset(),
             undoRedo: (kind, ctx) => get(ctx).undoRedo(kind),
