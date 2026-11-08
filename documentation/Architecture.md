@@ -134,6 +134,17 @@ Word is not rebuilt. `docxEditView.js` draws the pages with docx-preview and kee
 - `docxZip.js` writes the file: it reads the zip central directory, compresses only the new `word/document.xml` (same method as the original) and copies every other entry, the central directory records and the end record byte for byte, with new offsets. A save with no edit returns the original bytes. Zip64, split and encrypted files are refused.
 - Safety: part up to 50 MB, 100,000 paragraphs, depth 200, 5,000 entries; no DOCTYPE, entity declaration or unknown entity; no network; the finished part must parse with `DOMParser` before it is written.
 
+## Password-protected files
+
+`protection.js` recognises a lock (family `office`, `opendocument`, `zip`, `database`). For the first three, `viewer.js` calls `passwordFlow.js`, which picks the decryptor, shows the shared `passwordPrompt.js` dialog and loops until the password is right, the person cancels or the file turns out to be unsupported. Each decryptor has the same shape: `open(...)` reads and validates the descriptor and throws a `CryptoError` for unsupported or damaged files before any password is asked for, and `unlock(password, { onProgress })` returns the plain package or throws `wrong-password`.
+
+- `cryptoCore.js`: hashing, HMAC, PBKDF2 and AES-CBC through WebCrypto; AES without padding (an extra block that decrypts to valid PKCS#7 padding is appended), AES-ECB (CBC with a zero IV, XORed with the previous cipher block), an own AES block encryptor for the WinZip little-endian counter, capped raw inflate (DecompressionStream, or JSZip on Chromium 102), the limits and `CryptoError`.
+- `cryptoOffice.js`: a hardened compound-file reader (sector chains are loop-checked), EncryptionInfo parsing for Agile (4.4) and Standard (x.2), the spin loop in awaitable slices, the Agile HMAC check, segment decryption.
+- `cryptoOdf.js`: manifest parsing (no DOM), per-part PBKDF2 and AES-CBC, the checksum of the first 1,024 decrypted bytes, inflate, and a rebuilt plain zip with the encryption elements removed.
+- `cryptoZip.js`: central directory reader, ZipCrypto and WinZip AES, and a writer that wraps the same compressed data in a plain zip so the normal archive viewer opens it.
+
+After a successful unlock the shell calls `markDecrypted`: `fileData.decrypted` and `fileData.readOnly` are set, `body.read-only` is added, and `ctx.postMessage`, `ctx.postSave`, `performSave` and the toolbar Save drop every write. The flag is cleared in `beginDocument`, so the next file starts clean. Viewers need no change except that Word edit mode checks `ctx.readOnly`.
+
 ## Security
 
 See `SECURITY.md`.

@@ -21,7 +21,6 @@
             'Opened with a password. Read-only: saving would remove the protection.': 'পাসওয়ার্ড দিয়ে খোলা হয়েছে। শুধু পড়া যাবে: সংরক্ষণ করলে সুরক্ষা মুছে যাবে।',
             'Saving was refused. This document was opened with a password, and saving would remove the protection.': 'সংরক্ষণ করা হয়নি। এই নথি পাসওয়ার্ড দিয়ে খোলা হয়েছে, এবং সংরক্ষণ করলে সুরক্ষা মুছে যেত।',
             'The file could not be opened with a password.': 'ফাইলটি পাসওয়ার্ড দিয়ে খোলা যায়নি।',
-            'Cancelled.': 'বাতিল করা হয়েছে।',
             'This editor does not offer the cryptography needed to open a password-protected file.': 'এই এডিটরে পাসওয়ার্ড-সুরক্ষিত ফাইল খোলার জন্য দরকারি ক্রিপ্টোগ্রাফি নেই।',
             'The encryption details in this file are damaged.': 'এই ফাইলের এনক্রিপশনের তথ্য ক্ষতিগ্রস্ত।',
             'The encrypted data in this file is damaged.': 'এই ফাইলের এনক্রিপ্ট করা ডেটা ক্ষতিগ্রস্ত।',

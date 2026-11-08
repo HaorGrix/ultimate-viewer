@@ -127,7 +127,7 @@ libarchive.js 2.0.2 is the MIT wrapper (Nika Begiashvili); libarchive.wasm is li
 Licences of what is inside the wasm, read from its strings and the package:
 - libarchive: BSD-2-Clause. Its RAR and 7-Zip readers are libarchive's own clean-room code (BSD-2-Clause). The unRAR source and its licence restriction are not present; there is no RAR writer. PPMd decoding is derived from 7-Zip (public domain).
 - zlib (Zlib), bzip2 1.0.6 (BSD-style), liblzma (0BSD or public domain), Emscripten libc (MIT).
-- No zstd, lz4 or lzo. No GPL or LGPL code. Decryption is compiled out ("lack of crypto library"), so passwords cannot work.
+- No zstd, lz4 or lzo. No GPL or LGPL code. Decryption is compiled out ("lack of crypto library"), so 7-Zip and RAR passwords cannot work even though libarchive.js exposes `usePassword` (tested). Passwords for zip, Office and OpenDocument files do not use libarchive: they use the browser's WebCrypto in the viewer's own modules.
 - OpenSSL-derived hash and cipher code is linked (strings `cryptlib.c`, `evp_enc.c`, `OpenSSL internal error`). The file names point to the 1.x series, which is under the OpenSSL and SSLeay licences: permissive, with an advertising clause and a notice requirement, and not on the list in `Engineering-Standard.md`. This is not GPL, LGPL or the unRAR restriction, so it was not treated as a stop, but it needs the owner's decision (open item in the delivery report). The notice is in `src/webview/libs/libarchive/NOTICE.txt`. OpenSSL 1.1.1 is end of life; the code only runs for checksums and passphrase paths that this viewer never enables.
 
 Findings that shaped the design:

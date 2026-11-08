@@ -1,3 +1,4 @@
+/* global MessageEvent, fetch */
 // Password-protected Office, OpenDocument and zip files: the dialog asks for the password, a wrong password says so and
 // asks again, the right one opens the file in the normal viewer, and the document is read-only for good (nothing is
 // ever written back, which would remove the person's protection). Every fixture is a real file; the password is `secret`.
