@@ -12,7 +12,7 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 - **PDF:** continuous scrolling, selectable text, search with highlights (Ctrl/Cmd+F), outline, page thumbnails, zoom, fit to width, rotate.
 - **Spreadsheets** (`.xlsx`, `.xls`, `.ods`, `.csv`, `.tsv`): formatting, formula bar, sheet tabs, sort, filter, freeze the header row, paged rows.
 - **Word** (`.docx`), **PowerPoint** (`.pptx`), **OpenDocument** (`.odt`, `.odp`), **RTF**, **EPUB**, **email** (`.eml`).
-- **Markdown:** syntax-highlighted code, maths, diagrams, contents sidebar, working `#heading` links, edit mode.
+- **Markdown:** syntax-highlighted code, maths, Mermaid and Graphviz (DOT) diagrams, contents sidebar, working `#heading` links, edit mode, slide mode, and export to HTML, PDF and Word (`.docx`). PlantUML blocks are shown as text with a notice, because PlantUML needs Java or a server.
 - **Archives:** ZIP, TAR, TGZ and GZ, with a preview of the files inside.
 - **Images** (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF, SVG): zoom, pan, photo details. **Audio and video:** streamed, so large files do not fill memory.
 

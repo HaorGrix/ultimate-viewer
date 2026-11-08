@@ -7,7 +7,8 @@ The extension registers one Custom Editor (`ultimateViewer.preview`) for the sup
 - `extension.ts`: activation, commands (`openWith`, `openAsText`, `showLog`).
 - `viewerProvider.ts`: the editor provider. Opens documents, sends file bytes to the webview, handles save, Save As, revert and backup.
 - `html.ts`: builds the webview page. The markup is `src/webview/body.html`. The Content Security Policy is built per file type.
-- `messages.ts`: validates every message coming from the webview.
+- `messages.ts`: validates every message coming from the webview, including `exportFile`.
+- `exportFile.ts`: Save dialog and write for exported Markdown files (HTML, PDF, Word).
 - `saveCoordinator.ts`: asks the webview for the document bytes. Requests for one document run one at a time and time out after 15 seconds.
 - `chunking.ts`: splits large files into 4 MiB init chunks, each encoded to base64 on its own.
 - `pendingBytes.ts`: per-document cache of the latest edited bytes (debounced 500 ms, one request at a time).
@@ -23,7 +24,12 @@ The webview has no bundler. Every file is a plain script loaded by `src/html.ts`
 - Per-format viewers, each registering itself: `spreadsheetView.js` (with `cellModel.js`, `sheetIO.js`, `sheetHistory.js`, `sheetGrid.js`), `markdownView.js` (with `md.js`, `mdRich.js`, `mdToc.js`), `docxEditView.js`, `zipView.js` (zip, tar, gzip), `mediaView.js` (audio, video, images), and `builtinViewers.js` (PDF, PowerPoint, RTF, OpenDocument, EPUB, email, which draw through `pdfView.js`, `pptxView.js` and `docView.js`).
 - Pure logic with no DOM, tested in vitest: `cellModel.js` (cell text and parsing, column letters, range statistics), `sheetIO.js` (build a workbook, CSV and TSV encoding, what a save writes), `sheetHistory.js` (undo and redo), `textHistory.js` (undo for text editors), `session.js` (chunk assembly and remembered position), `formats.js` (type detection and parsers).
 - `md.js`: Markdown rendering. Adds GitHub-style heading ids from the rendered text, sanitises the output, resolves `#anchor` clicks.
-- `libs/`: vendored browser libraries, recorded in `MANIFEST.json`.
+- `mdRich.js`: the rich Markdown renderer (highlighting, KaTeX, Mermaid, Graphviz, PlantUML notice).
+- `mdGraphviz.js`: lazy loader for the vendored Graphviz WebAssembly build, DOT size budget and SVG sanitiser.
+- `mdExport.js`: pure export logic (HTML document, PDF page rules, rendered HTML to block model, block model to Word with `docx`). Loads in Node for tests.
+- `mdExportUi.js`: the Export menu, progress status, the three export pipelines and the Slides button.
+- `mdSlides.js`: slide splitting and the presentation dialog.
+- `libs/`: vendored browser libraries, recorded in `MANIFEST.json`. `docx.iife.js` and `graphviz.esm.js` are injected on first use, not at page load.
 
 ### Adding a format
 
@@ -60,6 +66,10 @@ Large files and hidden tabs are handled by `session.js`:
 7. For hot exit, `backupCustomDocument` uses the same bytes source and writes them to the backup file. On restart the backup is loaded and the document opens dirty.
 
 Known limit: edits made in the last 500 ms before a tab is hidden are captured only if the webview still answers the flush; otherwise they are lost. Undo history inside the page does not survive a rebuild.
+
+## Exporting Markdown
+
+The Export menu builds the file in the webview and posts `exportFile` (name, format, bytes). `viewerProvider.ts` hands it to `exportFile.ts`, which shows a Save dialog (suggesting the source folder), writes with `workspace.fs` and replies `exportSaved` or `exportCancelled`. Nothing is written without the user choosing a location.
 
 ## Saving rebuilds some formats
 

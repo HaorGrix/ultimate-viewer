@@ -341,3 +341,57 @@ describe('mermaid render calls', () => {
         expect(peak).toBe(1);
     });
 });
+
+describe('Graphviz and PlantUML blocks', () => {
+    const graphviz = require('../src/webview/mdGraphviz.js');
+    const svgFor = (dot) => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 10 10"><g class="graph"><title>${dot.length}</title><a xlink:href="javascript:alert(1)"><text fill="#000000">node</text></a><a xlink:href="#ok"><text>local</text></a><script>alert(1)</script><foreignObject><div>x</div></foreignObject><image href="https://evil.example/x.png"/></g></svg>`;
+    const engine = { render: async (dot) => svgFor(dot) };
+    const withDot = (override) => UVMarkdown.createRichRenderer({ marked: { Marked }, DOMPurify: purifier, hljs, katex, mermaid: null, graphviz: override || engine });
+
+    it('recognises the dot, graphviz and gv languages only', () => {
+        expect(['dot', 'graphviz', 'gv', 'DOT', 'dot title'].every(graphviz.isGraphvizLanguage)).toBe(true);
+        expect(['mermaid', 'dotnet', '', undefined].some(graphviz.isGraphvizLanguage)).toBe(false);
+    });
+    it('turns a fenced block into a diagram box when an engine exists, and plain code when not', () => {
+        expect(withDot().render('```dot\ndigraph { a -> b }\n```').html).toContain('class="uv-graphviz"');
+        expect(rich.render('```dot\ndigraph { a -> b }\n```').html).not.toContain('uv-graphviz');
+    });
+    it('draws a sanitised, labelled figure and keeps only in-figure links', async () => {
+        const r = withDot();
+        const container = mount('```graphviz\ndigraph { a -> b }\n```', r);
+        await r.enhance(container);
+        const figure = container.querySelector('.uv-graphviz-figure');
+        expect(figure.getAttribute('role')).toBe('img');
+        expect(figure.querySelector('svg')).not.toBeNull();
+        expect(figure.querySelector('script, foreignObject, image')).toBeNull();
+        const hrefs = Array.from(figure.querySelectorAll('a')).map((a) => a.getAttribute('xlink:href') || a.getAttribute('href'));
+        expect(hrefs.filter(Boolean)).toEqual(['#ok']);
+        expect(figure.innerHTML).not.toMatch(/javascript:|evil\.example|<script/i);
+    });
+    it('shows the source and a message when the engine fails or the source is too big', async () => {
+        const failing = withDot({ render: async () => { throw new Error('syntax error in line 1'); } });
+        const container = mount('```dot\ndigraph {\n```', failing);
+        await failing.enhance(container);
+        expect(container.querySelector('.uv-mermaid-error').textContent).toContain('syntax error in line 1');
+        expect(container.querySelector('pre code').textContent).toContain('digraph {');
+        const limited = graphviz.createGraphviz({ moduleUrl: 'x', loadModule: async () => ({ Graphviz: { load: async () => ({ dot: () => '<svg/>' }) } }) });
+        await expect(limited.render('a'.repeat(graphviz.MAX_DOT_BYTES + 1))).rejects.toThrow(/limit/);
+        await expect(limited.render('digraph{}')).resolves.toBe('<svg/>');
+    });
+    it('loads the engine once, and again after a failed load', async () => {
+        let loads = 0;
+        const flaky = graphviz.createGraphviz({ moduleUrl: 'x', loadModule: async () => { loads += 1; if (loads === 1) throw new Error('offline'); return { Graphviz: { load: async () => ({ dot: () => '<svg/>' }) } }; } });
+        await expect(flaky.render('digraph{}')).rejects.toThrow('offline');
+        await flaky.render('digraph{}');
+        await flaky.render('digraph{}');
+        expect(loads).toBe(2);
+    });
+    it('explains that PlantUML is not drawn and still shows the source, as text', () => {
+        const out = html('```plantuml\n@startuml\nAlice -> Bob: <b>hi</b>\n@enduml\n```');
+        expect(out).toContain('uv-plantuml');
+        expect(out).toContain('PlantUML diagrams are not drawn');
+        expect(out).toContain('Alice -&gt; Bob: &lt;b&gt;hi&lt;/b&gt;');
+        expect(out).not.toContain('<b>hi</b>');
+        expect(html('```puml\n@startuml\n@enduml\n```')).toContain('uv-plantuml');
+    });
+});

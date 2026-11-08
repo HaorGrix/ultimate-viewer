@@ -79,7 +79,7 @@
         settings: { language: 'en', pageAppearance: 'original' },
         showPane,
         t: (key, vars) => UVI18n.t(key, vars),
-        postMessage: (message) => vscode.postMessage(message),
+        postMessage: (message, transfer) => vscode.postMessage(message, transfer),
         postSave,
         showFallback: (err, kind, options) => showFallback(err, kind, options),
         showDocumentPane,

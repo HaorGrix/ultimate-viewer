@@ -193,8 +193,22 @@
             ctx.postSave(win.UVFormats.encodeTextFile(text, fileData.textFormat));
         }
 
+        // The Export menu (HTML, PDF, Word) and the Slides button replace the single PDF button; see mdExportUi.js.
+        // Only Markdown pages load that module, so the old PDF export stays as the fallback.
+        const exportUi = win.UVMdExportUi || null;
+        if (exportUi) {
+            exportUi.init({
+                exportButton: $('global-tb-pdf'),
+                slidesButton: $('global-tb-slides'),
+                rich,
+                getName: () => fileData.name,
+                getSource: () => (editing ? $('markdown-editor').value : rawText),
+                post: (message, transfer) => ctx.postMessage(message, transfer),
+            });
+        }
+
         return {
-            render, save, toggleEdit, exportPdf,
+            render, save, toggleEdit, exportPdf: exportUi ? () => {} : exportPdf,
             undoRedo: (kind) => { const btn = $(kind === 'undo' ? 'md-tb-undo' : 'md-tb-redo'); if (btn) btn.click(); },
             reset: () => history.reset(),
             themeChanged: () => { if (rich && containerEl) void rich.rerenderDiagrams(containerEl); },

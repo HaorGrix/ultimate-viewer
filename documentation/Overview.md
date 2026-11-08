@@ -39,7 +39,7 @@ The 33 registered extensions, grouped. "Edit" means the viewer can write the fil
 | `.rtf` | Rich text | no |
 | `.epub` | E-book chapters | no |
 | `.eml` | Email headers and body | no |
-| `.md`, `.markdown` | Rendered Markdown: highlighted code, maths (KaTeX), diagrams (Mermaid), contents sidebar, working `#heading` links, edit mode, PDF export | yes |
+| `.md`, `.markdown` | Rendered Markdown: highlighted code, maths (KaTeX), diagrams (Mermaid and Graphviz DOT), contents sidebar, working `#heading` links, edit mode, slide mode, Export menu (HTML, PDF, Word). PlantUML blocks show a notice. | yes |
 
 ### Spreadsheets and slides
 
@@ -185,7 +185,7 @@ All figures were run on 2026-11-08.
 | Real VS Code 1.145.2 | 14 of 14, and all 65 sample files render |
 | Real VS Code 1.75.0 | 14 of 14, and all 65 sample files render |
 | Web build in a browser-based VS Code | suite passes, and all 65 sample files render |
-| All sample files open (`test/e2e/smoke-samples.mjs`) | 65 of 65, hostile samples ran no code |
+| All sample files open (`test/e2e/smoke-samples.mjs`) | 68 of 68, hostile samples ran no code |
 | Typecheck, lint, vendored-library hashes, build | pass |
 | Dependency audit (`pnpm audit`, `pnpm run libs:audit`) | no open advisories, one reviewed exception (SheetJS, see `Dependency-Review.md`) |
 
@@ -197,7 +197,7 @@ Documents are treated as hostile. See `SECURITY.md` and `Dependency-Review.md`.
 
 - **No network, no telemetry.** The webview's `connect-src` allows only the extension's own files, `data:` and `blob:`, so a rendered document cannot send data out.
 - **Content Security Policy per file type.** Scripts need a per-load nonce. `unsafe-eval` is allowed only for spreadsheet files (ExcelJS). PDFs run without it: pdf.js has eval and XFA forms disabled, and the page allows only `wasm-unsafe-eval`, which permits WebAssembly image decoders and not JavaScript eval.
-- **Sanitised output.** Markdown goes through DOMPurify. Archive entry names are inserted as text. SVG scripts and event handlers do not run. Verified with hostile Markdown, SVG and ZIP samples.
+- **Sanitised output.** Markdown goes through DOMPurify. Diagram output (Mermaid, Graphviz) and every exported HTML file go through DOMPurify again, and exported HTML carries a policy meta that forbids scripts and network access. Archive entry names are inserted as text. SVG scripts and event handlers do not run. Verified with hostile Markdown, SVG and ZIP samples.
 - **Narrow file access.** The webview can read only the extension's own files. The open document's folder is exposed only when a file streams: media always, and PDFs or images only above 32 MiB. Smaller PDFs and images are sent as bytes and expose nothing.
 - **Checked messages.** Every message from the webview is validated for shape and size.
 - **Bomb guards.** Archives are capped at 5,000 entries and spreadsheet archives at 512 MB expanded. ExcelJS is replaced by `exceljs-hardened` 5.1.0, which stops merge-range and sheet-id memory attacks. A crafted `.xlsx` crashed the page on ExcelJS 4.4.0 and opens on the hardened build.
@@ -212,6 +212,8 @@ Documents are treated as hostile. See `SECURITY.md` and `Dependency-Review.md`.
 | docx-preview | 0.4.1 | `.docx` |
 | html-docx-js | 0.3.1 | Saving edited `.docx` (opt-in) |
 | html2pdf.js (jsPDF 4) | 0.14.0 | Markdown to PDF |
+| docx | 9.15.3 | Markdown to Word, loaded on first use |
+| @hpcc-js/wasm-graphviz | 1.30.0 | Graphviz DOT diagrams (WebAssembly), loaded on first use |
 | jszip | 3.10.2 | Zip-based formats |
 | marked | 18.1.3 | Markdown |
 | DOMPurify | 3.4.17 | Sanitising |
@@ -219,7 +221,7 @@ Documents are treated as hostile. See `SECURITY.md` and `Dependency-Review.md`.
 | KaTeX | 0.19.1 | Maths |
 | Mermaid | 12.3.0 | Diagrams |
 
-The table lists 12 libraries in 13 pinned files, because pdf.js ships a main file and a worker. Each file is pinned by SHA-256 in `src/webview/libs/MANIFEST.json`, together with 221 data files (pdf.js decoders, character maps and fonts, and KaTeX fonts). CI fails if one changes unrecorded.
+The table lists 14 libraries in 15 pinned files, because pdf.js ships a main file and a worker. Each file is pinned by SHA-256 in `src/webview/libs/MANIFEST.json`, together with 221 data files (pdf.js decoders, character maps and fonts, and KaTeX fonts). CI fails if one changes unrecorded.
 
 ## 10. Open items
 
@@ -230,3 +232,14 @@ The table lists 12 libraries in 13 pinned files, because pdf.js ships a main fil
 5. CI cost: the multi-version real-editor matrix should run on pull requests only.
 
 Architecture: `Architecture.md`. Setup and sample files: `Setup.md`. Dependencies: `Dependency-Review.md`. Bugs found, open issues and the feature roadmap: `Audit-2026-11-08.md`. Changes: `../CHANGELOG.md`.
+
+
+## Markdown export, diagrams and slides
+
+- **Export menu** (the Export button, keyboard operable: Arrow keys, Home, End, Escape). HTML is one file with neutral styles that follow the reader's light or dark setting, images inline as data URIs, maths as MathML, no scripts and a policy meta of `default-src 'none'; img-src data:`. PDF uses html2pdf with a fixed white page, headings kept with the block after them, and code, tables, rows, images and diagrams kept whole when they fit a page. Word builds a real `.docx`: heading styles, bold, italic, strike, links, nested bullet and numbered lists (each numbered list restarts at its own number), tables with header rows and column alignment, code blocks in Consolas with shading, block quotes with a bar, rules, pictures, and diagrams as pictures. Diagrams are drawn again in a light palette for export, so a dark theme does not put dark boxes on a white page. Front matter is left out of PDF and Word. Export works from the edit view too, using the unsaved text.
+- **Delivery.** The webview cannot download files, so it posts `exportFile` (validated in `src/messages.ts`: bare file name, matching extension, size limit) and the host (`src/exportFile.ts`) shows a Save dialog next to the source file and answers `exportSaved` or `exportCancelled`. The webview announces each step in a status region with a progress bar.
+- **Budgets.** At most 60,000 elements, 40 MB of images, 20,000 lines in one code block, work in slices of about 40 ms with progress. PDF is refused above about 28 pages (html2pdf draws the whole document on one canvas and Chromium caps a canvas at 32,767 pixels; the scale drops from 2 to 1 as the document grows). The refusal tells the user to export HTML or Word.
+- **Graphviz.** A fenced block tagged `dot`, `graphviz` or `gv` is laid out by the vendored WebAssembly build and drawn as SVG that follows the theme. DOT source over 64 KB is refused (the layout cannot be interrupted).
+- **PlantUML.** Not supported. PlantUML needs Java or a server. A `plantuml` or `puml` block shows its source and a notice (see Dependency-Review.md).
+- **Slide mode** (the Slides button). Slides split at horizontal rules and at level 1 and 2 headings (a dash line directly under text is a heading underline, as in CommonMark). Lines starting `Note:` and `<!-- notes: ... -->` comments are speaker notes and are never shown. Keys: Right, Down, Page Down, Space, Enter for next; Left, Up, Page Up, Backspace for previous; Home, End; F for full screen where the browser allows it; Escape to close. The view is a modal dialog with a progress bar and a "Slide 3 of 12" announcement, follows the editor theme, and prints one slide per page. At most 500 slides.
+- **Known limits.** Mermaid and Graphviz diagrams in Word are pictures drawn with the current theme colours. In-page `#links` are plain text in Word. Math is the TeX source in Word. The HTML export shows maths through MathML, which needs a current browser. Bengali strings for these features were machine-written and need native review.

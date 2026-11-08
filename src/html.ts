@@ -30,7 +30,7 @@ export async function buildWebviewHtml(
     // Markdown pages carry extra libraries (code highlighting, maths, diagrams). Other files do not pay for them.
     const isMarkdown = fileExtension === 'md' || fileExtension === 'markdown';
     const richScripts = isMarkdown
-        ? [lib('highlight.min.js'), lib('katex.min.js'), lib('mermaid.min.js'), asset('mdToc.js').toString(), asset('mdRich.js').toString()]
+        ? [lib('highlight.min.js'), lib('katex.min.js'), lib('mermaid.min.js'), asset('mdToc.js').toString(), asset('mdRich.js').toString(), asset('mdGraphviz.js').toString(), asset('mdExport.js').toString(), asset('mdSlides.js').toString(), asset('mdExportUi.js').toString()]
         : [];
     const richStyles = isMarkdown ? [asset('libs', 'katex', 'katex.min.css').toString(), asset('mdrich.css').toString()] : [];
     const script = (uri: string): string => `<script nonce="${nonce}" src="${uri}"></script>`;

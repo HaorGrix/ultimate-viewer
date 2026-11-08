@@ -56,6 +56,17 @@ copyFileSync(join(root, 'test', 'e2e', 'samples', 'guide.md'), path('guide.md'))
 copyFileSync(join(root, 'test', 'e2e', 'samples', 'rich.md'), path('rich.md')); made.push('rich.md');
 save('hostile.md', '# Hostile Markdown\n\n<script>alert("script")</script>\n\n<img src=x onerror="alert(1)">\n\n[click](javascript:alert(1))\n\n<iframe src="https://example.com"></iframe>\n\nIf the viewer is safe, none of the above does anything.\n');
 
+copyFileSync(join(root, 'test', 'e2e', 'samples', 'export.md'), path('export.md')); made.push('export.md');
+save('hostile-diagrams.md', '# Hostile diagrams\n\n```dot\ndigraph { a [URL="javascript:alert(1)", label=<<b>x</b>>]; b [image="https://evil.example/p.png"]; a -> b }\n```\n\n```graphviz\ndigraph {\n```\n\n```plantuml\n@startuml\nAlice -> Bob: <img src=x onerror=alert(1)>\n@enduml\n```\n\n```mermaid\nflowchart LR\n  A[<img src=x onerror=alert(1)>] --> B\n```\n\nNone of the above may run code or load anything.\n');
+const tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+save('long-export.md', ['# Long document for export', '', ...Array.from({ length: 60 }, (_, i) => [
+  `## Section ${i + 1}`, '', `Paragraph ${i + 1} with **bold**, *italic*, \`code\` and a [link](https://example.com/${i + 1}).`, '',
+  '- point one', '  - nested point', '    - deeper point', '- point two', '',
+  '| Item | Count | Cost |', '| :--- | :---: | ---: |', `| Apple ${i + 1} | ${i + 3} | ${(i * 1.25).toFixed(2)} |`, `| Pear ${i + 1} | ${i + 5} | ${(i * 2.5).toFixed(2)} |`, '',
+  '```js', `function step${i + 1}(a, b) {`, '  return a + b;', '}', '```', '',
+  ...(i % 10 === 0 ? [`![Tiny picture ${i + 1}](${tinyPng})`, '', '```dot', `digraph G${i} { A -> B -> C; A -> C [label="${i}"]; }`, '```', '', '```plantuml', '@startuml', 'Alice -> Bob: hello', '@enduml', '```', ''] : []),
+].join('\n')),].join('\n'));
+
 // ------------------------------------------------------------------ spreadsheets
 const sheetRows = [['Region', 'Q1', 'Q2', 'Total'], ...['North', 'South', 'East', 'West'].map((r, i) => [r, 100 + i * 20, 120 + i * 15, null])];
 const book = XLSX.utils.book_new();

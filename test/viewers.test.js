@@ -225,7 +225,7 @@ describe('page scripts', () => {
         const html = read('..', 'html.ts');
         const harness = readFileSync(join(import.meta.dirname, 'e2e', 'harness.html'), 'utf8');
         const order = (text, pattern) => [...text.matchAll(pattern)].map((m) => m[1]);
-        const skip = new Set(['pdfPolyfills.js', 'mdToc.js', 'mdRich.js', 'viewer.js']);
+        const skip = new Set(['pdfPolyfills.js', 'mdToc.js', 'mdRich.js', 'mdGraphviz.js', 'mdExport.js', 'mdSlides.js', 'mdExportUi.js', 'viewer.js']);
         const fromHtml = order(html, /asset\('([A-Za-z0-9]+\.js)'\)/g).filter((f) => !skip.has(f));
         const fromHarness = order(harness, /src="\/([A-Za-z0-9]+\.js)"/g).filter((f) => !skip.has(f));
         expect(fromHarness).toEqual(fromHtml);

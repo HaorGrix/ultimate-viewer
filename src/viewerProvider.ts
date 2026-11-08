@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { chunkedInitMessages, fitsSingleInit } from './chunking';
 import { toBase64 } from './encoding';
+import { saveExport } from './exportFile';
 import { buildWebviewHtml } from './html';
 import { LOSSY_EXTENSIONS, canStream, extensionOf, isEditable } from './formats';
 import { Logger } from './logger';
@@ -194,6 +195,15 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                 case 'save':
                     if (!this.saves.deliver(key, message.data)) {
                         this.logger.warn(`Ignored an unrequested save payload for ${fileName}.`);
+                    }
+                    break;
+                case 'exportFile':
+                    try {
+                        await panel.webview.postMessage(await saveExport(document.uri, message.name, message.format, message.data));
+                    } catch (error) {
+                        const reason = error instanceof Error ? error.message : String(error);
+                        this.logger.error(`${fileName}: export failed: ${reason}`);
+                        void vscode.window.showErrorMessage(`Export failed: ${reason}`);
                     }
                     break;
                 case 'log':

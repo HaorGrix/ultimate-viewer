@@ -33,6 +33,10 @@ const STATES = {
   'photo.jpg': [['details panel', async (p) => { await p.click('#img-details-toggle'); await p.waitForTimeout(400); }]],
   'sales.xlsx': [['filter and sort', async (p) => { await p.click('#cell-2-3'); await p.fill('#tb-filter-input', 'a'); await p.click('#tb-sort-desc'); await p.waitForTimeout(300); }]],
   'guide.md': [['edit mode', async (p) => { await p.click('#global-tb-edit'); await p.waitForTimeout(400); }]],
+  'export.md': [
+    ['export menu open', async (p) => { await p.click('#global-tb-pdf'); await p.mouse.move(0, 500); await p.waitForTimeout(300); }],
+    ['slide mode', async (p) => { await p.click('#global-tb-slides'); await p.waitForTimeout(800); }],
+  ],
   'deck.pptx': [['match theme', async (p) => { await p.click('#global-tb-appearance').catch(() => {}); await p.waitForTimeout(300); }]],
 };
 

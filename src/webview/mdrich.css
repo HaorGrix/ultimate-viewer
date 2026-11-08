@@ -51,7 +51,8 @@ body {
 .uv-mermaid-error {
     margin: 8px 0 0;
     padding: 8px 12px;
-    color: var(--uv-error);
+    /* The error colour is not guaranteed 4.5:1 on every theme's surface, so it marks the edge and the text stays readable. */
+    color: var(--uv-fg);
     border-left: 4px solid var(--uv-error);
     background-color: var(--uv-surface);
     white-space: pre-wrap;
@@ -116,4 +117,62 @@ a.uv-external::after { content: "\2197"; margin-left: 0.2em; font-size: 0.85em; 
     .uv-md-layout > .uv-toc { grid-column: 2; grid-row: 1; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
     .uv-md-layout > .uv-md-content { grid-column: 1; grid-row: 1; }
     .uv-toc summary { display: none; }
+}
+
+/* Graphviz diagrams follow the theme: Graphviz writes black strokes, black text and a white page by default. */
+.uv-graphviz-figure { text-align: center; margin: 0 0 1em; overflow: auto; }
+.uv-graphviz-figure svg { max-width: 100%; height: auto; }
+.uv-graphviz-figure svg polygon[fill="white"] { fill: transparent; }
+.uv-graphviz-figure svg text[fill="#000000"], .uv-graphviz-figure svg text[fill="black"] { fill: var(--uv-fg); }
+.uv-graphviz-figure svg [stroke="#000000"], .uv-graphviz-figure svg [stroke="black"] { stroke: var(--uv-fg); }
+.uv-graphviz-figure svg polygon[fill="#000000"], .uv-graphviz-figure svg polygon[fill="black"] { fill: var(--uv-fg); }
+.uv-unsupported { border: 1px solid var(--uv-border); border-left: 4px solid var(--uv-fg-muted); padding: 6px 12px; margin: 0 0 1em; }
+.uv-unsupported > p { margin: 0 0 6px; color: var(--uv-fg); }
+
+/* Export menu and progress status */
+.uv-menu {
+  position: fixed; z-index: 60; min-width: 220px; padding: 4px;
+  background: var(--uv-surface); color: var(--uv-fg); border: 1px solid var(--uv-border); border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+.uv-menu.hidden, .uv-export-status.hidden { display: none; }
+.uv-menu-item {
+  display: block; width: 100%; text-align: left; padding: 8px 12px; border: 0; border-radius: 4px; cursor: pointer;
+  background: transparent; color: inherit; font: inherit;
+}
+.uv-menu-item:hover { background: var(--uv-border); }
+.uv-menu-item:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: -2px; }
+.uv-export-status {
+  position: fixed; z-index: 70; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 12px; align-items: center;
+  max-width: calc(100vw - 32px); padding: 8px 14px; border-radius: 6px;
+  background: var(--uv-surface); color: var(--uv-fg); border: 1px solid var(--uv-border);
+}
+.uv-export-status progress { width: 120px; accent-color: var(--uv-accent); }
+
+/* Slide mode */
+.uv-slides {
+  position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column;
+  background: var(--uv-bg); color: var(--uv-fg);
+}
+.uv-slides:focus { outline: none; }
+.uv-slides-stage { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 3vh 6vw; }
+.uv-slide { width: 100%; max-width: 1200px; font-size: calc((1rem + 1.1vw) * var(--uv-slide-scale, 1)); line-height: 1.4; margin: auto; }
+.uv-slide[hidden] { display: none; }
+.uv-slide h1, .uv-slide h2 { font-size: 1.7em; border-bottom: 0; }
+.uv-slide pre { font-size: 0.7em; }
+.uv-slide table { font-size: 0.8em; }
+.uv-slide img, .uv-slide svg { max-height: 60vh; }
+.uv-slides-bar { display: flex; gap: 8px; align-items: center; justify-content: center; padding: 8px; border-top: 1px solid var(--uv-border); background: var(--uv-surface); }
+.uv-slides-position { min-width: 8em; text-align: center; color: var(--uv-fg); }
+.uv-slides-button { min-width: 40px; font-size: 1.2em; }
+.uv-slides-button:disabled { opacity: 0.5; }
+.uv-slides-progress { height: 4px; background: var(--uv-border); }
+.uv-slides-progress-fill { height: 100%; width: 0; background: var(--uv-accent); transition: width 0.2s; }
+@media (prefers-reduced-motion: reduce) { .uv-slides-progress-fill { transition: none; } }
+@media print {
+  body > *:not(.uv-slides) { display: none !important; }
+  .uv-slides { position: static; display: block; background: #fff; color: #000; }
+  .uv-slides-bar, .uv-slides-progress { display: none; }
+  .uv-slides-stage { display: block; overflow: visible; padding: 0; }
+  .uv-slide, .uv-slide[hidden] { display: block; max-width: none; break-after: page; page-break-after: always; padding: 12mm; }
 }
