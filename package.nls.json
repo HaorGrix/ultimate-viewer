@@ -55,5 +55,8 @@
   "tool.readDocument.displayName": "Read a document",
   "tool.readDocument.userDescription": "Read the text of a PDF, Word, Excel, PowerPoint or other document that an AI agent cannot open as text.",
   "tool.readDocumentPart.displayName": "Read part of a document",
-  "tool.readDocumentPart.userDescription": "Read one piece of a document: a page range, sheet or cell range, slide range, archive entry, database table or line range."
+  "tool.readDocumentPart.userDescription": "Read one piece of a document: a page range, sheet or cell range, slide range, archive entry, database table or line range.",
+  "config.review.enabled": "Show the Changes button in the viewer and compare the open file with an earlier version. Everything stays on your machine, and earlier versions are kept only in memory.",
+  "config.review.maxBaselineMB": "Most memory, in megabytes, used to keep earlier versions of open files so they can be compared. When the limit is reached the oldest versions are dropped.",
+  "config.review.autoShowChip": "After a file changes on disk and the viewer reloads it, show a small \"Changed\" count on the Changes button without opening anything."
 }

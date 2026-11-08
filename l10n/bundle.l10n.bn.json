@@ -67,5 +67,13 @@
   "Reading {0}": "{0} পড়া হচ্ছে",
   "Read a document outside the workspace": "ওয়ার্কস্পেসের বাইরের একটি নথি পড়ুন",
   "Allow reading {0}?": "{0} পড়ার অনুমতি দেবেন?",
-  "Requested as {0}.": "অনুরোধ করা পথ: {0}।"
+  "Requested as {0}.": "অনুরোধ করা পথ: {0}।",
+  "{0} is larger than the file size limit.": "{0} ফাইল আকারের সীমার চেয়ে বড়।",
+  "previous": "আগের",
+  "Git HEAD": "Git HEAD",
+  "last saved": "সর্বশেষ সংরক্ষিত",
+  "Revert": "আগের অবস্থায় ফেরান",
+  "Revert {0} to the {1} version? This replaces the file on disk. The current content is kept in memory so you can undo.": "{0} ফাইলকে {1} সংস্করণে ফেরাবেন? এটি ডিস্কের ফাইলটি প্রতিস্থাপন করবে। বর্তমান বিষয়বস্তু মেমরিতে রাখা হবে, যাতে আপনি পূর্বাবস্থায় ফেরাতে পারেন।",
+  "Revert without undo": "পূর্বাবস্থা ছাড়াই ফেরান",
+  "The current content of {0} is too large to keep in memory, so this revert cannot be undone. Revert anyway?": "{0}-এর বর্তমান বিষয়বস্তু মেমরিতে রাখার জন্য অনেক বড়, তাই এই ফেরানো পূর্বাবস্থায় আনা যাবে না। তবুও ফেরাবেন?"
 }

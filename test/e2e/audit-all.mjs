@@ -7,6 +7,7 @@ import { start } from './helpers.mjs';
 import { THEMES } from './themes.mjs';
 import { EXTRA_THEMES } from './themes-extra.mjs';
 import { auditStates } from './askAiHelpers.mjs';
+import { reviewImageStates, reviewTextStates } from './reviewHelpers.mjs';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 const ALL = { ...THEMES, ...EXTRA_THEMES };
@@ -47,6 +48,7 @@ const STATES = {
     await p.waitForTimeout(500);
   }]],
   'hostile-js.pdf': [['annotation toolbar', async (p) => { await p.waitForSelector('#pdf-annotate-bar'); await p.click('#pdf-annotate-highlight'); await p.waitForTimeout(400); }]],
+  'photo.png': reviewImageStates,
   'photo.jpg': [['details panel', async (p) => { await p.click('#img-details-toggle'); await p.waitForTimeout(400); }]],
   'sales.xlsx': [['filter and sort', async (p) => { await p.click('#cell-2-3'); await p.fill('#tb-filter-input', 'a'); await p.click('#tb-sort-desc'); await p.waitForTimeout(300); }]],
   'report.docx': [['edit mode, read-only hint and disabled commands', async (p) => { await p.click('#global-tb-edit'); await p.waitForTimeout(400); }]],
@@ -55,7 +57,7 @@ const STATES = {
       await p.evaluate(() => window.dispatchEvent(new window.MessageEvent('message', { data: { type: 'goTo', location: { heading: 'Roadmap' }, id: 3 } })));
       await p.waitForSelector('.uv-cite-flash');
     }],
-    ...auditStates('#markdown-container p')],
+    ...auditStates('#markdown-container p'), ...reviewTextStates],
   'export.md': [
     ['export menu open', async (p) => { await p.click('#global-tb-pdf'); await p.mouse.move(0, 500); await p.waitForTimeout(300); }],
     ['slide mode', async (p) => { await p.click('#global-tb-slides'); await p.waitForTimeout(800); }],

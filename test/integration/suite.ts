@@ -11,6 +11,15 @@ import { registerCitationTests } from './citations';
 const VIEW_TYPE = 'ultimateViewer.preview';
 const SAMPLES = path.resolve(__dirname, '..', '..', 'test', 'e2e', 'samples');
 
+interface ReviewState {
+    enabled: boolean;
+    auto?: boolean;
+    baseline?: string;
+    undoRevert: boolean;
+    notice?: { code: string };
+    summary?: { status: string; engine: string; headline: { area: string; count: number }; groups: { items: { location: string; before?: string; after?: string }[] }[] };
+}
+
 interface Api {
     onDidRender: vscode.Event<{ uri: vscode.Uri; ok: boolean; message?: string }>;
     testing: {
@@ -21,6 +30,12 @@ interface Api {
         onDidPrint: vscode.Event<{ uri: vscode.Uri; outcome: { type: string; message?: string; name?: string }; file?: string }>;
         reloads(uri: vscode.Uri): { size: number; count: number } | undefined;
         bengaliFontSent(): { count: number; last: string | undefined };
+        review: {
+            last(uri: vscode.Uri): ReviewState | undefined;
+            onDidPublish(listener: (event: { uri: vscode.Uri; state: unknown }) => void): vscode.Disposable;
+            setConfirm(confirm: ((text: string, action: string) => Promise<boolean>) | undefined): void;
+            kept(uri: vscode.Uri, slot: 'previous' | 'saved' | 'current' | 'undo'): Uint8Array | undefined;
+        };
     };
 }
 
@@ -221,6 +236,101 @@ export async function run(): Promise<void> {
                     assert.strictEqual(reload.size, Buffer.byteLength(second), 'the reload carried the new bytes');
                 });
             }
+
+            /** Resolves with the next review state posted for the file that matches `wanted`; rejects after 20 s. */
+            function nextReview(api: Api, uri: vscode.Uri, wanted: (state: ReviewState) => boolean): Promise<ReviewState> {
+                return new Promise<ReviewState>((resolve, reject) => {
+                    const timer = setTimeout(() => { sub.dispose(); reject(new Error('no matching review state within 20s')); }, 20000);
+                    const sub = api.testing.review.onDidPublish((event) => {
+                        const state = event.state as ReviewState;
+                        if (event.uri.toString() !== uri.toString() || !wanted(state)) return;
+                        clearTimeout(timer);
+                        sub.dispose();
+                        resolve(state);
+                    });
+                });
+            }
+
+            const reviewCases: Array<[string, string, string, string, string]> = [
+                ['review.md', '# T\n\none\ntwo\n', '# T\n\none\nTWO\nthree\n', 'lines', 'lines'],
+                ['review.csv', 'id,name\n1,a\n2,b\n', 'id,name\n1,a\n2,B\n', 'cells', 'cells'],
+            ];
+            for (const [name, first, second, engine, area] of reviewCases) {
+                g.test(`${name}: a rewrite on disk reaches the viewer as a change summary against the previous version`, async () => {
+                    await closeAll();
+                    const api = await activateApi();
+                    const file = path.join(folder, name);
+                    fs.writeFileSync(file, first);
+                    await openWithViewer(name, folder);
+                    const uri = vscode.Uri.file(file);
+                    const summary = nextReview(api, uri, (s) => s.auto === true && s.summary?.status === 'changed');
+                    fs.writeFileSync(file, second);
+                    const state = await summary;
+                    assert.strictEqual(state.baseline, 'previous');
+                    assert.strictEqual(state.summary?.engine, engine);
+                    assert.strictEqual(state.summary?.headline.area, area);
+                    assert.ok((state.summary?.headline.count ?? 0) >= 1);
+                    assert.deepStrictEqual(Buffer.from(api.testing.review.kept(uri, 'previous') ?? []).toString(), first, 'the previous version is the exact old content');
+                });
+            }
+
+            g.test('Revert restores the exact baseline bytes after a confirmation that names the file, and Undo revert brings the change back', async () => {
+                await closeAll();
+                const api = await activateApi();
+                const file = path.join(folder, 'revert.md');
+                const first = Buffer.from('# Original\n\nkeep me \u00e9\n');
+                const second = Buffer.from('# Rewritten by an agent\n\nsomething else\n');
+                fs.writeFileSync(file, first);
+                await openWithViewer('revert.md', folder);
+                const uri = vscode.Uri.file(file);
+                const changed = nextReview(api, uri, (s) => s.auto === true && s.summary?.status === 'changed');
+                fs.writeFileSync(file, second);
+                await changed;
+
+                const asked: string[] = [];
+                api.testing.review.setConfirm(async (text) => { asked.push(text); return false; });
+                try {
+                    await api.testing.dispatch(uri, { type: 'reviewRevert', baseline: 'previous' });
+                    assert.ok(asked[0]?.includes('revert.md'), 'the confirmation names the file');
+                    assert.deepStrictEqual(fs.readFileSync(file), second, 'declining leaves the file untouched');
+
+                    api.testing.review.setConfirm(async (text) => { asked.push(text); return true; });
+                    const reverted = nextReview(api, uri, (s) => s.notice?.code === 'reverted');
+                    await api.testing.dispatch(uri, { type: 'reviewRevert', baseline: 'previous' });
+                    const state = await reverted;
+                    assert.deepStrictEqual(fs.readFileSync(file), first, 'the file holds exactly the baseline bytes');
+                    assert.strictEqual(state.undoRevert, true);
+
+                    const undone = nextReview(api, uri, (s) => s.notice?.code === 'undone');
+                    await api.testing.dispatch(uri, { type: 'reviewUndoRevert' });
+                    await undone;
+                    assert.deepStrictEqual(fs.readFileSync(file), second, 'Undo revert writes back what the revert replaced');
+                } finally {
+                    api.testing.review.setConfirm(undefined);
+                }
+            });
+
+            g.test('Revert refuses while the page has unsaved edits and never writes', async () => {
+                await closeAll();
+                const api = await activateApi();
+                const file = path.join(folder, 'revert-dirty.md');
+                fs.writeFileSync(file, '# One\n');
+                await openWithViewer('revert-dirty.md', folder);
+                const uri = vscode.Uri.file(file);
+                const changed = nextReview(api, uri, (s) => s.auto === true && s.summary?.status === 'changed');
+                fs.writeFileSync(file, '# Two\n');
+                await changed;
+                await api.testing.dispatch(uri, { type: 'contentChanged' });
+                api.testing.review.setConfirm(async () => true);
+                try {
+                    const refused = nextReview(api, uri, (s) => s.notice?.code === 'unsaved-edits');
+                    await api.testing.dispatch(uri, { type: 'reviewRevert', baseline: 'previous' });
+                    await refused;
+                    assert.strictEqual(fs.readFileSync(file, 'utf8'), '# Two\n');
+                } finally {
+                    api.testing.review.setConfirm(undefined);
+                }
+            });
 
             g.test('a change to the Bengali font setting reaches the open viewer without a reload', async () => {
                 await closeAll();

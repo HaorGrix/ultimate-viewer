@@ -3,6 +3,13 @@ import { type BengaliFontChoice, parseBengaliFont } from './bengaliFont';
 import { type AutoRefreshMode, parseAutoRefreshMode } from './liveRefresh';
 import { type HiddenAutoScanMode, parseHiddenAutoScan } from './hiddenContent';
 
+/** The "Review changes" settings. */
+export interface ReviewSettings {
+    enabled: boolean;
+    maxBaselineBytes: number;
+    autoShowChip: boolean;
+}
+
 export interface ViewerSettings {
     /** Largest non-streamed file the viewer will load, in bytes. */
     maxFileBytes: number;
@@ -22,6 +29,8 @@ export interface ViewerSettings {
     copyLinkFormat: 'path' | 'uri' | 'both';
     /** Whether and how the hidden-content inspector scans a file once it is drawn. */
     hiddenContentAutoScan: HiddenAutoScanMode;
+    /** "Review changes": whether it is on, the memory it may use for earlier versions, and whether the change chip appears by itself. */
+    review: ReviewSettings;
 }
 
 /** The clipboard format setting; anything unknown means the short path link. */
@@ -43,5 +52,10 @@ export function readSettings(): ViewerSettings {
         linksEnabled: config.get<boolean>('links.enabled', true),
         copyLinkFormat: parseCopyLinkFormat(config.get<string>('links.copyFormat')),
         hiddenContentAutoScan: parseHiddenAutoScan(config.get<string>('hiddenContent.autoScan')),
+        review: {
+            enabled: config.get<boolean>('review.enabled', true),
+            maxBaselineBytes: Math.max(1, Math.min(2048, config.get<number>('review.maxBaselineMB', 50))) * 1024 * 1024,
+            autoShowChip: config.get<boolean>('review.autoShowChip', true),
+        },
     };
 }

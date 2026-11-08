@@ -102,6 +102,9 @@ describe('settings defaults in package.json', () => {
         expect(p['ultimateViewer.openFromChatsAndAgents'].default).toBe(true);
         expect(p['ultimateViewer.pageAppearance'].default).toBe('original');
         expect(p['ultimateViewer.autoRefresh'].default).toBe('unlessEdited');
+        expect(p['ultimateViewer.review.enabled'].default).toBe(true);
+        expect(p['ultimateViewer.review.maxBaselineMB'].default).toBe(50);
+        expect(p['ultimateViewer.review.autoShowChip'].default).toBe(true);
         expect(p['ultimateViewer.bengaliFont'].default).toBe('notoSerif');
         expect(p['ultimateViewer.bengaliFont'].enum).toEqual(['notoSerif', 'editor']);
         expect(p['ultimateViewer.extract.maxCharacters'].default).toBe(400000);
@@ -118,6 +121,6 @@ describe('settings defaults in package.json', () => {
         expect(p['ultimateViewer.hiddenContent.autoScan'].default).toBe('badge');
         expect(p['ultimateViewer.agentTools.enabled'].default).toBe(true);
         expect(p['ultimateViewer.agentTools.mcpAutoRegister'].default).toBe(false);
-        expect(Object.keys(p)).toHaveLength(22);
+        expect(Object.keys(p)).toHaveLength(25);
     });
 });

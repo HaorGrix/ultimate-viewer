@@ -19,6 +19,8 @@ import { PrintCopies } from './printTemp';
 import { SaveCoordinator } from './saveCoordinator';
 import { readSettings } from './settings';
 import { AiBridge } from './ai/bridge';
+import { WorkerExtractPort } from './review/extractBridge';
+import { ReviewController, type ReviewHost } from './review/reviewController';
 
 export const VIEW_TYPE = 'ultimateViewer.preview';
 /** Offered for any file through "Reopen With"; never the default. */
@@ -56,6 +58,8 @@ class ViewerDocument implements vscode.CustomDocument {
     notifiedStamp: FileStamp | undefined;
     /** True while the file is gone from disk and the page shows the "deleted or moved" banner. */
     missing = false;
+    /** True when the last load from disk brought content that differs from what the viewer showed before. */
+    reviewChanged = false;
 
     constructor(
         readonly uri: vscode.Uri,
@@ -204,11 +208,19 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         onDidNavigate: this.navigateEvents.event,
         /** How many documents the host currently has a viewer panel for, whatever the fragments of the URIs that opened them. */
         openPanels: (): number => this.panels.size,
+        /** The last review state posted to the page of this file, the event that fires with each one, and the kept versions. */
+        review: {
+            last: (uri: vscode.Uri) => this.review.last(uri),
+            onDidPublish: (listener: (event: { uri: vscode.Uri; state: unknown }) => void): vscode.Disposable => this.review.onDidPublish(listener),
+            setConfirm: (confirm: ((text: string, action: string) => Promise<boolean>) | undefined): void => this.review.setConfirm(confirm),
+            kept: (uri: vscode.Uri, slot: 'previous' | 'saved' | 'current' | 'undo'): Uint8Array | undefined => this.review.baselineBytes(uri, slot),
+        },
     };
     private bengaliSent = 0;
     private bengaliLast: string | undefined;
     private readonly documents = new Map<string, ViewerDocument>();
     private readonly updates: UpdateGuard;
+    private readonly review: ReviewController;
 
     private constructor(
         private readonly context: vscode.ExtensionContext,
@@ -217,6 +229,14 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         this.updates = new UpdateGuard(context.extensionUri, logger);
         this.ai = new AiBridge(context.globalState, logger);
         context.subscriptions.push(this.ai);
+        const port = new WorkerExtractPort(context.extensionUri, (message) => logger.warn(message));
+        this.review = new ReviewController({
+            logger,
+            port,
+            settings: () => readSettings().review,
+            maxFileBytes: () => readSettings().maxFileBytes,
+        });
+        context.subscriptions.push(this.review, { dispose: () => { void port.dispose(); } });
     }
 
     async openCustomDocument(
@@ -231,7 +251,10 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             restored,
             () => this.requestBytes(key),
             (error) => this.logger.warn(`Could not cache the edited bytes of ${fileName}: ${error.message}`),
-            () => { if (this.documents.get(key) === document) this.documents.delete(key); }
+            () => {
+                if (this.documents.get(key) === document) this.documents.delete(key);
+                this.review.closeDocument(key);
+            }
         );
         document.hexMode = this.hexRequests.delete(key);
         // A document opened with a fragment (a link such as report.pdf#page=12) is the same file as one already open: it must not replace it.
@@ -313,6 +336,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                     this.saves.cancel(key, 'The viewer was reloaded before it answered.');
                     await this.sendInit(panel, document, fileName, extension, streamed);
                     if (await updated) await panel.webview.postMessage(UPDATED_ON_DISK_MESSAGE);
+                    await this.review.publish(this.reviewHost(document, panel, extension, streamed));
                     break;
                 case 'reloadWindow':
                     await vscode.commands.executeCommand('workbench.action.reloadWindow');
@@ -357,6 +381,21 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                         await panel.webview.postMessage({ type: 'printFailed', message: reason });
                         this.printEvents.fire({ uri: document.uri, outcome: { type: 'printFailed', message: reason } });
                     }
+                    break;
+                case 'reviewCompare':
+                    await this.review.compareRequested(this.reviewHost(document, panel, extension, streamed), message.baseline);
+                    break;
+                case 'reviewAccept':
+                    await this.review.accept(this.reviewHost(document, panel, extension, streamed));
+                    break;
+                case 'reviewRevert':
+                    await this.review.revert(this.reviewHost(document, panel, extension, streamed), message.baseline);
+                    break;
+                case 'reviewUndoRevert':
+                    await this.review.undoRevert(this.reviewHost(document, panel, extension, streamed));
+                    break;
+                case 'reviewImage':
+                    await this.review.image(this.reviewHost(document, panel, extension, streamed), message.baseline);
                     break;
                 case 'aiTargets':
                     await panel.webview.postMessage(await this.ai.listTargets(document.uri));
@@ -633,6 +672,26 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             return;
         }
         await this.reloadFromDisk(document, panel, extension, streamed, dirty);
+        await this.publishReviewAfterReload(document, panel, extension, streamed);
+    }
+
+    /** The viewer of a live reload tells the page what changed against the previous version, when the content did change. */
+    private async publishReviewAfterReload(document: ViewerDocument, panel: vscode.WebviewPanel, extension: string, streamed: boolean): Promise<void> {
+        const host = this.reviewHost(document, panel, extension, streamed);
+        if (document.reviewChanged) await this.review.publish(host, { baseline: 'previous', auto: true });
+        else await this.review.publish(host);
+    }
+
+    private reviewHost(document: ViewerDocument, panel: vscode.WebviewPanel, extension: string, streamed: boolean): ReviewHost {
+        return {
+            uri: document.uri,
+            fileName: document.uri.path.split('/').pop() ?? document.uri.path,
+            post: async (message) => { await panel.webview.postMessage(message); },
+            isDirty: () => this.isDirty(document),
+            isHexMode: () => document.hexMode,
+            diskStamp: () => document.diskStamp,
+            reloadFromDisk: () => this.reloadFromDisk(document, panel, extension, streamed, false),
+        };
     }
 
     private async onDiskMissing(document: ViewerDocument, panel: vscode.WebviewPanel): Promise<void> {
@@ -712,6 +771,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             }
         }
         await this.reloadFromDisk(document, panel, extension, streamed, dirty);
+        await this.publishReviewAfterReload(document, panel, extension, streamed);
     }
 
     /** Asks before saving over a file that changed on disk after this viewer loaded it. Never overwrites silently. */
@@ -753,6 +813,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             document.pending.clear(revision);
             document.diskStamp = (await statStamp(target)) ?? undefined;
             document.notifiedStamp = undefined;
+            this.review.noteSaved(documentKey(document.uri), bytes);
             const panel = this.panels.get(documentKey(document.uri));
             if (panel) await this.postDiskStatus(panel, 'ok');
         }
@@ -866,6 +927,8 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             document.notifiedStamp = undefined;
             document.missing = false;
         }
+        // Edited or restored bytes are not what is on disk, so only a real read of the file feeds the kept versions.
+        if (fromDisk) document.reviewChanged = this.review.noteLoaded(key, bytes);
 
         if (fitsSingleInit(bytes.byteLength)) {
             // Base64 is the one encoding every VS Code based host delivers intact.

@@ -1,3 +1,4 @@
+import { type BaselineKind, isBaselineKind } from './review/types';
 import { ACTIONS, type AiAction, type AiContext, MAX_CUSTOM_PROMPT, MAX_MAX_CHARS, validateContext } from './webview/aiContext';
 import { type Location, validateLocation } from './location';
 
@@ -20,6 +21,11 @@ export type WebviewMessage =
     | { type: 'state'; state: Record<string, unknown> }
     | { type: 'exportFile'; name: string; format: ExportFormat; data: Uint8Array }
     | { type: 'printFile'; name: string; data: Uint8Array }
+    | { type: 'reviewCompare'; baseline: BaselineKind }
+    | { type: 'reviewAccept' }
+    | { type: 'reviewRevert'; baseline: BaselineKind }
+    | { type: 'reviewUndoRevert' }
+    | { type: 'reviewImage'; baseline: BaselineKind }
     | { type: 'aiTargets' }
     | { type: 'askAi'; action: AiAction; prompt?: string; targetId: string; context: AiContext }
     | { type: 'error'; message: string }
@@ -136,6 +142,13 @@ export function parseWebviewMessage(raw: unknown, maxBytes: number): WebviewMess
             if (!data || data.byteLength === 0 || data.byteLength > maxBytes || !hasPdfHeader(data)) return null;
             return typeof message.name === 'string' && isSafeExportName(message.name, 'pdf') ? { type: 'printFile', name: message.name, data } : null;
         }
+        case 'reviewAccept':
+        case 'reviewUndoRevert':
+            return { type: message.type };
+        case 'reviewCompare':
+        case 'reviewRevert':
+        case 'reviewImage':
+            return isBaselineKind(message.baseline) ? { type: message.type, baseline: message.baseline } : null;
         case 'aiTargets':
             return { type: 'aiTargets' };
         case 'askAi': {

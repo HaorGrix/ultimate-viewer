@@ -66,6 +66,8 @@
         textFormat: null,
     };
 
+    /** The Changes button and panel (reviewView.js), or null when its scripts are missing. */
+    let reviewView = null;
     /** The viewer that drew the current file, or null. */
     let active = null;
     /** Position remembered for this file by an earlier session, applied once it is drawn. */
@@ -240,6 +242,7 @@
         // A reload replaces the content of the document on screen. The place the person is at is read from the live
         // viewer first, before it is released, so the new content opens at the same spot.
         const reload = message.reload === true && active !== null;
+        if (!reload && reviewView) reviewView.reset();
         const snapshot = reload ? captureSnapshot() : null;
         reloadNote = message.reload === true ? { wasDecrypted: fileData.decrypted } : null;
         navigation.markLoading();
@@ -352,6 +355,10 @@
             case 'reloadFailed':
                 // The old content stays on screen: say why it was not replaced.
                 showDiskBanner(UVI18n.t('Could not reload the file: {reason}', { reason: String(message.message || '') }), false);
+                break;
+            case 'reviewState':
+            case 'reviewImageData':
+                if (reviewView) reviewView.receive(message);
                 break;
             case 'requestSave':
                 // The host (Ctrl+S / Save As / hot exit) asked for the current document bytes.
@@ -640,6 +647,21 @@
         getCtx: () => ctx,
         post: (message, transfer) => vscode.postMessage(message, transfer),
     }) : null;
+    // Review changes: a Changes button and panel that compare the file with an earlier version (see reviewView.js). Optional like Ask AI.
+    try {
+        UVSkew.need(window, ['UVReviewCore', 'UVReviewView']);
+        reviewView = UVReviewView.create({
+            win: window,
+            doc: document,
+            t: (key, vars) => UVI18n.t(key, vars),
+            host: document.getElementById('toolbar-actions'),
+            getEntry: () => active,
+            getContext: () => ctx,
+            post: (message) => vscode.postMessage(message),
+        });
+    } catch (error) {
+        console.warn('[UltimateViewer] Review changes is not available:', error);
+    }
     // Save goes through VS Code so the dirty marker, backups and Save As stay in sync.
     btnGlobalSave.addEventListener('click', () => { if (!fileData.decrypted) vscode.postMessage({ type: 'saveRequested' }); });
 
