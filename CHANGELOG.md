@@ -15,6 +15,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Development dependencies pinned to patched versions of serialize-javascript, image-size and minimatch, so `pnpm audit` is clean.
 - CI now looks every vendored library up in OSV (`pnpm run libs:audit`). The SheetJS 0.20.3 entries are accepted after review (OSV only knows the stale npm package).
 
+### Fixed
+- Saving a `.tsv` wrote UTF-16 text with NUL bytes. It now writes tab-separated text.
+- Saving a CSV or TSV added an empty column to every row.
+- Opening a date, rich-text or link cell and leaving it replaced the value with quoted JSON and marked the file changed. An untouched cell now stays exactly as it was, and typed text keeps its type (`007` stays text, a link keeps its link).
+- A Markdown file or CSV that mentioned `%PDF-` near the top opened on the preview page instead of rendering.
+- Delete and Backspace no longer empty cells in a read-only spreadsheet.
+- The Markdown formatting buttons now mark the document as changed.
+- CSV, TSV and Markdown keep their byte order mark, UTF-16 encoding and Windows line endings when saved.
+- Zip previews read only the start of a large entry. Tar previews use the same path.
+- Reloading a PDF releases the old viewer. Undo history is cleared on reload.
+- Colours that depend on `color-mix()` now have fallbacks for VS Code 1.75.
+- Markdown PDF export works for `.markdown` files and reports failures.
+- The `pageAppearance` setting is now registered in `package.json`.
+
 ### Changed
 - README byline no longer links a personal site.
 
