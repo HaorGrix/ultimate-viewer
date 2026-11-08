@@ -208,6 +208,18 @@
             setCurrent(n);
         }
 
+        /** Outlines a box on a page. Values up to 1 are fractions of the page, larger ones are points at 100% zoom. */
+        function markRect(entry, rect) {
+            pagesEl.querySelectorAll('.uv-cite-rect').forEach((el) => el.remove());
+            const fraction = rect.every((n) => n <= 1);
+            const [x, y, w, h] = fraction ? rect.map((n) => n * 100) : [rect[0] / entry.baseViewport.width * 100, rect[1] / entry.baseViewport.height * 100, rect[2] / entry.baseViewport.width * 100, rect[3] / entry.baseViewport.height * 100];
+            const box = document.createElement('div');
+            box.className = 'uv-cite-rect';
+            box.setAttribute('aria-hidden', 'true');
+            box.style.cssText = 'left:' + x + '%;top:' + y + '%;width:' + w + '%;height:' + h + '%';
+            entry.wrap.appendChild(box);
+        }
+
         // ---- search ------------------------------------------------------
 
         async function pageText(num) {
@@ -510,6 +522,23 @@
                     if (state && state.zoom > 0 && state.zoom !== scale) setScale(state.zoom);
                     if (state && state.page >= 1) goTo(state.page, false);
                 },
+                /** Opens at a place: { page, search?, rect? }. Resolves to { ok: true } or { ok: false, pageCount } when the page does not exist. */
+                async goToLocation(location) {
+                    if (location.page > pdf.numPages) return { ok: false, pageCount: pdf.numPages };
+                    goTo(location.page, false);
+                    if (location.search) {
+                        searchInput.value = location.search;
+                        searchInput.dataset.last = location.search;
+                        await runSearch(location.search);
+                        const index = matches.findIndex((m) => m.page === location.page);
+                        if (index >= 0) showMatch(index);
+                        goTo(location.page, false);
+                    }
+                    if (location.rect) markRect(pages[location.page - 1], location.rect);
+                    return { ok: true, pageCount: pdf.numPages };
+                },
+                /** The place on screen, in the form goToLocation reads. */
+                getLocation: () => ({ page: current }),
                 editable: Boolean(annotate && annotate.editable),
                 save: () => annotate.save(),
                 undo: () => { if (annotate) annotate.undo(); },

@@ -61,6 +61,9 @@
         let current = null;
         let previewUrl = null;
         let pending = null;
+        /** Rows of the tree on screen by entry path, and the path of the one the person picked. */
+        let rows = new Map();
+        let selectedPath = null;
 
         const core = () => win.UVArchiveCore;
 
@@ -144,6 +147,8 @@
         function renderTree() {
             const list = $('zip-tree');
             list.textContent = '';
+            rows = new Map();
+            selectedPath = null;
             const display = win.UVArchiveCore ? core().displayName : (name) => name;
             sortedNames(current).forEach((name) => {
                 const entry = current.files[name];
@@ -151,6 +156,7 @@
                 const shown = display(name);
                 if (entry.dir) {
                     li.append('📁 ', Object.assign(doc.createElement('span'), { className: 'tree-folder', textContent: shown }));
+                    rows.set(name, { li, button: null });
                 } else {
                     // A real button, so the keyboard and screen readers can reach every file.
                     const button = doc.createElement('button');
@@ -165,7 +171,9 @@
                     button.title = shown;
                     li.style.paddingLeft = indentFor(name) + 'px';
                     li.appendChild(button);
+                    rows.set(name, { li, button });
                     button.addEventListener('click', () => {
+                        selectedPath = name;
                         doc.querySelectorAll('#zip-tree li').forEach((node) => { node.classList.remove('active'); node.firstElementChild?.removeAttribute('aria-current'); });
                         li.classList.add('active');
                         button.setAttribute('aria-current', 'true');
@@ -350,7 +358,22 @@
             current = null;
         }
 
-        return { render, destroy() { releasePreview(); destroyLevels(); } };
+        /** Selects an entry of the open archive by its path and shows it. Says why and returns false when there is no such entry. */
+        function goTo(location) {
+            if (!current) return false;
+            const wanted = location.entry.replace(/\/+$/, '');
+            const path = [wanted, wanted + '/'].find((candidate) => rows.has(candidate));
+            if (path === undefined) {
+                ctx.say(ctx.t('Could not find {name} in this archive.', { name: location.entry }));
+                return false;
+            }
+            const row = rows.get(path);
+            if (row.button) row.button.click();
+            row.li.scrollIntoView({ block: 'nearest' });
+            return true;
+        }
+
+        return { render, goTo, currentLocation: () => (selectedPath === null ? null : { entry: selectedPath }), destroy() { releasePreview(); destroyLevels(); } };
     }
 
     /** Registers archives with a registry. `getWin` returns the page's global object, looked up when first needed. */

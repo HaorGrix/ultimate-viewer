@@ -13,7 +13,7 @@
   },
   "markdownScript": "md.js",
   "scripts": [
-    "theme.js", "i18n.js", "skewGuard.js", "a11y.js", "registry.js", "pdfAnnotateCore.js", "pdfAnnotate.js", "passwordPrompt.js", "pdfView.js", "imageView.js",
+    "theme.js", "i18n.js", "skewGuard.js", "location.js", "mdLocate.js", "navigation.js", "a11y.js", "registry.js", "pdfAnnotateCore.js", "pdfAnnotate.js", "passwordPrompt.js", "pdfView.js", "imageView.js",
     "formats.js", "protection.js", "cryptoCore.js", "cryptoOffice.js", "cryptoOdf.js", "cryptoZip.js", "passwordFlow.js", "docView.js",
     "fallbackView.js", "pptxView.js", "cellModel.js", "sheetIO.js", "sheetHistory.js", "sheetWindow.js", "sheetText.js",
     "sheetGrid.js", "spreadsheetView.js", "textHistory.js", "markdownView.js", "docxModel.js", "docxZip.js", "docxEditView.js",

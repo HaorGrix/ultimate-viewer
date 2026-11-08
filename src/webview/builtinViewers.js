@@ -74,6 +74,13 @@
                 if (pdfHandle) pdfHandle.destroy();
                 pdfHandle = null;
             },
+            async goTo(ctx, location) {
+                if (!pdfHandle) return false;
+                const result = await pdfHandle.goToLocation(location);
+                if (!result.ok) ctx.say(ctx.t('Could not find page {n}. The document has {total} pages.', { n: location.page, total: result.pageCount }));
+                return result.ok;
+            },
+            currentLocation: () => (pdfHandle ? pdfHandle.getLocation() : null),
             captureState: () => (pdfHandle && pdfHandle.getState ? pdfHandle.getState() : null),
             restoreState: (state) => { if (pdfHandle && pdfHandle.restoreState) pdfHandle.restoreState(state); },
         });
@@ -93,6 +100,13 @@
                 ctx.showPane('pptx-viewer');
                 pptxHandle = await win.UVPptx.render(win.JSZip, ctx.fileData.bytes, rootEl, { t: ctx.t });
             },
+            goTo(ctx, location) {
+                if (!pptxHandle) return false;
+                if (pptxHandle.goToSlide(location.slide)) return true;
+                ctx.say(ctx.t('Could not find slide {n}. The deck has {total} slides.', { n: location.slide, total: pptxHandle.slideCount }));
+                return false;
+            },
+            currentLocation: () => (pptxHandle && pptxHandle.currentSlide() > 0 ? { slide: pptxHandle.currentSlide() } : null),
             destroy() {
                 if (pptxHandle) pptxHandle.destroy();
                 pptxHandle = null;

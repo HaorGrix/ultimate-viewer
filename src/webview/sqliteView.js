@@ -296,8 +296,9 @@
                 ui.panels[key].classList.toggle('hidden', !on);
             }
             closeDetail();
-            if (name === 'data') void loadData();
-            else if (name === 'schema') void loadSchema();
+            if (name === 'data') return loadData();
+            if (name === 'schema') void loadSchema();
+            return undefined;
         }
 
         function selectObject(object) {
@@ -775,7 +776,45 @@
             client = null;
         }
 
-        return { render, destroy };
+        /** Opens a table or view in the data tab, on the page that holds a row, and focuses that row. Says why and returns false when it cannot. */
+        async function goTo(location) {
+            if (destroyed || !client) return false;
+            const queryable = state.objects.filter((o) => o.type === 'table' || o.type === 'view');
+            const object = queryable.find((o) => o.name === location.table) || queryable.find((o) => o.name.toLowerCase() === location.table.toLowerCase());
+            if (!object) {
+                ctx.say(t('Could not find the table {name}.', { name: location.table }));
+                return false;
+            }
+            const same = state.selected && state.selected.name === object.name && state.selected.type === object.type;
+            if (!same) {
+                state.selected = object;
+                state.sort = null;
+                state.filter = '';
+                state.total = null;
+                ui.filter.value = '';
+                ui.tabs.data.disabled = false;
+                renderObjects();
+            }
+            state.page = location.row === undefined ? (same ? state.page : 1) : Math.ceil(location.row / state.pageSize);
+            if (state.tab === 'data') await loadData(); else await showTab('data');
+            if (destroyed || location.row === undefined) return true;
+            const index = location.row - core.offsetFor(state.page, state.pageSize) - 1;
+            if (index < 0 || index >= dataGrid.getRowCount()) {
+                ctx.say(t('Could not find row {row} in {table}.', { row: location.row, table: object.name }));
+                return false;
+            }
+            dataGrid.focusCell(index, 0);
+            return true;
+        }
+
+        /** The table on screen and the focused row (a number counted from 1 over the whole table), or null outside the data tab. */
+        function currentLocation() {
+            if (destroyed || !state.selected || state.tab !== 'data' || state.selected.type === 'index') return null;
+            const active = dataGrid.getActive();
+            return { table: state.selected.name, ...(active.r >= 0 ? { row: core.offsetFor(state.page, state.pageSize) + active.r + 1 } : {}) };
+        }
+
+        return { render, destroy, goTo, currentLocation };
     }
 
     function registerWith(registry, getWin) {
@@ -792,6 +831,8 @@
                 view = createSqliteView(ctx, getWin());
                 await view.render();
             },
+            goTo: (ctx, location) => (view ? view.goTo(location) : false),
+            currentLocation: () => (view ? view.currentLocation() : null),
             destroy() {
                 if (view) view.destroy();
                 view = null;

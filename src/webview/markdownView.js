@@ -208,7 +208,87 @@
             });
         }
 
+        // ---- going to a place -----------------------------------------------------------------
+
+        const textNow = () => (editing ? $('markdown-editor').value : rawText);
+
+        /** The top-level blocks of the source with their lines, and the elements the page drew for them when the two lists line up. */
+        function mapBlocks() {
+            win.UVSkew.need(win, ['UVMdLocate']);
+            const blocks = win.UVMdLocate.blockLines(win.marked.lexer(rawText));
+            const elements = containerEl ? Array.from(containerEl.children) : [];
+            return { blocks, elements, exact: blocks.length === elements.length && blocks.length > 0 };
+        }
+
+        /** Brings an element to the top and marks it for a moment. The mark is a plain outline when the person asked for less motion. */
+        function reveal(element) {
+            element.scrollIntoView({ block: 'start' });
+            element.classList.add('uv-cite-flash');
+            win.setTimeout(() => element.classList.remove('uv-cite-flash'), 2200);
+        }
+
+        function selectInEditor(line, endLine) {
+            const editor = $('markdown-editor');
+            const range = win.UVMdLocate.lineRange(editor.value, line, endLine);
+            if (!range) return false;
+            editor.focus();
+            editor.setSelectionRange(range.start, range.end);
+            const lineHeight = parseFloat(win.getComputedStyle(editor).lineHeight) || 20;
+            editor.scrollTop = Math.max(0, (line - 3) * lineHeight);
+            return true;
+        }
+
+        function goTo(location) {
+            win.UVSkew.need(win, ['UVMdLocate']);
+            const locate = win.UVMdLocate;
+            if (location.heading !== undefined) {
+                if (editing) {
+                    const at = locate.findHeadingLine(textNow(), location.heading);
+                    if (at > 0 && selectInEditor(at)) return true;
+                } else {
+                    const wanted = locate.normaliseHeading(location.heading);
+                    const slug = win.UVMarkdown.ID_PREFIX + win.UVMarkdown.slugify(location.heading);
+                    const found = Array.from(containerEl.querySelectorAll('h1, h2, h3, h4, h5, h6')).find((h) => locate.normaliseHeading(h.textContent) === wanted || h.id === slug);
+                    if (found) {
+                        reveal(found);
+                        return true;
+                    }
+                }
+                ctx.say(ctx.t('Could not find the heading {name}.', { name: location.heading }));
+                return false;
+            }
+            const total = locate.lineCount(textNow());
+            if (location.line > total) {
+                ctx.say(ctx.t('Could not find line {line}. The file has {total} lines.', { line: location.line, total }));
+                return false;
+            }
+            if (editing) return selectInEditor(location.line, location.endLine);
+            const map = mapBlocks();
+            const wrapper = $('markdown-body-wrapper');
+            if (map.exact) {
+                reveal(map.elements[Math.max(0, locate.blockForLine(map.blocks, location.line))]);
+            } else {
+                wrapper.scrollTop = Math.max(0, (location.line - 1) / total * (wrapper.scrollHeight - wrapper.clientHeight));
+            }
+            return true;
+        }
+
+        /** The line at the top of the screen (or the caret line while editing) as a Location, or null when it cannot be worked out. */
+        function currentLocation() {
+            win.UVSkew.need(win, ['UVMdLocate']);
+            if (editing) {
+                const editor = $('markdown-editor');
+                return { line: win.UVMdLocate.lineOfOffset(editor.value, editor.selectionStart) };
+            }
+            const map = mapBlocks();
+            if (!map.exact) return null;
+            const top = $('markdown-body-wrapper').getBoundingClientRect().top;
+            const index = map.elements.findIndex((el) => el.getBoundingClientRect().bottom > top + 1);
+            return { line: map.blocks[Math.max(0, index)].startLine };
+        }
+
         return {
+            goTo, currentLocation,
             render, save, toggleEdit, exportPdf: exportUi ? () => {} : exportPdf,
             /** The document as it is now (saved or not) as a print layout; null on a page without the rich renderer. */
             printLayout: () => (exportHandle ? exportHandle.flowLayout() : null),
@@ -239,6 +319,8 @@
             save: (ctx) => get(ctx).save(),
             toggleEdit: (ctx) => get(ctx).toggleEdit(),
             exportPdf: (ctx) => get(ctx).exportPdf(),
+            goTo: (ctx, location) => get(ctx).goTo(location),
+            currentLocation: () => (view ? view.currentLocation() : null),
             print: (ctx) => get(ctx).printLayout(),
             undoRedo: (kind, ctx) => get(ctx).undoRedo(kind),
             reset: () => view && view.reset(),

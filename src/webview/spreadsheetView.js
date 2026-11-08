@@ -649,6 +649,54 @@
             calculateRangeStats().catch((error) => report(error, 'Selection summary'));
         }
 
+        // ---- going to a place ----------------------------------------------------------------
+
+        /** Selects a cell or range, switching sheet first. { sheet, cell } or { row, column }. Says why and returns false when the place does not exist. */
+        function goTo(location) {
+            if (!hasDocument()) return false;
+            const names = sheetNames();
+            let index = S.currentSheetIndex;
+            if (location.sheet !== undefined && !isText()) {
+                index = names.indexOf(location.sheet);
+                if (index < 0) index = names.findIndex((name) => name.toLowerCase() === location.sheet.toLowerCase());
+                if (index < 0) {
+                    ctx.say(ctx.t('Could not find the sheet {name}. The workbook has {count} sheets.', { name: location.sheet, count: names.length }));
+                    return false;
+                }
+            }
+            const bounds = location.cell !== undefined
+                ? UVLocation.cellBounds(location.cell)
+                : { row: location.row - 1, col: location.column - 1, endRow: location.row - 1, endCol: location.column - 1 };
+            if (index !== S.currentSheetIndex) {
+                grid.loadSheet(index);
+                grid.renderSheetTabs();
+            }
+            const rows = grid.displayRowCount();
+            const cols = grid.colCount();
+            if (bounds.row + 1 > rows || bounds.col + 1 > cols) {
+                const label = location.cell !== undefined ? location.cell : 'R' + location.row + 'C' + location.column;
+                ctx.say(ctx.t('Could not find {cell}. The sheet has {rows} rows and {cols} columns.', { cell: label, rows, cols }));
+                return false;
+            }
+            grid.moveTo(bounds.row + 1, bounds.col + 1, false);
+            if (bounds.endRow > bounds.row || bounds.endCol > bounds.col) grid.moveTo(Math.min(rows, bounds.endRow + 1), Math.min(cols, bounds.endCol + 1), true);
+            grid.updateGridHighlights();
+            calculateRangeStats().catch((error) => report(error, 'Selection summary'));
+            return true;
+        }
+
+        /** The selected cell (or range) as a Location, in source row numbers. Null when nothing is drawn. */
+        function currentLocation() {
+            if (!hasDocument()) return null;
+            const row = srcRow(S.activeRow);
+            if (isText()) return { row, column: S.activeCol };
+            const letters = (col) => UVLocation.columnLetters(col - 1);
+            let cell = letters(S.activeCol) + row;
+            const ranged = (S.endSelectionRow !== S.activeRow || S.endSelectionCol !== S.activeCol) && !grid.isViewActive();
+            if (ranged) cell += ':' + letters(S.endSelectionCol) + S.endSelectionRow;
+            return { sheet: sheetNames()[S.currentSheetIndex], cell };
+        }
+
         /**
          * The sheet on screen for printing: rows in their current sort and filter order, each with its source row number.
          * Cut at `limits.maxSheetRows` rows and `limits.maxSheetColumns` columns, and says so in `truncated`.
@@ -677,7 +725,7 @@
         }
 
         return {
-            render, save, captureState, restoreState, destroy, printData,
+            render, save, captureState, restoreState, destroy, printData, goTo, currentLocation,
             reset: () => history.clear(),
             undoRedo: (kind) => (kind === 'undo' ? performUndo() : performRedo()),
             themeChanged: () => grid.paintCellColors(),
@@ -700,6 +748,8 @@
             render: (ctx) => get(ctx).render(),
             save: (ctx) => get(ctx).save(),
             printData: (ctx, limits) => get(ctx).printData(limits),
+            goTo: (ctx, location) => get(ctx).goTo(location),
+            currentLocation: () => (view ? view.currentLocation() : null),
             destroy: () => view && view.destroy(),
             reset: () => view && view.reset(),
             undoRedo: (kind, ctx) => get(ctx).undoRedo(kind),

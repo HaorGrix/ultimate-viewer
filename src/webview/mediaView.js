@@ -192,6 +192,8 @@
             extensions: IMAGE_EXTENSIONS,
             kinds: IMAGE_EXTENSIONS.filter((e) => e !== 'jpeg'),
             paneId: 'image-viewer',
+            /** A picture has no places to go to: a link to one simply opens it. */
+            goTo: () => true,
             render: (ctx) => get(ctx).renderImage(),
             destroy: () => view && view.destroy(),
             captureState: () => (view ? view.captureImageState() : null),

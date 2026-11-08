@@ -7,6 +7,7 @@
                 <span id="uv-live-status" class="uv-live-status" role="status" aria-live="polite"></span>
             </div>
             <div id="toolbar-actions">
+                <button id="global-tb-copylink" class="tb-btn hidden" title="Copy link to this place (Ctrl+Alt+L)">Copy link</button>
                 <button id="global-tb-refresh" class="tb-btn hidden" title="Refresh from disk (Ctrl+Alt+R)">Refresh</button>
                 <button id="global-tb-edit" class="tb-btn hidden" title="Toggle Edit Mode">Edit</button>
                 <button id="global-tb-save" class="tb-btn tb-primary hidden" title="Save Document">Save</button>
@@ -22,6 +23,8 @@
             <button id="uv-disk-reload" class="tb-btn hidden">Reload from disk</button>
             <button id="uv-disk-keep" class="tb-btn hidden">Keep my version</button>
         </div>
+
+        <div id="uv-nav-status" class="uv-banner uv-nav-status hidden" role="status" aria-live="polite"></div>
 
         <main id="viewer-body">
             <div id="loader" class="center-content">

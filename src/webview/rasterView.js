@@ -481,6 +481,8 @@ self.onmessage = (e) => {
             captureState: () => (view ? view.capture() : null),
             restoreState: (state) => view && view.restore(state),
             extensionFor: (kind, current) => current,
+            /** A picture has no places to go to: a link to one simply opens it. */
+            goTo: () => true,
         };
         const bytesOf = (ctx) => ctx.fileData.bytes || null;
         registry.register(Object.assign({
