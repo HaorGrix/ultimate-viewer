@@ -24,6 +24,27 @@ Last full review: 2026-11-08. Run `pnpm audit --audit-level high` (npm tree) and
 | jszip, docx-preview, marked, DOMPurify, highlight.js, KaTeX, Mermaid | see MANIFEST.json | No open advisories in OSV. |
 | (removed) html-docx-js | 0.3.1 | Removed 2026-11-08. Word editing no longer rebuilds the file from HTML; see the Word editing review below. |
 
+## Columnar data libraries review (2026-11-08)
+
+Checked against OSV on 2026-11-08: no advisories for any exact version below. The newest release was used in each case.
+
+| Package | Version | Licence | Vendored as | Size |
+|---|---|---|---|---|
+| hyparquet | 1.33.0 | MIT | `libs/hyparquet.iife.js` (with the three below) | 165 KB |
+| hyparquet-compressors (gzip, brotli, LZ4 files only) | 1.1.3 | MIT | same bundle | |
+| fzstd | 0.1.1 | MIT | same bundle | |
+| apache-arrow (tree-shaken to `tableFromIPC` and the type enums) | 21.2.0 | Apache-2.0 | `libs/arrow.iife.js` | 215 KB (the package is 5.8 MB) |
+
+Dev only (never shipped): hyparquet-writer 0.18.0 (MIT), apache-arrow 21.2.0, avsc 5.7.9 (MIT, used to cross-check the Avro reader), hyparquet 1.33.0.
+
+Decisions and why:
+- **No WebAssembly.** hyparquet-compressors normally pulls hysnappy, a WebAssembly snappy decoder. The bundle leaves it out and uses hyparquet's own pure JavaScript snappy decoder, so no extra CSP or Chromium 102 compile-size concerns arise and the supply chain is one package smaller. The CSP is unchanged.
+- **Two small patches in the bundle build.** (1) `gzip.js` of hyparquet-compressors grows its output without limit; a `gunzip.limit` check was added so a deflate or gzip bomb stops at 64 MB. (2) apache-arrow `builder/valid.mjs` builds a function with `new Function`; only the writer side calls it, so the build replaces it with a function that throws. The finished bundles contain no `eval` and no `new Function`.
+- **Per-page decompression cap.** Every decompressor handed to hyparquet is wrapped so a page whose header claims more than 64 MB is refused before the decoder allocates anything (zstd and brotli allocate from the claimed size).
+- **Avro reader written for the viewer, not avsc.** avsc is built on Node `Buffer` and streams, has no cap on nesting or collection sizes, and returns 64-bit integers as doubles unless a custom type is supplied. A 300-line reader with hard caps, BigInt integers and a block index (headers only) is smaller, safer and exact. avsc stays as a dev dependency: a test compares every decoded value against it.
+- **Bundles are built with esbuild** (target chrome102, IIFE, minified) from the exact tarballs, with the entry files `export { parquetMetadataAsync, parquetSchema, parquetRead, snappyUncompress, decompressBrotli, gunzip, decompressLz4, decompressLz4Raw, decompressZstd, inflateRaw }` (hyparquet and its compressors) and `export { tableFromIPC, Type, DateUnit, TimeUnit, IntervalUnit, Precision } from 'apache-arrow'`. Scanned for post-Chromium-102 APIs: only `Array.prototype.at` (Chromium 92) and `SharedArrayBuffer` behind a `typeof` check appear.
+- Known reader limits: Parquet DECIMAL values with more than 15 digits are converted to a double by hyparquet and are shown with an approximation sign; Arrow decimals, Arrow timestamps and Avro decimals are exact.
+
 ## exceljs-hardened review (2026-11-08)
 
 exceljs-hardened is published by one maintainer (mateocallec), first release 2026-08-23, no npm provenance attestation. Because it ships to users, it was reviewed before adoption:

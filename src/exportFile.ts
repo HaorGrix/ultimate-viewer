@@ -7,6 +7,7 @@ const FILTER_LABELS: Record<ExportFormat, string> = {
     docx: 'Word document',
     csv: 'CSV file',
     svg: 'SVG image',
+    json: 'JSON file',
 };
 
 export type ExportOutcome = { type: 'exportSaved'; name: string } | { type: 'exportCancelled' };

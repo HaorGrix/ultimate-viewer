@@ -16,6 +16,7 @@ import PptxGenJS from 'pptxgenjs';
 import { formPdf, hostilePdf } from './pdf-samples.mjs';
 import { loadSql, sampleDatabase, hostileDatabase, damagedDatabases } from './sqlite-samples.mjs';
 import * as formats from './format-samples.mjs';
+import { parquetBytes, arrowBytes, avroBytes, bigParquetBytes, hostile as hostileData } from './data-samples.mjs';
 
 const require = createRequire(import.meta.url);
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -286,6 +287,29 @@ save('flow-packed.dio', formats.drawioCompressed());
 save('flow.drawio.xml', formats.drawioPlain());
 save('hostile-entities.drawio', formats.drawioEntities());
 save('hostile-1gb-deflate.drawio', await formats.drawioInflateBomb(1024));
+// ------------------------------------------------------------------ columnar data: Parquet, Arrow, Feather, Avro
+save('data.parquet', parquetBytes(60));
+save('data.arrow', arrowBytes('file', 60));
+save('data.feather', arrowBytes('file', 60));
+save('data.arrows', arrowBytes('stream', 60));
+save('data.avro', await avroBytes('null', 60));
+save('data-deflate.avro', await avroBytes('deflate', 60));
+save('data-snappy.avro', await avroBytes('snappy', 60));
+save('million-rows.parquet', bigParquetBytes(1000000));
+save('hostile-billions.parquet', hostileData.parquetBillions());
+save('hostile-billion-columns.parquet', hostileData.parquetBillionColumns());
+save('hostile-deep-schema.parquet', hostileData.parquetDeepSchema());
+save('hostile-bad-range.parquet', hostileData.parquetBadRange());
+save('hostile-page-bomb.parquet', hostileData.parquetBomb());
+save('bad-magic.parquet', hostileData.parquetBadMagic());
+save('truncated.parquet', hostileData.parquetTruncated());
+save('bad-magic.arrow', hostileData.arrowBadMagic());
+save('truncated.arrow', hostileData.arrowTruncated());
+save('bad-magic.avro', await hostileData.avroBadMagic());
+save('truncated.avro', await hostileData.avroTruncated());
+save('hostile-deflate-bomb.avro', hostileData.avroDeflateBomb());
+save('hostile-huge-array.avro', hostileData.avroHugeArray());
+save('hostile-deep-schema.avro', hostileData.avroDeepSchema());
 
 console.log(`Wrote ${made.length} files to ${out}`);
 if (skipped.length) console.log(`Skipped: ${skipped.join('; ')}`);

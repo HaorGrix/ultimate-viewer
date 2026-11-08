@@ -7,6 +7,7 @@ export const BINARY_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'mp3', 'wav', 'mp4', 'mov', 'webm', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'ico', 'avif',
     'db', 'sqlite', 'sqlite3', 'db3', 's3db', 'sl3',
     'tif', 'tiff', 'psd', 'icns', 'ttf', 'otf', 'woff', 'woff2', 'ttc',
+    'parquet', 'arrow', 'feather', 'arrows', 'avro',
 ]);
 
 /** Text formats the viewer renders nicely. Handed over only when the setting allows it. */

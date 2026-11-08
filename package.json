@@ -29,7 +29,10 @@
     "spreadsheet editor",
     "universal viewer",
     "xlsx viewer",
-    "zip viewer"
+    "zip viewer",
+    "arrow viewer",
+    "avro viewer",
+    "parquet viewer"
   ],
   "icon": "icon.png",
   "galleryBanner": {
@@ -268,6 +271,127 @@
           }
         ],
         "priority": "option"
+      },
+      {
+        "viewType": "ultimateViewer.preview",
+        "displayName": "Ultimate Document Viewer",
+        "selector": [
+          {
+            "filenamePattern": "*.pdf"
+          },
+          {
+            "filenamePattern": "*.xlsx"
+          },
+          {
+            "filenamePattern": "*.xls"
+          },
+          {
+            "filenamePattern": "*.csv"
+          },
+          {
+            "filenamePattern": "*.tsv"
+          },
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          },
+          {
+            "filenamePattern": "*.docx"
+          },
+          {
+            "filenamePattern": "*.zip"
+          },
+          {
+            "filenamePattern": "*.mp3"
+          },
+          {
+            "filenamePattern": "*.wav"
+          },
+          {
+            "filenamePattern": "*.mp4"
+          },
+          {
+            "filenamePattern": "*.mov"
+          },
+          {
+            "filenamePattern": "*.webm"
+          },
+          {
+            "filenamePattern": "*.png"
+          },
+          {
+            "filenamePattern": "*.jpg"
+          },
+          {
+            "filenamePattern": "*.jpeg"
+          },
+          {
+            "filenamePattern": "*.gif"
+          },
+          {
+            "filenamePattern": "*.webp"
+          },
+          {
+            "filenamePattern": "*.bmp"
+          },
+          {
+            "filenamePattern": "*.svg"
+          },
+          {
+            "filenamePattern": "*.pptx"
+          },
+          {
+            "filenamePattern": "*.odt"
+          },
+          {
+            "filenamePattern": "*.ods"
+          },
+          {
+            "filenamePattern": "*.odp"
+          },
+          {
+            "filenamePattern": "*.rtf"
+          },
+          {
+            "filenamePattern": "*.epub"
+          },
+          {
+            "filenamePattern": "*.eml"
+          },
+          {
+            "filenamePattern": "*.tar"
+          },
+          {
+            "filenamePattern": "*.gz"
+          },
+          {
+            "filenamePattern": "*.tgz"
+          },
+          {
+            "filenamePattern": "*.ico"
+          },
+          {
+            "filenamePattern": "*.avif"
+          },
+          {
+            "filenamePattern": "*.parquet"
+          },
+          {
+            "filenamePattern": "*.arrow"
+          },
+          {
+            "filenamePattern": "*.feather"
+          },
+          {
+            "filenamePattern": "*.arrows"
+          },
+          {
+            "filenamePattern": "*.avro"
+          }
+        ],
+        "priority": "default"
       }
     ],
     "commands": [
@@ -352,7 +476,7 @@
     "libs:update": "node scripts/verify-libs.mjs --write",
     "package": "vsce package --no-dependencies",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run libs:verify && pnpm run compile",
-    "e2e": "node --test test/e2e/viewer.e2e.mjs test/e2e/themes.e2e.mjs test/e2e/formats.e2e.mjs test/e2e/pptx.e2e.mjs test/e2e/mdrich.e2e.mjs test/e2e/md-export.e2e.mjs test/e2e/edit.e2e.mjs test/e2e/session.e2e.mjs test/e2e/pdf-annotate.e2e.mjs test/e2e/sqlite.e2e.mjs test/e2e/archives.e2e.mjs test/e2e/images-fonts.e2e.mjs test/e2e/drawio.e2e.mjs test/e2e/word-edit.e2e.mjs",
+    "e2e": "node --test test/e2e/viewer.e2e.mjs test/e2e/themes.e2e.mjs test/e2e/formats.e2e.mjs test/e2e/pptx.e2e.mjs test/e2e/mdrich.e2e.mjs test/e2e/md-export.e2e.mjs test/e2e/edit.e2e.mjs test/e2e/session.e2e.mjs test/e2e/pdf-annotate.e2e.mjs test/e2e/sqlite.e2e.mjs test/e2e/archives.e2e.mjs test/e2e/images-fonts.e2e.mjs test/e2e/drawio.e2e.mjs test/e2e/word-edit.e2e.mjs test/e2e/data.e2e.mjs",
     "test:integration": "tsc -p tsconfig.integration.json && node dist-test/integration/runTest.js",
     "test:integration:old": "ULTIMATE_VIEWER_TEST_VSCODE=1.75.0 pnpm run test:integration",
     "test:web": "node -e \"require('esbuild').buildSync({entryPoints:['test/web/suite.ts'],bundle:true,outfile:'dist-test/web/suite.js',platform:'browser',format:'cjs',external:['vscode'],target:'es2020'})\" && vscode-test-web --browser=chromium --headless --quality=stable --extensionDevelopmentPath=. --extensionTestsPath=dist-test/web/suite.js test/e2e/samples",
@@ -371,11 +495,15 @@
     "@vscode/test-electron": "^3.1.0",
     "@vscode/test-web": "^0.0.81",
     "@vscode/vsce": "^4.1.0",
+    "apache-arrow": "21.2.0",
+    "avsc": "5.7.9",
     "axe-core": "^4.14.0",
     "dompurify": "^3.4.17",
     "esbuild": "^0.28.2",
     "eslint": "^10.5.0",
     "highlight.js": "^11.12.0",
+    "hyparquet": "1.33.0",
+    "hyparquet-writer": "0.18.0",
     "jsdom": "^31.0.0",
     "jszip": "3.10.2",
     "katex": "^0.19.1",

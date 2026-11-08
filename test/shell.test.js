@@ -119,8 +119,8 @@ describe('registry dispatch', () => {
     it('opens every built-in kind through the registry', async () => {
         const { window } = bootViewer();
         const ids = window.UVRegistry.all().map((e) => e.id).sort();
-        expect(ids).toEqual(['archive', 'documents', 'docx', 'drawio', 'font', 'icns', 'image', 'markdown', 'media', 'pdf', 'pptx', 'psd', 'spreadsheet', 'sqlite', 'tiff']);
-        for (const kind of ['xlsx', 'csv', 'md', 'docx', 'pdf', 'pptx', 'zip', 'tar', 'gzip', 'png', 'svg', 'mp3', 'webm', 'rtf', 'epub', 'sqlite', 'tiff', 'psd', 'icns', 'font', 'drawio']) {
+        expect(ids).toEqual(['archive', 'data', 'documents', 'docx', 'drawio', 'font', 'icns', 'image', 'markdown', 'media', 'pdf', 'pptx', 'psd', 'spreadsheet', 'sqlite', 'tiff']);
+        for (const kind of ['xlsx', 'csv', 'md', 'docx', 'pdf', 'pptx', 'zip', 'tar', 'gzip', 'png', 'svg', 'mp3', 'webm', 'rtf', 'epub', 'sqlite', 'tiff', 'psd', 'icns', 'font', 'drawio', 'parquet', 'arrow', 'avro']) {
             expect(window.UVRegistry.forKind(kind), kind).not.toBeNull();
         }
         expect(window.UVRegistry.forKind('binary')).toBeNull();

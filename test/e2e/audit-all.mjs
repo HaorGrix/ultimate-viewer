@@ -15,7 +15,7 @@ const onlyThemes = only('UV_THEMES');
 const onlyFiles = only('UV_FILES');
 const workers = Number(process.env.UV_WORKERS || 4);
 const files = (await readdir(process.env.UV_SAMPLES)).filter((f) => !f.startsWith('.') && (!onlyFiles || onlyFiles.has(f))).sort();
-const wait = (f) => /\.md$/.test(f) ? 3200 : /\.pptx$/.test(f) ? 2200 : /\.pdf$/.test(f) ? 2000 : /\.docx$/.test(f) ? 1800 : /\.(mp4|mov|webm|mp3|wav)$/.test(f) ? 1500 : /\.(xlsx|xls|ods|csv|tsv)$/.test(f) ? 1000 : /\.(db|sqlite|dat)$/.test(f) ? 2500 : /\.(tif|tiff|psd|icns|drawio|dio|xml)$/.test(f) ? 1400 : /\.(ttf|otf|woff|woff2)$/.test(f) ? 1000 : 800;
+const wait = (f) => /\.(parquet|arrow|feather|arrows|avro)$/.test(f) ? 1800 : /\.md$/.test(f) ? 3200 : /\.pptx$/.test(f) ? 2200 : /\.pdf$/.test(f) ? 2000 : /\.docx$/.test(f) ? 1800 : /\.(mp4|mov|webm|mp3|wav)$/.test(f) ? 1500 : /\.(xlsx|xls|ods|csv|tsv)$/.test(f) ? 1000 : /\.(db|sqlite|dat)$/.test(f) ? 2500 : /\.(tif|tiff|psd|icns|drawio|dio|xml)$/.test(f) ? 1400 : /\.(ttf|otf|woff|woff2)$/.test(f) ? 1000 : 800;
 
 // Files that are meant to show the preview page. Any other file showing it means the viewer failed.
 const EXPECTED_FALLBACK = new Set([
@@ -61,6 +61,12 @@ const STATES = {
   'sample.otf': [['glyph grid', async (p) => { await p.click('#font-tab-glyphs'); await p.waitForTimeout(400); }], ['character map', async (p) => { await p.click('#font-tab-characters'); await p.waitForTimeout(400); }], ['details', async (p) => { await p.click('#font-tab-details'); }]],
   'katex-main.woff2': [['character map by block', async (p) => { await p.click('#font-tab-characters'); await p.waitForTimeout(400); }]],
   'flow.drawio': [['search and approximations', async (p) => { await p.fill('#drawio-search', 'start'); await p.click('.drawio-notes summary'); await p.waitForTimeout(500); }]],
+  'data.parquet': [['schema panel and row detail', async (p) => {
+    await p.waitForSelector('.dv-scroller');
+    await p.click('button[aria-controls="dv-schema"]');
+    await p.focus('.dv-scroller'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter');
+    await p.waitForSelector('#dv-detail .dv-tree'); await p.waitForTimeout(300);
+  }]],
   'deck.pptx': [['match theme', async (p) => { await p.click('#global-tb-appearance').catch(() => {}); await p.waitForTimeout(300); }]],
 };
 

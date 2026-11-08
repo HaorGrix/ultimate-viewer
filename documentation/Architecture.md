@@ -38,6 +38,9 @@ The webview has no bundler. Every file is a plain script loaded by `src/html.ts`
 - `formatsExtra.css`: styles for these three viewers (tokens only).
 - `libs/`: vendored browser libraries, recorded in `MANIFEST.json`. `docx.iife.js` and `graphviz.esm.js` are injected on first use, not at page load. So are `utif2.min.js`, `ag-psd.min.js`, `opentype.min.js` and `fflate.min.js`.
 
+- `dataView.js` (columnar data viewer for Parquet, Arrow, Feather and Avro, with `dataView.css`): schema panel, windowed grid with scaled scrolling, row detail tree, export. `dataFormat.js` is pure logic (limits, hostile-file checks, value formatting, window maths, row-group planning, block cache, CSV and JSON text, sort order). `dataSources.js` opens each format behind one interface (`numRows`, `columns`, `schemaRows`, `read(start, end, columns)`). `avroReader.js` is the Avro container reader. The Parquet and Arrow libraries load on first use.
+- `libs/`: vendored browser libraries, recorded in `MANIFEST.json`. `docx.iife.js` and `graphviz.esm.js` are injected on first use, not at page load.
+
 ### Adding a format
 
 A new format needs:
@@ -77,6 +80,10 @@ Large files and hidden tabs are handled by `session.js`:
 7. For hot exit, `backupCustomDocument` uses the same bytes source and writes them to the backup file. On restart the backup is loaded and the document opens dirty.
 
 Known limit: edits made in the last 500 ms before a tab is hidden are captured only if the webview still answers the flush; otherwise they are lost. Undo history inside the page does not survive a rebuild.
+
+## Columnar data
+
+The viewer holds the file bytes (up to `maxFileSizeMB`) and reads from them lazily: Parquet reads only the footer at open and then the row groups and pages that cover the rows on screen (hyparquet with an offset index when the file has one), Arrow keeps zero-copy views over the bytes, Avro scans block headers only. The grid asks for a window of rows, `createBlockCache` fetches 256-row blocks (32 kept), and the DOM holds only the visible rows. Above 10 million pixels of scroll height the scroll position is scaled to the row count, so any row count works; keyboard navigation and Go to row reach exact rows. Sorting and filtering read every row, so they are offered only up to 100,000 rows and 4 million cells (`LIMITS.SORT_ROWS`, `SORT_CELLS`). Streaming data files by byte range was not needed and is not enabled (`formats.ts` is unchanged), so the folder is not exposed to the webview. Export posts `exportFile` with format `csv` or `json`.
 
 ## Exporting Markdown
 

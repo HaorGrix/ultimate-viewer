@@ -39,6 +39,8 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 
 | `.zip`, `.jar`, `.apk`, `.vsix`, `.whl`, `.nupkg` | yes | no |
 | `.7z`, `.rar`, `.cab`, `.tar.xz`, `.tar.bz2`, `.zst` | yes | no |
+
+| `.parquet`, `.arrow`, `.feather`, `.arrows`, `.avro` | yes: schema, windowed grid, row detail, CSV and JSON export | no, read-only |
 | `.mp3`, `.wav`, `.mp4`, `.mov`, `.webm` | yes, streamed | no |
 | `.png`, `.jpg`, `.gif`, `.webp`, `.bmp`, `.svg` | yes, streamed | no |
 | `.tif`, `.tiff`, `.psd`, `.icns` | yes | no |
