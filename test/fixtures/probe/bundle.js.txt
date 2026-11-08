@@ -1,0 +1,10 @@
+const a=require("vscode");
+a.commands.registerCommand("fake.addToChat",async(r,o)=>{let e=a.window.activeTextEditor;if(!e)return;let t=e.document.getText(e.selection);send(t,r)});
+a.commands.registerCommand('fake.openChat',(prompt,mode)=>{open(prompt,mode)});
+a.commands.registerCommand(o.Dynamic,async()=>{noop()});
+class H{handleUri(u){const q=new URLSearchParams(u.query);switch(u.path){case"/open":return go(q.get("prompt"),q.get("session"));case"/auth":return q.get("code")}}}
+a.window.registerUriHandler(new H());
+const map={
+  "fake.ask": async (text, range) => { use(text); },
+  "other.thing": async (x) => {},
+};

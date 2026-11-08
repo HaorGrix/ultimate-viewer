@@ -1,0 +1,15 @@
+{
+  "name": "fake-agent",
+  "publisher": "acme",
+  "version": "1.0.0",
+  "main": "./dist/extension.js",
+  "activationEvents": ["onStartupFinished", "onUri"],
+  "contributes": {
+    "commands": [
+      { "command": "fake.addToChat", "title": "Add" },
+      { "command": "fake.openChat", "title": "Open" },
+      { "command": "fake.ask", "title": "Ask" },
+      { "command": "fake.addToChat", "title": "duplicate" }
+    ]
+  }
+}
