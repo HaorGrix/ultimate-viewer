@@ -14,3 +14,4 @@ dist-test/
 review-pack/
 node_modules
 .vscode-test
+release-out/

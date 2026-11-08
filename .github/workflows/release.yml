@@ -1,0 +1,168 @@
+name: Release
+
+# Runs on a version tag. Nothing is published without a person approving the protected environments
+# "openvsx" and "marketplace" (GitHub: Settings, Environments, Required reviewers).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      prerelease: ${{ steps.channel.outputs.prerelease }}
+      version: ${{ steps.channel.outputs.version }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Tag, version, changelog and channel
+        id: channel
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package.json version ${version}" >&2
+            exit 1
+          fi
+          grep -q "^## \[${version}\]" CHANGELOG.md || { echo "CHANGELOG.md has no entry for ${version}" >&2; exit 1; }
+          minor="$(echo "${version%%-*}" | cut -d. -f2)"
+          pre=false
+          case "${GITHUB_REF_NAME}" in *-pre*) pre=true ;; esac
+          if [ $((minor % 2)) -eq 1 ]; then pre=true; fi
+          echo "prerelease=${pre}" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+      - run: node scripts/pin-actions.mjs
+      - run: node scripts/verify-brand.mjs
+      - run: pnpm run check
+      - run: pnpm audit --audit-level high
+      - run: pnpm run libs:audit
+      - run: xvfb-run -a pnpm run e2e
+      - run: xvfb-run -a env -u ELECTRON_RUN_AS_NODE pnpm run test:integration
+
+  build:
+    name: Build both packages
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the Open VSX and Marketplace packages
+        env:
+          PRERELEASE: ${{ needs.verify.outputs.prerelease }}
+        run: |
+          if [ "${PRERELEASE}" = "true" ]; then node scripts/build-release.mjs --pre-release; else node scripts/build-release.mjs; fi
+      - name: SBOM and checksums
+        run: node scripts/make-sbom.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-out
+          path: release-out/
+          if-no-files-found: error
+          retention-days: 30
+
+  github-release:
+    name: Draft GitHub Release
+    needs: [verify, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-out
+          path: release-out
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ needs.verify.outputs.prerelease }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          awk "/^## \[${VERSION}\]/{f=1;next} /^## \[/{f=0} f" CHANGELOG.md > release-notes.md
+          flag=""
+          if [ "${PRERELEASE}" = "true" ]; then flag="--prerelease"; fi
+          gh release create "${GITHUB_REF_NAME}" --draft ${flag} --title "${GITHUB_REF_NAME}" --notes-file release-notes.md \
+            release-out/*.vsix release-out/SHA256SUMS release-out/*.cdx.json release-out/build-manifest.json
+
+  publish-openvsx:
+    name: Publish to Open VSX
+    needs: [verify, github-release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: openvsx
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-out
+          path: release-out
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+        with:
+          version: 9.15.9
+      - name: ovsx publish
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+          PRERELEASE: ${{ needs.verify.outputs.prerelease }}
+        run: |
+          flag=""
+          if [ "${PRERELEASE}" = "true" ]; then flag="--pre-release"; fi
+          pnpm dlx ovsx@1.3.0 publish release-out/*-openvsx.vsix ${flag}
+
+  publish-marketplace:
+    name: Publish to the Visual Studio Marketplace
+    needs: [verify, github-release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: marketplace
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-out
+          path: release-out
+      - uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Trusted Publishing: no token is stored. The Marketplace publisher must trust this repository, this workflow
+      # file and the "marketplace" environment (documentation/Release-Runbook.md, section 3).
+      # Fallback if the policy cannot be used: add an environment secret VSCE_PAT and replace "--oidc" by "--pat".
+      # Microsoft retires Azure DevOps personal access tokens on 2026-12-01, so treat the fallback as short-lived.
+      - name: vsce publish
+        env:
+          PRERELEASE: ${{ needs.verify.outputs.prerelease }}
+        run: |
+          flag=""
+          if [ "${PRERELEASE}" = "true" ]; then flag="--pre-release"; fi
+          pnpm exec vsce publish --oidc --packagePath release-out/*-marketplace.vsix ${flag}

@@ -20,3 +20,8 @@ pnpm-lock.yaml
 images/**
 dist-test/**
 review-pack/**
+brand.config.json
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
+.editorconfig
+release-out/**

@@ -1,0 +1,32 @@
+{
+  "note": "Well-known extension display names. A product name or display name equal to one of these (case-insensitive) fails scripts/verify-brand.mjs. Extend the list when you find another clash. Uniqueness on the live registries is still a manual check (documentation/Release-Runbook.md).",
+  "names": [
+    "Office Viewer",
+    "Office Viewer(Markdown Editor)",
+    "Excel Viewer",
+    "PDF Viewer",
+    "vscode-pdf",
+    "Omni Viewer",
+    "Markdown Preview Enhanced",
+    "Markdown All in One",
+    "Markdown Preview Mermaid Support",
+    "Rainbow CSV",
+    "Edit csv",
+    "Hex Editor",
+    "SQLite Viewer",
+    "SQLite",
+    "Database Client",
+    "Parquet Viewer",
+    "Docx Preview",
+    "Excel Preview",
+    "File Viewer",
+    "Live Preview",
+    "Image Preview",
+    "GitHub Copilot",
+    "GitHub Copilot Chat",
+    "Claude Code",
+    "Jupyter",
+    "Python",
+    "Prettier"
+  ]
+}

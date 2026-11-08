@@ -1,0 +1,5 @@
+{
+  "note": "Subset of the SPDX licence identifiers (https://spdx.org/licenses/) that this project accepts in brand.config.json. Licences with a template in scripts/data/licenses/ can be applied; the others fail verification until a template is added.",
+  "ids": ["0BSD", "AGPL-3.0-only", "AGPL-3.0-or-later", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "FSL-1.1-Apache-2.0", "FSL-1.1-MIT", "GPL-2.0-only", "GPL-3.0-only", "GPL-3.0-or-later", "ISC", "LGPL-3.0-only", "MIT", "MPL-2.0", "Unlicense"],
+  "templates": ["MIT", "Apache-2.0", "FSL-1.1-MIT"]
+}

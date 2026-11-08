@@ -17,6 +17,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased] - 2026-11-08 (roadmap decisions)
 
 ### Added
+- Release engineering: `brand.config.json` (single source for name, licence, holder, contacts, registry publishers), `scripts/apply-brand.mjs` (dry run, then `--write`), `scripts/verify-brand.mjs`, `scripts/build-release.mjs` (Open VSX and Marketplace packages from one build, checksums, manifest), `scripts/make-sbom.mjs` (CycloneDX 1.5), `scripts/pin-actions.mjs`.
+- Workflows `ci.yml`, `audit.yml`, `release.yml` (inert until pushed; publishing needs manual approval in protected environments), `documentation/Release-Runbook.md` with the morning checklist.
+- CODE_OF_CONDUCT.md (Contributor Covenant 2.1), CONTRIBUTING.md rewrite, SECURITY.md policy, issue and pull request templates, CODEOWNERS, `.editorconfig`, grouped Dependabot.
+
+### Fixed
+- `icon.png` was a JPEG with a .png name; now a real 512 px PNG.
+
+### Added
 - `documentation/Roadmap-Decisions.md`: a decision (build now, build later, not building) with a reason for each of the 165 feature gaps and 15 recommendations in the competitor gap analysis, plus the packages, the items that conflict with our promises, the largest items with dates, and the ideas adopted from the NewCo glossary.
 - Glossary: the three decision terms.
 

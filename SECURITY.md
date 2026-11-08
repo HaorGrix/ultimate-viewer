@@ -2,7 +2,46 @@
 
 ## Reporting a vulnerability
 
-Email **musfiqurrahmantuhin@gmail.com** with the subject "Ultimate Viewer security". Include the file or steps that trigger the problem. You will get a reply within 3 working days. Please do not open a public issue for a vulnerability.
+Report privately. Do not open a public issue, pull request or discussion for a vulnerability.
+
+- Email <!-- brand:securityEmail -->musfiqurrahmantuhin@gmail.com<!-- /brand --> with the subject "Ultimate Viewer security".
+- Or use GitHub private vulnerability reporting on the repository (Security tab, "Report a vulnerability"), once the repository is public and the feature is switched on.
+
+Include the version, the editor and its version, the operating system, the steps, and a minimal file that triggers the problem if there is one. Do not send files that hold real personal data.
+
+### Response targets
+
+| Step | Target |
+|---|---|
+| Acknowledge your report | 3 working days |
+| First assessment (accepted, needs more information, or not a vulnerability) | 7 days |
+| Fix or mitigation for a confirmed high or critical issue | 30 days |
+| Public advisory and credit | After a fix is released, agreed with you |
+
+These are targets for a small team, not guarantees. If a deadline slips we will tell you why.
+
+### Supported versions
+
+Only the latest stable release and the latest pre-release receive security fixes. Older versions should be updated.
+
+### In scope
+
+- A crafted file that runs script, reads other files, makes a network request, or escapes the webview.
+- A crafted file that makes the extension hang or exhaust memory despite the documented size, time and entry limits.
+- A way to bypass the Content Security Policy, the message validation in the host, or the read-only handling of password-protected files.
+- A secret or password written to a log, a file or webview state.
+- A malicious or tampered release package, or a flaw in the build and release pipeline.
+
+### Out of scope
+
+- Problems that need a malicious editor, a malicious extension already installed, or local administrator access.
+- A file that is shown wrongly but does no harm.
+- Issues only in a third-party library that are already fixed upstream and not reachable through this extension (tell us anyway and we will update).
+- Social engineering of maintainers, and denial of service by sending many requests (the extension has no server).
+
+### Safe harbour
+
+If you act in good faith, stay within this policy, avoid harming other people's data or systems, and give us a reasonable time to fix the issue before you disclose it, we will not take legal action against you and will work with you to fix it. This statement is not a licence to test systems you do not own.
 
 ## What the extension does with untrusted files
 
@@ -22,6 +61,6 @@ Documents are treated as hostile input.
 
 Browser libraries are committed under `src/webview/libs`. `MANIFEST.json` there records each library's version, licence, source and SHA-256, and CI fails when a file changes without a matching entry (`pnpm run libs:verify`).
 
-## Supported versions
+## More detail
 
-Only the latest release receives security fixes.
+The full security model (webview policy per file type, message validation, hostile-file limits) is in `documentation/Architecture.md` (section Security) and `documentation/Engineering-Standard.md`.

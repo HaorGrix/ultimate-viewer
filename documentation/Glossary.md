@@ -129,3 +129,13 @@ These words carry the wrong promise and should not appear in our documents, inte
 - **MCP (Model Context Protocol).** An open protocol by which an AI client starts a small program and calls its tools. Ultimate Viewer's server speaks it over standard input and output.
 - **Root (MCP server).** A folder the MCP server may read, given with `--root`. Paths are resolved through symbolic links and must end up inside a root.
 - **Hidden-content extension point.** The place in the tool runner where a scanner for invisible document content can be plugged in later.
+
+**SBOM.** Software bill of materials: a machine-readable list of every component in a package, with versions, hashes and licences. We write it in CycloneDX 1.5 format.
+
+**SPDX id.** A standard short name for a licence, such as `MIT` or `Apache-2.0`.
+
+**DCO.** Developer Certificate of Origin: a sign-off line (`git commit -s`) in which a contributor certifies the right to submit the change.
+
+**Brand config.** `brand.config.json`, the one file that holds the product name, licence, copyright holder and contacts. `scripts/apply-brand.mjs` copies it into the tree.
+
+**Protected environment.** A GitHub setting that makes a workflow job wait for a named person to approve it. Both publish jobs use one.

@@ -111,3 +111,7 @@ We run an axe audit over 26 themes and every sample file with their interactive 
 - **Keep document text out of anything structured.** The JSON info part is built from validated numbers; the next-range hint is rebuilt from digits taken from the extractor's warning, so a document cannot write it.
 - **`pnpm exec vitest` runs files in parallel and a spawned server on stdout may print help text.** The test client must ignore non-JSON lines.
 - **VS Code 1.145 exposes `vscode.lm.tools` and `invokeTool`; a call without a chat invocation token is the right model of "no confirmation was shown".**
+
+- **`icon.png` was a JPEG.** The Marketplace needs a real PNG; a test now reads the file signature. Check file types by content, not extension.
+- **One source, two publishers.** The package publisher must equal each registry's namespace, so the build stages a copy and overrides only that field and the README image links; the source file never changes.
+- **Pin actions by commit SHA.** A tag can move. `scripts/pin-actions.mjs` resolves tags once and CI fails on any unpinned action.

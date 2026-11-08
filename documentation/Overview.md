@@ -579,3 +579,7 @@ AI agents in editors cannot read PDF, Word, Excel or PowerPoint. Three read-only
 - [Market-Research.md](Market-Research.md): competitors, price, maintenance and positioning (data from 2026-11-08).
 - [Publishing-Plan.md](Publishing-Plan.md): decisions, registries, release gates, steps and open work.
 - [Architecture.md](Architecture.md), [Dependency-Review.md](Dependency-Review.md), [Audit-2026-11-08.md](Audit-2026-11-08.md), [Engineering-Standard.md](Engineering-Standard.md), [Setup.md](Setup.md).
+
+## Release and branding
+
+The product name, licence, holder and contacts live in `brand.config.json` and are applied with `node scripts/apply-brand.mjs`. Two packages (Open VSX publisher `musfiqurtuhin`, Marketplace publisher `haorgrix`) are built by `node scripts/build-release.mjs`. See `Release-Runbook.md`.
