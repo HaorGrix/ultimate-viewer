@@ -6,8 +6,8 @@ import { RenderResult, UltimateViewerProvider, VIEW_TYPE, VIEW_TYPES } from './v
 
 export interface ExtensionApi {
     onDidRender: vscode.Event<RenderResult>;
-    /** Hooks for the real-editor tests only. */
-    testing: UltimateViewerProvider['testing'];
+    /** Present only when the test runner sets ULTIMATE_VIEWER_TESTING=1, so other extensions cannot inject messages. */
+    testing?: UltimateViewerProvider['testing'];
 }
 
 function activeUri(): vscode.Uri | undefined {
@@ -44,7 +44,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
     );
     logger.info(`Ultimate Viewer activated on editor ${vscode.version}.`);
     void notifyIfEditorIsOld(context);
-    return { onDidRender: provider.onDidRender, testing: provider.testing };
+    return { onDidRender: provider.onDidRender, ...(typeof process !== 'undefined' && process.env.ULTIMATE_VIEWER_TESTING === '1' ? { testing: provider.testing } : {}) };
 }
 
 export function deactivate(): void {}

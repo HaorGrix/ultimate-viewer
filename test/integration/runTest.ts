@@ -11,6 +11,7 @@ async function main(): Promise<void> {
         ...(version ? { version } : {}),
         extensionDevelopmentPath: root,
         extensionTestsPath: path.resolve(root, 'dist-test', 'integration', allSamples ? 'allSamples.js' : 'suite.js'),
+        extensionTestsEnv: { ULTIMATE_VIEWER_TESTING: '1' },
         // A short user-data-dir keeps VS Code's IPC socket path under the 103 character limit.
         launchArgs: [allSamples ? path.resolve(allSamples) : path.resolve(root, 'test', 'e2e', 'samples'), `--user-data-dir=/tmp/uv-ud-${process.pid}`, '--disable-extensions', '--disable-workspace-trust'],
     });
