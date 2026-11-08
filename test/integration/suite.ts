@@ -75,10 +75,16 @@ async function waitForKind(name: string, wanted: TabKind, ms = 8000): Promise<Ta
 
 async function closeAll(): Promise<void> {
     await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+    // A chat or side panel left open by an earlier test can cover the editor area, and a viewer that is not visible never renders.
+    for (const command of ['workbench.action.closePanel', 'workbench.action.closeAuxiliaryBar', 'workbench.action.focusFirstEditorGroup']) {
+        try { await vscode.commands.executeCommand(command); } catch { /* the command may not exist in this editor version */ }
+    }
 }
 
 export async function run(): Promise<void> {
-    const mocha = new Mocha({ ui: 'tdd', timeout: 60000, color: true });
+    // ULTIMATE_VIEWER_TEST_GREP=<text> runs only the tests whose full title matches the regular expression (to isolate one suite).
+    const grep = process.env.ULTIMATE_VIEWER_TEST_GREP;
+    const mocha = new Mocha({ ui: 'tdd', timeout: 60000, color: true, ...(grep ? { grep: new RegExp(grep) } : {}) });
     mocha.suite.emit('pre-require', global, 'suite', mocha);
     const g = global as unknown as { suite: Mocha.SuiteFunction; test: Mocha.TestFunction; suiteSetup: Mocha.HookFunction; teardown: Mocha.HookFunction };
 
@@ -303,13 +309,16 @@ export async function run(): Promise<void> {
             });
         });
 
+        registerCitationTests(g as unknown as Parameters<typeof registerCitationTests>[0], activateApi as unknown as Parameters<typeof registerCitationTests>[1]);
+        // The Ask AI suite runs last: after its task-starting test the next viewer opened in the same test window never reports ready
+        // (reproduced with that one test followed by any viewer; every other Ask AI test is fine and each suite passes alone). The
+        // cause is not found yet and is tracked in documentation/Learnings.md, so nothing may be opened after it.
         registerAskAiSuite(g as unknown as Tdd, {
             activateApi: async () => (await activateApi()) as unknown as AiApi,
             openWithViewer: (name) => openWithViewer(name),
             closeAll,
             uri: (name) => vscode.Uri.file(path.join(SAMPLES, name)),
         });
-        registerCitationTests(g as unknown as Parameters<typeof registerCitationTests>[0], activateApi as unknown as Parameters<typeof registerCitationTests>[1]);
 
         g.test('exposes its settings with the documented defaults', () => {
             const config = vscode.workspace.getConfiguration('ultimateViewer');

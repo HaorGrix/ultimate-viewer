@@ -45,6 +45,10 @@ const viewerTabsFor = (name: string): vscode.Tab[] => tabsFor(name).filter((tab)
 
 async function closeAll(): Promise<void> {
     await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+    // A chat or side panel left open by an earlier test can cover the editor area, and a viewer that is not visible never renders.
+    for (const command of ['workbench.action.closePanel', 'workbench.action.closeAuxiliaryBar', 'workbench.action.focusFirstEditorGroup']) {
+        try { await vscode.commands.executeCommand(command); } catch { /* the command may not exist in this editor version */ }
+    }
 }
 
 const settle = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
