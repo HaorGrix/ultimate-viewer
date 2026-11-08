@@ -132,3 +132,13 @@ describe('printed colours', () => {
         ['k', 'st', 'n', 'c', 't'].forEach((name) => expect(P.contrastRatio(vars[name], vars.code), 'token ' + name).toBeGreaterThanOrEqual(4.5));
     });
 });
+
+describe('page sharpness', () => {
+    it('draws short documents at 288 dpi and lowers the scale as the page count grows', () => {
+        expect(P.scaleFor(1)).toBe(3);
+        expect(P.scaleFor(30)).toBe(3);
+        expect(P.scaleFor(31)).toBe(2.5);
+        expect(P.scaleFor(101)).toBe(2);
+        expect(P.scaleFor(250)).toBeGreaterThanOrEqual(2);
+    });
+});

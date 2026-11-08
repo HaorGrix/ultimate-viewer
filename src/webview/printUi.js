@@ -178,9 +178,9 @@
     }
 
     /** Draws one page element to a JPEG with the browser's own layout (see pageRaster.js). */
-    async function pageToJpeg(page, orientation) {
+    async function pageToJpeg(page, orientation, pageCount) {
         const size = Core.PAGE_PX[orientation];
-        const canvas = await root.UVPageRaster.drawPage(root, page, { width: size.width, height: size.height, scale: Core.LIMITS.scale });
+        const canvas = await root.UVPageRaster.drawPage(root, page, { width: size.width, height: size.height, scale: Core.scaleFor(pageCount) });
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', Core.LIMITS.jpegQuality));
         if (!blob) throw new Error('The browser could not draw a page.');
         const jpeg = new Uint8Array(await blob.arrayBuffer());
@@ -260,7 +260,7 @@
                     onProgress(i, total);
                     const page = pageElement(orientation, layout.css);
                     fillFlowPage(page, layout, split.pages[i], items, blocks, orientation);
-                    pageImages.push(await pageToJpeg(page, orientation));
+                    pageImages.push(await pageToJpeg(page, orientation, total));
                     await pause();
                 }
             } finally {

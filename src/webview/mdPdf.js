@@ -77,10 +77,11 @@
 
     /** Raster scale and JPEG quality for a document of this many pages, so the output stays inside the byte cap. */
     function renderSettings(pageCount) {
-        if (pageCount <= 60) return { scale: 2, quality: 0.85 };
-        if (pageCount <= 300) return { scale: 1.5, quality: 0.85 };
-        if (pageCount <= 800) return { scale: 1.25, quality: 0.8 };
-        return { scale: 1, quality: 0.75 };
+        if (pageCount <= 30) return { scale: 3, quality: 0.92 };
+        if (pageCount <= 100) return { scale: 2.5, quality: 0.9 };
+        if (pageCount <= 300) return { scale: 2, quality: 0.85 };
+        if (pageCount <= 800) return { scale: 1.5, quality: 0.8 };
+        return { scale: 1.25, quality: 0.75 };
     }
 
     /**

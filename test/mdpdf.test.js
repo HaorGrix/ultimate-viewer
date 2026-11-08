@@ -147,10 +147,11 @@ describe('limits and geometry', () => {
         expect(P.paperForLanguage(undefined)).toBe('a4');
     });
     it('lowers the raster scale and quality as a document grows so the output stays inside the cap', () => {
-        expect(P.renderSettings(40)).toEqual({ scale: 2, quality: 0.85 });
-        expect(P.renderSettings(150).scale).toBe(1.5);
-        expect(P.renderSettings(600).scale).toBe(1.25);
-        expect(P.renderSettings(2000)).toEqual({ scale: 1, quality: 0.75 });
+        expect(P.renderSettings(10)).toEqual({ scale: 3, quality: 0.92 });
+        expect(P.renderSettings(40)).toEqual({ scale: 2.5, quality: 0.9 });
+        expect(P.renderSettings(150).scale).toBe(2);
+        expect(P.renderSettings(600).scale).toBe(1.5);
+        expect(P.renderSettings(2000)).toEqual({ scale: 1.25, quality: 0.75 });
     });
 });
 

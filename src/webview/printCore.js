@@ -19,9 +19,16 @@
         /** Longest stretch of synchronous work before the page gets control back, in milliseconds. */
         sliceMs: 40,
         /** Canvas scale and JPEG quality for a page: sharp enough to read small print, small enough to keep memory bounded. */
-        scale: 1.5,
+        scale: 3,
         jpegQuality: 0.92,
     };
+
+    /** Canvas scale for a copy of this many pages: 288 dpi for short documents, lower as the page count grows to keep memory and file size bounded. */
+    function scaleFor(pageCount) {
+        if (pageCount <= 30) return LIMITS.scale;
+        if (pageCount <= 100) return 2.5;
+        return 2;
+    }
 
     /** A4 in CSS pixels (96 per inch), the size a print layout is measured and drawn at. */
     const PAGE_PX = { portrait: { width: 793, height: 1122 }, landscape: { width: 1122, height: 793 } };
@@ -258,5 +265,5 @@
         ].join('\n');
     }
 
-    return { LIMITS, PAGE_PX, PAGE_PT, MARGIN_PX, MIN_SLICE_PX, contentSize, paginate, sanitizeBaseName, printFileName, looksLikePdf, buildPdf, countPages, pageCss, PALETTE, luminance, contrastRatio };
+    return { LIMITS, PAGE_PX, PAGE_PT, MARGIN_PX, MIN_SLICE_PX, contentSize, paginate, sanitizeBaseName, printFileName, looksLikePdf, buildPdf, countPages, pageCss, scaleFor, PALETTE, luminance, contrastRatio };
 });
