@@ -21,7 +21,7 @@ function walk(dir) {
 }
 
 const topLevel = readdirSync(libDir).filter((f) => f.endsWith('.js') || f.endsWith('.mjs')).sort();
-const assetFiles = ['katex', 'pdfjs', 'sqljs', 'libarchive'].flatMap((d) => walk(join(libDir, d))).sort();
+const assetFiles = ['katex', 'pdfjs', 'sqljs', 'libarchive', 'fonts'].flatMap((d) => walk(join(libDir, d))).sort();
 const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : { libraries: {} };
 manifest.assets = manifest.assets || {};
 
@@ -43,7 +43,7 @@ for (const file of Object.keys(manifest.libraries)) {
 for (const file of assetFiles) {
     const entry = manifest.assets[file];
     const actual = sha256(file);
-    if (write) manifest.assets[file] = { sha256: actual };
+    if (write) manifest.assets[file] = { ...entry, sha256: actual };
     else if (!entry) problems.push(`${file}: not listed in MANIFEST.json assets`);
     else if (entry.sha256 !== actual) problems.push(`${file}: hash differs from MANIFEST.json`);
 }

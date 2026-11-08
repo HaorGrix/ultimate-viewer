@@ -873,6 +873,19 @@
     },
     "libarchive/libarchive.wasm": {
       "sha256": "8a66066ed3ea1e6db0469ec752d8fca888a6bf737c6cff21fdbcb62241a72424"
+    },
+    "fonts/NotoSerifBengali-subset.woff2": {
+      "name": "Noto Serif Bengali (subset)",
+      "version": "3.000 (variable weight 400 to 700, width fixed at 100; subset to Bengali U+0980-09FF, danda, joiners, dotted circle, Basic Latin and common punctuation)",
+      "license": "OFL-1.1",
+      "source": "https://github.com/google/fonts/tree/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/notoserifbengali",
+      "sha256": "b73b2e53ad3ae97583b90846c3430fd27bb9a8cdb8604514754917e857a3e755"
+    },
+    "fonts/OFL-NotoSerifBengali.txt": {
+      "sha256": "754f0e221aa7d5a915489f3bf1f20fe53ddc35ab2834a4d91656d78f9622de70"
+    },
+    "fonts/NOTICE-NotoSerifBengali.md": {
+      "sha256": "ef239777a9c66b9337c19a9818114c978b5822e89bfbc51cf321533bfb267971"
     }
   }
 }
