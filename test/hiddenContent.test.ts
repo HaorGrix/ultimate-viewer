@@ -1,7 +1,13 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { parseHiddenAutoScan } from '../src/hiddenContent';
 import { parseWebviewMessage } from '../src/messages';
+import { readSettings } from '../src/settings';
+
+let configured: Record<string, unknown> = {};
+vi.mock('vscode', () => ({
+    workspace: { getConfiguration: () => ({ get: (key: string, fallback: unknown) => (key in configured ? configured[key] : fallback) }) },
+}));
 
 describe('parseHiddenAutoScan', () => {
     it('accepts the three modes and falls back to badge for anything else', () => {
@@ -24,5 +30,18 @@ describe('the hidden-content report goes through the existing export channel', (
     });
     it('refuses the md format with another extension', () => {
         expect(parseWebviewMessage({ type: 'exportFile', name: 'x.txt', format: 'md', data }, 10)).toBeNull();
+    });
+});
+
+describe('readSettings carries the hidden-content setting to the page', () => {
+    it('reads ultimateViewer.hiddenContent.autoScan and defaults to badge', () => {
+        configured = {};
+        expect(readSettings().hiddenContentAutoScan).toBe('badge');
+        configured = { 'hiddenContent.autoScan': 'banner' };
+        expect(readSettings().hiddenContentAutoScan).toBe('banner');
+        configured = { 'hiddenContent.autoScan': 'off' };
+        expect(readSettings().hiddenContentAutoScan).toBe('off');
+        configured = { 'hiddenContent.autoScan': 'sometimes' };
+        expect(readSettings().hiddenContentAutoScan).toBe('badge');
     });
 });

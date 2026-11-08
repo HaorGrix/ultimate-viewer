@@ -17,6 +17,7 @@ Run from source: open the folder in VS Code and press F5.
 | `ultimateViewer.allowEditing` | true | Turn off for a read-only viewer. |
 | `ultimateViewer.confirmLossySave` | true | Ask before overwriting Excel files. |
 | `ultimateViewer.autoRefresh` | unlessEdited | Reload an open viewer when its file changes on disk: `always`, `unlessEdited` or `off`. |
+| `ultimateViewer.hiddenContent.autoScan` | badge | The hidden-content check after a file opens: `badge`, `banner` or `off`. |
 
 ## Release
 
@@ -28,3 +29,5 @@ Run from source: open the folder in VS Code and press F5.
 ## Sample files for manual testing
 
 `node scripts/make-samples.mjs [folder]` writes one sample of every supported type (documents, spreadsheets, slides, e-book, email, archives, SQLite databases, images, audio, video), plus damaged, renamed, empty, very large and hostile files, to `~/Desktop/UltimateViewer-Review/samples` by default. Audio, video and most image formats need ffmpeg and ImageMagick. `UV_SAMPLES=<folder> node test/e2e/smoke-samples.mjs` opens every file in the browser harness and fails on an error page, a "Failed to load" message, a page error or a script dialog.
+
+`node scripts/make-hidden-fixtures.mjs [folder]` writes the crafted hidden-content files (and their clean controls) to `test/fixtures/hidden` or the folder given. `scripts/make-samples.mjs` writes the same files into the review pack. Run the scanners over a generated folder with `UV_SAMPLES=<folder> pnpm exec vitest run test/hidden/samples.test.js`: no file may be suspicious except the crafted and hostile ones.
