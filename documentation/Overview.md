@@ -211,6 +211,7 @@ All of them are read only. Sorting and filtering exist only for files of at most
 | `ultimateViewer.openFromChatsAndAgents` | true | Take over files that chats or agents open as text |
 | `ultimateViewer.pageAppearance` | original | `match-theme` recolours PDF and Word pages for dark themes |
 | `ultimateViewer.autoRefresh` | unlessEdited | What an open viewer does when its file changes on disk: `always`, `unlessEdited` or `off` (section 4.1) |
+| `ultimateViewer.bengaliFont` | notoSerif | Font for Bengali text: `notoSerif` (the bundled Noto Serif Bengali) or `editor` (your own fonts). Applies at once, no reload (section 7.1) |
 
 Commands: **Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Print** (also `Ctrl+P` / `Cmd+P` while a viewer tab is active), **Refresh** (also `Ctrl+Alt+R` / `Cmd+Alt+R` while a viewer tab is active, a button in the editor title bar and a Refresh button in the viewer toolbar), **Show Log**.
 
@@ -295,7 +296,20 @@ What exists: every control has a name, the spreadsheet is exposed as a grid, foc
 
 ## 7. Languages
 
-English and Bengali, for the extension manifest (`package.nls.bn.json`), the extension host messages (`l10n/bundle.l10n.bn.json`) and the viewer interface (`src/webview/i18n.js`). The Bengali text was machine-written and has not been reviewed by a native speaker. It needs a reviewer before release. Right-to-left interface languages are not built. Right-to-left document text (Arabic, Hebrew) displays correctly in Markdown samples.
+English and Bengali (with a bundled Bengali font, section 7.1), for the extension manifest (`package.nls.bn.json`), the extension host messages (`l10n/bundle.l10n.bn.json`) and the viewer interface (`src/webview/i18n.js`). The Bengali text was machine-written and has not been reviewed by a native speaker. It needs a reviewer before release. Right-to-left interface languages are not built. Right-to-left document text (Arabic, Hebrew) displays correctly in Markdown samples.
+
+### 7.1 Bengali text font
+
+Bengali letters join into conjuncts (for example ক্ষ, শ্রী, দ্ধ) and carry vowel signs that move around the letter. That needs a font that has the glyphs and the shaping rules, and many machines have no Bengali font at all, or an old one that draws boxes or a broken cluster. So the viewer ships a subset of **Noto Serif Bengali** (SIL Open Font Licence 1.1, 130 KB, variable weight 400 to 700) and uses it for Bengali text everywhere: the viewer interface, Markdown, text and code previews, Word, OpenDocument, RTF, EPUB and email views, spreadsheet and CSV cells, slides, print and PDF export, and HTML export.
+
+- **Only Bengali characters use it.** The font is declared with a `unicode-range` (the Bengali block, danda, joiners, dotted circle), so Latin text keeps its own fonts. Documents that name their own fonts (a Word file in Times New Roman) still get it for the Bengali runs: the viewer puts the family in front of the stack of any element that holds Bengali text.
+- **Loaded only when needed.** The browser downloads the file when a page contains Bengali, with `font-display: swap` (text shows at once in a fallback and switches when the font arrives).
+- **Setting `ultimateViewer.bengaliFont`.** `notoSerif` (default) uses the bundled font. `editor` leaves Bengali to the editor's own fonts, for a person who chose their own. A change applies to open viewers at once.
+- **Print, PDF and HTML export.** A printed or exported page is a separate document, so the font travels inside it as a `data:` URI, and only when the page or file holds Bengali text. A HTML export stays one self-contained file. In `editor` mode nothing is embedded.
+- **Limits.** Word documents opened for editing keep the document's own font stack while you type (the font is not written into the saved file). The danda (U+0964) is shared with other scripts, so Hindi text also gets this danda glyph. The hex view and the hex ASCII column are not changed, because a proportional font would break the column grid.
+- **Licence.** The font file, its OFL text, source URL, version and hashes are in `src/webview/libs/fonts/` and `THIRD-PARTY-NOTICES.md`.
+
+The Bengali interface strings are still machine-written and need a native reviewer (`documentation/Bengali-Review.csv`, made by `scripts/export-bengali-review.mjs`). This font work added three setting descriptions to that list.
 
 ## 8. How it is verified
 

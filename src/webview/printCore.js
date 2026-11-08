@@ -238,7 +238,10 @@
      */
     function pageCss() {
         const c = PALETTE;
-        const sans = 'system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Bengali",sans-serif';
+        // The Bengali family comes first; the page image carries the font only when the page holds Bengali text (pageRaster).
+        const bn = 'var(--uv-bn-family,"UV Noto Serif Bengali")';
+        const sans = bn + ',system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Bengali",sans-serif';
+        const mono = bn + ',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
         return [
             // Viewers that colour themselves from --uv-* tokens get paper colours.
             '.uv-print-scope{--uv-fg:' + c.text + ';--uv-bg:' + c.paper + ';--uv-fg-muted:' + c.muted + ';--uv-border:' + c.border + ';--uv-surface:' + c.paper + ';--uv-link:' + c.link + ';--uv-code-bg:' + c.codeBg + ';--uv-quote-border:' + c.border + ';--uv-accent:' + c.link + ';--uv-error:' + c.error + ';--uv-gridline:' + c.border + ';--uv-hover:' + c.headBg + ';}',
@@ -253,7 +256,7 @@
             '.uv-print-doc .doc-headers{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;}',
             '.uv-print-doc .doc-headers dd{margin:0;}',
             '.uv-print-doc .doc-mail-body{white-space:pre-wrap;font:inherit;background:' + c.codeBg + ';color:' + c.text + ';padding:12px;border-radius:6px;}',
-            '.uv-print-text{margin:0;font:12px/16px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;tab-size:4;color:' + c.text + ';}',
+            '.uv-print-text{margin:0;font:12px/16px ' + mono + ';white-space:pre-wrap;word-break:break-word;tab-size:4;color:' + c.text + ';}',
             '.uv-print-sheet{border-collapse:collapse;width:100%;table-layout:auto;font:11px/14px ' + sans + ';color:' + c.text + ';}',
             '.uv-print-sheet th,.uv-print-sheet td{border:1px solid ' + c.gridline + ';padding:2px 6px;text-align:left;vertical-align:top;overflow-wrap:break-word;}',
             '.uv-print-sheet td{min-width:4em;}',

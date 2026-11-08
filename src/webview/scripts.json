@@ -1,5 +1,5 @@
 {
-  "styles": ["viewer.css", "pptx.css", "formatsExtra.css", "libs/pdfjs/pdf-annotations.css", "pdfAnnotate.css", "sqliteView.css", "dataView.css", "hexNotebook.css"],
+  "styles": ["bengaliFont.css", "viewer.css", "pptx.css", "formatsExtra.css", "libs/pdfjs/pdf-annotations.css", "pdfAnnotate.css", "sqliteView.css", "dataView.css", "hexNotebook.css"],
   "richStyles": ["libs/katex/katex.min.css", "mdrich.css"],
   "preLibs": ["libs/jszip.min.js", "libs/fzstd.js", "pdfPolyfills.js"],
   "libs": ["libs/exceljs.min.js", "libs/xlsx.full.min.js", "libs/docx-preview.min.js", "libs/marked.min.js", "libs/purify.min.js"],
@@ -13,7 +13,7 @@
   },
   "markdownScript": "md.js",
   "scripts": [
-    "theme.js", "i18n.js", "skewGuard.js", "a11y.js", "registry.js", "pdfAnnotateCore.js", "pdfAnnotate.js", "passwordPrompt.js", "pdfView.js", "imageView.js",
+    "theme.js", "i18n.js", "bengaliFont.js", "skewGuard.js", "a11y.js", "registry.js", "pdfAnnotateCore.js", "pdfAnnotate.js", "passwordPrompt.js", "pdfView.js", "imageView.js",
     "formats.js", "protection.js", "cryptoCore.js", "cryptoOffice.js", "cryptoOdf.js", "cryptoZip.js", "passwordFlow.js", "docView.js",
     "fallbackView.js", "pptxView.js", "cellModel.js", "sheetIO.js", "sheetHistory.js", "sheetWindow.js", "sheetText.js",
     "sheetGrid.js", "spreadsheetView.js", "textHistory.js", "markdownView.js", "docxModel.js", "docxZip.js", "docxEditView.js",

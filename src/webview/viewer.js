@@ -249,6 +249,7 @@
         ctx.settings.pageAppearance = message.pageAppearance;
         setPageAppearance(message.pageAppearance === 'match-theme');
         UVI18n.setLanguage(message.language);
+        UVBengaliFont.setMode(document, message.bengaliFont);
         document.documentElement.lang = UVI18n.pick(message.language);
         UVA11y.apply(document.body);
         UVI18n.translateDom(document.body);
@@ -310,6 +311,10 @@
                 break;
             case 'loadError':
                 showError(new Error(message.message || 'Failed to load file'));
+                break;
+            case 'bengaliFont':
+                // The setting changed in the editor: apply it to the open page at once.
+                UVBengaliFont.setMode(document, message.value);
                 break;
             case 'diskStatus':
                 showDiskStatus(message.status);
@@ -548,6 +553,8 @@
     btnGlobalEdit.addEventListener('click', () => { if (active && active.toggleEdit) active.toggleEdit(ctx); });
     btnGlobalPdf.addEventListener('click', () => { if (active && active.exportPdf) active.exportPdf(ctx); });
     // The host reports when the extension's files changed on disk after it started; show the reload bar.
+    UVSkew.need(window, ['UVBengaliFont']);
+    UVBengaliFont.observe(document);
     UVSkew.watch(window, (message) => vscode.postMessage(message));
     // Print: a print-ready PDF made here and opened by the host in the system's PDF app (the editor blocks window.print()).
     UVPrintUi.create({

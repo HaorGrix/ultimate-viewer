@@ -163,6 +163,7 @@
     /** Neutral stylesheet for exported files. Light by default, dark when the reader's system asks for it. */
     function exportCss(scope, forceLight) {
         const s = scope || '.uv-export';
+        const bn = 'var(--uv-bn-family,"UV Noto Serif Bengali")';
         const dark = (rules) => (forceLight ? '' : '@media (prefers-color-scheme: dark){' + rules + '}');
         const vars = (c) => s + '{--bg:' + c.bg + ';--fg:' + c.fg + ';--muted:' + c.muted + ';--border:' + c.border + ';--code:' + c.code +
             ';--link:' + c.link + ';--quote:' + c.quote + ';--k:' + c.k + ';--st:' + c.st + ';--n:' + c.n + ';--c:' + c.c + ';--t:' + c.t + ';}';
@@ -170,14 +171,14 @@
         const night = { bg: '#0d1117', fg: '#e6edf3', muted: '#9198a1', border: '#3d444d', code: '#161b22', link: '#4493f8', quote: '#9198a1', k: '#ff7b72', st: '#a5d6ff', n: '#79c0ff', c: '#9198a1', t: '#d2a8ff' };
         return [
             vars(light), dark(vars(night)),
-            s + '{background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Bengali",sans-serif;margin:0;padding:24px;}',
+            s + '{background:var(--bg);color:var(--fg);font:16px/1.6 ' + bn + ',system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Bengali",sans-serif;margin:0;padding:24px;}',
             s + ' main,' + s + ' .uv-export-page{max-width:860px;margin:0 auto;overflow-wrap:break-word;}',
             s + ' h1,' + s + ' h2,' + s + ' h3,' + s + ' h4,' + s + ' h5,' + s + ' h6{line-height:1.25;margin:1.6em 0 .6em;break-after:avoid;page-break-after:avoid;}',
             s + ' h1,' + s + ' h2{border-bottom:1px solid var(--border);padding-bottom:.3em;}',
             s + ' p,' + s + ' ul,' + s + ' ol,' + s + ' table,' + s + ' pre,' + s + ' blockquote{margin:0 0 1em;}',
             s + ' a{color:var(--link);}',
             s + ' .uv-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}',
-            s + ' code{font:.9em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--code);padding:.15em .35em;border-radius:4px;}',
+            s + ' code{font:.9em ' + bn + ',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--code);padding:.15em .35em;border-radius:4px;}',
             s + ' pre{background:var(--code);border:1px solid var(--border);border-radius:6px;padding:12px 14px;overflow:auto;break-inside:avoid;page-break-inside:avoid;white-space:pre-wrap;word-break:break-word;}',
             s + ' pre code{background:none;padding:0;border-radius:0;}',
             s + ' .hljs-keyword,' + s + ' .hljs-built_in,' + s + ' .hljs-literal{color:var(--k);}',
@@ -274,7 +275,7 @@
     /**
      * Builds the standalone HTML file from the rendered preview.
      * @param {HTMLElement} content rendered Markdown (a clone is taken; the original is not changed)
-     * @param {{ purifier: object, title: string, author?: string, lang?: string, idPrefix?: string }} options
+     * @param {{ purifier: object, title: string, author?: string, lang?: string, idPrefix?: string, fontFace?: string }} options  `fontFace` is an embedded @font-face rule (the Bengali font, only for documents that hold Bengali text)
      * @returns {string} a complete document: no scripts, no remote resources, a policy meta that forbids both
      */
     function buildHtmlDocument(content, options) {
@@ -291,7 +292,7 @@
             '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n' +
             '<meta name="color-scheme" content="light dark">\n<meta name="generator" content="Ultimate Viewer">\n' +
             (options.author ? '<meta name="author" content="' + escapeHtml(options.author) + '">\n' : '') +
-            '<title>' + escapeHtml(options.title) + '</title>\n<style>\n' + exportCss('.uv-export') + '\n</style>\n</head>\n' +
+            '<title>' + escapeHtml(options.title) + '</title>\n<style>\n' + (options.fontFace ? options.fontFace + '\n' : '') + exportCss('.uv-export') + '\n</style>\n</head>\n' +
             '<body class="uv-export">\n<main>\n' + host.innerHTML + '\n</main>\n</body>\n</html>\n';
     }
 

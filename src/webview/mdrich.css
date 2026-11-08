@@ -42,7 +42,7 @@ body {
 /* Maths */
 .uv-math { overflow-x: auto; overflow-y: hidden; margin-bottom: 16px; }
 .katex-display { margin: 0.5em 0; }
-.katex-error { color: var(--uv-error); font-family: monospace; }
+.katex-error { color: var(--uv-error); font-family: var(--uv-bn-family), monospace; }
 
 /* Diagrams */
 .uv-mermaid { margin-bottom: 16px; overflow-x: auto; }

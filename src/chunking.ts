@@ -7,6 +7,8 @@ export interface InitHeader {
     readonly readOnly: boolean;
     readonly language: string;
     readonly pageAppearance: string;
+    /** The ultimateViewer.bengaliFont setting. Optional so an older host's init still validates; the page then uses the default. */
+    readonly bengaliFont?: string;
     /** True when this replaces the content of a document the page already shows (a refresh), not a new document. */
     readonly reload?: boolean;
     /** False for a file that has no place on disk (untitled), so the page hides Refresh. */

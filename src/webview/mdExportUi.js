@@ -95,7 +95,7 @@
         button.parentElement.appendChild(status);
         let hideTimer = 0;
 
-        const SCRIPTS = ['UVMdExport', 'UVMdPdf', 'UVMarkdownToc', 'UVMdSlides'];
+        const SCRIPTS = ['UVMdExport', 'UVMdPdf', 'UVMarkdownToc', 'UVMdSlides', 'UVBengaliFont'];
         let action = null;
 
         /** `extra` is an optional element (a Reload button) shown after the text. */
@@ -187,8 +187,9 @@
             say(t('Building the HTML page...'), 0.2);
             const clone = await content();
             const meta = metaFor();
+            const fontFace = root.UVBengaliFont.hasBengali(clone.textContent || '') ? await root.UVBengaliFont.embeddedFontFace(root) : '';
             const html = root.UVMdExport.buildHtmlDocument(clone, {
-                purifier: root.DOMPurify, title: meta.title, author: meta.author, lang: ctx.language ? ctx.language() : 'en',
+                purifier: root.DOMPurify, title: meta.title, author: meta.author, lang: ctx.language ? ctx.language() : 'en', fontFace,
             });
             deliver('html', new TextEncoder().encode(html));
         }

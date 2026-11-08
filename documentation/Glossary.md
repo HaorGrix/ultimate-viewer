@@ -29,6 +29,8 @@ Plain-English meanings of the technical terms used in the Ultimate Viewer docume
 
 ### Documents and security terms
 
+**Conjunct (juktakkhor).** Two or more Bengali consonants joined into one shape, for example ক্ষ. A font draws it only if it has the shaping rules; that is why the viewer ships Noto Serif Bengali.
+
 **Hostile file.** Any file the viewer opens is treated as if someone built it to cause harm. It gets size, time and entry limits, runs no code from the file, and cannot reach the network.
 
 **Read-only after unlock.** A password-protected document that was opened with its password is shown read-only, because saving it would write an unprotected copy.
