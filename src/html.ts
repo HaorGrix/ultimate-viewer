@@ -98,10 +98,16 @@ export async function buildWebviewHtml(
     ${script(asset('registry.js').toString())}
     ${script(asset('pdfAnnotateCore.js').toString())}
     ${script(asset('pdfAnnotate.js').toString())}
+    ${script(asset('passwordPrompt.js').toString())}
     ${script(asset('pdfView.js').toString())}
     ${script(asset('imageView.js').toString())}
     ${script(asset('formats.js').toString())}
     ${script(asset('protection.js').toString())}
+    ${script(asset('cryptoCore.js').toString())}
+    ${script(asset('cryptoOffice.js').toString())}
+    ${script(asset('cryptoOdf.js').toString())}
+    ${script(asset('cryptoZip.js').toString())}
+    ${script(asset('passwordFlow.js').toString())}
     ${script(asset('docView.js').toString())}
     ${script(asset('fallbackView.js').toString())}
     ${script(asset('pptxView.js').toString())}

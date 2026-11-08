@@ -59,6 +59,8 @@
         bytes: null,
         resourceUri: null, // set for streamed media/image instead of bytes
         readOnly: false,
+        /** True when the bytes were decrypted here with a password. Such a document is read-only and is never written back. */
+        decrypted: false,
         textFormat: null,
     };
 
@@ -69,8 +71,13 @@
     /** A viewer kind chosen explicitly (the hex view), by the host or the user, instead of the one the content selects. */
     let forcedKind = null;
 
+    // A document opened with a password holds decrypted bytes. Writing them back would silently remove the person's
+    // protection, so every message that could change the file is dropped for it (see markDecrypted).
+    const WRITE_MESSAGES = new Set(['save', 'contentChanged', 'saveRequested']);
+
     // Sends document bytes to the host as a transferable ArrayBuffer (no Array.from copy).
     function postSave(bytes) {
+        if (fileData.decrypted) return;
         const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
         vscode.postMessage({ type: 'save', data: buffer }, [buffer]);
     }
@@ -82,7 +89,10 @@
         settings: { language: 'en', pageAppearance: 'original' },
         showPane,
         t: (key, vars) => UVI18n.t(key, vars),
-        postMessage: (message, transfer) => vscode.postMessage(message, transfer),
+        postMessage: (message, transfer) => {
+            if (fileData.decrypted && WRITE_MESSAGES.has(message.type)) return;
+            vscode.postMessage(message, transfer);
+        },
         postSave,
         showFallback: (err, kind, options) => showFallback(err, kind, options),
         showDocumentPane,
@@ -167,6 +177,8 @@
         fileData.originalExt = String(message.fileExtension || '').toLowerCase();
         fileData.bytes = null;
         fileData.readOnly = Boolean(message.readOnly);
+        fileData.decrypted = false;
+        removeProtectedNote();
         fileData.editBlocked = message.editBlocked || null;
         fileData.editLimitMb = message.editLimitMb || null;
         fileData.textFormat = null;
@@ -260,6 +272,10 @@
 
     // Save: the viewer that drew the file produces the bytes (an unchanged document answers from its cache).
     async function performSave() {
+        if (fileData.decrypted) {
+            vscode.postMessage({ type: 'error', message: UVI18n.t('Saving was refused. This document was opened with a password, and saving would remove the protection.') });
+            return;
+        }
         try {
             if (active && active.save) await active.save(ctx);
             // pdf / zip / media / image are read-only: nothing to save.
@@ -325,13 +341,53 @@
 
     /** A file whose content is locked (encrypted Office or OpenDocument, an encrypted-looking database) says so and why. */
     async function showLocked(lock) {
-        await showFallback(null, 'binary', { preview: false, label: lock.app, reasonText: UVI18n.t(lock.message, { app: UVI18n.t(lock.app) }) });
+        await showFallback(null, 'binary', { preview: false, label: lock.app, reasonText: lock.translated ? lock.message : UVI18n.t(lock.message, { app: UVI18n.t(lock.app) }) });
+    }
+
+    const PROTECTED_NOTE = 'uv-protected-note';
+
+    function removeProtectedNote() {
+        const note = document.getElementById(PROTECTED_NOTE);
+        if (note) note.remove();
+    }
+
+    /**
+     * Takes the plain bytes of a file the person unlocked with a password. From here on the document is read-only for
+     * good: the editing controls are hidden by readOnly, and postSave, postMessage and performSave drop every write.
+     */
+    function markDecrypted(plain) {
+        fileData.bytes = plain;
+        fileData.decrypted = true;
+        fileData.readOnly = true;
+        document.body.classList.add('read-only');
+        removeProtectedNote();
+        const note = document.createElement('p');
+        note.id = PROTECTED_NOTE;
+        note.className = 'uv-protected-note';
+        note.setAttribute('role', 'status');
+        note.textContent = UVI18n.t('Opened with a password. Read-only: saving would remove the protection.');
+        document.getElementById('viewer-header').after(note);
+    }
+
+    /**
+     * Asks for the password of a locked Office, OpenDocument or zip file. Returns null when the file was unlocked and
+     * should be shown, or the lock to show on the preview page (cancelled, or the file cannot be opened with a password).
+     */
+    async function unlockWithPassword(lock) {
+        if (!window.UVPasswordFlow || !UVPasswordFlow.canUnlock(lock)) return lock;
+        const result = await UVPasswordFlow.run({ lock, bytes: fileData.bytes, JSZip, doc: document, host: document.getElementById('viewer-body'), t: UVI18n.t });
+        if (result.status === 'unlocked') {
+            markDecrypted(result.bytes);
+            return null;
+        }
+        return result.status === 'failed' ? { app: lock.app, family: lock.family, message: result.message, translated: true } : lock;
     }
 
     async function loadDocument() {
         let kind = 'binary';
         try {
-            const lock = !forcedKind && fileData.bytes && window.UVProtection ? await UVProtection.detect(JSZip, fileData.bytes, fileData.name) : null;
+            const found = !forcedKind && fileData.bytes && !fileData.decrypted && window.UVProtection ? await UVProtection.detect(JSZip, fileData.bytes, fileData.name) : null;
+            const lock = found ? await unlockWithPassword(found) : null;
             if (lock) {
                 await showLocked(lock);
                 vscode.postMessage({ type: 'rendered' });
@@ -424,7 +480,7 @@
         post: (message, transfer) => vscode.postMessage(message, transfer),
     });
     // Save goes through VS Code so the dirty marker, backups and Save As stay in sync.
-    btnGlobalSave.addEventListener('click', () => vscode.postMessage({ type: 'saveRequested' }));
+    btnGlobalSave.addEventListener('click', () => { if (!fileData.decrypted) vscode.postMessage({ type: 'saveRequested' }); });
 
     // Cell text colours depend on the theme, and diagram colours too: viewers redraw when the theme changes.
     UVTheme.watch(document, () => UVRegistry.all().forEach((entry) => { if (entry.themeChanged) entry.themeChanged(); }));

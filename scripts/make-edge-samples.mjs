@@ -72,23 +72,72 @@ if (pdfSource && hasTool('gs')) {
   try { run('gs', ['-q', '-dNOPAUSE', '-dBATCH', '-sDEVICE=pdfwrite', '-sOwnerPassword=owner', `-sOutputFile=${join(out, 'owner-password-only.pdf')}`, pdfSource]); made.push('owner-password-only.pdf'); } catch { skipped.push('owner-password-only.pdf'); }
 } else skipped.push('password-protected.pdf (no PDF or no ghostscript)');
 
-// Office and OpenDocument files with a document-open password, through LibreOffice
+// Office and OpenDocument files with a document-open password, through a LibreOffice macro. (soffice --convert-to does
+// not encrypt, whatever filter options are passed.) The macro lives in a throwaway profile and writes new documents
+// that contain a known sentence. docx is written with Standard encryption (Office 2007), odt and ods as ODF 1.2 with
+// AES-256-CBC (the profile pins DefaultVersion to 4; LibreOffice's newer default is ODF 1.4 with Argon2, which the viewer
+// reports as unsupported).
 if (hasTool('soffice')) {
-  const office = [['docx', 'docx:MS Word 2007 XML', 'docx'], ['xlsx', 'xlsx:Calc MS Excel 2007 XML', 'xlsx'], ['pptx', 'pptx:Impress MS PowerPoint 2007 XML', 'pptx'], ['odt', 'odt:writer8', 'odt'], ['ods', 'ods:calc8', 'ods'], ['odp', 'odp:impress8', 'odp']];
-  for (const [ext, filter] of office) {
-    const source = pick.get(ext);
-    if (!source) { skipped.push(`password-protected.${ext} (no sample)`); continue; }
-    const dir = join(work, ext);
-    mkdirSync(dir, { recursive: true });
-    copyFileSync(join(from, source), join(dir, `in.${ext}`));
-    const options = JSON.stringify({ EncryptFile: { type: 'boolean', value: 'true' }, DocumentOpenPassword: { type: 'string', value: 'secret' } });
-    try {
-      execFileSync('soffice', ['--headless', '--norestore', `-env:UserInstallation=file://${join(work, 'profile')}`, '--convert-to', `${filter}:${options}`, '--outdir', join(dir, 'out'), join(dir, `in.${ext}`)], { stdio: 'ignore', timeout: 120000 });
-      const produced = join(dir, 'out', `in.${ext}`);
-      if (existsSync(produced)) { copyFileSync(produced, join(out, `password-protected.${ext}`)); made.push(`password-protected.${ext}`); } else skipped.push(`password-protected.${ext} (LibreOffice wrote nothing)`);
-    } catch { skipped.push(`password-protected.${ext} (LibreOffice failed)`); }
-  }
-} else skipped.push('password-protected Office files (LibreOffice not installed)');
+  const profile = join(work, 'profile');
+  const macros = join(profile, 'user', 'Scripts', 'python');
+  mkdirSync(macros, { recursive: true });
+  writeFileSync(join(macros, 'mk.py'), [
+    'import os, uno',
+    'from com.sun.star.beans import PropertyValue',
+    "OUT = os.environ['UVOUT']",
+    'def pv(n, v):',
+    '    p = PropertyValue(); p.Name = n; p.Value = v; return p',
+    'def main(*args):',
+    '    ctx = uno.getComponentContext()',
+    "    desktop = ctx.ServiceManager.createInstanceWithContext('com.sun.star.frame.Desktop', ctx)",
+    '    def make(kind, filt, name, fill):',
+    "        doc = desktop.loadComponentFromURL('private:factory/' + kind, '_blank', 0, (pv('Hidden', True),))",
+    '        fill(doc)',
+    "        doc.storeToURL('file://' + OUT + '/' + name, (pv('FilterName', filt), pv('Password', 'secret')))",
+    '        doc.close(True)',
+    "    writer = lambda doc: doc.Text.setString('Hello from the encrypted document. Secret sentence: purple giraffes.')",
+    '    def calc(doc):',
+    '        s = doc.Sheets.getByIndex(0)',
+    "        s.getCellByPosition(0, 0).setString('Name'); s.getCellByPosition(1, 0).setString('Value')",
+    "        s.getCellByPosition(0, 1).setString('alpha'); s.getCellByPosition(1, 1).setValue(42)",
+    "    make('swriter', 'writer8', 'password-protected.odt', writer)",
+    "    make('scalc', 'calc8', 'password-protected.ods', calc)",
+    "    make('swriter', 'MS Word 2007 XML', 'standard-encryption.docx', writer)",
+    '',
+  ].join('\n'));
+  const registry = join(profile, 'user', 'registrymodifications.xcu');
+  writeFileSync(registry, '<?xml version="1.0" encoding="UTF-8"?><oor:items xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><item oor:path="/org.openoffice.Office.Common/Save/ODF"><prop oor:name="DefaultVersion" oor:op="fuse"><value>4</value></prop></item></oor:items>');
+  try {
+    execFileSync('soffice', ['--headless', '--norestore', `-env:UserInstallation=file://${profile}`, 'vnd.sun.star.script:mk.py$main?language=Python&location=user'], { stdio: 'ignore', timeout: 180000, env: { ...process.env, UVOUT: out } });
+    for (const name of ['password-protected.odt', 'password-protected.ods', 'standard-encryption.docx']) { if (existsSync(join(out, name))) made.push(name); else skipped.push(`${name} (LibreOffice wrote nothing)`); }
+  } catch { skipped.push('password-protected odt, ods and standard-encryption docx (LibreOffice failed)'); }
+} else skipped.push('password-protected Office and OpenDocument files (LibreOffice not installed)');
+
+// Agile Office encryption (Office 2010 and later) and WinZip AES zips need Python packages: msoffcrypto-tool (MIT) and
+// pyzipper (MIT). Install them in a throwaway venv and pass its python as UV_PYTHON; otherwise these are skipped.
+const python = process.env.UV_PYTHON;
+if (python) {
+  const script = [
+    'import io, sys, msoffcrypto, pyzipper',
+    'out = sys.argv[1]',
+    '# The Agile file is the LibreOffice document above, decrypted and encrypted again (msoffcrypto-tool writes a wrong',
+    '# integrity value for packages smaller than a few kilobytes, so a hand-made tiny package is not used).',
+    "source = msoffcrypto.OfficeFile(open(out + '/standard-encryption.docx', 'rb')); source.load_key(password='secret')",
+    'plain = io.BytesIO(); source.decrypt(plain)',
+    "enc = io.BytesIO(); msoffcrypto.OfficeFile(io.BytesIO(plain.getvalue())).encrypt('secret', enc)",
+    "open(out + '/agile-encryption.docx', 'wb').write(enc.getvalue())",
+    "files = {'notes.txt': b'Secret notes inside the encrypted archive. Purple giraffes.\\n' * 3, 'data/numbers.csv': b'a,b\\n1,2\\n3,4\\n'}",
+    'for bits in (128, 192, 256):',
+    "    with pyzipper.AESZipFile(out + f'/aes{bits}.zip', 'w', compression=pyzipper.ZIP_DEFLATED, encryption=pyzipper.WZ_AES) as zf:",
+    "        zf.setpassword(b'secret'); zf.setencryption(pyzipper.WZ_AES, nbits=bits)",
+    '        for name, data in files.items(): zf.writestr(name, data)',
+    '',
+  ].join('\n');
+  try {
+    execFileSync(python, ['-I', '-c', script, out], { stdio: 'ignore' });
+    made.push('agile-encryption.docx', 'aes128.zip', 'aes192.zip', 'aes256.zip');
+  } catch { skipped.push('agile-encryption.docx and the WinZip AES zips (the Python packages are missing)'); }
+} else skipped.push('agile-encryption.docx and the WinZip AES zips (set UV_PYTHON to a python with msoffcrypto-tool and pyzipper)');
 
 // Encrypted SQLite (SQLCipher) looks like random bytes from the first byte: the page size is not even readable.
 const sqlite = pick.get('sqlite');

@@ -26,6 +26,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Markdown PDF export uses the same page-by-page pipeline, so it no longer refuses documents over about 28 pages. Headings stay with the block after them, tall code blocks continue on the next page, and tables repeat their header row.
 - The e2e test for an over-long Markdown file now expects a many-page PDF instead of a refusal. Removed `pdfOptions`, `flattenColors` and `maxPdfHeightPx` from `mdExport.js`; the colour conversion moved to `printCore.js`.
 
+## [Unreleased] - 2026-11-08 (password-protected files)
+
+### Added
+- Password prompts for locked files. Office (docx, xlsx, pptx) with Agile and Standard encryption, OpenDocument (ODF 1.2 AES-CBC with PBKDF2) and zip (ZipCrypto, WinZip AES-128/192/256 AE-1 and AE-2) ask for the password in an accessible dialog, say so when it is wrong and open the file in the normal viewer when it is right. Decryption runs in memory with WebCrypto; no dependency was added.
+- A document opened with a password is read-only for good, with a visible note. Edit and Save are hidden, every save path refuses, and no change or save message reaches the host, so the protection on the original file is never removed.
+- Limits for hostile files: Office spinCount and PBKDF2 iterations above 1,000,000, decrypted size above 200 MB and malformed encryption descriptors end in a plain message. The password check runs in slices with a progress line and can be cancelled.
+- Shared dialog `passwordPrompt.js`; the PDF password prompt now uses it.
+- New modules `cryptoCore.js`, `cryptoOffice.js`, `cryptoOdf.js`, `cryptoZip.js`, `passwordFlow.js`; real fixtures from msoffcrypto-tool, LibreOffice, `zip` and pyzipper; unit tests and `test/e2e/passwords.e2e.mjs`.
+- English and Bengali strings for every new message.
+
+### Changed
+- The messages for a protected file that was not opened now say that no password was entered and how to try again.
+- The generator `scripts/make-edge-samples.mjs` drives LibreOffice with a macro (`soffice --convert-to` does not encrypt) and can build the Agile and WinZip AES files.
+- The old `password-protected.docx` fixture had a wrong package size and integrity value (it did not verify in msoffcrypto-tool); it is replaced, and the synthetic `password-protected.odt` (random bytes) is replaced by a real one.
+
+### Not supported
+- 7-Zip and RAR passwords: libarchive.js has `usePassword`, but libarchive 3.7.2 answers "currently not supported" for both formats whatever passphrase is set.
+- ODF 1.0/1.1 Blowfish and ODF 1.4 AES-GCM with Argon2id (LibreOffice 24.8 and later); Office RC4, zip64 with a password and PKWARE strong encryption. Each says so.
+
 ## [Unreleased] - 2026-11-08 (SQLite viewer)
 
 ### Added

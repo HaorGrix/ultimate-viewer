@@ -479,6 +479,7 @@
             const container = $('docx-container');
             const toolbar = $('docx-toolbar');
             if (!editing) {
+                if (ctx.readOnly) return;
                 if (!editable) {
                     notice(ctx.t('This document cannot be edited here: {reason}', { reason }));
                     return;

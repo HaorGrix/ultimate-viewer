@@ -1,4 +1,4 @@
-// Locked and damaged files. A password-protected file says so (and a PDF asks for the password), a damaged file ends on
+// Locked and damaged files. A password-protected file asks for the password, a damaged file ends on
 // the preview page with a reason, and nothing ends in a blank tab, a page error or a viewer showing nonsense.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -36,7 +36,7 @@ after(async () => { await env?.stop(); });
 
 const open = async (file) => {
   const { page, errors } = await env.open(`file=${encodeURIComponent(file)}`);
-  await page.waitForFunction(() => [...document.querySelectorAll('.viewer-pane')].some((p) => !p.classList.contains('hidden')), null, { timeout: 25000 });
+  await page.waitForFunction(() => document.querySelector('.uv-password') || [...document.querySelectorAll('.viewer-pane')].some((p) => !p.classList.contains('hidden')), null, { timeout: 25000 });
   await page.waitForTimeout(500);
   return { page, errors };
 };
@@ -112,12 +112,17 @@ test('a damaged PDF ends on the preview page with a reason and no page error', a
 });
 
 // ------------------------------------------------------------------ other locked files
+// Office, OpenDocument and zip files ask for the password (see passwords.e2e.mjs). Cancelling ends on the preview page
+// with the explanation, and nothing shows an empty document.
 for (const [file, app] of [['password-protected.docx', 'Word document'], ['password-protected.xlsx', 'Excel workbook'], ['password-protected.odt', 'OpenDocument file'], ['password-protected.zip', 'zip archive']]) {
-  test(`${file} says it is password-protected instead of showing nothing or the wrong thing`, async () => {
+  test(`${file} asks for the password, and cancelling says it is password-protected instead of showing nothing or the wrong thing`, async () => {
     const { page, errors } = await open(file);
+    assert.equal(await page.locator('.uv-password').count(), 1, 'the password dialog is up');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#fallback-viewer:not(.hidden)');
     assert.deepEqual(await panes(page), ['fallback-viewer']);
     const text = await visibleText(page);
-    assert.match(text, /password-protected/);
+    assert.match(text, /password-protected and no password was entered/);
     assert.ok(text.includes(app), `names the file as ${app}: ${text.slice(0, 120)}`);
     assert.doesNotMatch(text, /no text|Legacy Office|no dedicated viewer/i);
     assert.deepEqual(errors, []);
