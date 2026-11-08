@@ -242,7 +242,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint src test scripts",
     "test": "vitest run",
-    "libs:verify": "node scripts/verify-libs.mjs",
+    "libs:verify": "node scripts/verify-libs.mjs && node scripts/make-notices.mjs --check",
     "libs:update": "node scripts/verify-libs.mjs --write",
     "package": "vsce package --no-dependencies",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run libs:verify && pnpm run compile",

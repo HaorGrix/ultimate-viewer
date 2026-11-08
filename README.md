@@ -69,4 +69,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [documentation/Architecture.md](docum
 
 ## Licence
 
-MIT. Third-party libraries and their licences are listed in `src/webview/libs/MANIFEST.json`.
+MIT. Third-party libraries and their licences are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) (generated from `src/webview/libs/MANIFEST.json`).
