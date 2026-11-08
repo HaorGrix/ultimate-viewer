@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-08
+
+### Security
+- pdf.js upgraded from 3.4.120 to 6.5.438 (legacy build). 3.4.120 allowed a crafted PDF to run script (CVE-2024-4367). PDFs now open with eval and XFA forms off and without `unsafe-eval`; the page allows only `wasm-unsafe-eval` for the JPEG 2000 and JBIG2 decoders.
+- Spreadsheets are checked for zip bombs before ExcelJS inflates them (512 MB expanded limit).
+- Upgraded vendored libraries: html2pdf.js 0.14.0 (jsPDF 4), jszip 3.10.2, docx-preview 0.4.1, marked 18.1.3.
+- Development dependencies pinned to patched versions of serialize-javascript, image-size and minimatch, so `pnpm audit` is clean.
+- CI now looks every vendored library up in OSV (`pnpm run libs:audit`). The SheetJS 0.20.3 entries are accepted after review (OSV only knows the stale npm package).
+
+### Changed
+- README byline no longer links a personal site.
+
 ## [0.3.0] - 2026-11-06
 
 ### Security
