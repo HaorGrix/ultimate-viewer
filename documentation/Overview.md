@@ -211,8 +211,10 @@ All of them are read only. Sorting and filtering exist only for files of at most
 | `ultimateViewer.openFromChatsAndAgents` | true | Take over files that chats or agents open as text |
 | `ultimateViewer.pageAppearance` | original | `match-theme` recolours PDF and Word pages for dark themes |
 | `ultimateViewer.autoRefresh` | unlessEdited | What an open viewer does when its file changes on disk: `always`, `unlessEdited` or `off` (section 4.1) |
+| `ultimateViewer.links.enabled` | true | Act on links to a place in a file: fragments, the open link, and file references in text and terminals (section 4.2) |
+| `ultimateViewer.links.copyFormat` | path | What Copy Link to This Place copies: `path`, `uri` or `both` (section 4.2) |
 
-Commands: **Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Print** (also `Ctrl+P` / `Cmd+P` while a viewer tab is active), **Refresh** (also `Ctrl+Alt+R` / `Cmd+Alt+R` while a viewer tab is active, a button in the editor title bar and a Refresh button in the viewer toolbar), **Show Log**.
+Commands: **Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Print** (also `Ctrl+P` / `Cmd+P` while a viewer tab is active), **Refresh** (also `Ctrl+Alt+R` / `Cmd+Alt+R` while a viewer tab is active, a button in the editor title bar and a Refresh button in the viewer toolbar), **Show Log**, **Open File at a Place...** (`ultimateViewer.openAt`) and **Copy Link to This Place** (also `Ctrl+Alt+L` / `Cmd+Alt+L` while a viewer tab is active, and a Copy link button in the viewer toolbar).
 
 ### 4.1 Live refresh
 
@@ -228,6 +230,54 @@ AI agents and other programs rewrite open files all the time, so an open viewer 
 - **Care taken.** File events are gathered for 300 ms, the file is read only after two checks 150 ms apart show the same size and time (agents write in several pieces), reloads start at least one second apart, and while one reload is drawing only the newest change is kept. A file over `maxFileSizeMB` leaves the old content on screen with a message.
 
 Limits: the editor's file watcher decides what is seen. Folders in `files.watcherExclude` (for example `node_modules`) and some remote or virtual file systems send no events; use Refresh there. A hidden tab is not updated while hidden; it reads the file when it comes back. In `always` mode the editor's own "unsaved" dot on the tab can stay until the next save, because an extension cannot clear it without reverting.
+
+### 4.2 Links to a place in a file
+
+AI agents write things like "see report.pdf page 12" or "sales.xlsx Sheet1!B7", and people click links in chat, terminals and Markdown. The viewer can open a file at that place. A **place** (the code calls it a Location, see [Glossary](Glossary.md)) is written after a `#` in a link. This is the URI fragment, the part of a web address after the `#`.
+
+| Writes | Goes to | Where it works |
+|---|---|---|
+| `#page=12` | PDF page 12 | PDF |
+| `#page=12&search=revenue` | page 12 and highlights the first match of "revenue" on it | PDF |
+| `#page=3&rect=0.1,0.2,0.5,0.3` | page 3 and outlines a box (x, y, width, height; values up to 1 are fractions of the page, larger ones are points) | PDF |
+| `#sheet=Sales&cell=B7` or `#Sales!B7` | selects the cell and switches sheet | xlsx, xls, ods, csv, tsv |
+| `#sheet=Sales&cell=B7:D9` or `#'My%20Sheet'!B7:D9` | selects the range | same |
+| `#row=3&column=2` | row 3, column 2 (counted from 1) | csv, tsv, and sheets |
+| `#L40`, `#L40-52`, `#L40C5` or `#line=40&column=5&endLine=52` | selects the line or lines | text preview, Markdown (also in edit mode) |
+| `#heading=Roadmap` | scrolls to that heading and marks it | Markdown, Word |
+| `#slide=3` | slide 3 | pptx |
+| `#paragraph=5` | paragraph 5 of the body | Word |
+| `#offset=0x1F40` or `#offset=8000&length=16` | selects the bytes; a file in another viewer switches to the hex view | hex view, any file |
+| `#entry=src/a.txt` | selects that entry | zip, tar and other archives |
+| `#table=orders&row=10` | opens the table on the page with row 10 and focuses it | SQLite |
+
+Images accept any place and simply open. Parquet, Arrow, Avro, fonts, audio, video, draw.io and notebooks have no places yet: the link opens the file and the viewer says "This view cannot jump to ...". The friendly forms `#L40`, `#Sheet1!B7` are accepted everywhere; a sheet name with a space needs quotes and `%20` in plain text (`#'My%20Sheet'!B7`). Sheet and heading names are matched without regard to case.
+
+**Strict by design.** The grammar is one fixed list. Unknown keys, a key twice, two kinds of place at once, numbers out of range (page 1 to 1,000,000, line 1 to 100,000,000, offset up to 2^40), text over 256 characters, control characters, a `..` in an archive entry and bad percent escapes are all refused. Nothing in a fragment is ever evaluated.
+
+**If the place does not exist** the viewer opens the file anyway, stays where it was, and shows one calm sentence under the header, for example "Could not find page 99. The document has 14 pages." It never shows an error page.
+
+**How a link opens a file.**
+
+1. `vscode.open` with a URI that has a fragment, a `file:///.../report.pdf#page=12` link clicked in chat or in Markdown, and a text tab that the takeover rule hands to the viewer all keep the fragment. The viewer reads it and goes there after the file is drawn. Checked in VS Code 1.145 (see the integration tests). Other editors that handle links differently simply open the file.
+2. The command `ultimateViewer.openAt` takes `{ uri or path, location }` where `location` is text such as `page=12` or `Sheet1!B7`, or an object such as `{ "page": 12 }`. From the Command Palette it asks for a path and a place.
+3. The open link `vscode://haorgrix.ultimate-viewer/open?file=<path>&<place>` (for Cursor, Windsurf and others the scheme is that editor's). Example: `vscode://haorgrix.ultimate-viewer/open?file=docs/report.pdf&page=12`. Only `file` and the place keys are accepted, each once. The editor decodes the query once before the extension sees it, so Copy Link writes each value escaped twice; a value with `&` or `=` still arrives whole.
+4. Clickable references in Markdown, plain text and `.log` files, and in the terminal: `report.pdf#page=12`, `sales.xlsx#Sheet1!B7`, `guide.md:40`, `guide.md:40:7`. Only files that exist and are of a type the viewer opens get a link. Other files (for example `main.ts:12`) are left to the editor's own links.
+
+**Rules that keep it safe.**
+
+- A path must resolve inside an open workspace folder, or the file must already be open. Any other path shows a message "A link asks Ultimate Viewer to open <path>, which is outside your workspace. Open it?" with an **Open** button. Nothing outside opens without that click.
+- `..` that climbs out of the workspace, URL schemes (`http:`, `file:`, `command:` and every other), network paths (`//host/share`), control characters and paths over 1,024 characters are refused. A link never opens a web address.
+- The log records only the kind of place ("page"), never the path or the search text.
+- When `ultimateViewer.links.enabled` is off the open link, fragments, text links and terminal links do nothing (the file still opens).
+
+**An open file is reused.** If the viewer already shows the file, the same tab moves to the place and takes focus (no second tab), and the person's other state (zoom, scroll in other places, edits) stays. A file open only in the text editor opens in the viewer beside it. A hidden viewer is rebuilt by the editor, restores its saved position, and then goes to the place.
+
+**Copy Link to This Place.** The viewer knows where you are: the PDF page, the selected cell or range, the line at the top of a Markdown page or the caret line, the slide, the Word paragraph, the selected bytes, the archive entry, the table and row. The button, the command and `Ctrl+Alt+L` copy a short link such as `docs/report.pdf#page=12` (relative to the workspace folder, spaces written `%20`). `ultimateViewer.links.copyFormat` can copy the full `vscode://` link instead, or both on two lines. A status message confirms it.
+
+**What works in the browser build.** In the browser test harness (the viewer page without the extension host) every viewer moves to its place, says why when it cannot, and the Copy link button sends the place to the host (`test/e2e/citations.e2e.mjs`). The host features (the command, the open link, fragments on a VS Code URI, text and terminal links, copying to the clipboard) belong to the extension host; they are tested in a real VS Code. In vscode.dev and github.dev (the web extension build) the same host code runs, but it is not tested there, and the operating-system hand-off for `vscode://` links is up to the browser.
+
+Limits: Markdown lines are matched to the drawn page block by block, so a line inside a very long block jumps to the start of that block; when the drawn blocks cannot be matched to the source (for example raw HTML that the sanitizer changed) the page scrolls in proportion to the line number. Word has no line numbers: use paragraph or heading. A link opened from a hidden tab waits for the tab to be shown. The first PDF page after a jump may draw a moment later than the scroll.
 
 ## 5. Which editors it works in
 

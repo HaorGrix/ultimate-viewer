@@ -110,11 +110,11 @@ export function registerCitationTests(g: { suite: Mocha.SuiteFunction; test: Moc
             api = await getApi();
             await closeAll();
             let done = nextNavigation(api, 'report.pdf');
-            await vscode.commands.executeCommand('vscode.open', file('report.pdf').with({ fragment: 'page=1' }));
+            await vscode.commands.executeCommand('vscode.open', file('report.pdf').with({ fragment: 'page=1' }), { preview: false });
             await done;
             const panels = api.testing.openPanels();
             done = nextNavigation(api, 'report.pdf');
-            await vscode.commands.executeCommand('vscode.open', file('report.pdf').with({ fragment: 'page=3' }));
+            await vscode.commands.executeCommand('vscode.open', file('report.pdf').with({ fragment: 'page=3' }), { preview: false, viewColumn: vscode.ViewColumn.Beside });
             assert.deepStrictEqual((await done).place, { page: 3 });
             await settle(1000);
             assert.strictEqual(api.testing.openPanels(), panels);

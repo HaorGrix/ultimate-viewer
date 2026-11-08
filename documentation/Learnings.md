@@ -59,6 +59,10 @@ We run an axe audit over 26 themes and every sample file with their interactive 
 - **Files change under an open viewer.** Agents write a file in several pieces, or replace it by delete and create. Reading on the first event shows half a file. The rule is: gather events, then require two equal size and time readings before reading, and never reload over unsaved edits without the person's click. A saved-stamp comparison also keeps our own save from looking like an outside change.
 - **Reuse the position mechanism.** A reload needed no new per-viewer code: the shell captures the same state the hidden-tab restore already uses and passes it as the remembered position of the new content.
 
+- **Fragments reach custom editors, and the editor decodes a URI query.** VS Code keeps `#page=3` on the tab's URI (as `#page%3D3`) and passes it to `openCustomDocument`, so a fragment link needs no special opener. Identity must ignore the fragment or the same file becomes two documents. A `vscode://` query reaches an extension percent-decoded once, so `&` or `=` inside a value would split it: values are written escaped twice. A `vscode://` URL sent through the operating system in a test would open whatever editor is registered, so tests call the handler through a guarded test seam.
+- **Scan text with tokens, not clever regular expressions.** Links in text and terminals come from cutting a line at fixed delimiters and checking each token with string operations. That is linear by construction; a test with 100,000-character hostile lines keeps it so.
+- **Let the viewer say where it landed.** The page reports its own place with every answer (`navigated.place`). Tests then assert what the viewer shows, not just that a message was sent.
+
 ## 3. Quality bar we reached (2026-11-08)
 - Unit tests: 1,666 passing. Browser end-to-end tests: 471 of 473 passing in the full run; the two failures passed when run alone (machine load).
 - Every sample file (143) opens in VS Code 1.145.2, VS Code 1.75.0 and the browser build.

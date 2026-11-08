@@ -14,3 +14,6 @@ Plain-English meanings of the technical terms used in the Ultimate Viewer docume
 - **Incremental update (PDF).** A way to save changes by adding to the end of the original PDF rather than rewriting it, so the original bytes stay intact.
 - **Effort.** small = a few days, medium = one to three weeks, large = more than a month or needs a new engine or a licence review. These are rough engineering estimates, not measurements.
 - **nv** in a table means not verified: neither the Overview nor an inventory states it.
+- **Location.** A place inside a file: a page, a cell, a line, a slide, a heading, a byte offset, an archive entry, a table row or a paragraph. It is written after a `#` in a link (`report.pdf#page=12`).
+- **URI fragment.** The part of a web address or file address after the `#`. Editors keep it on a file's address, which is how a link can say "open this file at page 12".
+- **URI handler.** A hook that lets an extension answer a `vscode://` address, for example `vscode://haorgrix.ultimate-viewer/open?file=report.pdf&page=12`.

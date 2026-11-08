@@ -17,6 +17,12 @@ Run from source: open the folder in VS Code and press F5.
 | `ultimateViewer.allowEditing` | true | Turn off for a read-only viewer. |
 | `ultimateViewer.confirmLossySave` | true | Ask before overwriting Excel files. |
 | `ultimateViewer.autoRefresh` | unlessEdited | Reload an open viewer when its file changes on disk: `always`, `unlessEdited` or `off`. |
+| `ultimateViewer.links.enabled` | true | Act on links to a place in a file (fragments, the `vscode://haorgrix.ultimate-viewer/open` link, text and terminal links). |
+| `ultimateViewer.links.copyFormat` | path | What Copy Link to This Place copies: `path`, `uri` or `both`. |
+
+## Testing links to a place
+
+`node --test --test-concurrency=1 test/e2e/citations.e2e.mjs` drives every viewer in the browser harness. `env -u ELECTRON_RUN_AS_NODE pnpm run test:integration` opens a PDF and a CSV through the link handler and through `vscode.open` with a fragment in a real editor. Try it by hand: run **Ultimate Viewer: Open File at a Place...**, enter `docs/report.pdf` and `page=2`.
 
 ## Release
 
