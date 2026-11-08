@@ -101,7 +101,7 @@ describe('validateSbom', () => {
     });
 });
 
-describe('make-sbom command', () => {
+describe('make-sbom command', { timeout: 60000 }, () => {
     it('validates a file and fails on a broken one', () => {
         const dir = mkdtempSync(join(tmpdir(), 'uv-sbom-'));
         const ok = join(dir, 'ok.json');

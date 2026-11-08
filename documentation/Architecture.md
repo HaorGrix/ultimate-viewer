@@ -252,3 +252,7 @@ See `SECURITY.md`.
 ## Tests
 
 `pnpm run test` runs Vitest: Markdown rendering, message validation, the save coordinator, the pure webview modules, and the real `viewer.js` booted in jsdom (`test/bootViewer.js`) against hostile Markdown and archive names, chunked init, remembered position and spreadsheet editing and saving. `pnpm run e2e` drives the same page in Chrome.
+
+## Release pipeline
+
+`brand.config.json` is the source of identity. `apply-brand.mjs` rewrites an explicit allow-list of files (`scripts/data/brand-files.json`); `verify-brand.mjs` gates the build; `build-release.mjs` runs one minified compile, stages the files `vsce ls` lists, overrides the publisher (and README image URLs for the Marketplace) and runs `vsce package` twice into `release-out/` with `SHA256SUMS` and a manifest; `make-sbom.mjs` adds a CycloneDX SBOM. `release.yml` repeats the checks on a `v*` tag, drafts a GitHub Release, and publishes to Open VSX (`ovsx`) and the Marketplace (`vsce publish --oidc`) only after manual approval of the `openvsx` and `marketplace` environments. Steps for the owner: `Release-Runbook.md`.

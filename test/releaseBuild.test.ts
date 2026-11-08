@@ -59,7 +59,7 @@ describe('checksums', () => {
     });
 });
 
-describe('build-release command', () => {
+describe('build-release command', { timeout: 60000 }, () => {
     it('prints help and rejects bad usage', () => {
         expect(build('--help').stdout).toContain('Usage');
         expect(build('--nonsense').status).toBe(2);

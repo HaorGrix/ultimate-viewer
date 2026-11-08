@@ -106,3 +106,13 @@ These words carry the wrong promise and should not appear in our documents, inte
 - **Transport.** How a prompt reaches a target: a command with the prompt as an argument, a staging document, or the clipboard.
 - **Staging document.** A small read-only document that exists only in memory, opened for a moment so an agent command that reads the active text editor can see the excerpt. It is closed right after.
 - **Untrusted document text.** Text from a file, which could contain hidden instructions to an AI. Ask AI marks it as data and keeps the task outside the markers.
+
+**SBOM.** Software bill of materials: a machine-readable list of every component in a package, with versions, hashes and licences. We write it in CycloneDX 1.5 format.
+
+**SPDX id.** A standard short name for a licence, such as `MIT` or `Apache-2.0`.
+
+**DCO.** Developer Certificate of Origin: a sign-off line (`git commit -s`) in which a contributor certifies the right to submit the change.
+
+**Brand config.** `brand.config.json`, the one file that holds the product name, licence, copyright holder and contacts. `scripts/apply-brand.mjs` copies it into the tree.
+
+**Protected environment.** A GitHub setting that makes a workflow job wait for a named person to approve it. Both publish jobs use one.
