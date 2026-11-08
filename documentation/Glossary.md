@@ -14,3 +14,8 @@ Plain-English meanings of the technical terms used in the Ultimate Viewer docume
 - **Incremental update (PDF).** A way to save changes by adding to the end of the original PDF rather than rewriting it, so the original bytes stay intact.
 - **Effort.** small = a few days, medium = one to three weeks, large = more than a month or needs a new engine or a licence review. These are rough engineering estimates, not measurements.
 - **nv** in a table means not verified: neither the Overview nor an inventory states it.
+- **Ask AI.** The floating bar that sends a selection, with its file and place, to an AI agent the person already uses in the editor.
+- **Target.** One place Ask AI can send to: an agent extension, an agent built into the editor, a custom command, or the clipboard.
+- **Transport.** How a prompt reaches a target: a command with the prompt as an argument, a staging document, or the clipboard.
+- **Staging document.** A small read-only document that exists only in memory, opened for a moment so an agent command that reads the active text editor can see the excerpt. It is closed right after.
+- **Untrusted document text.** Text from a file, which could contain hidden instructions to an AI. Ask AI marks it as data and keeps the task outside the markers.

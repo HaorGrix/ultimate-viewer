@@ -59,6 +59,13 @@ We run an axe audit over 26 themes and every sample file with their interactive 
 - **Files change under an open viewer.** Agents write a file in several pieces, or replace it by delete and create. Reading on the first event shows half a file. The rule is: gather events, then require two equal size and time readings before reading, and never reload over unsaved edits without the person's click. A saved-stamp comparison also keeps our own save from looking like an outside change.
 - **Reuse the position mechanism.** A reload needed no new per-viewer code: the shell captures the same state the hidden-tab restore already uses and passes it as the remembered position of the new content.
 
+## 2b. Ask AI lessons (2026-11-08)
+- Invisible characters (a zero width space, a line separator) written as a literal in a source file are easy to lose or break by accident. Write them as escapes (`\u200b`) and keep a check for stray ones.
+- A defused end marker must handle runs. Replacing each `<<<` once leaves `<<<<<` with a new `<<<` inside it, so every run of three or more brackets is split character by character.
+- Do not add a colour pair to the token guard without running the theme audit: adding `--uv-accent` on `--uv-bg` made Dracula's `--uv-on-accent` pair fall just under 4.5, because the guard adjusts tokens in order.
+- A floating widget that contains content needs a landmark. `role="toolbar"` alone failed axe's "all content in landmarks" rule; an `aside` with a label around the toolbar passed.
+- Focus matters more than looks for a selection toolbar: pressing a button must not clear the selection, so mouse presses are cancelled on the bar (except in its text field), and the bar stops re-reading the selection while the person is working inside it.
+
 ## 3. Quality bar we reached (2026-11-08)
 - Unit tests: 1,666 passing. Browser end-to-end tests: 471 of 473 passing in the full run; the two failures passed when run alone (machine load).
 - Every sample file (143) opens in VS Code 1.145.2, VS Code 1.75.0 and the browser build.

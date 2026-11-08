@@ -1,6 +1,6 @@
 # Ultimate Viewer and AI agents: design notes
 
-Written 2026-11-08 for the owner. This is a plan, not shipped code. Facts marked "verified" were read in extension code installed in the owner's Antigravity on that date; everything else is "not verified".
+Written 2026-11-08 for the owner. Section 10 says what is now built; the rest is the design it follows. Facts marked "verified" were read in extension code installed in the owner's Antigravity on that date; everything else is "not verified".
 
 ## 1. Goal
 Most AI agents in editors are extensions (Claude Code, GitHub Copilot Chat, Kilo Code, Cline, Roo Code, Continue, Codex, Gemini CLI companion, others), plus a few agents built into the editor (Antigravity, Cursor, Windsurf, Kiro). Agents edit files all the time and cannot read PDF, Word or Excel inside the editor. Ultimate Viewer should work with them in both directions:
@@ -71,3 +71,26 @@ Location depends on the viewer: PDF page, Word paragraph, spreadsheet sheet and 
 - How each agent handles very long prompts.
 - What each editor allows for language model tools and MCP registration from an extension.
 - Whether a staging document is acceptable to users, or a "Copy as prompt" step is enough as the second choice.
+
+## 10. Status: what is implemented (2026-11-08, branch agent9/ask-ai)
+
+Step 3 of section 8, the floating "Ask AI" with the three transports, is built. The user-facing description is in `Overview.md` section 4.2 and the design in `Architecture.md` ("Ask AI").
+
+Implemented:
+- The floating bar, its keyboard command (`Alt+Shift+A`), the target menu, the first-send preview and the settings `ultimateViewer.ai.enabled`, `defaultTarget`, `confirmBeforeSend`, `maxChars` and `customTargets`.
+- The context format of section 4 exactly, with the task outside the markers, the end marker defused and a documented character limit (default 20,000).
+- Selection hooks for every viewer with selectable content. Not provided: fonts, audio and video (nothing to select). Images, PSD and TIFF send size and "whole image" only through the keyboard command, because there is no region tool yet. Markdown uses the heading path when you select in the rendered page, because the renderer keeps no source line numbers; selecting in the editor gives exact lines.
+- The three transports with automatic fallback, a data-driven registry and the custom-target setting.
+- Targets: Claude Code, GitHub Copilot Chat, Kilo Code, Gemini CLI companion (clipboard only) and Copy as prompt.
+
+Verified by running: the page behaviour in Chrome (markdown, CSV, spreadsheet, PDF, Word, hex), message validation with the host's own code, and the host side in a real editor against a fake agent extension that registers the same command ids as the shipped targets and records the arguments (direct arguments, the staging document with exactly the selection selected and closed afterwards, fallbacks, custom targets, the limit, the off switch).
+
+Still unverified (needs the real agent, run by hand):
+- Whether Claude Code's `primaryEditor.open` sends the prompt at once or only fills the input (open question 1 in section 9; the host message says "Press Enter there if it was not sent already").
+- That the staged document works with the real `claude-vscode.insertAtMention` and the Kilo Code commands. The fake agent proves our side (the active editor is the staged document, fully selected); the agents' own handling of a virtual `ultimateviewer-context:` document is not proven. If an agent refuses a non-file document, the send falls back to the clipboard only when its command throws; one that quietly does nothing would not be noticed.
+- `workbench.action.chat.open` with `isPartialQuery` in each editor version, and the Copilot `mode` option (not set, so the chat keeps its mode).
+- How each agent treats very long prompts.
+- Behaviour in editors other than VS Code (Cursor, Windsurf, Kiro, Antigravity), where an agent may be built in and need its own entry in `src/ai/targets.json`.
+- Whether the shortcut `Alt+Shift+A` clashes with a user's own bindings; it applies only while a viewer tab is active.
+
+Open question 4 (is a staging document acceptable) is answered in code the safe way: it is second in order and closes itself, and Copy as prompt is always there.

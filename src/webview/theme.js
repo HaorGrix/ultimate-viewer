@@ -137,7 +137,6 @@
         ['--uv-border', '--uv-surface', 3],
         ['--uv-focus', '--uv-surface', 3],
         ['--uv-error', '--uv-surface', 3],
-        ['--uv-accent', '--uv-bg', 3],
     ];
 
     const TOKENS = Array.from(new Set(PAIRS.flat().filter((p) => typeof p === 'string').flatMap((p) => p.split('+'))));
