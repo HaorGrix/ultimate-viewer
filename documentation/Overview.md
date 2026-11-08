@@ -372,6 +372,7 @@ Architecture: `Architecture.md`. Setup and sample files: `Setup.md`. Dependencie
 
 ## See also
 
+- [Glossary.md](Glossary.md): plain-English meanings of the technical terms used in these documents.
 - [Learnings.md](Learnings.md): technical and process lessons from building 0.3.0.
 - [Market-Research.md](Market-Research.md): competitors, price, maintenance and positioning (data from 2026-11-08).
 - [Publishing-Plan.md](Publishing-Plan.md): decisions, registries, release gates, steps and open work.

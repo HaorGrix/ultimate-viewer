@@ -4,7 +4,7 @@ Written 2026-11-08. Scope: Ultimate Viewer 0.3.0 (unreleased) against 27 other V
 
 ## How to read this document
 
-Plain-English terms used throughout:
+Plain-English terms used throughout (the same list is kept in [Glossary.md](Glossary.md)):
 
 - **Extension, viewer, custom editor.** An extension adds features to VS Code. A "custom editor" is how an extension takes over a file type so that double-clicking a PDF opens a viewer instead of garbled text. "Default priority" means the extension grabs the file type automatically. "Option priority" means the user has to pick it through "Open With".
 - **Webview.** A small web page that an extension draws inside a VS Code tab. All the viewers here are webviews except Rainbow CSV, hexdump and the OOXML package explorer.
