@@ -242,7 +242,8 @@
         }
 
         function buildSchemaPanel() {
-            const panel = el('aside', { id: 'dv-schema', class: 'dv-side dv-schema hidden', 'aria-label': t('Schema and file details') });
+            // A scrollable region needs keyboard focus, or someone without a mouse cannot read what is below the fold.
+            const panel = el('aside', { id: 'dv-schema', class: 'dv-side dv-schema hidden', tabindex: '0', 'aria-label': t('Schema and file details') });
             panel.append(el('h2', { text: t('File') }), el('dl', { class: 'dv-info' }, ...source.info.flatMap(([k, v]) => [el('dt', { text: t(k) }), el('dd', { text: v })])));
             panel.append(el('h2', { text: t('Schema') }));
             const rows = source.schemaRows.slice(0, 5000).map((r) => [
@@ -269,7 +270,8 @@
             if (which === 'schema') {
                 const open = ui.schema.classList.toggle('hidden') === false;
                 ui.schemaBtn.setAttribute('aria-expanded', String(open));
-                if (open) ui.schema.setAttribute('tabindex', '-1');
+                // Reachable with Tab while open: the panel scrolls, so keyboard users need to be able to focus it.
+                ui.schema.setAttribute('tabindex', '0');
                 scheduleRender();
             }
         }

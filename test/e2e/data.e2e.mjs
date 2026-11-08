@@ -127,7 +127,10 @@ test('a million rows: windowed grid with a small DOM, scaled scrolling reaches t
   await settled(page, 1000000);
   assert.equal(await cell(page, 1000000, 0), String(999999 * 3));
   await page.evaluate(() => { const s = document.querySelector('.dv-scroller'); s.scrollTop = (s.scrollHeight - s.clientHeight) / 2; });
-  await page.waitForFunction(() => document.querySelector('.dv-status').textContent.includes('of 1,000,000'));
+  await page.waitForFunction(() => {
+    const first = document.querySelector('.dv-row:not([style*="display: none"])');
+    return first && Math.abs(Number(first.getAttribute('aria-rowindex')) - 2 - 500000) < 1500;
+  });
   const mid = await page.evaluate(() => Number(document.querySelector('.dv-row:not([style*="display: none"])').getAttribute('aria-rowindex')) - 2);
   assert.ok(Math.abs(mid - 500000) < 1500, `middle of the scroll bar shows row ${mid}`);
   const after = await dom();
@@ -139,8 +142,12 @@ test('a million rows: windowed grid with a small DOM, scaled scrolling reaches t
   assert.equal(await cell(page, 123456, 0), String(123455 * 3));
   // sorting and filtering are off for a file this size, and the page says why
   assert.equal(await page.$('.dv-sort'), null);
-  assert.equal(await page.$('input[type=search]'), null);
+  assert.equal(await page.$('#data-viewer input[type=search]'), null);
   assert.match(await page.textContent('.dv-notice'), /off for files over 100,000 rows/);
+  // One export is limited to 100,000 rows, and the page says so.
+  await page.fill('input[aria-label^="Rows to export"]', '1-200000');
+  await page.click('button:text-is("Export CSV")');
+  await page.waitForFunction(() => /at most 100,000/.test(document.querySelector('.dv-live').textContent));
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -156,7 +163,7 @@ test('a small file sorts and filters on all of its rows', async () => {
   await page.waitForFunction(() => document.querySelector('.dv-head[aria-sort="descending"]'));
   await settled(page);
   assert.equal(await cell(page, 1, 0), '9007199254740993');
-  await page.fill('input[type=search]', 'person 7');
+  await page.fill('#data-viewer input[type=search]', 'person 7');
   await page.waitForFunction(() => document.querySelector('.dv-summary').textContent.startsWith('1 rows') || document.querySelector('.dv-summary').textContent.startsWith('1,'));
   await settled(page);
   assert.match(await cell(page, 1, 1), /./);
@@ -181,9 +188,12 @@ test('copy and export: a row range goes to the host as CSV and JSON with exact v
   const json = await page.evaluate(() => new TextDecoder().decode(new Uint8Array(window.__lastExport.bytes)));
   assert.match(json, /"id": 9007199254740993/);
   assert.equal(JSON.parse(json.replace(/9007199254740993/, '1')).length, 3);
+  // A range past the end is clamped to the rows the file has.
+  await page.evaluate(() => { window.__lastExport = null; });
   await page.fill('input[aria-label^="Rows to export"]', '1-999999');
   await page.click('button:text-is("Export CSV")');
-  await page.waitForFunction(() => /at most 100,000/.test(document.querySelector('.dv-live').textContent));
+  await page.waitForFunction(() => window.__lastExport);
+  assert.equal(await page.evaluate(() => window.__lastExport.name), 'sample-rows-1-50.csv');
   await page.close();
 });
 
@@ -280,7 +290,7 @@ test('a truncated Avro file shows its complete blocks and says it is cut short',
 test('Bengali labels', async () => {
   const { page } = await open('sample.parquet', '&lang=bn');
   await settled(page);
-  assert.equal(await page.textContent('button[aria-controls="dv-columns-menu"]'), 'কলাম');
+  assert.equal(await page.textContent('button[aria-controls="dv-columns-menu"]'), 'কলামসমূহ');
   assert.equal(await page.textContent('button[aria-controls="dv-schema"]'), 'স্কিমা');
   await page.close();
 });

@@ -364,7 +364,7 @@
         const sniffed = bytes ? (await UVFormats.sniff(bytes, fileData.name, JSZip)).kind : 'binary';
         const asText = bytes && (TEXT_KINDS.has(sniffed) || sniffed === 'svg');
         // Any viewer that notices a password (for example the legacy Excel reader) gets the same plain wording.
-        const locked = !(options && options.reasonText) && err && /password|encrypted/i.test(String(err.message || err));
+        const locked = !(options && options.reasonText) && err && err.code !== 'password-cancelled' && /password|encrypted/i.test(String(err.message || err));
         const reason = options && options.reasonText
             ? options.reasonText
             : locked
