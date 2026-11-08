@@ -220,3 +220,22 @@ test('the banner, status line and button are translated to Bengali', async () =>
   assert.match(await status(page), /^হালনাগাদ \d\d:\d\d:\d\d$/);
   await page.close();
 });
+
+test('a reloaded password-protected document asks for the password again and says it is not kept', async () => {
+  const fixtures = join(root, 'test', 'fixtures', 'edge');
+  await copyFile(join(fixtures, 'password-protected.docx'), join(dir, 'locked.docx'));
+  const { page } = await env.open('file=locked.docx');
+  await page.waitForSelector('.uv-password', { timeout: 25000 });
+  await page.fill('#uv-password-input', 'secret');
+  await page.press('#uv-password-input', 'Enter');
+  await page.waitForFunction(() => !document.querySelector('.uv-password') && document.getElementById('docx-viewer') && !document.getElementById('docx-viewer').classList.contains('hidden'), null, { timeout: 60000 });
+  assert.ok(await page.locator('#uv-protected-note').count());
+  await page.evaluate(async () => {
+    const bytes = new Uint8Array(await (await fetch('/samples/locked.docx')).arrayBuffer());
+    window.dispatchEvent(new MessageEvent('message', { data: { type: 'init', fileName: 'locked.docx', fileExtension: 'docx', language: 'en', readOnly: false, onDisk: true, reload: true, fileBytes: bytes } }));
+  });
+  await page.waitForSelector('.uv-password', { timeout: 25000 });
+  assert.match(await status(page), /^Updated \d\d:\d\d:\d\d\. The password is not kept, enter it again\.$/);
+  assert.equal(await page.locator('#uv-protected-note').count(), 0, 'the old "opened with a password" note is gone');
+  await page.close();
+});
