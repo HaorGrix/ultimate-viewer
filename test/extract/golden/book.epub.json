@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "kind": "epub",
+  "bytes": 1874,
+  "metadata": {
+    "title": "Sample book",
+    "author": "HaorGrix",
+    "language": "en",
+    "identifier": "uv-sample",
+    "chapters": 2
+  },
+  "structure": {
+    "chapters": [
+      "ch1.xhtml",
+      "ch2.xhtml"
+    ]
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "chapter text: yes",
+    "images: no",
+    "table of contents: no"
+  ],
+  "text": "=== Chapter 1 of 2: One ===\n# Chapter one\n\nThe first chapter of a sample book.\n\n=== Chapter 2 of 2: Two ===\n# Chapter two\n\nThe second chapter, with emphasis.\n\n"
+}

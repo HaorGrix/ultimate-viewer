@@ -1,0 +1,43 @@
+{
+  "ok": true,
+  "kind": "gz",
+  "bytes": 192,
+  "metadata": {
+    "inflatedBytes": 4096,
+    "entries": 3
+  },
+  "structure": {
+    "entries": [
+      {
+        "name": "readme.txt",
+        "size": 22,
+        "directory": false,
+        "encrypted": false,
+        "unsafeName": false
+      },
+      {
+        "name": "src/main.py",
+        "size": 15,
+        "directory": false,
+        "encrypted": false,
+        "unsafeName": false
+      },
+      {
+        "name": "data/list.csv",
+        "size": 8,
+        "directory": false,
+        "encrypted": false,
+        "unsafeName": false
+      }
+    ]
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "entry names: yes",
+    "single text entries: yes",
+    "nested archives: no",
+    "passwords: no"
+  ],
+  "text": "tar archive: 3 entries\nfile readme.txt (22 bytes)\nfile src/main.py (15 bytes)\nfile data/list.csv (8 bytes)\n"
+}

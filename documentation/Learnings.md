@@ -64,3 +64,10 @@ We run an axe audit over 26 themes and every sample file with their interactive 
 - Every sample file (143) opens in VS Code 1.145.2, VS Code 1.75.0 and the browser build.
 - Accessibility audit: filtered runs green; the last full run had 17 contrast failures, fixed afterwards. A final full run is the release gate.
 - Not done: Bengali native review, a human screen-reader pass, tests in Cursor, Windsurf, Kiro and other editors, and a test in Antigravity beyond installing the build.
+
+## 4. Headless extraction (2026-11-08)
+- **The vendored libraries run in Node unchanged.** pdf.js (ESM) loads with a dynamic `import()` of its file URL once `GlobalWorkerOptions.workerSrc` points at the vendored worker file (it then uses its in-thread fake worker); the missing canvas only prints warnings that are silenced because nothing is drawn. SheetJS and sql.js are UMD files that `require` cleanly. hyparquet and Arrow are IIFE bundles that define one global, read from disk and evaluated with `vm`.
+- **Do not hand a library the raw package.** SheetJS has its own unbounded inflater, so the spreadsheet package is inflated first by our reader with a hard output cap per entry and a cap on the total. A zip header that lies about its size is caught by the cap, not trusted.
+- **Test the worker lifecycle, not just the happy path.** The first version of the service let the exit event of a terminated worker fail the next job that had already started on the same slot. A test that terminates a stuck worker and then runs a second job found it. Every event handler must check that its worker is still the slot's current worker.
+- **Typed errors beat messages.** Callers (agents) branch on `code`. Limits that stop a document part-way are successes with `truncated: true` and a sentence that says how to continue; only a limit that leaves nothing usable is an error.
+- **A sample set is a test suite.** Running all 143 generated samples through the extractor in one script found a wrong font table offset, an XHTML declaration leaking into EPUB text and a notebook format that was not handled, in minutes. The committed golden files keep them fixed.

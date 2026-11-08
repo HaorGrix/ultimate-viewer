@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "kind": "parquet",
+  "bytes": 7154,
+  "metadata": {
+    "rows": 60,
+    "columns": 11,
+    "rowGroups": 3,
+    "createdBy": "hyparquet",
+    "schemaDepth": 3
+  },
+  "structure": {
+    "tables": [
+      {
+        "index": 0,
+        "name": "data",
+        "rows": 60,
+        "columns": 11
+      }
+    ]
+  },
+  "truncated": true,
+  "warnings": [
+    "Rows 21-60 were not returned. Use the rows selector to continue."
+  ],
+  "coverage": [
+    "schema: yes",
+    "key-value metadata: yes",
+    "first rows: yes"
+  ],
+  "text": "Schema:\nid: INT64\nname: UTF8\nscore: DOUBLE (nullable)\nactive: BOOLEAN (nullable)\nnote: UTF8 (nullable)\ncreated: TIMESTAMP_MILLIS (nullable)\nday: DATE (nullable)\nprice: DECIMAL (nullable)\nblob: BYTE_ARRAY (nullable)\ntags: LIST (nullable)\n  list: group (nullable)\n    element: UTF8 (nullable)\nperson: group (nullable)\n  pname: UTF8 (nullable)\n  age: INT32 (nullable)\nmetadata producer: ultimate-viewer tests\n\nRows 1-20 of 60:\n| id | name | score | active | note | created | day | price | blob | tags | person |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 9007199254740993 | alpha 1 | null | null | null | 2023-11-14T22:13:20.123Z | 2022-01-08T00:00:00.000Z | 123.45 | null | null | null |\n| 2 | beta 2 | NaN | false | note 1 | 2023-11-14T22:13:21.123Z | 2022-01-09T00:00:00.000Z | 123.46 | <binary 5 bytes> | [\"t1\",\"u1\"] | {\"pname\":\"Person 1\",\"age\":1} |\n| 3 | বাংলা 3 | 3 | true | note 2 | 2023-11-14T22:13:22.123Z | 2022-01-10T00:00:00.000Z | 123.47 | <binary 5 bytes> | [\"t2\",\"u2\"] | {\"pname\":\"Person 2\",\"age\":2} |\n| 4 | delta 4 | 4.5 | false | null | 2023-11-14T22:13:23.123Z | 2022-01-11T00:00:00.000Z | 123.48 | <binary 5 bytes> | [\"t3\",\"u3\"] | {\"pname\":\"Person 3\",\"age\":3} |\n| 5 | café 5 | null | true | note 4 | 2023-11-14T22:13:24.123Z | 2022-01-12T00:00:00.000Z | 123.49 | <binary 5 bytes> | [\"t4\",\"u4\"] | {\"pname\":\"Person 4\",\"age\":4} |\n| 6 | long xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... | 7.5 | null | note 5 | 2023-11-14T22:13:25.123Z | 2022-01-13T00:00:00.000Z | 123.5 | <binary 5 bytes> | [\"t5\",\"u5\"] | {\"pname\":\"Person 5\",\"age\":5} |\n| 7 | alpha 7 | 9 | true | null | 2023-11-14T22:13:26.123Z | 2022-01-14T00:00:00.000Z | 123.51 | <binary 5 bytes> | null | {\"pname\":\"Person 6\",\"age\":6} |\n| 8 | beta 8 | 10.5 | false | note 7 | 2023-11-14T22:13:27.123Z | 2022-01-15T00:00:00.000Z | 123.52 | null | [\"t7\",\"u7\"] | {\"pname\":\"Person 7\",\"age\":7} |\n| 9 | বাংলা 9 | null | true | note 8 | 2023-11-14T22:13:28.123Z | 2022-01-16T00:00:00.000Z | 123.53 | <binary 5 bytes> | [\"t8\",\"u8\"] | null |\n| 10 | delta 10 | 13.5 | false | null | 2023-11-14T22:13:29.123Z | 2022-01-17T00:00:00.000Z | 123.54 | <binary 5 bytes> | [\"t9\",\"u9\"] | {\"pname\":\"Person 9\",\"age\":9} |\n| 11 | café 11 | 15 | null | note 10 | 2023-11-14T22:13:30.123Z | 2022-01-18T00:00:00.000Z | 123.55 | <binary 5 bytes> | [\"t10\",\"u10\"] | {\"pname\":\"Person 10\",\"age\":10} |\n| 12 | long xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... | 16.5 | false | note 11 | 2023-11-14T22:13:31.123Z | 2022-01-19T00:00:00.000Z | 123.56 | <binary 5 bytes> | [\"t11\",\"u11\"] | {\"pname\":\"Person 11\",\"age\":11} |\n| 13 | alpha 13 | null | true | null | 2023-11-14T22:13:32.123Z | 2022-01-20T00:00:00.000Z | 123.57 | <binary 5 bytes> | null | {\"pname\":\"Person 12\",\"age\":12} |\n| 14 | beta 14 | 19.5 | false | note 13 | 2023-11-14T22:13:33.123Z | 2022-01-21T00:00:00.000Z | 123.58 | <binary 5 bytes> | [\"t13\",\"u13\"] | {\"pname\":\"Person 13\",\"age\":13} |\n| 15 | বাংলা 15 | 21 | true | note 14 | 2023-11-14T22:13:34.123Z | 2022-01-22T00:00:00.000Z | 123.59 | null | [\"t14\",\"u14\"] | {\"pname\":\"Person 14\",\"age\":14} |\n| 16 | delta 16 | 22.5 | null | null | 2023-11-14T22:13:35.123Z | 2022-01-23T00:00:00.000Z | 123.6 | <binary 5 bytes> | [\"t15\",\"u15\"] | {\"pname\":\"Person 15\",\"age\":15} |\n| 17 | café 17 | null | true | note 16 | 2023-11-14T22:13:36.123Z | 2022-01-24T00:00:00.000Z | 123.61 | <binary 5 bytes> | [\"t16\",\"u16\"] | null |\n| 18 | long xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... | 25.5 | false | note 17 | 2023-11-14T22:13:37.123Z | 2022-01-25T00:00:00.000Z | 123.62 | <binary 5 bytes> | [\"t17\",\"u17\"] | {\"pname\":\"Person 17\",\"age\":17} |\n| 19 | alpha 19 | 27 | true | null | 2023-11-14T22:13:38.123Z | 2022-01-26T00:00:00.000Z | 123.63 | <binary 5 bytes> | null | {\"pname\":\"Person 18\",\"age\":18} |\n| 20 | beta 20 | 28.5 | false | note 19 | 2023-11-14T22:13:39.123Z | 2022-01-27T00:00:00.000Z | 123.64 | <binary 5 bytes> | [\"t19\",\"u19\"] | {\"pname\":\"Person 19\",\"age\":19} |\n"
+}

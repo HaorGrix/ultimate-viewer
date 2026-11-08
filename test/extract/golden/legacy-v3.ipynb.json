@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "kind": "ipynb",
+  "bytes": 1290,
+  "metadata": {
+    "nbformat": 3,
+    "cells": 4
+  },
+  "structure": {},
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "markdown and code cells: yes",
+    "text outputs: yes",
+    "image and HTML outputs: no",
+    "cell metadata and attachments: no"
+  ],
+  "text": "--- cell 1 (heading) ---\n## Legacy notebook\n\n--- cell 2 (markdown) ---\nWritten in **nbformat 3**.\n\n--- cell 3 (code) ---\n```\nprint(1 + 1)1 + 1\n```\n[output]\n2\n\n[output]\n2\n\n--- cell 4 (code) ---\n```\n1/0\n```\n[output]\nZeroDivisionError: division by zero\n\n"
+}

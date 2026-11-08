@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "kind": "xml",
+  "bytes": 130,
+  "metadata": {
+    "encoding": "utf-8"
+  },
+  "structure": {
+    "lines": 5
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "text content: yes",
+    "formatting: no"
+  ],
+  "text": "<?xml version=\"1.0\"?>\n<library>\n  <book id=\"1\"><title>First</title></book>\n  <book id=\"2\"><title>Second</title></book>\n</library>\n"
+}

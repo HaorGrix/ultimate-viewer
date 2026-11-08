@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "kind": "binary",
+  "bytes": 4096,
+  "metadata": {
+    "bytes": 4096
+  },
+  "structure": {},
+  "truncated": false,
+  "warnings": [
+    "Binary file of unknown type: only metadata and a hex preview are returned."
+  ],
+  "coverage": [
+    "content: no",
+    "hex preview of the first 256 bytes: yes"
+  ],
+  "text": "Binary file random.bin, 4096 bytes. Hex preview of the first 256 bytes:\n00000000  00 83 06 89 0c 8f 12 95 19 9c 1f a2 25 a8 2b ae  ............%.+.\n00000010  32 b5 38 bb 3e c1 44 c7 4b ce 51 d4 57 da 5d e0  2.8.>.D.K.Q.W.].\n00000020  64 e7 6a ed 70 f3 76 f9 7d 00 83 06 89 0c 8f 12  d.j.p.v.}.......\n00000030  96 19 9c 1f a2 25 a8 2b af 32 b5 38 bb 3e c1 44  .....%.+.2.8.>.D\n00000040  c8 4b ce 51 d4 57 da 5d e1 64 e7 6a ed 70 f3 76  .K.Q.W.].d.j.p.v\n00000050  fa 7d 00 83 06 89 0c 8f 13 96 19 9c 1f a2 25 a8  .}............%.\n00000060  2c af 32 b5 38 bb 3e c1 45 c8 4b ce 51 d4 57 da  ,.2.8.>.E.K.Q.W.\n00000070  5e e1 64 e7 6a ed 70 f3 77 fa 7d 00 83 06 89 0c  ^.d.j.p.w.}.....\n00000080  90 13 96 19 9c 1f a2 25 a9 2c af 32 b5 38 bb 3e  .......%.,.2.8.>\n00000090  c2 45 c8 4b ce 51 d4 57 db 5e e1 64 e7 6a ed 70  .E.K.Q.W.^.d.j.p\n000000a0  f4 77 fa 7d 00 83 06 89 0d 90 13 96 19 9c 1f a2  .w.}............\n000000b0  26 a9 2c af 32 b5 38 bb 3f c2 45 c8 4b ce 51 d4  &.,.2.8.?.E.K.Q.\n000000c0  58 db 5e e1 64 e7 6a ed 71 f4 77 fa 7d 00 83 06  X.^.d.j.q.w.}...\n000000d0  8a 0d 90 13 96 19 9c 1f a3 26 a9 2c af 32 b5 38  .........&.,.2.8\n000000e0  bc 3f c2 45 c8 4b ce 51 d5 58 db 5e e1 64 e7 6a  .?.E.K.Q.X.^.d.j\n000000f0  ee 71 f4 77 fa 7d 00 83 07 8a 0d 90 13 96 19 9c  .q.w.}..........\n"
+}

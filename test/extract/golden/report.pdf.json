@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "kind": "pdf",
+  "bytes": 2480,
+  "metadata": {
+    "pages": 3,
+    "pdfVersion": "1.4",
+    "pagesRead": "1-3",
+    "textLayer": "present"
+  },
+  "structure": {
+    "pages": 3,
+    "outline": [
+      {
+        "level": 1,
+        "title": "Annual Report 2026",
+        "target": 1
+      },
+      {
+        "level": 1,
+        "title": "Results by region",
+        "target": 2
+      },
+      {
+        "level": 1,
+        "title": "Roadmap",
+        "target": 3
+      }
+    ]
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "text layer: yes",
+    "outline: yes",
+    "annotations: yes",
+    "form field values: yes",
+    "images: no",
+    "OCR of scanned pages: no"
+  ],
+  "text": "--- page 1 of 3 ---\nAnnual Report 2026\n\nHaorGrix builds software for education and commerce.\nRevenue grew 18 percent year on year.\nSupport response time fell to 4.2 minutes.\n\n--- page 2 of 3 ---\nResults by region\n\nNorth America: 1.42M\nEurope: 0.98M\nAsia Pacific: 0.76M\nRevenue figures are unaudited.\n\n--- page 3 of 3 ---\nRoadmap\n\n1. Self-serve onboarding\n2. Partner portal\n3. Single sign-on\nRevenue targets are reviewed each quarter.\n\n"
+}

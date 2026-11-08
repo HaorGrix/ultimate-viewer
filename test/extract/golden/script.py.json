@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "kind": "code",
+  "bytes": 113,
+  "metadata": {
+    "encoding": "utf-8"
+  },
+  "structure": {
+    "lines": 6
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "text content: yes",
+    "formatting: no"
+  ],
+  "text": "def greet(name: str) -> str:\n    \"\"\"Return a greeting.\"\"\"\n    return f\"Hello, {name}\"\n\n\nprint(greet(\"HaorGrix\"))\n"
+}

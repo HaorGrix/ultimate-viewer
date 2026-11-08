@@ -3,7 +3,7 @@ import { ExtractFault } from '../errors';
 import { mdTable } from '../tables';
 import type { OutlineItem, TableInfo } from '../types';
 import { type XNode, child, findAll, findFirst, textOf } from '../xml';
-import { openPackage, readCoreProperties, readXml } from './officePackage';
+import { assertOdfNotEncrypted, openPackage, readCoreProperties, readXml } from './officePackage';
 import type { Extractor } from './types';
 
 const MAX_DEPTH = 64;
@@ -109,13 +109,9 @@ function block(node: XNode, st: State, lines: string[], depth: number, listDepth
     }
 }
 
-function assertNotEncrypted(manifest: XNode | undefined): void {
-    if (manifest && findFirst(manifest, 'encryption-data')) throw new ExtractFault('password-required', 'The OpenDocument file is encrypted. Passwords are never tried.');
-}
-
 async function readOdt(ctx: Ctx): Promise<void> {
     const pkg = openPackage(ctx, 'OpenDocument');
-    assertNotEncrypted(readXml(ctx, pkg, 'META-INF/manifest.xml'));
+    assertOdfNotEncrypted(ctx, pkg);
     const content = readXml(ctx, pkg, 'content.xml');
     if (!content) throw new ExtractFault('corrupt', 'The OpenDocument file has no content.xml.');
     const st: State = { ctx, outline: [], tables: [], paragraphs: 0, comments: 0 };
@@ -159,7 +155,7 @@ async function readOdt(ctx: Ctx): Promise<void> {
 
 async function readOdp(ctx: Ctx): Promise<void> {
     const pkg = openPackage(ctx, 'OpenDocument');
-    assertNotEncrypted(readXml(ctx, pkg, 'META-INF/manifest.xml'));
+    assertOdfNotEncrypted(ctx, pkg);
     const content = readXml(ctx, pkg, 'content.xml');
     const body = content ? findFirst(content, 'presentation') : undefined;
     if (!body) throw new ExtractFault('corrupt', 'The OpenDocument presentation has no slides.');

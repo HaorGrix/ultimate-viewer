@@ -5,7 +5,7 @@ import { loadUmd } from '../libs';
 import { parseRange } from '../tables';
 import type { SheetInfo } from '../types';
 import { writeGrid } from './grid';
-import { hasEncryptionStream, openPackage } from './officePackage';
+import { assertOdfNotEncrypted, hasEncryptionStream, openPackage } from './officePackage';
 import type { Extractor } from './types';
 
 interface Cell {
@@ -43,7 +43,9 @@ interface Xlsx {
  * so a package that lies about its sizes cannot reach SheetJS's own unbounded inflater.
  */
 function verifyZipPackage(ctx: Ctx): void {
-    const zip = openPackage(ctx, 'spreadsheet').zip;
+    const pkg = openPackage(ctx, 'spreadsheet');
+    if (pkg.zip.find('META-INF/manifest.xml')) assertOdfNotEncrypted(ctx, pkg);
+    const zip = pkg.zip;
     let total = 0;
     for (const entry of zip.entries) {
         ctx.check();

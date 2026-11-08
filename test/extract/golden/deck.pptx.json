@@ -1,0 +1,31 @@
+{
+  "ok": true,
+  "kind": "pptx",
+  "bytes": 60183,
+  "metadata": {
+    "title": "PptxGenJS Presentation",
+    "author": "PptxGenJS",
+    "lastModifiedBy": "PptxGenJS",
+    "created": "2026-11-08T09:51:50Z",
+    "modified": "2026-11-08T09:51:50Z",
+    "subject": "PptxGenJS Presentation",
+    "slides": 3,
+    "slidesWithNotes": 0,
+    "comments": 0
+  },
+  "structure": {
+    "slides": 3
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "slide text: yes",
+    "speaker notes: yes",
+    "tables: yes",
+    "alt text: partial",
+    "comments: yes",
+    "hidden slides marked: yes",
+    "charts, SmartArt, images: no"
+  ],
+  "text": "--- slide 1 of 3 ---\nUltimate Viewer sample deck\n\n--- slide 2 of 3 ---\nTable and shape\n| Region | Total |\n| --- | --- |\n| North | 220 |\n| South | 255 |\n\n--- slide 3 of 3 ---\n- First point\n- Second point\n- বাংলা বিন্দু\n\n"
+}

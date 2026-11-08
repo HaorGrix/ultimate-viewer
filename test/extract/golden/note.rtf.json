@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "kind": "rtf",
+  "bytes": 140,
+  "metadata": {},
+  "structure": {},
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "body text: yes",
+    "tables: partial",
+    "headers and footers: no",
+    "pictures and embedded objects: no"
+  ],
+  "text": "Hello bold and italic.\nSecond paragraph with a underlined word."
+}

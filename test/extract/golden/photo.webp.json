@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "kind": "image",
+  "bytes": 2864,
+  "metadata": {
+    "bytes": 2864,
+    "format": "webp",
+    "variant": "VP8",
+    "width": 640,
+    "height": 400
+  },
+  "structure": {},
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "type, size and dimensions: yes",
+    "EXIF and PNG text fields: yes",
+    "pixels and OCR: no"
+  ],
+  "text": "Image: photo.webp\nbytes: 2864\nformat: webp\nvariant: VP8\nwidth: 640\nheight: 400\nNo pixel data is read. Text inside the picture is not recognised (no OCR).\n"
+}

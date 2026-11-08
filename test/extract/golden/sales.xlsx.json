@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "kind": "xlsx",
+  "bytes": 5815,
+  "metadata": {
+    "author": "openpyxl",
+    "created": "2026-11-05T18:55:31.000Z",
+    "sheets": 2,
+    "hiddenSheets": 0
+  },
+  "structure": {
+    "sheets": [
+      {
+        "name": "Sales",
+        "rows": 10,
+        "columns": 5,
+        "hidden": false
+      },
+      {
+        "name": "Forecast",
+        "rows": 1,
+        "columns": 2,
+        "hidden": false
+      }
+    ]
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "cell values (as formatted): yes",
+    "formulas: yes",
+    "merged cells: yes",
+    "hidden sheets marked: yes",
+    "comments and notes: no",
+    "charts and images: no",
+    "pivot tables: no"
+  ],
+  "text": "## Sheet: Sales\nrange A1:E10 of 10 row(s) x 5 column(s)\n| Region | Product | Units | Price | Revenue |\n| --- | --- | --- | --- | --- |\n| North America | Starter | 420 | 29 | 12180 |\n| North America | Pro | 310 | 79 | 24490 |\n| Europe | Starter | 380 | 29 | 11020 |\n| Europe | Pro | 240 | 79 | 18960 |\n| Asia Pacific | Starter | 510 | 29 | 14790 |\n| Asia Pacific | Pro | 190 | 79 | 15010 |\n| Latin America | Starter | 150 | 29 | 4350 |\n| Latin America | Pro | 90 | 79 | 7110 |\n| Total |  | 2290 |  | 107910 |\n\n## Sheet: Forecast\nrange A1:B1 of 1 row(s) x 2 column(s)\n| Quarter | Target |\n| --- | --- |\n\n"
+}

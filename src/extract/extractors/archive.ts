@@ -134,8 +134,11 @@ function assertSelectable(ctx: Ctx, entries: readonly EntryInfo[]): EntryInfo {
 }
 
 async function openZip(ctx: Ctx): Promise<{ zip: ZipArchive; entries: EntryInfo[] }> {
-    const { archive, warnings } = ZipArchive.open(ctx.bytes, ctx.limits, false);
-    for (const w of warnings) ctx.warn(w);
+    const { archive, warnings, truncated } = ZipArchive.open(ctx.bytes, ctx.limits, false);
+    for (const w of warnings) {
+        if (truncated && /only the first/.test(w)) ctx.more(w);
+        else ctx.warn(w);
+    }
     const files = archive.entries.filter((e) => !e.directory);
     if (files.length > 0 && files.every((e) => e.encrypted)) throw new ExtractFault('password-required', 'The archive is password-protected. Passwords are never tried.');
     if (archive.entries.some((e) => e.encrypted)) ctx.warn('Some entries are encrypted and cannot be read.');

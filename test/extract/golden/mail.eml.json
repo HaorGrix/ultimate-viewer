@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "kind": "eml",
+  "bytes": 678,
+  "metadata": {
+    "from": "Ada Lovelace <ada@example.com>",
+    "to": "Grace Hopper <grace@example.com>",
+    "date": "Sun, 8 Nov 2026 10:00:00 +0000",
+    "subject": "Sample message with an attachment",
+    "attachments": 1
+  },
+  "structure": {
+    "entries": [
+      {
+        "name": "attachment.txt",
+        "size": 20,
+        "directory": false,
+        "encrypted": false,
+        "unsafeName": false
+      }
+    ]
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "headers: yes",
+    "body text: yes",
+    "attachment names: yes",
+    "attachment contents: no"
+  ],
+  "text": "From: Ada Lovelace <ada@example.com>\nTo: Grace Hopper <grace@example.com>\nDate: Sun, 8 Nov 2026 10:00:00 +0000\nSubject: Sample message with an attachment\n\nPlain text body of the message.\n\nAttachments:\n- attachment.txt (text/plain, 20 bytes)\n"
+}

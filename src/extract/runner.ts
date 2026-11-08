@@ -33,6 +33,7 @@ export function validateSelector(sel: unknown): string | undefined {
 
 /** Runs one extraction in the current thread. Never throws: every problem becomes a typed failure. */
 export async function runExtraction(bytes: Uint8Array, name: string, options: ExtractOptions, selector: Selector, mode: Mode): Promise<ExtractOutcome | DescribeOutcome> {
+    if (options.signal?.aborted) return { ok: false, error: { code: 'cancelled', message: 'The extraction was cancelled.' } };
     const limits = resolveLimits(options.limits);
     const selectorError = validateSelector(selector);
     if (selectorError) return { ok: false, error: { code: 'invalid-argument', message: selectorError } };

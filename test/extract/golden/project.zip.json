@@ -1,0 +1,85 @@
+{
+  "ok": true,
+  "kind": "zip",
+  "bytes": 1123,
+  "metadata": {
+    "entries": 9,
+    "uncompressedBytes": 145
+  },
+  "structure": {
+    "entries": [
+      {
+        "name": "README.md",
+        "size": 31,
+        "directory": false,
+        "encrypted": false,
+        "unsafeName": false
+      },
+      {
+        "name": "src/",
+        "size": 0,
+        "directory": true,
+        "encrypted": false,
+        "unsafeName": false
+      },
+      {
+        "name": "src/index.js",
+        "size": 19,
+        "directory": false,
+        "encrypted": false,
+        "unsafeName": false
+      },
+      {
+        "name": "src/util/",
+        "size": 0,
+        "directory": true,
+        "encrypted": false,
+        "unsafeName": false
+      },
+      {
+        "name": "src/util/helpers.js",
+        "size": 36,
+        "directory": false,
+        "encrypted": false,
+        "unsafeName": false
+      },
+      {
+        "name": "data/",
+        "size": 0,
+        "directory": true,
+        "encrypted": false,
+        "unsafeName": false
+      },
+      {
+        "name": "data/rows.csv",
+        "size": 8,
+        "directory": false,
+        "encrypted": false,
+        "unsafeName": false
+      },
+      {
+        "name": "docs/",
+        "size": 0,
+        "directory": true,
+        "encrypted": false,
+        "unsafeName": false
+      },
+      {
+        "name": "docs/বাংলা.txt",
+        "size": 51,
+        "directory": false,
+        "encrypted": false,
+        "unsafeName": false
+      }
+    ]
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "entry names: yes",
+    "single text entries: yes",
+    "nested archives: no",
+    "passwords: no"
+  ],
+  "text": "ZIP archive: 9 entries\nfile README.md (31 bytes)\ndir  src/\nfile src/index.js (19 bytes)\ndir  src/util/\nfile src/util/helpers.js (36 bytes)\ndir  data/\nfile data/rows.csv (8 bytes)\ndir  docs/\nfile docs/বাংলা.txt (51 bytes)\n"
+}

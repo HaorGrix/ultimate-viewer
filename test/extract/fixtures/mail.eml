@@ -1,0 +1,30 @@
+From: Ada Lovelace <ada@example.com>
+To: Grace Hopper <grace@example.com>
+Subject: Sample message with an attachment
+Date: Sun, 8 Nov 2026 10:00:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="BOUND"
+
+--BOUND
+Content-Type: multipart/alternative; boundary="ALT"
+
+--ALT
+Content-Type: text/plain; charset=utf-8
+
+Plain text body of the message.
+
+--ALT
+Content-Type: text/html; charset=utf-8
+
+<p>HTML body with <b>bold</b> text.</p>
+
+--ALT--
+
+--BOUND
+Content-Type: text/plain; name="attachment.txt"
+Content-Disposition: attachment; filename="attachment.txt"
+Content-Transfer-Encoding: base64
+
+QXR0YWNoZWQgdGV4dCBmaWxlLgo=
+
+--BOUND--

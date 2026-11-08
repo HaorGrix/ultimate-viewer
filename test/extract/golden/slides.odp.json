@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "kind": "odp",
+  "bytes": 1544,
+  "metadata": {
+    "slides": 2
+  },
+  "structure": {
+    "slides": 2,
+    "outline": [
+      {
+        "level": 1,
+        "title": "Slide 1",
+        "target": 1
+      },
+      {
+        "level": 1,
+        "title": "Slide 2",
+        "target": 2
+      }
+    ]
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "slide text: yes",
+    "speaker notes: yes",
+    "tables: yes",
+    "comments: yes",
+    "images and charts: no"
+  ],
+  "text": "--- slide 1 of 2: Slide 1 ---\nFirst slide\n\n--- slide 2 of 2: Slide 2 ---\nSecond slide\n\n"
+}

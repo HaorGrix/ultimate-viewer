@@ -15,7 +15,8 @@ export function decodeHtmlEntities(s: string): string {
 }
 
 const SKIP = new Set(['script', 'style', 'noscript', 'template', 'iframe', 'object', 'embed']);
-const BLOCK = new Set(['p', 'div', 'section', 'article', 'header', 'footer', 'nav', 'main', 'aside', 'ul', 'ol', 'table', 'blockquote', 'pre', 'form', 'figure', 'figcaption', 'tr', 'li', 'dl', 'dt', 'dd', 'br', 'hr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
+const SOFT_BREAK = new Set(['tr', 'li', 'dt', 'dd', 'br', 'hr']);
+const HARD_BREAK = new Set(['p', 'div', 'section', 'article', 'header', 'footer', 'nav', 'main', 'aside', 'ul', 'ol', 'table', 'blockquote', 'pre', 'form', 'figure', 'figcaption', 'dl', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 
 export interface HtmlResult {
@@ -47,7 +48,20 @@ export function htmlToText(html: string, maxChars: number): HtmlResult {
     let inPre = false;
     let linkHref: string | undefined;
     const lists: { ordered: boolean; n: number }[] = [];
-    const push = (s: string): void => { if (chars < maxChars) { out.push(s); chars += s.length; } };
+    let tail = '';
+    const push = (s: string): void => {
+        if (chars >= maxChars || s === '') return;
+        out.push(s);
+        chars += s.length;
+        tail = (tail + s).slice(-2);
+    };
+    /** Makes the output end with `n` line breaks, never more. */
+    const breakLine = (n: number): void => {
+        if (chars === 0) return;
+        let have = 0;
+        for (let k = tail.length - 1; k >= 0 && tail[k] === '\n'; k--) have++;
+        if (have < n) push('\n'.repeat(n - have));
+    };
     const re = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[[\s\S]*?\]\]>|<!doctype[^>]*>|<(\/?)([a-zA-Z][\w:-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>|[^<]+|</gi;
     let m: RegExpExecArray | null;
     while ((m = re.exec(html)) !== null && chars < maxChars) {
@@ -72,7 +86,8 @@ export function htmlToText(html: string, maxChars: number): HtmlResult {
         }
         if (tag === 'title') { inTitle = !closing; continue; }
         if (tag === 'head') continue;
-        if (BLOCK.has(tag)) push('\n');
+        if (HARD_BREAK.has(tag)) breakLine(2);
+        else if (SOFT_BREAK.has(tag)) breakLine(1);
         if (tag === 'pre') inPre = !closing;
         if (/^h[1-6]$/.test(tag) && !closing) push(`${'#'.repeat(Number(tag[1]))} `);
         if (tag === 'ul' || tag === 'ol') { if (closing) lists.pop(); else lists.push({ ordered: tag === 'ol', n: 0 }); }

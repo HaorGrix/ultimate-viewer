@@ -7,6 +7,9 @@ import type { Extractor } from './types';
 interface Cell {
     cell_type?: string;
     source?: string | string[];
+    /** nbformat 3 stores code in `input` and heading levels in `level`. */
+    input?: string | string[];
+    level?: number;
     outputs?: Output[];
     execution_count?: number | null;
 }
@@ -43,8 +46,9 @@ function parse(ctx: Ctx): { nb: Notebook; cells: Cell[] } {
     } catch {
         throw new ExtractFault('corrupt', 'The notebook is not valid JSON (or is nested too deeply to parse).');
     }
-    if (typeof nb !== 'object' || nb === null) throw new ExtractFault('corrupt', 'The notebook JSON is not an object.');
-    const cells = Array.isArray(nb.cells) ? nb.cells : Array.isArray(nb.worksheets?.[0]?.cells) ? (nb.worksheets?.[0]?.cells as Cell[]) : [];
+    if (typeof nb !== 'object' || nb === null || Array.isArray(nb)) throw new ExtractFault('corrupt', 'The notebook JSON is not an object.');
+    const cells = Array.isArray(nb.cells) ? nb.cells : Array.isArray(nb.worksheets?.[0]?.cells) ? (nb.worksheets?.[0]?.cells as Cell[]) : undefined;
+    if (!cells) throw new ExtractFault('corrupt', 'The JSON has no "cells" list, so it is not a Jupyter notebook.');
     ctx.meta('nbformat', nb.nbformat ?? null);
     ctx.meta('kernel', nb.metadata?.kernelspec?.display_name ?? nb.metadata?.kernelspec?.name);
     ctx.meta('language', nb.metadata?.language_info?.name);
@@ -65,7 +69,8 @@ function outline(cells: Cell[]): OutlineItem[] {
 }
 
 function renderOutput(o: Output): string {
-    if (o.output_type === 'stream') return join(o.text);
+    if (o.output_type === 'stream' || o.output_type === 'pyout') return join(o.text);
+    if (o.output_type === 'pyerr') return `${o.ename ?? 'Error'}: ${o.evalue ?? ''}`;
     if (o.output_type === 'error') return `${o.ename ?? 'Error'}: ${o.evalue ?? ''}`;
     const data = o.data;
     if (!data) return '';
@@ -92,8 +97,8 @@ async function run(ctx: Ctx, describeOnly: boolean): Promise<void> {
         const c = cells[n - 1];
         const kind = c.cell_type ?? 'unknown';
         ctx.sink.line(`--- cell ${n} (${kind}${c.execution_count ? `, run ${c.execution_count}` : ''}) ---`);
-        const src = join(c.source);
-        ctx.sink.line(kind === 'code' ? `\`\`\`${lang}\n${src}\n\`\`\`` : src);
+        const src = join(c.source ?? c.input);
+        ctx.sink.line(kind === 'code' ? `\`\`\`${lang}\n${src}\n\`\`\`` : kind === 'heading' ? `${'#'.repeat(Math.min(6, c.level ?? 1))} ${src}` : src);
         for (const out of (c.outputs ?? []).slice(0, 50)) {
             const text = renderOutput(out).replace(ANSI, '');
             if (!text) continue;

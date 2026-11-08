@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "kind": "ipynb",
+  "bytes": 118418,
+  "metadata": {
+    "nbformat": 4,
+    "kernel": "Python 3",
+    "language": "python",
+    "cells": 11
+  },
+  "structure": {
+    "outline": [
+      {
+        "level": 1,
+        "title": "Every output type",
+        "target": 1
+      },
+      {
+        "level": 2,
+        "title": "Streams and errors",
+        "target": 1
+      },
+      {
+        "level": 2,
+        "title": "Results",
+        "target": 3
+      },
+      {
+        "level": 2,
+        "title": "Not run",
+        "target": 7
+      },
+      {
+        "level": 2,
+        "title": "Long output",
+        "target": 9
+      }
+    ]
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "markdown and code cells: yes",
+    "text outputs: yes",
+    "image and HTML outputs: no",
+    "cell metadata and attachments: no"
+  ],
+  "text": "--- cell 1 (markdown) ---\n# Every output type\n\nA notebook with **bold**, *italic*, a [link](https://example.com), inline maths $e^{i\\pi}+1=0$ and a list:\n\n- one\n- two\n\n## Streams and errors\n\n--- cell 2 (code, run 1) ---\n```python\nimport sys\nprint(\"hello from stdout\")\nprint(\"warning from stderr\", file=sys.stderr)\n```\n[output]\nhello from stdout\nred bold green orange truecolor on blue\n\n[output]\nwarning from stderr\n\n\n--- cell 3 (markdown) ---\n## Results\n\n--- cell 4 (code, run 2) ---\n```python\ndf\n```\n[output]\n   a  b\n0  1  2\n\n--- cell 5 (code, run 3) ---\n```python\ndisplay(...)\n```\n[output]\n<PNG>\n[output]\n<GIF>\n[output]\n<JPEG>\n[output]\n<SVG>\n[output]\n[output: text/markdown]\n[output]\n[output: text/latex]\n[output]\n[output: application/json]\n\n--- cell 6 (code, run 4) ---\n```python\n1 / 0\n```\n[output]\nZeroDivisionError: division by zero\n\n--- cell 7 (markdown) ---\n## Not run\n\n--- cell 8 (code, run 5) ---\n```python\nwidget\n```\n[output]\nIntSlider(value=3)\n[output]\n[output: application/javascript]\n\n--- cell 9 (markdown) ---\n## Long output\n\n--- cell 10 (code, run 6) ---\n```python\nfor i in range(3000): print(i)\n```\n[output]\nline 0 of a long output\nline 1 of a long output\nline 2 of a long output\nline 3 of a long output\nline 4 of a long output\nline 5 of a long output\nline 6 of a long output\nline 7 of a long output\nline 8 of a long output\nline 9 of a long output\nline 10 of a long output\nline 11 of a long output\nline 12 of a long output\nline 13 of a long output\nline 14 of a long output\nline 15 of a long output\nline 16 of a long output\nline 17 of a long output\nline 18 of a long output\nline 19 of a long output\nline 20 of a long output\nline 21 of a long output\nline 22 of a long output\nline 23 of a long output\nline 24 of a long output\nline 25 of a long output\nline 26 of a long output\nline 27 of a long output\nline 28 of a long output\nline 29 of a long output\nline 30 of a long output\nline 31 of a long output\nline 32 of a long output\nline 33 of a long output\nline 34 of a long output\nline 35 of a long output\nline 36 of a long output\nline 37 of a long output\nline 38 of a long output\nline 39 of a long output\nline 40 of a long output\nline 41 of a long output\nline 42 of a long output\nline 43 of a long output\nline 44 of a long output\nline 45 of a long output\nline 46 of a long output\nline 47 of a long output\nline 48 of a long output\nline 49 of a long output\nline 50 of a long output\nline 51 of a long output\nline 52 of a long output\nline 53 of a long output\nline 54 of a long output\nline 55 of a long output\nline 56 of a long output\nline 57 of a long output\nline 58 of a long output\nline 59 of a long output\nline 60 of a long output\nline 61 of a long output\nline 62 of a long output\nline 63 of a long output\nline 64 of a long output\nline 65 of a long output\nline 66 of a long output\nline 67 of a long output\nline 68 of a long output\nline 69 of a long output\nline 70 of a long output\nline 71 of a long output\nline 72 of a long output\nline 73 of a long output\nline 74 of a long output\nline 75 of a long output\nline 76 of a long output\nline 77 of a long output\nline 78 of a long output\nline 79 of a long output\nline 80 of a long output\nline 81 of a long output\nline 82 of a long output\nline 83 of a long output\nline 84 of a long output\nline 85 of a long output\nline 86 of a long output\nline 87 of a long output\nline 88 of a long output\nline 89 of a long output\nline 90 of a long output\nline 91 of a long output\nline 92 of a long output\nline 93 of a long output\nline 94 of a long output\nline 95 of a long output\nline 96 of a long output\nline 97 of a long output\nline 98 of a long output\nline 99 of a long output\nline 100 of a long output\nline 101 of a long output\nline 102 of a long output\nline 103 of a long output\nline 104 of a long output\nline 105 of a long output\nline 106 of a long output\nline 107 of a long output\nline 108 of a long output\nline 109 of a long output\nline 110 of a long output\nline 111 of a long output\nline 112 of a long output\nline 113 of a long output\nline 114 of a long output\nline 115 of a long output\nline 116 of a long output\nline 117 of a long output\nline 118 of a long output\nline 119 of a long output\nline 120 of a long output\nline 121 of a long output\nline 122 of a long output\nline 123 of a long output\nline 124 of a long output\nline 125 of a long output\nline 126 of a long output\nline 127 of a long output\nline 128 of a long output\nline 129 of a long output\nline 130 of a long output\nline 131 of a long output\nline 132 of a long output\nline 133 of a long output\nline 134 of a long output\nline 135 of a long output\nline 136 of a long output\nline 137 of a long output\nline 138 of a long output\nline 139 of a long output\nline 140 of a long output\nline 141 of a long output\nline 142 of a long output\nline 143 of a long output\nline 144 of a long output\nline 145 of a long output\nline 146 of a long output\nline 147 of a long output\nline 148 of a long output\nline 149 of a long output\nline 150 of a long output\nline 151 of a long output\nline 152 of a long output\nline 153 of a long output\nline 154 of a long output\nline 155 of a long output\nline 156 of a long output\nline 157 of a long output\nline 158 of a long output\nline 159 of a long output\nline 160 of a long output\nline 161 of a long output\nline 162 of a long output\nline 163 of a long output\nline 164 of a long output\nline 165 of a long output\nline 166 of a long output\nline 167 of a long output\nline 168 of a long output\nline 169 of a long output\nline 170 of a long output\nline 171 of a long output\nline 172 of a long output\nline 173 of a long output\nline 174 of a long output\nline 175 of a long output\nline 176 of a long output\nline 177 of a long output\nline 178 of a long output\nline 179 of a long output\nline 180 of a long output\nline 181 of a long output\nline 182 of a long output\nline 183 of a long output\nline 184 of a long output\nline 185 of a long output\nline 186 of a long output\nline 187 of a long output\nline 188 of a long output\nline 189 of a long output\nline 190 of a long output\nline 191 of a long output\nline 192 of a long output\nline 193 of a long output\nline 194 of a long output\nline 195 of a long output\nline 196 of a \n... output cut\n\n--- cell 11 (raw) ---\nA raw cell, shown as it is.\n\n"
+}

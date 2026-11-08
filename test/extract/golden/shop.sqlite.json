@@ -1,0 +1,53 @@
+{
+  "ok": true,
+  "kind": "sqlite",
+  "bytes": 143360,
+  "metadata": {
+    "tables": 5,
+    "otherObjects": 2,
+    "pageSize": 4096
+  },
+  "structure": {
+    "tables": [
+      {
+        "index": 0,
+        "name": "customers",
+        "rows": 250,
+        "columns": 4
+      },
+      {
+        "index": 1,
+        "name": "files",
+        "rows": 3,
+        "columns": 3
+      },
+      {
+        "index": 2,
+        "name": "nums",
+        "rows": 3,
+        "columns": 2
+      },
+      {
+        "index": 3,
+        "name": "odd \"name\" table",
+        "rows": 2,
+        "columns": 2
+      },
+      {
+        "index": 4,
+        "name": "orders",
+        "rows": 1200,
+        "columns": 4
+      }
+    ]
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "schema: yes",
+    "sample rows: yes",
+    "views and triggers (definitions only): yes",
+    "statements stored in the file: no"
+  ],
+  "text": "Schema:\nCREATE TABLE customers (\n            id INTEGER PRIMARY KEY,\n            name TEXT NOT NULL,\n            email TEXT,\n            notes TEXT\n        );\nCREATE TABLE files (id INTEGER PRIMARY KEY, name TEXT, data BLOB);\nCREATE TABLE nums (n INTEGER, label TEXT);\nCREATE TABLE \"odd \"\"name\"\" table\" (a, b);\nCREATE TABLE orders (\n            id INTEGER PRIMARY KEY,\n            customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,\n            total REAL,\n            placed TEXT\n        );\n-- index idx_orders_customer (definition, never executed)\nCREATE INDEX idx_orders_customer ON orders(customer_id);\n-- view big_orders (definition, never executed)\nCREATE VIEW big_orders AS SELECT o.id, c.name, o.total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.total > 500;\n\n## Table customers (250 row(s), 4 column(s)); rows 1-10\n| id | name | email | notes |\n| --- | --- | --- | --- |\n| 1 | Tricky, \"quoted\" name | user1@example.com | Customer number 1 |\n| 2 | =SUM(A1:A9) | user2@example.com | Customer number 2 |\n| 3 | <script>alert(1)</script> | NULL | Customer number 3 |\n| 4 | রহিম উদ্দিন | user4@example.com | Customer number 4 |\n| 5 | Margaret Hamilton 5 | user5@example.com | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... |\n| 6 | Ada Lovelace 6 | user6@example.com | Customer number 6 |\n| 7 | Grace Hopper 7 | user7@example.com | Customer number 7 |\n| 8 | Alan Turing 8 | user8@example.com | Customer number 8 |\n| 9 | Katherine Johnson 9 | user9@example.com | Customer number 9 |\n| 10 | Linus Torvalds 10 | user10@example.com | NULL |\n\n## Table files (3 row(s), 3 column(s)); rows 1-3\n| id | name | data |\n| --- | --- | --- |\n| 1 | pixel.png | <blob 70 bytes> |\n| 2 | random.bin | <blob 300 bytes> |\n| 3 | missing.bin | NULL |\n\n## Table nums (3 row(s), 2 column(s)); rows 1-3\n| n | label |\n| --- | --- |\n| 9223372036854776000 | int64 max |\n| -5 | negative |\n| 0 | zero |\n\n## Table odd \"name\" table (2 row(s), 2 column(s)); rows 1-2\n| a | b |\n| --- | --- |\n| 1 | a |\n| 2 | b |\n\n## Table orders (1200 row(s), 4 column(s)); rows 1-10\n| id | customer_id | total | placed |\n| --- | --- | --- | --- |\n| 1 | 2 | 37 | 2026-02-02 |\n| 2 | 3 | 74 | 2026-03-03 |\n| 3 | 4 | 111 | 2026-04-04 |\n| 4 | 5 | 148 | 2026-05-05 |\n| 5 | 6 | 185 | 2026-06-06 |\n| 6 | 7 | 222 | 2026-07-07 |\n| 7 | 8 | 259 | 2026-08-08 |\n| 8 | 9 | 296 | 2026-09-09 |\n| 9 | 10 | 333 | 2026-10-10 |\n| 10 | 11 | 370 | 2026-11-11 |\n\n"
+}

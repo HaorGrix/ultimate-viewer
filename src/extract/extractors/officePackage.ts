@@ -91,3 +91,9 @@ export function readCoreProperties(ctx: Ctx, pkg: OpenPackage): void {
         if (n) ctx.meta(key, textOf(n).trim());
     }
 }
+
+/** OpenDocument encryption lives in the manifest, not in the ZIP flags. */
+export function assertOdfNotEncrypted(ctx: Ctx, pkg: OpenPackage): void {
+    const manifest = readXml(ctx, pkg, 'META-INF/manifest.xml');
+    if (manifest && findFirst(manifest, 'encryption-data')) throw new ExtractFault('password-required', 'The OpenDocument file is encrypted. Passwords are never tried.');
+}

@@ -1,0 +1,7 @@
+{
+  "ok": false,
+  "error": {
+    "code": "unsupported",
+    "message": "7-Zip archives cannot be listed by the headless extractor yet (the 7z reader runs only in the viewer). Extract the archive and open the files, or convert it to .zip or .tar.gz."
+  }
+}

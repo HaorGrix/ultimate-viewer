@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { Worker } from 'node:worker_threads';
 import { resolveLimits } from './limits';
+import { validateSelector } from './runner';
 import { parseResponse, type WorkerRequest } from './protocol';
 import type { DescribeOutcome, ExtractFailure, ExtractKind, ExtractLimits, ExtractOutcome, Selector } from './types';
 
@@ -49,8 +50,12 @@ function failure(code: ExtractFailure['error']['code'], message: string): Extrac
 }
 
 export function findWorkerScript(explicit?: string): string {
-    const candidates = [explicit, join(__dirname, 'worker.js'), join(__dirname, 'extract', 'worker.js'), join(__dirname, '..', 'dist', 'extract', 'worker.js'), join(__dirname, '..', '..', 'dist', 'extract', 'worker.js')];
-    for (const c of candidates) if (c && existsSync(c)) return c;
+    if (explicit !== undefined) {
+        if (!existsSync(explicit)) throw new Error(`The extraction worker script was not found at ${explicit}.`);
+        return explicit;
+    }
+    const candidates = [join(__dirname, 'worker.js'), join(__dirname, 'extract', 'worker.js'), join(__dirname, '..', 'dist', 'extract', 'worker.js'), join(__dirname, '..', '..', 'dist', 'extract', 'worker.js')];
+    for (const c of candidates) if (existsSync(c)) return c;
     throw new Error('The extraction worker script (dist/extract/worker.js) was not found. Run "pnpm run compile".');
 }
 
@@ -100,6 +105,8 @@ export class ExtractService {
     private submit(op: 'extract' | 'describe', input: string | Uint8Array, selector: Selector, call: CallOptions): Promise<Outcome> {
         if (this.disposed) return Promise.resolve(failure('cancelled', 'The extraction service was shut down.'));
         if (call.signal?.aborted) return Promise.resolve(failure('cancelled', 'The extraction was cancelled.'));
+        const selectorError = validateSelector(selector);
+        if (selectorError) return Promise.resolve(failure('invalid-argument', selectorError));
         const snap = this.options.settings?.() ?? {};
         const limits = { ...snap.limits, ...call.limits };
         const timeoutMs = resolveLimits(limits).timeoutMs;
@@ -157,16 +164,18 @@ export class ExtractService {
         worker.on('message', (raw: unknown) => {
             const res = parseResponse(raw);
             const cur = slot.job;
-            if (typeof res === 'string' || !cur || res.id !== cur.id) return;
+            if (slot.worker !== worker || typeof res === 'string' || !cur || res.id !== cur.id) return;
             this.finish(slot, 'fatal' in res ? failure('corrupt', `The extraction worker rejected the request: ${res.fatal}`) : res.outcome);
         });
         worker.on('error', (e: Error & { code?: string }) => {
+            if (slot.worker !== worker) return;
             const oom = e.code === 'ERR_WORKER_OUT_OF_MEMORY';
             this.finish(slot, failure(oom ? 'too-large' : 'corrupt', oom ? 'The document needs more memory than the extractor allows.' : 'The extraction worker crashed on this document.'));
             this.kill(slot);
         });
         worker.on('exit', () => {
-            if (slot.worker === worker) slot.worker = undefined;
+            if (slot.worker !== worker) return;
+            slot.worker = undefined;
             if (slot.job) this.finish(slot, failure('corrupt', 'The extraction worker stopped unexpectedly.'));
         });
         slot.worker = worker;

@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "kind": "image",
+  "bytes": 12892,
+  "metadata": {
+    "bytes": 12892,
+    "format": "png",
+    "width": 640,
+    "height": 400,
+    "bitDepth": 16,
+    "colorType": "rgba",
+    "text.date:create": "2026-11-08T09:51:51+00:00",
+    "text.date:modify": "2026-11-08T09:51:51+00:00",
+    "text.date:timestamp": "2026-11-08T09:51:51+00:00"
+  },
+  "structure": {},
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "type, size and dimensions: yes",
+    "EXIF and PNG text fields: yes",
+    "pixels and OCR: no"
+  ],
+  "text": "Image: photo.png\nbytes: 12892\nformat: png\nwidth: 640\nheight: 400\nbitDepth: 16\ncolorType: rgba\ntext.date:create: 2026-11-08T09:51:51+00:00\ntext.date:modify: 2026-11-08T09:51:51+00:00\ntext.date:timestamp: 2026-11-08T09:51:51+00:00\nNo pixel data is read. Text inside the picture is not recognised (no OCR).\n"
+}

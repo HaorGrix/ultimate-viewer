@@ -1,0 +1,37 @@
+{
+  "ok": true,
+  "kind": "xls",
+  "bytes": 4608,
+  "metadata": {
+    "sheets": 2,
+    "hiddenSheets": 0
+  },
+  "structure": {
+    "sheets": [
+      {
+        "name": "Sales",
+        "rows": 5,
+        "columns": 4,
+        "hidden": false
+      },
+      {
+        "name": "Notes",
+        "rows": 3,
+        "columns": 2,
+        "hidden": false
+      }
+    ]
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "cell values (as formatted): yes",
+    "formulas: yes",
+    "merged cells: yes",
+    "hidden sheets marked: yes",
+    "comments and notes: no",
+    "charts and images: no",
+    "pivot tables: no"
+  ],
+  "text": "## Sheet: Sales\nrange A1:D5 of 5 row(s) x 4 column(s)\n| Region | Q1 | Q2 | Total |\n| --- | --- | --- | --- |\n| North | 100 | 120 | 0 |\n| South | 120 | 135 | 0 |\n| East | 140 | 150 | 0 |\n| West | 160 | 165 | 0 |\n\n## Sheet: Notes\nrange A1:B3 of 3 row(s) x 2 column(s)\n| Date | Note |\n| --- | --- |\n| 11/8/26 | Dates and text |\n| Unicode | বাংলা, العربية, 日本語 |\n\n"
+}

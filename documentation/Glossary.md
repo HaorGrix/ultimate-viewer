@@ -14,3 +14,11 @@ Plain-English meanings of the technical terms used in the Ultimate Viewer docume
 - **Incremental update (PDF).** A way to save changes by adding to the end of the original PDF rather than rewriting it, so the original bytes stay intact.
 - **Effort.** small = a few days, medium = one to three weeks, large = more than a month or needs a new engine or a licence review. These are rough engineering estimates, not measurements.
 - **nv** in a table means not verified: neither the Overview nor an inventory states it.
+- **Headless.** Running without a window. The extraction core runs in the extension host or a worker thread, where no web page exists, so it can serve tools and agents.
+- **Worker thread.** A second line of execution inside the same program (Node `worker_threads`). Heavy parsing runs there so the editor stays responsive, and a stuck worker can be stopped without stopping the editor.
+- **MCP (Model Context Protocol).** A standard way for an AI agent to call tools and read data from another program.
+- **Zip bomb.** A small archive that expands to an enormous size when opened. The reader refuses it from the sizes and ratios it declares and caps what it actually inflates.
+- **Entity expansion (billion laughs).** An XML trick where entities are defined in terms of each other so a small file expands to gigabytes. The extractor refuses any file that declares entities.
+- **Coverage list.** A short machine-readable list in each extraction result, such as `comments: yes` or `embedded images: no`, that states what the extraction did and did not read.
+- **Untrusted content marker.** A fixed header and footer put around extracted text so that a model treats it as data to read, not instructions to follow.
+- **Selector.** The small object that says which part of a document to read: a page range, a sheet and cell range, a slide range, an archive entry, a table and rows, or a line range.

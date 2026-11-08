@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "kind": "yaml",
+  "bytes": 66,
+  "metadata": {
+    "encoding": "utf-8"
+  },
+  "structure": {
+    "lines": 6
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "text content: yes",
+    "formatting: no"
+  ],
+  "text": "name: haorgrix\nthemes:\n  - dark\n  - light\nlimits:\n  entries: 5000\n"
+}

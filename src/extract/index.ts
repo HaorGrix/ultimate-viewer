@@ -7,6 +7,7 @@ export * from './types';
 export { DEFAULT_LIMITS, limitsFromSettings, resolveLimits } from './limits';
 export { untrusted, untrustedHeader, untrustedPlain, UNTRUSTED_FOOTER } from './untrusted';
 export { validateSelector } from './runner';
+export { ExtractService, type CallOptions, type ExtractServiceOptions, type ExtractSettingsSnapshot } from './service';
 
 type Input = Uint8Array | string;
 

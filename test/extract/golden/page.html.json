@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "kind": "html",
+  "bytes": 177,
+  "metadata": {
+    "encoding": "utf-8",
+    "title": "Sample page"
+  },
+  "structure": {
+    "lines": 3
+  },
+  "truncated": false,
+  "warnings": [
+    "1 script, style or frame element(s) were dropped unread."
+  ],
+  "coverage": [
+    "visible text: yes",
+    "scripts and styles: no",
+    "hidden elements: no",
+    "images: partial"
+  ],
+  "text": "# Sample page\n\nPlain HTML file."
+}

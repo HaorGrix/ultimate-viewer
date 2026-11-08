@@ -30,6 +30,8 @@ export function isUnsafeEntryName(name: string): boolean {
 export interface ZipOpenResult {
     archive: ZipArchive;
     warnings: string[];
+    /** True when the listing stops at `maxEntries` although the archive has more. */
+    truncated: boolean;
 }
 
 export class ZipArchive {
@@ -126,7 +128,7 @@ export class ZipArchive {
             }
         }
         if (entries.some((e) => e.unsafeName)) warnings.push('Some entry names are absolute or climb out of the folder ("..", backslash, NUL). They are listed as text only and never written anywhere.');
-        return { archive: new ZipArchive(bytes, entries, limits), warnings };
+        return { archive: new ZipArchive(bytes, entries, limits), warnings, truncated };
     }
 
     find(name: string): ZipEntry | undefined {

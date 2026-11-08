@@ -1,0 +1,38 @@
+{
+  "ok": true,
+  "kind": "pdf",
+  "bytes": 3473,
+  "metadata": {
+    "pages": 2,
+    "pdfVersion": "1.7",
+    "hasForm": true,
+    "pagesRead": "1-2",
+    "textLayer": "present"
+  },
+  "structure": {
+    "pages": 2,
+    "outline": [
+      {
+        "level": 1,
+        "title": "Form page",
+        "target": 1
+      },
+      {
+        "level": 1,
+        "title": "Second page",
+        "target": 2
+      }
+    ]
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "text layer: yes",
+    "outline: yes",
+    "annotations: yes",
+    "form field values: yes",
+    "images: no",
+    "OCR of scanned pages: no"
+  ],
+  "text": "--- page 1 of 2 ---\nAnnotate this quarterly revenue line.\n\nFull name\nAgree\nPlan\nCountry\nColour\n[annotation Highlight: Existing highlight]\n[form field country: Canada]\n[form field colour: Green]\n\n--- page 2 of 2 ---\nSecond page of the form sample.\n\n"
+}
