@@ -171,7 +171,7 @@
         return [
             vars(light), dark(vars(night)),
             s + '{background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Bengali",sans-serif;margin:0;padding:24px;}',
-            s + ' main,' + s + ' .uv-export-page{max-width:860px;margin:0 auto;overflow-wrap:anywhere;}',
+            s + ' main,' + s + ' .uv-export-page{max-width:860px;margin:0 auto;overflow-wrap:break-word;}',
             s + ' h1,' + s + ' h2,' + s + ' h3,' + s + ' h4,' + s + ' h5,' + s + ' h6{line-height:1.25;margin:1.6em 0 .6em;break-after:avoid;page-break-after:avoid;}',
             s + ' h1,' + s + ' h2{border-bottom:1px solid var(--border);padding-bottom:.3em;}',
             s + ' p,' + s + ' ul,' + s + ' ol,' + s + ' table,' + s + ' pre,' + s + ' blockquote{margin:0 0 1em;}',
@@ -186,7 +186,8 @@
             s + ' .hljs-comment,' + s + ' .hljs-quote{color:var(--c);font-style:italic;}',
             s + ' .hljs-title,' + s + ' .hljs-section,' + s + ' .hljs-function{color:var(--t);}',
             s + ' blockquote{border-left:4px solid var(--border);padding:0 1em;color:var(--quote);break-inside:avoid;page-break-inside:avoid;}',
-            s + ' table{border-collapse:collapse;max-width:100%;display:block;overflow:auto;}',
+            s + (forceLight ? ' table{border-collapse:collapse;max-width:100%;}' : ' table{border-collapse:collapse;max-width:100%;display:block;overflow:auto;}'),
+            s + ' td code,' + s + ' th code{overflow-wrap:anywhere;}',
             s + ' tr,' + s + ' img,' + s + ' figure,' + s + ' svg{break-inside:avoid;page-break-inside:avoid;}',
             s + ' th,' + s + ' td{border:1px solid var(--border);padding:6px 12px;text-align:left;}',
             s + ' th{background:var(--code);}',

@@ -112,3 +112,12 @@ describe('colour conversion for drawing', () => {
         expect(P.srgbToRgb('rgb(1, 2, 3)')).toBe('rgb(1, 2, 3)');
     });
 });
+
+describe('printed sheet columns', () => {
+    it('keeps whole words in a column so a narrow column never lets text run into the next one', () => {
+        const css = P.pageCss();
+        expect(css).toContain('.uv-print-sheet th,.uv-print-sheet td{');
+        expect(css).not.toMatch(/\.uv-print-sheet[^}]*overflow-wrap:anywhere/);
+        expect(css).toMatch(/\.uv-print-sheet td\{min-width:4em;\}/);
+    });
+});
