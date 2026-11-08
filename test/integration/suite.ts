@@ -6,7 +6,20 @@ import Mocha from 'mocha';
 const VIEW_TYPE = 'ultimateViewer.preview';
 const SAMPLES = path.resolve(__dirname, '..', '..', 'test', 'e2e', 'samples');
 
-interface Api { onDidRender: vscode.Event<{ uri: vscode.Uri; ok: boolean; message?: string }> }
+interface Api {
+    onDidRender: vscode.Event<{ uri: vscode.Uri; ok: boolean; message?: string }>;
+    testing: {
+        dispatch(uri: vscode.Uri, message: unknown): Promise<void>;
+        pendingBytes(uri: vscode.Uri): Uint8Array | undefined;
+        flushPending(uri: vscode.Uri): Promise<void>;
+        lastInitUsedCache(uri: vscode.Uri): boolean | undefined;
+    };
+}
+
+async function activateApi(): Promise<Api> {
+    const ext = vscode.extensions.all.find((e) => e.id.endsWith('.ultimate-viewer'));
+    return (await ext?.activate()) as Api;
+}
 
 async function openWithViewer(name: string): Promise<vscode.Tab | undefined> {
     const ext = vscode.extensions.all.find((e) => e.id.endsWith('.ultimate-viewer'));
@@ -81,6 +94,52 @@ export async function run(): Promise<void> {
             });
         }
 
+
+        g.suite('Hidden tabs are destroyed and rebuilt with their edits', () => {
+            const marker = new TextEncoder().encode('# edited in the viewer\n');
+            const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+            /** Marks the viewer edited and hands the host new bytes, as the page would on a save request. */
+            async function editDocument(api: Api, uri: vscode.Uri): Promise<void> {
+                await api.testing.dispatch(uri, { type: 'contentChanged' });
+                const flushed = api.testing.flushPending(uri);
+                await wait(300);
+                await api.testing.dispatch(uri, { type: 'save', data: marker });
+                await flushed;
+            }
+
+            g.test('an edit survives hiding and showing the tab', async () => {
+                await closeAll();
+                const api = await activateApi();
+                const uri = vscode.Uri.file(path.join(SAMPLES, 'guide.md'));
+                await openWithViewer('guide.md');
+                await editDocument(api, uri);
+                assert.deepStrictEqual(Array.from(api.testing.pendingBytes(uri) ?? []), Array.from(marker), 'host cached the edit');
+
+                await vscode.commands.executeCommand('vscode.open', vscode.Uri.file(path.join(SAMPLES, 'picture.png')), { viewColumn: vscode.ViewColumn.One });
+                await wait(1500);
+                const rebuilt = new Promise<void>((resolve) => {
+                    const sub = api.onDidRender((r) => { if (r.uri.fsPath.endsWith('guide.md')) { sub.dispose(); resolve(); } });
+                });
+                await vscode.commands.executeCommand('vscode.openWith', uri, VIEW_TYPE);
+                await rebuilt;
+                assert.strictEqual(api.testing.lastInitUsedCache(uri), true, 'the rebuilt viewer was initialised from the cache');
+                assert.deepStrictEqual(Array.from(api.testing.pendingBytes(uri) ?? []), Array.from(marker), 'the edit is still cached');
+            });
+
+            g.test('revert clears the cached edit', async () => {
+                await closeAll();
+                const api = await activateApi();
+                const uri = vscode.Uri.file(path.join(SAMPLES, 'guide.md'));
+                await openWithViewer('guide.md');
+                await editDocument(api, uri);
+                assert.ok(api.testing.pendingBytes(uri), 'edit cached before revert');
+                await vscode.commands.executeCommand('workbench.action.files.revert');
+                await wait(500);
+                assert.strictEqual(api.testing.pendingBytes(uri), undefined, 'cache cleared by revert');
+                assert.strictEqual(api.testing.lastInitUsedCache(uri), false, 'revert re-read the file from disk');
+            });
+        });
 
         g.suite('Files opened by chat panels and agents', () => {
             const uri = (name: string): vscode.Uri => vscode.Uri.file(path.join(SAMPLES, name));

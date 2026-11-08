@@ -1,13 +1,27 @@
 import { describe, it, expect } from 'vitest';
-import { canStream, isEditable } from '../src/formats';
+import { STREAM_THRESHOLD_BYTES, canStream, isEditable } from '../src/formats';
 import { toBase64 } from '../src/encoding';
 
 describe('canStream', () => {
-    it('streams media and PDFs from local and remote files only', () => {
-        expect(canStream('pdf', 'file')).toBe(true);
-        expect(canStream('mp4', 'vscode-remote')).toBe(true);
-        expect(canStream('pdf', 'vscode-vfs')).toBe(false);
-        expect(canStream('xlsx', 'file')).toBe(false);
+    const MIB = 1024 * 1024;
+    it('always streams media from local and remote files', () => {
+        for (const ext of ['mp3', 'wav', 'mp4', 'mov', 'webm']) {
+            expect(canStream(ext, 'file', 0)).toBe(true);
+            expect(canStream(ext, 'vscode-remote', 1)).toBe(true);
+            expect(canStream(ext, 'vscode-vfs', 100 * MIB)).toBe(false);
+        }
+    });
+    it('sends PDFs and images as bytes up to the threshold and streams above it', () => {
+        expect(STREAM_THRESHOLD_BYTES).toBe(32 * MIB);
+        for (const ext of ['pdf', 'png', 'jpg', 'svg']) {
+            expect(canStream(ext, 'file', 0)).toBe(false);
+            expect(canStream(ext, 'file', STREAM_THRESHOLD_BYTES)).toBe(false);
+            expect(canStream(ext, 'file', STREAM_THRESHOLD_BYTES + 1)).toBe(true);
+            expect(canStream(ext, 'vscode-vfs', STREAM_THRESHOLD_BYTES + 1)).toBe(false);
+        }
+    });
+    it('never streams formats outside the streamed set', () => {
+        expect(canStream('xlsx', 'file', 500 * MIB)).toBe(false);
     });
 });
 

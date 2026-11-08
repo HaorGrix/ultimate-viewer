@@ -3,7 +3,7 @@ export interface Timers {
     clear(handle: unknown): void;
 }
 
-const realTimers: Timers = {
+export const realTimers: Timers = {
     set: (fn, ms) => setTimeout(fn, ms),
     clear: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
 };
@@ -21,6 +21,7 @@ interface Pending {
 export class SaveCoordinator {
     private readonly tails = new Map<string, Promise<unknown>>();
     private readonly pending = new Map<string, Pending>();
+    private readonly closed = new Set<string>();
 
     constructor(
         private readonly timeoutMs = 15000,
@@ -28,6 +29,7 @@ export class SaveCoordinator {
     ) {}
 
     request(key: string, ask: () => void): Promise<Uint8Array> {
+        if (this.closed.has(key)) return Promise.reject(new Error('The viewer for this document is not open.'));
         const previous = this.tails.get(key);
         const run = previous
             ? previous.catch(() => undefined).then(() => this.ask(key, ask))
@@ -59,7 +61,19 @@ export class SaveCoordinator {
         entry.reject(new Error(reason));
     }
 
+    /** Marks a document's viewer as open (again). Requests are accepted until `close`. */
+    open(key: string): void {
+        this.closed.delete(key);
+    }
+
+    /** Fails the request in flight and every queued one, and refuses new ones until `open`. */
+    close(key: string, reason: string): void {
+        this.closed.add(key);
+        this.cancel(key, reason);
+    }
+
     private ask(key: string, ask: () => void): Promise<Uint8Array> {
+        if (this.closed.has(key)) return Promise.reject(new Error('The viewer for this document is not open.'));
         return new Promise<Uint8Array>((resolve, reject) => {
             const timer = this.timers.set(() => {
                 this.pending.delete(key);

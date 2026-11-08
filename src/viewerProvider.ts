@@ -1,9 +1,11 @@
 import * as vscode from 'vscode';
+import { chunkedInitMessages, fitsSingleInit } from './chunking';
 import { toBase64 } from './encoding';
 import { buildWebviewHtml } from './html';
 import { LOSSY_EXTENSIONS, canStream, extensionOf, isEditable } from './formats';
 import { Logger } from './logger';
 import { parseWebviewMessage } from './messages';
+import { PendingBytes } from './pendingBytes';
 import { SaveCoordinator } from './saveCoordinator';
 import { readSettings } from './settings';
 
@@ -19,21 +21,37 @@ export interface RenderResult {
 }
 
 class ViewerDocument implements vscode.CustomDocument {
+    /** Latest edited bytes, kept so a hidden (destroyed) webview can be rebuilt with its edits. */
+    readonly pending: PendingBytes;
+    /** Scroll, zoom, page and selection last reported by the webview. */
+    state: Record<string, unknown> | undefined;
+    /** True once the restored-backup edit was announced to VS Code, so a rebuilt webview does not announce it twice. */
+    restoreAnnounced = false;
+
     constructor(
         readonly uri: vscode.Uri,
-        /** Set when VS Code restores unsaved edits after a restart or crash. */
-        readonly restoredFrom: vscode.Uri | undefined
-    ) {}
+        /** Set when VS Code restores unsaved edits after a restart or crash. Cleared on save and revert. */
+        public restoredFrom: vscode.Uri | undefined,
+        fetch: () => Promise<Uint8Array>,
+        onError: (error: Error) => void,
+        private readonly release: () => void
+    ) {
+        this.pending = new PendingBytes(fetch, onError);
+    }
 
-    dispose(): void {}
+    dispose(): void {
+        this.pending.dispose();
+        this.release();
+    }
 }
 
 export class UltimateViewerProvider implements vscode.CustomEditorProvider<ViewerDocument> {
     static register(context: vscode.ExtensionContext, logger: Logger): { disposable: vscode.Disposable; provider: UltimateViewerProvider } {
         const provider = new UltimateViewerProvider(context, logger);
         const options = {
-            // Hidden tabs keep their state only for formats that hold edits in the page.
-            webviewOptions: { retainContextWhenHidden: true },
+            // Hidden tabs are destroyed to free memory. The host caches edited bytes and the view
+            // state (scroll, zoom, page, selection) and replays them in init when the tab returns.
+            webviewOptions: { retainContextWhenHidden: false },
             supportsMultipleEditorsPerDocument: false,
         };
         const disposable = vscode.Disposable.from(
@@ -52,6 +70,22 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
 
     private readonly panels = new Map<string, vscode.WebviewPanel>();
     private readonly saves = new SaveCoordinator();
+    private readonly streamedDocuments = new Map<string, boolean>();
+    private initId = 0;
+    private readonly handlers = new Map<string, (raw: unknown) => Promise<void>>();
+    private readonly initFromCache = new Map<string, boolean>();
+
+    /**
+     * Hooks for the real-editor tests, which cannot click inside a webview. They go through the
+     * same validation and handlers as a message from the page.
+     */
+    readonly testing = {
+        dispatch: async (uri: vscode.Uri, message: unknown): Promise<void> => { await this.handlers.get(uri.toString())?.(message); },
+        pendingBytes: (uri: vscode.Uri): Uint8Array | undefined => this.documents.get(uri.toString())?.pending.bytes,
+        flushPending: async (uri: vscode.Uri): Promise<void> => { await this.documents.get(uri.toString())?.pending.flush(); },
+        lastInitUsedCache: (uri: vscode.Uri): boolean | undefined => this.initFromCache.get(uri.toString()),
+    };
+    private readonly documents = new Map<string, ViewerDocument>();
 
     private constructor(
         private readonly context: vscode.ExtensionContext,
@@ -63,24 +97,44 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         openContext: vscode.CustomDocumentOpenContext
     ): Promise<ViewerDocument> {
         const restored = openContext.backupId ? vscode.Uri.parse(openContext.backupId) : undefined;
-        return new ViewerDocument(uri, restored);
+        const key = uri.toString();
+        const fileName = uri.path.split('/').pop() ?? uri.path;
+        const document = new ViewerDocument(
+            uri,
+            restored,
+            () => this.requestBytes(key),
+            (error) => this.logger.warn(`Could not cache the edited bytes of ${fileName}: ${error.message}`),
+            () => { this.documents.delete(key); }
+        );
+        this.documents.set(key, document);
+        return document;
     }
 
     async resolveCustomEditor(document: ViewerDocument, panel: vscode.WebviewPanel): Promise<void> {
         const key = document.uri.toString();
         const fileName = document.uri.path.split('/').pop() ?? document.uri.path;
         const extension = extensionOf(fileName);
-        const streamed = canStream(extension, document.uri.scheme);
+        const streamed = canStream(extension, document.uri.scheme, await this.sizeOf(document.uri));
 
         this.panels.set(key, panel);
+        this.streamedDocuments.set(key, streamed);
+        this.saves.open(key);
         panel.onDidDispose(() => {
+            // A reopened editor registers a new panel for the same document first; leave it alone.
+            if (this.panels.get(key) !== panel) return;
             this.panels.delete(key);
-            this.saves.cancel(key, 'The viewer was closed before the save finished.');
+            this.streamedDocuments.delete(key);
+            this.handlers.delete(key);
+            this.saves.close(key, 'The viewer was closed before the save finished.');
+        });
+        panel.onDidChangeViewState(() => {
+            // The tab is being hidden and its webview may be destroyed: capture the edits first.
+            if (!panel.visible) void document.pending.flush();
         });
 
         // Scripts and styles come from the extension only. The document's own folder is
-        // exposed only for streamed media; other formats are sent as bytes, so sibling
-        // files next to the document stay out of reach of the webview.
+        // exposed only for streamed files (media, and PDFs or images above the size
+        // threshold); everything else is sent as bytes, so sibling files stay out of reach.
         panel.webview.options = {
             enableScripts: true,
             localResourceRoots: [
@@ -90,7 +144,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         };
         panel.webview.html = await buildWebviewHtml(this.context.extensionUri, panel.webview, extension);
 
-        panel.webview.onDidReceiveMessage(async (raw: unknown) => {
+        const handle = async (raw: unknown): Promise<void> => {
             const settings = readSettings();
             const message = parseWebviewMessage(raw, settings.maxFileBytes);
             if (!message) {
@@ -99,10 +153,16 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             }
             switch (message.type) {
                 case 'ready':
+                    // A rebuilt webview never answers a request made to its predecessor.
+                    this.saves.cancel(key, 'The viewer was reloaded before it answered.');
                     await this.sendInit(panel, document, fileName, extension, streamed);
                     break;
                 case 'contentChanged':
+                    document.pending.markChanged();
                     this.fireEdit(document, panel);
+                    break;
+                case 'state':
+                    document.state = message.state;
                     break;
                 case 'saveRequested':
                     await vscode.commands.executeCommand('workbench.action.files.save');
@@ -139,7 +199,9 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                     void vscode.window.showErrorMessage(message.message);
                     break;
             }
-        });
+        };
+        this.handlers.set(key, handle);
+        panel.webview.onDidReceiveMessage(handle);
     }
 
     async saveCustomDocument(document: ViewerDocument): Promise<void> {
@@ -151,18 +213,20 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
     }
 
     async revertCustomDocument(document: ViewerDocument): Promise<void> {
-        const panel = this.panels.get(document.uri.toString());
+        document.pending.clear();
+        document.restoredFrom = undefined;
+        const key = document.uri.toString();
+        const panel = this.panels.get(key);
         if (!panel) return;
         const fileName = document.uri.path.split('/').pop() ?? document.uri.path;
-        const extension = extensionOf(fileName);
-        await this.sendInit(panel, document, fileName, extension, canStream(extension, document.uri.scheme), true);
+        await this.sendInit(panel, document, fileName, extensionOf(fileName), this.streamedDocuments.get(key) ?? false);
     }
 
     async backupCustomDocument(
         document: ViewerDocument,
         context: vscode.CustomDocumentBackupContext
     ): Promise<vscode.CustomDocumentBackup> {
-        const bytes = await this.requestBytes(document);
+        const bytes = await this.currentBytes(document);
         await vscode.workspace.fs.writeFile(context.destination, bytes);
         return {
             id: context.destination.toString(),
@@ -185,8 +249,26 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         });
     }
 
-    private requestBytes(document: ViewerDocument): Promise<Uint8Array> {
-        const key = document.uri.toString();
+    /** File size, or 0 when it cannot be read (the init step then reports the real error). */
+    private async sizeOf(uri: vscode.Uri): Promise<number> {
+        try {
+            return (await vscode.workspace.fs.stat(uri)).size;
+        } catch {
+            return 0;
+        }
+    }
+
+    /**
+     * The document's bytes right now. A visible viewer is asked directly. A hidden one has no
+     * live page, so the cached edits are used, or the file on disk when nothing was edited.
+     */
+    private async currentBytes(document: ViewerDocument): Promise<Uint8Array> {
+        const panel = this.panels.get(document.uri.toString());
+        if (panel?.visible) return this.requestBytes(document.uri.toString());
+        return document.pending.bytes ?? vscode.workspace.fs.readFile(document.restoredFrom ?? document.uri);
+    }
+
+    private requestBytes(key: string): Promise<Uint8Array> {
         const panel = this.panels.get(key);
         if (!panel) return Promise.reject(new Error('The viewer for this document is not open.'));
         return this.saves.request(key, () => { void panel.webview.postMessage({ type: 'requestSave' }); });
@@ -200,12 +282,17 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             throw new Error(vscode.l10n.t('Saving {0} files is not enabled. Check the Ultimate Viewer settings.', extension || '?'));
         }
         if (inPlace && settings.confirmLossySave && LOSSY_EXTENSIONS.has(extension)) {
-            const proceed = await this.confirmLossySave(extension);
-            if (!proceed) throw new Error(vscode.l10n.t('Save cancelled.'));
+            // A deliberate cancel or "Save As Copy" is not a failure: no error toast.
+            if (!(await this.confirmLossySave(extension))) throw new vscode.CancellationError();
         }
 
-        const bytes = await this.requestBytes(document);
+        const revision = document.pending.revision;
+        const bytes = await this.currentBytes(document);
         await vscode.workspace.fs.writeFile(target, bytes);
+        if (inPlace) {
+            document.restoredFrom = undefined;
+            document.pending.clear(revision);
+        }
         this.logger.info(`Saved ${bytes.byteLength} bytes to ${target.toString()}`);
     }
 
@@ -233,38 +320,45 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         document: ViewerDocument,
         fileName: string,
         extension: string,
-        streamed: boolean,
-        forceOriginal = false
+        streamed: boolean
     ): Promise<void> {
         const settings = readSettings();
-        const payload: Record<string, unknown> = {
-            type: 'init',
+        const header = {
             fileName,
             fileExtension: extension,
             readOnly: !isEditable(extension, settings),
             language: vscode.env.language,
             pageAppearance: settings.pageAppearance,
+            ...(document.state ? { state: document.state } : {}),
         };
 
         if (streamed) {
-            payload.resourceUri = panel.webview.asWebviewUri(document.uri).toString();
-            await panel.webview.postMessage(payload);
+            await panel.webview.postMessage({
+                type: 'init',
+                ...header,
+                resourceUri: panel.webview.asWebviewUri(document.uri).toString(),
+            });
             return;
         }
 
-        const source = !forceOriginal && document.restoredFrom ? document.restoredFrom : document.uri;
+        const cached = document.pending.bytes;
+        this.initFromCache.set(document.uri.toString(), cached !== undefined);
+        const source = document.restoredFrom ?? document.uri;
+        let bytes: Uint8Array;
         try {
-            const stat = await vscode.workspace.fs.stat(source);
-            if (stat.size > settings.maxFileBytes) {
-                const limit = Math.round(settings.maxFileBytes / (1024 * 1024));
-                const message = vscode.l10n.t('{0} is {1} MB, above the {2} MB limit. Raise "ultimateViewer.maxFileSizeMB" to open it.', fileName, (stat.size / (1024 * 1024)).toFixed(1), limit);
-                this.logger.warn(message);
-                await panel.webview.postMessage({ type: 'loadError', message });
-                return;
+            if (cached) {
+                bytes = cached;
+            } else {
+                const stat = await vscode.workspace.fs.stat(source);
+                if (stat.size > settings.maxFileBytes) {
+                    const limit = Math.round(settings.maxFileBytes / (1024 * 1024));
+                    const message = vscode.l10n.t('{0} is {1} MB, above the {2} MB limit. Raise "ultimateViewer.maxFileSizeMB" to open it.', fileName, (stat.size / (1024 * 1024)).toFixed(1), limit);
+                    this.logger.warn(message);
+                    await panel.webview.postMessage({ type: 'loadError', message });
+                    return;
+                }
+                bytes = await vscode.workspace.fs.readFile(source);
             }
-            const bytes = await vscode.workspace.fs.readFile(source);
-            // Base64 is the one encoding every VS Code based host delivers intact.
-            payload.fileBase64 = toBase64(bytes);
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
             this.logger.error(`Failed to read ${fileName}:`, error);
@@ -272,7 +366,20 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             return;
         }
 
-        await panel.webview.postMessage(payload);
-        if (!forceOriginal && document.restoredFrom) this.fireEdit(document, panel);
+        if (fitsSingleInit(bytes.byteLength)) {
+            // Base64 is the one encoding every VS Code based host delivers intact.
+            await panel.webview.postMessage({ type: 'init', ...header, fileBase64: toBase64(bytes) });
+        } else {
+            const id = ++this.initId;
+            for (const message of chunkedInitMessages(bytes, id, header, toBase64)) {
+                if (!(await panel.webview.postMessage(message))) return;
+            }
+        }
+        // A backup VS Code restored is announced once. A webview rebuilt after being hidden
+        // is already part of a dirty document, so announcing again would stack a second edit.
+        if (document.restoredFrom && !cached && !document.restoreAnnounced) {
+            document.restoreAnnounced = true;
+            this.fireEdit(document, panel);
+        }
     }
 }

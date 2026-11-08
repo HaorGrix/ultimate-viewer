@@ -64,4 +64,38 @@ describe('SaveCoordinator', () => {
     it('ignores deliveries nobody asked for', () => {
         expect(new SaveCoordinator().deliver('x', bytes(1))).toBe(false);
     });
+
+    it('cancel with nothing in flight does nothing and later requests still work', async () => {
+        const c = new SaveCoordinator();
+        c.cancel('a', 'x');
+        const p = c.request('a', () => undefined);
+        c.deliver('a', bytes(5));
+        expect(Array.from(await p)).toEqual([5]);
+    });
+
+    it('close rejects the request in flight, the queued ones, and new ones until reopened', async () => {
+        const c = new SaveCoordinator();
+        const asked: number[] = [];
+        const first = c.request('a', () => asked.push(1));
+        const second = c.request('a', () => asked.push(2));
+        const firstResult = expect(first).rejects.toThrow('gone');
+        const secondResult = expect(second).rejects.toThrow(/not open/);
+        c.close('a', 'gone');
+        await firstResult;
+        await secondResult;
+        expect(asked).toEqual([1]);
+        await expect(c.request('a', () => asked.push(3))).rejects.toThrow(/not open/);
+        c.open('a');
+        const again = c.request('a', () => asked.push(4));
+        c.deliver('a', bytes(7));
+        expect(Array.from(await again)).toEqual([7]);
+    });
+
+    it('close affects only its own document', async () => {
+        const c = new SaveCoordinator();
+        c.close('a', 'gone');
+        const b = c.request('b', () => undefined);
+        c.deliver('b', bytes(3));
+        expect(Array.from(await b)).toEqual([3]);
+    });
 });

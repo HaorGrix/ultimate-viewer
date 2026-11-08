@@ -6,9 +6,22 @@ export const STREAMED_EXTENSIONS: ReadonlySet<string> = new Set([
     'pdf',
 ]);
 
-/** Only local and remote-workspace files can be streamed; virtual file systems are sent as bytes. */
-export function canStream(extension: string, scheme: string): boolean {
-    return STREAMED_EXTENSIONS.has(extension) && (scheme === 'file' || scheme === 'vscode-remote');
+/** Media always streams: players need range requests and the files are large. */
+export const ALWAYS_STREAMED_EXTENSIONS: ReadonlySet<string> = new Set(['mp3', 'wav', 'mp4', 'mov', 'webm']);
+
+/**
+ * Other streamable formats (PDF, images) are sent as bytes up to this size, so the
+ * document's folder is not exposed to the webview. Above it they stream.
+ */
+export const STREAM_THRESHOLD_BYTES = 32 * 1024 * 1024;
+
+/**
+ * Only local and remote-workspace files can be streamed; virtual file systems are sent as bytes.
+ * Streaming exposes the document's folder to the webview, so it is used only when needed.
+ */
+export function canStream(extension: string, scheme: string, sizeBytes: number): boolean {
+    if (!STREAMED_EXTENSIONS.has(extension) || (scheme !== 'file' && scheme !== 'vscode-remote')) return false;
+    return ALWAYS_STREAMED_EXTENSIONS.has(extension) || sizeBytes > STREAM_THRESHOLD_BYTES;
 }
 
 /** Formats the viewer can write back without changing their type. */

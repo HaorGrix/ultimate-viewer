@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Chunked file transfer (`initStart`, `initChunk`, `initEnd`) that decodes straight into one preallocated array, and remembered scroll, zoom, PDF page, sheet and selection through the webview state, so the host can stop retaining hidden tabs. The single `init` message still works.
+- Hidden tabs no longer keep their page alive (`retainContextWhenHidden` is off). The host caches edited bytes (debounced 500 ms) and the view state (scroll, zoom, page, selection, 64 KB cap) and restores them when the tab is shown again. Backups and saves of a hidden tab use the cache.
+- Files over 4 MiB reach the viewer as `initStart`, 4 MiB `initChunk` messages and `initEnd` instead of one huge base64 string.
+- PDFs and images stream only above 32 MiB; below that they are sent as bytes, so the document's folder is no longer exposed. Media still always streams.
+- "Save As Copy" and cancelling the lossy-save prompt no longer show an error toast.
 
 ### Security
 - pdf.js upgraded from 3.4.120 to 6.5.438 (legacy build). 3.4.120 allowed a crafted PDF to run script (CVE-2024-4367). PDFs now open with eval and XFA forms off and without `unsafe-eval`; the page allows only `wasm-unsafe-eval` for the JPEG 2000 and JBIG2 decoders.
