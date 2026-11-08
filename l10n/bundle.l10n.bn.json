@@ -34,5 +34,19 @@
   "The editor did not open the link for {0}.": "{0}-এর লিঙ্কটি এডিটর খোলেনি।",
   "The link for {0} failed: {1}": "{0}-এর লিঙ্ক ব্যর্থ হয়েছে: {1}",
   "This starts {0} working at once, and it may run tools. Continue?": "এটি {0}-কে সঙ্গে সঙ্গে কাজ শুরু করাবে এবং এটি টুল চালাতে পারে। এগিয়ে যাবেন?",
-  "Continue": "এগিয়ে যান"
+  "Continue": "এগিয়ে যান",
+  "Agent tools need the desktop editor. They are not available in the browser.": "এজেন্ট টুলের জন্য ডেস্কটপ এডিটর লাগে। ব্রাউজারে এগুলো পাওয়া যায় না।",
+  "Agent tools could not be loaded. Open the Ultimate Viewer log for the reason.": "এজেন্ট টুল লোড করা যায়নি। কারণ জানতে Ultimate Viewer লগ খুলুন।",
+  "The MCP server file was not found at {0}. Reinstall the extension.": "MCP সার্ভার ফাইলটি {0}-এ পাওয়া যায়নি। এক্সটেনশনটি আবার ইনস্টল করুন।",
+  "checked against vendor documentation": "নির্মাতার ডকুমেন্টেশনের সঙ্গে মিলিয়ে দেখা",
+  "partly checked against vendor documentation": "আংশিকভাবে নির্মাতার ডকুমেন্টেশনের সঙ্গে মিলিয়ে দেখা",
+  "not verified": "যাচাই করা হয়নি",
+  "Copy MCP Server Configuration": "MCP সার্ভারের কনফিগারেশন কপি করুন",
+  "Choose the AI client to configure": "যে AI ক্লায়েন্ট সাজাবেন তা বেছে নিন",
+  "Copied the configuration for {0}. {1}": "{0}-এর কনফিগারেশন কপি হয়েছে। {1}",
+  "Describing {0}": "{0}-এর বর্ণনা তৈরি হচ্ছে",
+  "Reading part of {0}": "{0}-এর একটি অংশ পড়া হচ্ছে",
+  "Reading {0}": "{0} পড়া হচ্ছে",
+  "Read a document outside the workspace": "ওয়ার্কস্পেসের বাইরের একটি নথি পড়ুন",
+  "Allow reading {0}?": "{0} পড়ার অনুমতি দেবেন?"
 }

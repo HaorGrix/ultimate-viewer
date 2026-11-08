@@ -113,6 +113,8 @@ describe('settings defaults in package.json', () => {
         expect(p['ultimateViewer.ai.maxChars'].default).toBe(20000);
         expect(p['ultimateViewer.ai.customTargets'].default).toEqual([]);
         expect(p['ultimateViewer.ai.allowAutoRun'].default).toBe(false);
-        expect(Object.keys(p)).toHaveLength(17);
+        expect(p['ultimateViewer.agentTools.enabled'].default).toBe(true);
+        expect(p['ultimateViewer.agentTools.mcpAutoRegister'].default).toBe(false);
+        expect(Object.keys(p)).toHaveLength(19);
     });
 });
