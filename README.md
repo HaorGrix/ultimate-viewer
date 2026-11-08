@@ -25,6 +25,7 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 
 - **Images** (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF, SVG, TIFF, PSD, ICNS): zoom, pan, photo details. TIFF has a page switcher, PSD shows the merged image and a layer list, ICNS has a size picker. **Audio and video:** streamed, so large files do not fill memory.
 - **Fonts** (TTF, OTF, WOFF, WOFF2, TTC): specimen with editable text, size, weight and variable axes, glyph grid, character map, names, licence, metrics, scripts and OpenType features.
+- **Readable by AI agents (in development).** A headless reader (`src/extract/`) turns PDF, Word, Excel, PowerPoint and about 30 other formats into text and structure, in pieces, offline, with hostile-file limits. Language model tools and an MCP server will be built on it; see `documentation/Extract-API.md`.
 - **Draw.io diagrams** (`.drawio`, `.dio`, `.drawio.xml`): pages, zoom, pan, search and export of the current page as SVG, drawn offline by the viewer's own renderer.
 
 ![Spreadsheet](https://assets.haorgrix.com/ultimate-viewer/spreadsheet.png)
@@ -69,6 +70,10 @@ Saving a Word or Excel file rebuilds it from what the viewer shows. Features it 
 | `ultimateViewer.editWordDocuments` | false | Allow editing Word documents. |
 | `ultimateViewer.pageAppearance` | original | `match-theme` recolours PDF and Word pages for dark themes. |
 | `ultimateViewer.bengaliFont` | notoSerif | Font for Bengali text: `notoSerif` (bundled Noto Serif Bengali, so conjuncts and vowel signs render correctly on every machine) or `editor` (your own fonts). |
+
+| `ultimateViewer.extract.maxCharacters` | 400000 | Most characters one headless extraction returns. |
+| `ultimateViewer.extract.timeoutSeconds` | 30 | Seconds one extraction may run. |
+| `ultimateViewer.extract.includeComments` | true | Include comments and tracked changes in extracted text, marked as such. |
 | `ultimateViewer.autoRefresh` | unlessEdited | What an open viewer does when its file changes on disk (an agent rewrote it): `always`, `unlessEdited` or `off`. |
 
 ## Commands

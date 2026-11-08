@@ -1,0 +1,31 @@
+{
+  "ok": true,
+  "kind": "odt",
+  "bytes": 1433,
+  "metadata": {
+    "paragraphs": 4
+  },
+  "structure": {
+    "tables": [],
+    "outline": [
+      {
+        "level": 1,
+        "title": "Letter",
+        "target": 1
+      }
+    ]
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "headings and lists: yes",
+    "tables: yes",
+    "headers and footers: yes",
+    "footnotes: yes",
+    "comments: yes",
+    "tracked changes: partial",
+    "text boxes: yes",
+    "embedded images: partial"
+  ],
+  "text": "# Letter\nDear reader, this is an OpenDocument text file.\n- First\n- Second\n"
+}

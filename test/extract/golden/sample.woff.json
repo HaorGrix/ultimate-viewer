@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "kind": "font",
+  "bytes": 26976,
+  "metadata": {
+    "format": "woff",
+    "copyright": "No copyright claimed",
+    "family": "UV Sample",
+    "subfamily": "Regular",
+    "uniqueId": " : UV Sample Regular",
+    "fullName": "UV Sample Regular",
+    "version": "Version 1.000",
+    "postScriptName": "UVSampleRegular",
+    "trademark": " ",
+    "manufacturer": " ",
+    "designer": "Ultimate Viewer test author",
+    "license": "Public domain, generated for tests.",
+    "licenseUrl": "https://example.invalid/license",
+    "tables": "CFF ,OS/2,cmap,head,hhea,hmtx,ltag,maxp,name,post"
+  },
+  "structure": {},
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "name table: yes",
+    "glyphs: no"
+  ],
+  "text": "Font: sample.woff\nformat: woff\ncopyright: No copyright claimed\nfamily: UV Sample\nsubfamily: Regular\nuniqueId:  : UV Sample Regular\nfullName: UV Sample Regular\nversion: Version 1.000\npostScriptName: UVSampleRegular\ntrademark:  \nmanufacturer:  \ndesigner: Ultimate Viewer test author\nlicense: Public domain, generated for tests.\nlicenseUrl: https://example.invalid/license\ntables: CFF ,OS/2,cmap,head,hhea,hmtx,ltag,maxp,name,post\n"
+}

@@ -1,0 +1,6 @@
+name: haorgrix
+themes:
+  - dark
+  - light
+limits:
+  entries: 5000

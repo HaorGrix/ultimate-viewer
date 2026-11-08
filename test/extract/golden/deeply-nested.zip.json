@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "kind": "zip",
+  "bytes": 492,
+  "metadata": {
+    "entries": 1,
+    "uncompressedBytes": 409
+  },
+  "structure": {
+    "entries": [
+      {
+        "name": "level5.zip",
+        "size": 409,
+        "directory": false,
+        "encrypted": false,
+        "unsafeName": false
+      }
+    ]
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "entry names: yes",
+    "single text entries: yes",
+    "nested archives: no",
+    "passwords: no"
+  ],
+  "text": "ZIP archive: 1 entry\nfile level5.zip (409 bytes) (nested archive: listed, not opened)\n"
+}

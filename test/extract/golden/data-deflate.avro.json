@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "kind": "avro",
+  "bytes": 3838,
+  "metadata": {
+    "rows": 60,
+    "fields": 13,
+    "blocks": 8,
+    "codec": "deflate"
+  },
+  "structure": {
+    "tables": [
+      {
+        "index": 0,
+        "name": "data",
+        "rows": 60,
+        "columns": 13
+      }
+    ]
+  },
+  "truncated": true,
+  "warnings": [
+    "Rows 21-60 were not returned. Use the rows selector to continue."
+  ],
+  "coverage": [
+    "schema: yes",
+    "first rows: yes"
+  ],
+  "text": "Schema:\nid: long\nname: string\nscore: union<null, double>\nactive: union<null, boolean>\nnote: union<null, string>\ncreated: long (timestamp-millis)\nday: int (date)\nprice: bytes (decimal, 18,2)\nblob: union<null, bytes>\ntags: union<null, array<string>>\nperson: union<null, record Person>\nprops: map<string, int>\nkind: enum Kind\n\nRows 1-20 of 60:\n| id | name | score | active | note | created | day | price | blob | tags | person | props | kind |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 9007199254740993 | alpha 1 | null | null | null | {\"__uvTimestamp\":true,\"count\":\"1700000000123\",\"unit\":\"ms\"} | 2022-01-08T00:00:00.000Z | 123.45 | null | null | null | {} | A |\n| 2 | beta 2 | NaN | false | note 1 | {\"__uvTimestamp\":true,\"count\":\"1700000001123\",\"unit\":\"ms\"} | 2022-01-09T00:00:00.000Z | 123.46 | <binary 5 bytes> | [\"t1\",\"u1\"] | {\"pname\":\"Person 1\",\"age\":1} | {} | B |\n| 3 | বাংলা 3 | 3 | true | note 2 | {\"__uvTimestamp\":true,\"count\":\"1700000002123\",\"unit\":\"ms\"} | 2022-01-10T00:00:00.000Z | 123.47 | <binary 5 bytes> | [\"t2\",\"u2\"] | {\"pname\":\"Person 2\",\"age\":2} | {} | C |\n| 4 | delta 4 | 4.5 | false | null | {\"__uvTimestamp\":true,\"count\":\"1700000003123\",\"unit\":\"ms\"} | 2022-01-11T00:00:00.000Z | 123.48 | <binary 5 bytes> | [\"t3\",\"u3\"] | {\"pname\":\"Person 3\",\"age\":3} | {} | A |\n| 5 | café 5 | null | true | note 4 | {\"__uvTimestamp\":true,\"count\":\"1700000004123\",\"unit\":\"ms\"} | 2022-01-12T00:00:00.000Z | 123.49 | <binary 5 bytes> | [\"t4\",\"u4\"] | {\"pname\":\"Person 4\",\"age\":4} | {} | B |\n| 6 | long xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... | 7.5 | null | note 5 | {\"__uvTimestamp\":true,\"count\":\"1700000005123\",\"unit\":\"ms\"} | 2022-01-13T00:00:00.000Z | 123.50 | <binary 5 bytes> | [\"t5\",\"u5\"] | {\"pname\":\"Person 5\",\"age\":5} | {} | C |\n| 7 | alpha 7 | 9 | true | null | {\"__uvTimestamp\":true,\"count\":\"1700000006123\",\"unit\":\"ms\"} | 2022-01-14T00:00:00.000Z | 123.51 | <binary 5 bytes> | null | {\"pname\":\"Person 6\",\"age\":6} | {} | A |\n| 8 | beta 8 | 10.5 | false | note 7 | {\"__uvTimestamp\":true,\"count\":\"1700000007123\",\"unit\":\"ms\"} | 2022-01-15T00:00:00.000Z | 123.52 | null | [\"t7\",\"u7\"] | {\"pname\":\"Person 7\",\"age\":7} | {} | B |\n| 9 | বাংলা 9 | null | true | note 8 | {\"__uvTimestamp\":true,\"count\":\"1700000008123\",\"unit\":\"ms\"} | 2022-01-16T00:00:00.000Z | 123.53 | <binary 5 bytes> | [\"t8\",\"u8\"] | null | {} | C |\n| 10 | delta 10 | 13.5 | false | null | {\"__uvTimestamp\":true,\"count\":\"1700000009123\",\"unit\":\"ms\"} | 2022-01-17T00:00:00.000Z | 123.54 | <binary 5 bytes> | [\"t9\",\"u9\"] | {\"pname\":\"Person 9\",\"age\":9} | {} | A |\n| 11 | café 11 | 15 | null | note 10 | {\"__uvTimestamp\":true,\"count\":\"1700000010123\",\"unit\":\"ms\"} | 2022-01-18T00:00:00.000Z | 123.55 | <binary 5 bytes> | [\"t10\",\"u10\"] | {\"pname\":\"Person 10\",\"age\":10} | {} | B |\n| 12 | long xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... | 16.5 | false | note 11 | {\"__uvTimestamp\":true,\"count\":\"1700000011123\",\"unit\":\"ms\"} | 2022-01-19T00:00:00.000Z | 123.56 | <binary 5 bytes> | [\"t11\",\"u11\"] | {\"pname\":\"Person 11\",\"age\":11} | {} | C |\n| 13 | alpha 13 | null | true | null | {\"__uvTimestamp\":true,\"count\":\"1700000012123\",\"unit\":\"ms\"} | 2022-01-20T00:00:00.000Z | 123.57 | <binary 5 bytes> | null | {\"pname\":\"Person 12\",\"age\":12} | {} | A |\n| 14 | beta 14 | 19.5 | false | note 13 | {\"__uvTimestamp\":true,\"count\":\"1700000013123\",\"unit\":\"ms\"} | 2022-01-21T00:00:00.000Z | 123.58 | <binary 5 bytes> | [\"t13\",\"u13\"] | {\"pname\":\"Person 13\",\"age\":13} | {} | B |\n| 15 | বাংলা 15 | 21 | true | note 14 | {\"__uvTimestamp\":true,\"count\":\"1700000014123\",\"unit\":\"ms\"} | 2022-01-22T00:00:00.000Z | 123.59 | null | [\"t14\",\"u14\"] | {\"pname\":\"Person 14\",\"age\":14} | {} | C |\n| 16 | delta 16 | 22.5 | null | null | {\"__uvTimestamp\":true,\"count\":\"1700000015123\",\"unit\":\"ms\"} | 2022-01-23T00:00:00.000Z | 123.60 | <binary 5 bytes> | [\"t15\",\"u15\"] | {\"pname\":\"Person 15\",\"age\":15} | {} | A |\n| 17 | café 17 | null | true | note 16 | {\"__uvTimestamp\":true,\"count\":\"1700000016123\",\"unit\":\"ms\"} | 2022-01-24T00:00:00.000Z | 123.61 | <binary 5 bytes> | [\"t16\",\"u16\"] | null | {} | B |\n| 18 | long xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... | 25.5 | false | note 17 | {\"__uvTimestamp\":true,\"count\":\"1700000017123\",\"unit\":\"ms\"} | 2022-01-25T00:00:00.000Z | 123.62 | <binary 5 bytes> | [\"t17\",\"u17\"] | {\"pname\":\"Person 17\",\"age\":17} | {} | C |\n| 19 | alpha 19 | 27 | true | null | {\"__uvTimestamp\":true,\"count\":\"1700000018123\",\"unit\":\"ms\"} | 2022-01-26T00:00:00.000Z | 123.63 | <binary 5 bytes> | null | {\"pname\":\"Person 18\",\"age\":18} | {} | A |\n| 20 | beta 20 | 28.5 | false | note 19 | {\"__uvTimestamp\":true,\"count\":\"1700000019123\",\"unit\":\"ms\"} | 2022-01-27T00:00:00.000Z | 123.64 | <binary 5 bytes> | [\"t19\",\"u19\"] | {\"pname\":\"Person 19\",\"age\":19} | {} | B |\n"
+}

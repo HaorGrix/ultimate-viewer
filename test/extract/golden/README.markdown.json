@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "kind": "markdown",
+  "bytes": 88,
+  "metadata": {
+    "encoding": "utf-8"
+  },
+  "structure": {
+    "lines": 3
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "text content: yes",
+    "formatting: no"
+  ],
+  "text": "# Markdown with the long extension\n\nThe `.markdown` extension opens in the same viewer.\n"
+}

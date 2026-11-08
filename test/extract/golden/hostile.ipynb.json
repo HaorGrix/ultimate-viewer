@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "kind": "ipynb",
+  "bytes": 20917,
+  "metadata": {
+    "nbformat": 4,
+    "kernel": "Python 3",
+    "language": "python",
+    "cells": 2
+  },
+  "structure": {
+    "outline": [
+      {
+        "level": 1,
+        "title": "Hostile notebook",
+        "target": 1
+      }
+    ]
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "markdown and code cells: yes",
+    "text outputs: yes",
+    "image and HTML outputs: no",
+    "cell metadata and attachments: no"
+  ],
+  "text": "--- cell 1 (markdown) ---\n# Hostile notebook\n\n<script>window.__pwned=1</script>\n\n<img src=\"x\" onerror=\"window.__pwned=2\">\n\n[click](javascript:window.__pwned=3) <a href=\"javascript:window.__pwned=4\">x</a> <a href=\"https://example.com\" target=\"_blank\">remote</a>\n\n<iframe src=\"https://evil.example\"></iframe>\n\n![remote](https://evil.example/a.png)\n\n$$\\href{javascript:window.__pwned=22}{x}$$\n\n--- cell 2 (code, run 1) ---\n```python\n</code></pre><img src=x onerror=\"window.__pwned=23\">\n```\n[output]\n[output: text/html]\n[output]\n[image output: image/svg+xml, not read]\n[output]\npixel bomb\n[output]\nnot a png\n[output]\nbad base64\n[output]\n[output: application/json]\n[output]\n[output: application/javascript]\n[output]\n<b>not bold</b><img src=x onerror=\"window.__pwned=17\">\n\u001b]8;;javascript:window.__pwned=18\u0007link text\u001b]8;;\u0007\n\u001b[38;2;999;-1;abc;m clamped\n\n[output]\n<img src=x onerror=\"window.__pwned=19\">: </pre><script>window.__pwned=20</script>\n\n"
+}

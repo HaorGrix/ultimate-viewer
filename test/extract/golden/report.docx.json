@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "kind": "docx",
+  "bytes": 1412,
+  "metadata": {
+    "paragraphs": 6,
+    "tables": 1,
+    "comments": 0
+  },
+  "structure": {
+    "tables": [
+      {
+        "index": 0,
+        "name": "Table 1",
+        "rows": 2,
+        "columns": 2
+      }
+    ]
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "headings and lists: yes",
+    "tables: yes",
+    "headers and footers: yes",
+    "footnotes and endnotes: yes",
+    "comments: yes",
+    "tracked changes: yes",
+    "text boxes: yes",
+    "hyperlinks: yes",
+    "embedded images: no",
+    "equations and charts: no"
+  ],
+  "text": "Quarterly report\nThis Word document has bold, italic and plain runs, a list and a table.\nItalic line\n- first point\n- second point\n| Region | Total |\n| --- | --- |\n| North | 220 |\n\nবাংলা অনুচ্ছেদ: ভিউয়ার ইউনিকোড দেখাতে পারে।\n\n"
+}

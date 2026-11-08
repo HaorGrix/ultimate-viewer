@@ -213,6 +213,10 @@ All of them are read only. Sorting and filtering exist only for files of at most
 | `ultimateViewer.autoRefresh` | unlessEdited | What an open viewer does when its file changes on disk: `always`, `unlessEdited` or `off` (section 4.1) |
 | `ultimateViewer.bengaliFont` | notoSerif | Font for Bengali text: `notoSerif` (the bundled Noto Serif Bengali) or `editor` (your own fonts). Applies at once, no reload (section 7.1) |
 
+| `ultimateViewer.extract.maxCharacters` | 400000 | Most characters of document text one headless extraction returns (for AI tools; section 11) |
+| `ultimateViewer.extract.timeoutSeconds` | 30 | Seconds one extraction may run before it is stopped |
+| `ultimateViewer.extract.includeComments` | true | Include comments and tracked changes in extracted text, marked as such |
+
 Commands: **Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Print** (also `Ctrl+P` / `Cmd+P` while a viewer tab is active), **Refresh** (also `Ctrl+Alt+R` / `Cmd+Alt+R` while a viewer tab is active, a button in the editor title bar and a Refresh button in the viewer toolbar), **Show Log**.
 
 ### 4.1 Live refresh
@@ -400,8 +404,22 @@ Architecture: `Architecture.md`. Setup and sample files: `Setup.md`. Dependencie
 - **Slide mode** (the Slides button). Slides split at horizontal rules and at level 1 and 2 headings (a dash line directly under text is a heading underline, as in CommonMark). Lines starting `Note:` and `<!-- notes: ... -->` comments are speaker notes and are never shown. Keys: Right, Down, Page Down, Space, Enter for next; Left, Up, Page Up, Backspace for previous; Home, End; F for full screen where the browser allows it; Escape to close. The view is a modal dialog with a progress bar and a "Slide 3 of 12" announcement, follows the editor theme, and prints one slide per page. At most 500 slides.
 - **Known limits.** Mermaid and Graphviz diagrams in Word are pictures drawn with the current theme colours. In-page `#links` are plain text in Word. Math is the TeX source in Word. The HTML export shows maths through MathML, which needs a current browser. Bengali strings for these features were machine-written and need native review. The columnar data viewer follows the same rule: its labels and the one-line summaries of why a file was refused are Bengali, the technical detail line of a refusal is English.
 
+## 11. Headless extraction (reading documents without a window)
+
+Agents edit files all the time but cannot read PDF, Word, Excel or PowerPoint. The code in `src/extract/` is the reader that fixes that. It runs in the extension host or a worker thread, never in a webview, and it is the base for the planned language model tools, MCP server, cross-document search and page capture. This section describes what it does today. The full programming interface is in [Extract-API.md](Extract-API.md).
+
+- **What comes out.** Plain text plus structure: page count and outline for PDF, sheets with row and column counts for spreadsheets, slide count, archive entries, database tables, headings and tables for Word. A caller can read a large document in pieces (page range, sheet and cell range, slide range, archive entry, table and row range, line range) instead of all at once.
+- **Formats.** PDF, Word (`.docx`, `.dotx`, `.docm`), RTF, OpenDocument text, EPUB, email, Excel (`.xlsx`, `.xlsm`, `.xls`), OpenDocument spreadsheets, CSV and TSV, PowerPoint, OpenDocument presentations, text, Markdown, code, JSON, YAML, XML, HTML, zip, tar, tar.gz and gz, SQLite, images (metadata only), Parquet, Arrow, Avro, Jupyter notebooks, draw.io and fonts. Unknown files are returned as text when they look like text, otherwise as metadata and a hex preview of the first 256 bytes.
+- **Word details.** Headings, lists, tables as Markdown, headers, footers, footnotes, endnotes, text boxes, hyperlinks, image alt text. Comments and tracked changes are shown marked (`{+inserted+}`, `{-deleted-}`, `[comment 0]`) when `ultimateViewer.extract.includeComments` is on, and left out (changes accepted) when it is off.
+- **Gaps.** Legacy `.doc` and `.7z` return a clear `unsupported` error. PDF has no OCR, so a scanned PDF is flagged instead of read. Images are described, not read. Excel cell comments, charts and pivot tables are not extracted. See the format table in Extract-API.md for each format's coverage list.
+- **Limits.** 100 MB per file, 400,000 characters per call, 30 seconds per extraction, 2,000 pages, 100,000 rows per sheet, 10,000 archive entries, 1 GiB declared uncompressed size, 64 MiB per entry and a compression ratio of 1000:1. Going over a size or count limit part-way gives a partial result marked `truncated`, with a sentence that says how to read the rest.
+- **Hostile input.** Every file is treated as an attack: zip bombs, entity expansion, deep nesting, huge sheets, truncated and random files and path-traversal names are all tests, each ending in a typed error or a bounded partial result inside the deadline. Passwords are never tried: protected PDF, Office, OpenDocument and zip files return `password-required`.
+- **Privacy.** Nothing leaves the machine. The extractor makes no network call and starts no process (a test replaces the network and process functions with throwing stubs and runs the extractors). Text for a model is wrapped as untrusted content with a standard header and footer.
+- **Not wired yet.** There is no command, tool or MCP server on top of this yet. For now it is reached through the developer CLI (`node scripts/extract-cli.mjs <file>`, see Setup.md) and through `ExtractService` in code.
+
 ## See also
 
+- [Extract-API.md](Extract-API.md): the headless extraction interface (functions, result shapes, error codes, limits, examples).
 - [AI-Agent-Integration.md](AI-Agent-Integration.md): how Ultimate Viewer will work with AI agents (plan and verified findings).
 - [Glossary.md](Glossary.md): plain-English meanings of the technical terms used in these documents.
 - [Learnings.md](Learnings.md): technical and process lessons from building 0.3.0.

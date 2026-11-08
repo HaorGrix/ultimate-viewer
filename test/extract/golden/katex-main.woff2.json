@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "kind": "font",
+  "bytes": 26272,
+  "metadata": {
+    "format": "woff2"
+  },
+  "structure": {},
+  "truncated": false,
+  "warnings": [
+    "WOFF2 name tables are Brotli-compressed and not read here. Only the container type is reported."
+  ],
+  "coverage": [
+    "name table: no"
+  ],
+  "text": "Font: katex-main.woff2\nformat: woff2\n"
+}

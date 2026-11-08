@@ -1,0 +1,52 @@
+{
+  "ok": true,
+  "kind": "zip",
+  "bytes": 537,
+  "metadata": {
+    "entries": 4,
+    "uncompressedBytes": 97
+  },
+  "structure": {
+    "entries": [
+      {
+        "name": "<img src=x onerror=alert(1)>.txt",
+        "size": 44,
+        "directory": false,
+        "encrypted": false,
+        "unsafeName": false
+      },
+      {
+        "name": "../",
+        "size": 0,
+        "directory": true,
+        "encrypted": false,
+        "unsafeName": true
+      },
+      {
+        "name": "../../",
+        "size": 0,
+        "directory": true,
+        "encrypted": false,
+        "unsafeName": true
+      },
+      {
+        "name": "../../escape.txt",
+        "size": 53,
+        "directory": false,
+        "encrypted": false,
+        "unsafeName": true
+      }
+    ]
+  },
+  "truncated": false,
+  "warnings": [
+    "Some entry names are absolute or climb out of the folder (\"..\", backslash, NUL). They are listed as text only and never written anywhere."
+  ],
+  "coverage": [
+    "entry names: yes",
+    "single text entries: yes",
+    "nested archives: no",
+    "passwords: no"
+  ],
+  "text": "ZIP archive: 4 entries\nfile <img src=x onerror=alert(1)>.txt (44 bytes)\ndir  ../ [unsafe name: never written to disk]\ndir  ../../ [unsafe name: never written to disk]\nfile ../../escape.txt (53 bytes) [unsafe name: never written to disk]\n"
+}

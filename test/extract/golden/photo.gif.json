@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "kind": "image",
+  "bytes": 17033,
+  "metadata": {
+    "bytes": 17033,
+    "format": "gif",
+    "width": 640,
+    "height": 400
+  },
+  "structure": {},
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "type, size and dimensions: yes",
+    "EXIF and PNG text fields: yes",
+    "pixels and OCR: no"
+  ],
+  "text": "Image: photo.gif\nbytes: 17033\nformat: gif\nwidth: 640\nheight: 400\nNo pixel data is read. Text inside the picture is not recognised (no OCR).\n"
+}

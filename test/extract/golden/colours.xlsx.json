@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "kind": "xlsx",
+  "bytes": 5125,
+  "metadata": {
+    "author": "openpyxl",
+    "created": "2026-11-05T20:41:10.000Z",
+    "sheets": 1,
+    "hiddenSheets": 0
+  },
+  "structure": {
+    "sheets": [
+      {
+        "name": "Colours",
+        "rows": 8,
+        "columns": 2,
+        "hidden": false
+      }
+    ]
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "cell values (as formatted): yes",
+    "formulas: yes",
+    "merged cells: yes",
+    "hidden sheets marked: yes",
+    "comments and notes: no",
+    "charts and images: no",
+    "pivot tables: no"
+  ],
+  "text": "## Sheet: Colours\nrange A1:B8 of 8 row(s) x 2 column(s)\n| Case | Value |\n| --- | --- |\n| Black text, no fill | Sample text |\n| White text, no fill | Sample text |\n| Pale grey text, no fill | Sample text |\n| Dark fill, no text colour | Sample text |\n| Light fill, no text colour | Sample text |\n| Dark fill, dark text | Sample text |\n| Mid fill, explicit grey | Sample text |\n\n"
+}

@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "kind": "pdf",
+  "bytes": 1872,
+  "metadata": {
+    "pages": 1,
+    "pdfVersion": "1.7",
+    "hasForm": true,
+    "pagesRead": "1-1",
+    "textLayer": "present"
+  },
+  "structure": {
+    "pages": 1
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "text layer: yes",
+    "outline: no",
+    "annotations: yes",
+    "form field values: yes",
+    "images: no",
+    "OCR of scanned pages: no"
+  ],
+  "text": "--- page 1 of 1 ---\nHostile sample page\n\n"
+}

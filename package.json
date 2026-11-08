@@ -369,6 +369,25 @@
           "maximum": 1024,
           "description": "%config.maxFileSizeMB%"
         },
+        "ultimateViewer.extract.maxCharacters": {
+          "type": "number",
+          "default": 400000,
+          "minimum": 1000,
+          "maximum": 5000000,
+          "description": "%config.extract.maxCharacters%"
+        },
+        "ultimateViewer.extract.timeoutSeconds": {
+          "type": "number",
+          "default": 30,
+          "minimum": 1,
+          "maximum": 300,
+          "description": "%config.extract.timeoutSeconds%"
+        },
+        "ultimateViewer.extract.includeComments": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.extract.includeComments%"
+        },
         "ultimateViewer.allowEditing": {
           "type": "boolean",
           "default": true,

@@ -214,6 +214,25 @@ What prevents it.
 
 How it is tested. Unit tests cover the manifest, the build id, the messages, the skew path (a window without `pageRaster.js` shows the sentence and the button) and the harness parity. The real-editor suite (`pnpm run test:integration`) opens a Markdown file and a PDF, runs `ultimateViewer.print` and fails on `printFailed`. When `ULTIMATE_VIEWER_TESTING=1`, the host skips opening a PDF app and reports the temporary copy through `testing.onDidPrint`; production behaviour is unchanged.
 
+## Headless extraction
+
+`src/extract/` reads documents without a webview. It is Node-only and sits beside the viewers, not inside them: no file in `src/webview/` imports it and the web bundle does not include it (a test builds the web entry and checks). The programming interface is in [Extract-API.md](Extract-API.md); this section is the design.
+
+Layers, each replaceable on its own:
+
+1. **Entry points.** `index.ts` (`extract`, `describe`, `readPart`, in the calling thread) and `service.ts` (`ExtractService`, a pool of one or two `worker_threads` workers with a FIFO queue, per-call cancellation, a hard timeout that terminates a stuck worker and per-call limits read from settings). `worker.ts` is the worker script; `protocol.ts` defines the messages and validates them on both sides. `scripts/extract-cli.mjs` is a thin developer front end over the compiled `dist/extract/index.js`.
+2. **Runner.** `runner.ts` validates the selector, checks the size, detects the kind (`detect.ts`: extension first, content bytes win on a mismatch), builds a `Ctx` (limits, text sink, deadline, signal, warnings, coverage) and calls one extractor. It turns every failure into a typed `{ code, message }` and turns a deadline with text already read into a partial success.
+3. **Extractors.** One module per family in `src/extract/extractors/`, all implementing `{ describe(ctx), read(ctx) }` and registered in `registry.ts`. They write text through `ctx.sink` (a capped collector) and report coverage with `ctx.cover(...)`.
+4. **Shared safe primitives.** `zip.ts` (central directory reader, ZIP64, declared-size, ratio and entry-count guards, inflate with a hard output cap, never extracts to disk), `xml.ts` (iterative reader with depth and node limits that refuses entity declarations), `bytes.ts` (encoding detection), `input.ts` (file loading with `O_NOFOLLOW`), `limits.ts` (defaults, ceilings, settings conversion), `untrusted.ts` (marking of text for models).
+5. **Vendored libraries.** The same hash-pinned files as the webview, loaded by `libs.ts` from `src/webview/libs`: pdf.js (run in the worker thread with its fake worker, no canvas), SheetJS for spreadsheets, sql.js with its WebAssembly file for SQLite, hyparquet and Arrow for columnar data, plus the viewer's own `dataFormat.js` and `avroReader.js` guards. Word, PowerPoint, OpenDocument, EPUB, email, RTF, HTML, archives, images and fonts are read by code in this folder; no library that executes anything is used.
+
+Design decisions and limits worth knowing:
+
+- **Bounded, not streamed.** A file is read into memory (at most 100 MB by default) and parsed; memory is bounded by the file cap, the per-entry and per-part caps and the character cap, not by streaming. PDF is read page by page and released. CSV text is decoded up to 64 MiB.
+- **Deadlines.** Every loop calls `ctx.check()`. Calls into a library that cannot be interrupted (SheetJS parsing, `JSON.parse`, sql.js) are covered by the service, which terminates the worker at the deadline plus a grace period. An in-process `extract()` call can overrun in those cases, which is why tools use the service.
+- **Excel.** SheetJS reads all spreadsheet formats here (the viewer also uses ExcelJS for `.xlsx` editing). The package is inflated once by `zip.ts` with hard caps before SheetJS sees it, because SheetJS has its own unbounded inflater.
+- **Web build.** `worker_threads`, `node:zlib` and the file system do not exist in the web extension host, so tools built on this register on desktop only. The module is built by `esbuild.js` as two extra Node targets (`dist/extract/worker.js`, `dist/extract/index.js`) and is not reachable from `src/extension.ts`.
+
 ## Security
 
 See `SECURITY.md`.

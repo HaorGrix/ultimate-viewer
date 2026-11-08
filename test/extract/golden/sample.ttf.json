@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "kind": "font",
+  "bytes": 3728,
+  "metadata": {
+    "format": "otf",
+    "copyright": "No copyright claimed",
+    "family": "UV Sample TTF",
+    "subfamily": "Regular",
+    "uniqueId": " : UV Sample TTF Regular",
+    "fullName": "UV Sample TTF Regular",
+    "version": "Version 1.000",
+    "postScriptName": "UVSampleTTFRegular",
+    "trademark": " ",
+    "manufacturer": " ",
+    "designer": "Ultimate Viewer test author",
+    "license": "Public domain, generated for tests.",
+    "licenseUrl": "https://example.invalid/license",
+    "tables": "CFF ,OS/2,cmap,head,hhea,hmtx,ltag,maxp,name,post"
+  },
+  "structure": {},
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "name table: yes",
+    "glyphs: no"
+  ],
+  "text": "Font: sample.ttf\nformat: otf\ncopyright: No copyright claimed\nfamily: UV Sample TTF\nsubfamily: Regular\nuniqueId:  : UV Sample TTF Regular\nfullName: UV Sample TTF Regular\nversion: Version 1.000\npostScriptName: UVSampleTTFRegular\ntrademark:  \nmanufacturer:  \ndesigner: Ultimate Viewer test author\nlicense: Public domain, generated for tests.\nlicenseUrl: https://example.invalid/license\ntables: CFF ,OS/2,cmap,head,hhea,hmtx,ltag,maxp,name,post\n"
+}

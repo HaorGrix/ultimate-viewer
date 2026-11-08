@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "kind": "json",
+  "bytes": 245,
+  "metadata": {
+    "encoding": "utf-8"
+  },
+  "structure": {
+    "lines": 23
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "text content: yes",
+    "formatting: no"
+  ],
+  "text": "{\n  \"name\": \"haorgrix\",\n  \"version\": \"0.3.0\",\n  \"features\": {\n    \"themes\": 26,\n    \"languages\": [\n      \"en\",\n      \"bn\"\n    ]\n  },\n  \"list\": [\n    1,\n    2,\n    3\n  ],\n  \"nested\": {\n    \"a\": {\n      \"b\": {\n        \"c\": null\n      }\n    }\n  }\n}"
+}

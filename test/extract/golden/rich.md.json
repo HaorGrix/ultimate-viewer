@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "kind": "markdown",
+  "bytes": 1167,
+  "metadata": {
+    "encoding": "utf-8"
+  },
+  "structure": {
+    "lines": 68
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "text content: yes",
+    "formatting: no"
+  ],
+  "text": "---\ntitle: Rich preview sample\nauthor: HaorGrix\ntags: [markdown, maths, diagrams]\n---\n\n# Rich preview\n\nAn overview with `inline code`, an [external link](https://example.com/docs) and a local image: ![Architecture sketch](images/architecture.png)\n\n## Code\n\n```js\n// Adds two numbers\nconst total = (a, b) => a + b;\nconsole.log(\"sum\", total(1, 2), 42);\n```\n\n```python\ndef greet(name):\n    # Say hello\n    return f\"hello {name}\" if name else None\n```\n\n```css\n.card > a:hover { color: #336699; margin: 0 4px; }\n```\n\n## Maths\n\nInline maths such as $E = mc^2$ sits in a sentence.\n\n$$\n\\int_0^\\infty e^{-x^2}\\,dx = \\frac{\\sqrt{\\pi}}{2}\n$$\n\n```math\n\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}\n```\n\n## Diagrams\n\n```mermaid\nflowchart LR\n    A[Start] --> B{Valid?}\n    B -- yes --> C[Render]\n    B -- no --> D[Show source]\n```\n\n```mermaid\nsequenceDiagram\n    participant U as User\n    participant V as Viewer\n    U->>V: Open file\n    V-->>U: Rendered preview\n```\n\n## Table\n\n| Feature | Library | Offline |\n|---|---|---|\n| Highlighting | highlight.js | yes |\n| Maths | KaTeX | yes |\n| Diagrams | Mermaid | yes |\n\n### Closing notes\n\nEverything above is drawn without a network connection.\n"
+}

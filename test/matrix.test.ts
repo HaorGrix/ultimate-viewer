@@ -104,6 +104,9 @@ describe('settings defaults in package.json', () => {
         expect(p['ultimateViewer.autoRefresh'].default).toBe('unlessEdited');
         expect(p['ultimateViewer.bengaliFont'].default).toBe('notoSerif');
         expect(p['ultimateViewer.bengaliFont'].enum).toEqual(['notoSerif', 'editor']);
-        expect(Object.keys(p)).toHaveLength(8);
+        expect(p['ultimateViewer.extract.maxCharacters'].default).toBe(400000);
+        expect(p['ultimateViewer.extract.timeoutSeconds'].default).toBe(30);
+        expect(p['ultimateViewer.extract.includeComments'].default).toBe(true);
+        expect(Object.keys(p)).toHaveLength(11);
     });
 });

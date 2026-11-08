@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "kind": "arrow",
+  "bytes": 12650,
+  "metadata": {
+    "rows": 60,
+    "columns": 11,
+    "recordBatches": 1
+  },
+  "structure": {
+    "tables": [
+      {
+        "index": 0,
+        "name": "data",
+        "rows": 60,
+        "columns": 11
+      }
+    ]
+  },
+  "truncated": true,
+  "warnings": [
+    "Rows 21-60 were not returned. Use the rows selector to continue."
+  ],
+  "coverage": [
+    "schema: yes",
+    "first rows: yes"
+  ],
+  "text": "Schema:\nid: Int64 (nullable)\nname: Utf8 (nullable)\nscore: Float64 (nullable)\nactive: Bool (nullable)\nnote: Utf8 (nullable)\ncreated: Timestamp<MILLISECOND, Asia/Dhaka> (nullable)\nday: Date32<DAY> (nullable)\nprice: Decimal[18e+2] (nullable)\nblob: Binary (nullable)\ntags: List<Utf8> (nullable)\nperson: Struct<{pname:Utf8, age:Int32}> (nullable)\n\nRows 1-20 of 60:\n| id | name | score | active | note | created | day | price | blob | tags | person |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 9007199254740993 | alpha 1 | null | null | null | 1700000000123 | 1641600000000 | \"\\\\\"12345\\\\\"\" | null | null | null |\n| 2 | beta 2 | NaN | false | note 1 | 1700000001123 | 1641686400000 | \"\\\\\"12346\\\\\"\" | <binary 5 bytes> | [\"t1\",\"u1\"] | {\"pname\":\"Person 1\",\"age\":1} |\n| 3 | বাংলা 3 | 3 | true | note 2 | 1700000002123 | 1641772800000 | \"\\\\\"12347\\\\\"\" | <binary 5 bytes> | [\"t2\",\"u2\"] | {\"pname\":\"Person 2\",\"age\":2} |\n| 4 | delta 4 | 4.5 | false | null | 1700000003123 | 1641859200000 | \"\\\\\"12348\\\\\"\" | <binary 5 bytes> | [\"t3\",\"u3\"] | {\"pname\":\"Person 3\",\"age\":3} |\n| 5 | café 5 | null | true | note 4 | 1700000004123 | 1641945600000 | \"\\\\\"12349\\\\\"\" | <binary 5 bytes> | [\"t4\",\"u4\"] | {\"pname\":\"Person 4\",\"age\":4} |\n| 6 | long xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... | 7.5 | null | note 5 | 1700000005123 | 1642032000000 | \"\\\\\"12350\\\\\"\" | <binary 5 bytes> | [\"t5\",\"u5\"] | {\"pname\":\"Person 5\",\"age\":5} |\n| 7 | alpha 7 | 9 | true | null | 1700000006123 | 1642118400000 | \"\\\\\"12351\\\\\"\" | <binary 5 bytes> | null | {\"pname\":\"Person 6\",\"age\":6} |\n| 8 | beta 8 | 10.5 | false | note 7 | 1700000007123 | 1642204800000 | \"\\\\\"12352\\\\\"\" | null | [\"t7\",\"u7\"] | {\"pname\":\"Person 7\",\"age\":7} |\n| 9 | বাংলা 9 | null | true | note 8 | 1700000008123 | 1642291200000 | \"\\\\\"12353\\\\\"\" | <binary 5 bytes> | [\"t8\",\"u8\"] | null |\n| 10 | delta 10 | 13.5 | false | null | 1700000009123 | 1642377600000 | \"\\\\\"12354\\\\\"\" | <binary 5 bytes> | [\"t9\",\"u9\"] | {\"pname\":\"Person 9\",\"age\":9} |\n| 11 | café 11 | 15 | null | note 10 | 1700000010123 | 1642464000000 | \"\\\\\"12355\\\\\"\" | <binary 5 bytes> | [\"t10\",\"u10\"] | {\"pname\":\"Person 10\",\"age\":10} |\n| 12 | long xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... | 16.5 | false | note 11 | 1700000011123 | 1642550400000 | \"\\\\\"12356\\\\\"\" | <binary 5 bytes> | [\"t11\",\"u11\"] | {\"pname\":\"Person 11\",\"age\":11} |\n| 13 | alpha 13 | null | true | null | 1700000012123 | 1642636800000 | \"\\\\\"12357\\\\\"\" | <binary 5 bytes> | null | {\"pname\":\"Person 12\",\"age\":12} |\n| 14 | beta 14 | 19.5 | false | note 13 | 1700000013123 | 1642723200000 | \"\\\\\"12358\\\\\"\" | <binary 5 bytes> | [\"t13\",\"u13\"] | {\"pname\":\"Person 13\",\"age\":13} |\n| 15 | বাংলা 15 | 21 | true | note 14 | 1700000014123 | 1642809600000 | \"\\\\\"12359\\\\\"\" | null | [\"t14\",\"u14\"] | {\"pname\":\"Person 14\",\"age\":14} |\n| 16 | delta 16 | 22.5 | null | null | 1700000015123 | 1642896000000 | \"\\\\\"12360\\\\\"\" | <binary 5 bytes> | [\"t15\",\"u15\"] | {\"pname\":\"Person 15\",\"age\":15} |\n| 17 | café 17 | null | true | note 16 | 1700000016123 | 1642982400000 | \"\\\\\"12361\\\\\"\" | <binary 5 bytes> | [\"t16\",\"u16\"] | null |\n| 18 | long xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... | 25.5 | false | note 17 | 1700000017123 | 1643068800000 | \"\\\\\"12362\\\\\"\" | <binary 5 bytes> | [\"t17\",\"u17\"] | {\"pname\":\"Person 17\",\"age\":17} |\n| 19 | alpha 19 | 27 | true | null | 1700000018123 | 1643155200000 | \"\\\\\"12363\\\\\"\" | <binary 5 bytes> | null | {\"pname\":\"Person 18\",\"age\":18} |\n| 20 | beta 20 | 28.5 | false | note 19 | 1700000019123 | 1643241600000 | \"\\\\\"12364\\\\\"\" | <binary 5 bytes> | [\"t19\",\"u19\"] | {\"pname\":\"Person 19\",\"age\":19} |\n"
+}

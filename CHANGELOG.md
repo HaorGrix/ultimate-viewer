@@ -31,6 +31,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - `scripts/verify-libs.mjs` also pins `libs/fonts/`, keeps asset metadata when it rewrites the manifest, and `scripts/make-notices.mjs` lists font assets.
 
+## [Unreleased] - 2026-11-08 (headless extraction)
+
+### Added
+- Headless document extraction core in `src/extract/` (Node, runs in the extension host or a worker thread, not in a webview): `extract`, `describe` (structure only) and `readPart` (page range, sheet and cell range, slide range, archive entry, table and row range, line range). Formats: PDF, Word (`.docx`, `.dotx`, `.docm`), RTF, OpenDocument text, EPUB, email, Excel, OpenDocument spreadsheets, CSV, TSV, PowerPoint, OpenDocument presentations, text, Markdown, code, JSON, YAML, XML, HTML, zip, tar, tar.gz, gz, SQLite, images, Parquet, Arrow, Avro, Jupyter notebooks, draw.io and fonts. Unknown binaries return metadata and a hex preview.
+- `ExtractService`: a pool of one or two worker threads with queueing, cancellation, per-call limits from settings and a timeout that terminates a stuck worker. Messages are validated on both sides.
+- Hostile-input guards: zip size, entry-count and ratio limits, hard inflate caps, XML entity declarations refused, depth and node limits, entry names treated as data, typed errors (`corrupt`, `unsupported`, `password-required`, `too-large`, `timeout`) and partial results marked `truncated`. Passwords are never tried.
+- `untrusted(text, name)` and a plain variant mark extracted text as data, not instructions. Each result carries a machine-readable `coverage` list.
+- Settings `ultimateViewer.extract.maxCharacters` (400000), `ultimateViewer.extract.timeoutSeconds` (30), `ultimateViewer.extract.includeComments` (true), English and Bengali.
+- `scripts/extract-cli.mjs` for developers and later tools.
+- Tests: unit tests per format with exact expected text, hostile tests (zip bombs, entity expansion, huge sheet, deep nesting, truncated and random files, passwords, path traversal) with time and memory bounds, golden snapshots of 55 sample files, a no-network test, worker and protocol tests, CLI tests and a performance test.
+- Documentation: `documentation/Extract-API.md`, Architecture "Headless extraction", Overview section 11, Setup, Glossary.
+
+### Known gaps
+- Legacy `.doc` and `.7z` return `unsupported`. PDF has no OCR. Excel cell comments, charts and pivot tables are not extracted. Not available in the web build.
+
 ## [Unreleased] - 2026-11-08 (version skew)
 
 ### Fixed

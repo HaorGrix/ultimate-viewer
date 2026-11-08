@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "kind": "drawio",
+  "bytes": 3182,
+  "metadata": {
+    "diagrams": 2
+  },
+  "structure": {
+    "pages": 2
+  },
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "shape and connector labels: yes",
+    "connections: yes",
+    "geometry and styling: no"
+  ],
+  "text": "=== Diagram 1: Flow ===\nStart\nCheck the request & reply\nValid?\nDatabase\nTeam lane\nInside the lane\nCloud\nStencil\nStart -> Check the request & reply : go\nCheck the request & reply -> Valid?\nValid? -> Database : yes\nValid? -> Cloud\n\n=== Diagram 2: Notes ===\nSecond page\nActor\nLine one\nLine two\n\n"
+}

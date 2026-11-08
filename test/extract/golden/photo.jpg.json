@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "kind": "image",
+  "bytes": 15716,
+  "metadata": {
+    "bytes": 15716,
+    "format": "jpeg",
+    "height": 400,
+    "width": 640,
+    "components": 3,
+    "progressive": false
+  },
+  "structure": {},
+  "truncated": false,
+  "warnings": [],
+  "coverage": [
+    "type, size and dimensions: yes",
+    "EXIF and PNG text fields: yes",
+    "pixels and OCR: no"
+  ],
+  "text": "Image: photo.jpg\nbytes: 15716\nformat: jpeg\nheight: 400\nwidth: 640\ncomponents: 3\nprogressive: false\nNo pixel data is read. Text inside the picture is not recognised (no OCR).\n"
+}
