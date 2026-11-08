@@ -284,5 +284,12 @@
     "name": "HaorGrix",
     "url": "https://haorgrix.com/"
   },
-  "browser": "./dist/web/extension.js"
+  "browser": "./dist/web/extension.js",
+  "pnpm": {
+    "overrides": {
+      "serialize-javascript": ">=7.1.3",
+      "image-size": ">=2.0.3",
+      "minimatch@<11": ">=11.0.1"
+    }
+  }
 }

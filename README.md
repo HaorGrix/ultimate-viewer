@@ -1,6 +1,6 @@
 # Ultimate Viewer
 
-By [HaorGrix](https://haorgrix.com/), developed by [Musfiqur Tuhin](https://musfiqurtuhin.me/).
+By [HaorGrix](https://haorgrix.com/), developed by Musfiqur Tuhin.
 
 Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and image files, and more, in an editor tab in VS Code, Antigravity, Cursor and VSCodium. Works on VS Code 1.75 and newer, in forks that use Open VSX, and in the browser on vscode.dev and github.dev. Everything runs offline: no network requests, no telemetry. The interface follows your theme, works with the keyboard and screen readers, and is available in English and Bengali.
 
