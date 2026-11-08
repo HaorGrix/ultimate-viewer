@@ -114,6 +114,8 @@
         ['--uv-fg', '--uv-surface', 4.5],
         ['--uv-fg-muted', '--uv-surface', 4.5],
         ['--uv-header-fg', '--uv-header-bg', 4.5],
+        // Toolbar buttons in the header take this colour and change background on hover.
+        ['--uv-header-fg', '--uv-hover', 4.5],
         ['--uv-footer-fg', '--uv-footer-bg', 4.5],
         ['--uv-on-accent', '--uv-accent', 4.5],
         ['--uv-link', '--uv-bg', 4.5],

@@ -84,3 +84,36 @@ test('page appearance can follow a dark theme', async () => {
   await page.click('#global-tb-appearance');
   assert.equal(await page.$eval('.pdf-page canvas', (el) => getComputedStyle(el).filter), 'none');
 });
+
+// A toolbar button must stay readable while the pointer is over it, in every theme (the hover colour is opaque or translucent depending on the theme).
+test('toolbar button text keeps 4.5:1 contrast on hover in every theme', async () => {
+  const { EXTRA_THEMES } = await import('./themes-extra.mjs');
+  const failures = [];
+  for (const [name, def] of Object.entries({ ...THEMES, ...EXTRA_THEMES })) {
+    if (name.startsWith('Pathological')) continue;
+    const { page } = await env.open(`file=guide.md&themeJson=${encodeURIComponent(JSON.stringify(def))}`, { width: 1280, height: 800 });
+    await page.waitForFunction(() => window.__sent && window.__sent.includes('rendered'), null, { timeout: 30000 });
+    const button = page.locator('.tb-btn:visible').first();
+    await button.hover();
+    await page.waitForTimeout(250);
+    const ratio = await button.evaluate((el) => {
+      const parse = (c) => {
+        const rgb = c.match(/rgba?\(([^)]+)\)/);
+        if (rgb) { const p = rgb[1].split(/[ ,/]+/).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; }
+        const srgb = c.match(/color\(srgb ([^)]+)\)/);
+        if (srgb) { const p = srgb[1].split(/[ /]+/).map(Number); return { r: p[0] * 255, g: p[1] * 255, b: p[2] * 255, a: p.length > 3 ? p[3] : 1 }; }
+        return { r: 0, g: 0, b: 0, a: 0 };
+      };
+      const lum = (c) => { const f = (v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+      const stack = [];
+      for (let n = el; n; n = n.parentElement) { const c = parse(getComputedStyle(n).backgroundColor); if (c.a > 0) { stack.push(c); if (c.a === 1) break; } }
+      let base = stack.pop() ?? { r: 255, g: 255, b: 255, a: 1 };
+      while (stack.length) { const t = stack.pop(); base = { r: t.r * t.a + base.r * (1 - t.a), g: t.g * t.a + base.g * (1 - t.a), b: t.b * t.a + base.b * (1 - t.a), a: 1 }; }
+      const l1 = lum(parse(getComputedStyle(el).color)); const l2 = lum(base);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    });
+    if (ratio < 4.5) failures.push(`${name}: ${ratio.toFixed(2)}`);
+    await page.close();
+  }
+  assert.deepEqual(failures, []);
+});

@@ -72,3 +72,9 @@ describe('cellTextColor', () => {
         expect(onLight).toEqual(c('#000'));
     });
 });
+
+describe('guard pairs', () => {
+    it('checks header text against the hover colour, because toolbar buttons change background on hover', () => {
+        expect(T.PAIRS.some(([fg, bg, min]) => fg === '--uv-header-fg' && bg === '--uv-hover' && min === 4.5)).toBe(true);
+    });
+});
