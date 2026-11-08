@@ -95,7 +95,7 @@
             '(scanning {percent}%)': '(খোঁজা হচ্ছে {percent}%)',
             'This file is larger than {mb} MB, the limit of the hex view.': 'এই ফাইল {mb} MB-এর চেয়ে বড়, যা হেক্স ভিউয়ারের সীমা।', 'This file is empty.': 'এই ফাইলটি খালি।',
             'Offset {offset}, {count} selected, value {value}': 'অফসেট {offset}, {count} বাইট নির্বাচিত, মান {value}', 'Offset': 'অফসেট',
-            'Text': 'টেক্সট', 'Text of row {n}': '{n} নম্বর সারির টেক্সট',
+            'Text': 'টেক্সট', 
             'Little endian': 'লিটল-এন্ডিয়ান', 'Big endian': 'বিগ-এন্ডিয়ান',
             'Bits': 'বিট', 'UTF-8 character': 'UTF-8 অক্ষর',
             'Unix time (UTC)': 'ইউনিক্স সময় (UTC)', 'Enter an offset from 0 to {max}, for example 0x1F or 31.': '0 থেকে {max} এর মধ্যে একটি অফসেট লিখুন, যেমন 0x1F বা 31।',

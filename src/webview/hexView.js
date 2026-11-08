@@ -180,7 +180,6 @@
             text.className = 'hex-txt';
             text.setAttribute('role', 'gridcell');
             text.setAttribute('aria-colindex', String(perRow + 2));
-            text.setAttribute('aria-label', t('Text of row {n}', { n: fmt(row + 1) }));
             for (let i = 0; i < perRow; i++) {
                 const at = data.start + i;
                 const cell = doc.createElement('span');

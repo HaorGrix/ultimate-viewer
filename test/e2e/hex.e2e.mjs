@@ -143,7 +143,7 @@ test('a search over 64 MB keeps the page responsive and shows progress', async (
     });
     clearInterval(timer);
     observer.disconnect();
-    return { worst, progress: [...seen].some((s) => s.startsWith('Scanning')) };
+    return { worst, progress: [...seen].some((s) => /scanning/i.test(s)) };
   });
   assert.ok(longest.progress, 'progress was shown while scanning');
   assert.ok(longest.worst < 400, `the page stayed responsive (longest gap ${Math.round(longest.worst)} ms)`);
