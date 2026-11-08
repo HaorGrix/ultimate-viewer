@@ -28,6 +28,7 @@
         const $ = (id) => doc.getElementById(id);
         const button = $('global-tb-hidden');
         const badgeEl = $('global-tb-hidden-count');
+        const nameEl = $('global-tb-hidden-name');
         const panel = $('uv-hidden-panel');
         const titleEl = $('uv-hidden-title');
         const statusEl = $('uv-hidden-status');
@@ -56,8 +57,9 @@
             const { M } = lib();
             const result = state.status === 'done' ? state.result : null;
             const info = M.badge(result);
+            // The name comes from the button's own text (the visible word plus the spoken count), so the visible label is part of it.
             const name = M.buttonName(t, state.status === 'scanning' ? 'scanning' : state.status === 'done' ? 'done' : 'idle', result);
-            button.setAttribute('aria-label', name);
+            nameEl.textContent = name.slice(t('Hidden').length).trim();
             button.title = name;
             badgeEl.className = 'uv-hidden-badge sev-' + info.severity + (state.status === 'scanning' ? ' scanning' : '');
             badgeEl.textContent = state.status === 'scanning' ? '...' : info.text;
@@ -174,7 +176,7 @@
         function renderCoverage(result) {
             coverageBody.textContent = '';
             for (const entry of result.coverage || []) {
-                coverageBody.appendChild(el('h4', '', entry.scanner));
+                coverageBody.appendChild(el('p', 'uv-hidden-cov-title', entry.scanner));
                 for (const [label, items] of [[t('Checked'), entry.checked], [t('Not checked'), entry.notChecked]]) {
                     if (!items.length) continue;
                     coverageBody.appendChild(el('p', '', label + ':'));

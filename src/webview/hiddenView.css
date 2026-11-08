@@ -58,7 +58,16 @@
 .uv-hidden-empty ul { margin: 0 0 6px; padding-left: 1.2em; font-size: 0.82rem; }
 .uv-hidden-coverage { font-size: 0.82rem; border-top: 1px solid var(--uv-border); padding-top: 8px; }
 .uv-hidden-coverage summary { cursor: pointer; font-weight: 600; }
-.uv-hidden-coverage h4 { margin: 8px 0 2px; font-size: 0.82rem; }
+.uv-hidden-cov-title { margin: 8px 0 2px; font-size: 0.82rem; font-weight: 600; }
+.uv-hidden-coverage p { margin: 4px 0 2px; }
 .uv-hidden-coverage ul { margin: 0 0 4px; padding-left: 1.2em; }
 .uv-hidden-coverage li { overflow-wrap: anywhere; }
 
+
+/* A narrow window: with one more button the header would run off the screen, so it wraps instead (from 320 px up). */
+@media (max-width: 640px) {
+  #viewer-header { height: auto; min-height: 40px; flex-wrap: wrap; gap: 4px 8px; }
+  #toolbar-actions { flex-wrap: wrap; gap: 4px; }
+  .file-info { min-width: 0; max-width: 100%; }
+  #file-name-title { max-width: 60vw; }
+}

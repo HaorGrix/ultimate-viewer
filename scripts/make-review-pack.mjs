@@ -20,7 +20,7 @@ const dirs = {
   special: '4-hostile-and-special-cases',
 };
 const KIND = { truncated: 'cut-in-half', stub: 'only-first-12-bytes', garbage: 'random-bytes', zeros: 'all-zero-bytes', bitrot: 'random-bits-flipped' };
-const SPECIAL = /^(hostile|broken|truncated|garbage|corrupt|bomb|fake|empty|too-many|header-only|deep|damaged|bad-magic|encrypted|merge-bomb|many-tables|pdf-renamed|spreadsheet-renamed|renamed|random|unknown|large|tall|million)/i;
+const SPECIAL = /^(hidden-content-(?!clean)|hostile|broken|truncated|garbage|corrupt|bomb|fake|empty|too-many|header-only|deep|damaged|bad-magic|encrypted|merge-bomb|many-tables|pdf-renamed|spreadsheet-renamed|renamed|random|unknown|large|tall|million)/i;
 const extOf = (f) => extname(f).slice(1).toLowerCase();
 
 const manifest = [];

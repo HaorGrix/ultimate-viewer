@@ -250,6 +250,12 @@
             }
         }
 
+        /** Names what pdf.js leaves unnamed in the annotation layer: note icons without alternative text and links without text. */
+        function labelOthers(div) {
+            div.querySelectorAll('img:not([alt])').forEach((img) => img.setAttribute('alt', t('Annotation')));
+            div.querySelectorAll('a:not([aria-label])').forEach((a) => { if (!(a.textContent || '').trim()) a.setAttribute('aria-label', a.getAttribute('title') || t('Link')); });
+        }
+
         async function attachPage(entry, page, viewport, textLayerDiv) {
             const generation = entry.annotGeneration = (entry.annotGeneration || 0) + 1;
             const stale = () => entry.annotGeneration !== generation || abort.signal.aborted;
@@ -312,6 +318,7 @@
             if (stale()) return;
             fixDimensions(annotationDiv, flat);
             labelFields(annotationDiv, annotations);
+            labelOthers(annotationDiv);
             if (!editable) { disableFields(annotationDiv); return; }
 
             const editorDiv = document.createElement('div');

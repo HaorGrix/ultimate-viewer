@@ -55,11 +55,11 @@
      * @param {'idle'|'scanning'|'done'|'skipped'} state
      */
     function buttonName(t, state, result) {
-        if (state === 'scanning') return t('Hidden content, scanning');
-        if (state !== 'done' || !result || !result.counts) return t('Hidden content');
+        if (state === 'scanning') return t('Hidden scanning');
+        if (state !== 'done' || !result || !result.counts) return t('Hidden');
         const c = result.counts;
-        if (!c.total) return t('Hidden content, none found');
-        return t('Hidden content, {count} found, {suspicious} suspicious', { count: c.total + (result.capped ? '+' : ''), suspicious: c.suspicious });
+        if (!c.total) return t('Hidden none found');
+        return t('Hidden {count} found, {suspicious} suspicious', { count: c.total + (result.capped ? '+' : ''), suspicious: c.suspicious });
     }
 
     /** A safe file name for the saved report: the document's name without folders or odd characters, plus "-hidden-content.md". */
