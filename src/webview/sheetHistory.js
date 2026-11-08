@@ -99,6 +99,15 @@
             if (changes.length) push({ type: 'cells', sheet, changes });
         }
 
+        /**
+         * Records changes that were already applied, for a document that is not a workbook of cell objects (a large
+         * CSV held as text). Each change is `{ row, col, before, after }`; the host's `applyCells` decides what the
+         * values mean. Nothing is stored for an empty list.
+         */
+        function recordChanges(sheet, changes) {
+            if (changes.length) push({ type: 'cells', sheet, changes });
+        }
+
         /** Records a whole-workbook snapshot taken before a structural change. `snapshot` returns an ArrayBuffer. */
         async function recordSnapshot(snapshot) {
             push({ type: 'snapshot', before: await snapshot(), after: null });
@@ -139,7 +148,9 @@
         }
 
         return {
-            exec, recordCells, recordSnapshot, undo, redo, clear,
+            exec, recordCells, recordChanges, recordSnapshot, undo, redo, clear,
+            peekUndo: () => (undoStack.length ? undoStack[undoStack.length - 1].type : null),
+            peekRedo: () => (redoStack.length ? redoStack[redoStack.length - 1].type : null),
             canUndo: () => undoStack.length > 0,
             canRedo: () => redoStack.length > 0,
             size: () => ({ undo: undoStack.length, redo: redoStack.length, snapshotBytes: snapshotBytes(undoStack) + snapshotBytes(redoStack) }),

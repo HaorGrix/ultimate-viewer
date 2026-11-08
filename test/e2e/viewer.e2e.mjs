@@ -55,17 +55,17 @@ test('Spreadsheet: sort, filter, freeze, correct font size, readable selection',
 
   await page.click('#cell-1-3'); // Units
   await page.click('#tb-sort-desc');
-  const order = await page.locator('#spreadsheet-table tr[id^="row-"]').evaluateAll((rows) => rows.slice(0, 3).map((r) => r.id));
+  const order = await page.locator('#spreadsheet-table [role="row"][id^="row-"]').evaluateAll((rows) => rows.slice(0, 3).map((r) => r.id));
   assert.equal(order[0], 'row-1', 'header stays on top');
   assert.equal(order[1], 'row-10', 'largest Units value (Total row) first when sorted descending');
 
   await page.click('#cell-2-1');
   await page.fill('#tb-filter-input', 'europe');
-  const visible = await page.locator('#spreadsheet-table tr[id^="row-"]:not([hidden])').count();
+  const visible = await page.locator('#spreadsheet-table [role="row"][id^="row-"]').count();
   assert.equal(visible, 3, "header row plus the two Europe rows");
 
   await page.click('#tb-sort-clear');
-  assert.equal(await page.locator('#spreadsheet-table tr[id^="row-"][hidden]').count(), 0);
+  assert.equal(await page.locator('#spreadsheet-table [role="row"][id^="row-"][hidden]').count(), 0);
 
   await page.click('#tb-freeze');
   assert.equal(await page.getAttribute('#tb-freeze', 'aria-pressed'), 'true');

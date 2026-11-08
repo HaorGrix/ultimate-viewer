@@ -86,3 +86,56 @@ describe('selection and statistics', () => {
         expect(C.widestRow(sheet([[1]]), 26)).toBe(26);
     });
 });
+
+describe('selection summary', () => {
+    const values = { '1,1': 4, '2,1': '6', '3,1': 'x', '4,1': '', '5,1': true, '1,2': null, '2,2': -2.5, '3,2': ' ' };
+    const valueAt = (r, c) => values[r + ',' + c];
+
+    it('counts, sums, averages and finds the minimum and maximum', async () => {
+        const s = await C.summarizeRange(valueAt, { minRow: 1, maxRow: 5, minCol: 1, maxCol: 2 });
+        expect(s.count).toBe(5);
+        expect(s.numCount).toBe(3);
+        expect(s.sum).toBeCloseTo(7.5);
+        expect(s.avg).toBeCloseTo(2.5);
+        expect(s.min).toBe(-2.5);
+        expect(s.max).toBe(6);
+        expect(s.cancelled).toBe(false);
+    });
+
+    it('reports no minimum or maximum for text only, and stops when cancelled', async () => {
+        const text = await C.summarizeRange(() => 'word', { minRow: 1, maxRow: 2, minCol: 1, maxCol: 2 });
+        expect(text.numCount).toBe(0);
+        expect(text.min).toBe(0);
+        let calls = 0;
+        const slicer = { tick: async () => {} };
+        const cancelled = await C.summarizeRange(() => { calls++; return 1; }, { minRow: 1, maxRow: 100000, minCol: 1, maxCol: 10 }, { slicer, isCancelled: () => true });
+        expect(cancelled.cancelled).toBe(true);
+        expect(calls).toBeLessThan(10000);
+    });
+
+    it('normalises formula results and rich text', () => {
+        expect(C.statValue({ formula: 'A1', result: 3 })).toBe(3);
+        expect(C.statValue({ richText: [{ text: 'a' }, { text: 'b' }] })).toBe('ab');
+        expect(C.statValue(7)).toBe(7);
+    });
+});
+
+describe('sort keys and the clipboard', () => {
+    it('orders numbers, text and blanks, blanks always last', () => {
+        const keys = ['b', 10, '', 2, 'A'].map((k) => (typeof k === 'number' ? k : C.sortKey(k)));
+        const asc = [...keys].sort((a, b) => C.compareSortKeys(a, b, 'asc'));
+        const desc = [...keys].sort((a, b) => C.compareSortKeys(a, b, 'desc'));
+        expect(asc[asc.length - 1]).toBe('');
+        expect(desc[desc.length - 1]).toBe('');
+        expect(asc.slice(0, 2)).toEqual([2, 10]);
+        expect(C.sortKey(' 1,234 ')).toBe(1234);
+    });
+
+    it('round-trips tab separated text with quotes', () => {
+        const rows = [['a', 'b\tc'], ['say "hi"', 'x\ny'], ['', '3']];
+        expect(C.parseClipboard(C.formatClipboard(rows))).toEqual(rows);
+        expect(C.parseClipboard('1\t2\n3\t4\n')).toEqual([['1', '2'], ['3', '4']]);
+        expect(C.parseClipboard('x')).toEqual([['x']]);
+        expect(C.parseClipboard('')).toEqual([]);
+    });
+});

@@ -91,7 +91,7 @@ test('text and JSON previews show the content, binary shows a hex dump', async (
 
 test('a spreadsheet that claims a merge over every cell opens without freezing the viewer', async () => {
   const { page, errors } = await open('merge-bomb.xlsx');
-  await page.waitForFunction(() => document.querySelector('#spreadsheet-viewer:not(.hidden) table, #fallback-viewer:not(.hidden), #error-pane:not(.hidden)'), null, { timeout: 20000 });
+  await page.waitForFunction(() => document.querySelector('#spreadsheet-viewer:not(.hidden) #spreadsheet-table, #fallback-viewer:not(.hidden), #error-pane:not(.hidden)'), null, { timeout: 20000 });
   assert.equal(await page.evaluate(() => document.body.innerText.length > 0), true, 'the page is still responsive');
   assert.deepEqual(errors, []);
   await page.close();

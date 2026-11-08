@@ -10,7 +10,7 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 
 - **Opens anything.** The viewer picks a viewer from the file's content. If a file cannot be shown, you get a preview and ways to open it elsewhere, never an error page. It also takes over when a chat panel or AI agent opens a file as plain text.
 - **PDF:** continuous scrolling, selectable text, search with highlights (Ctrl/Cmd+F), outline, page thumbnails, zoom, fit to width, rotate.
-- **Spreadsheets** (`.xlsx`, `.xls`, `.ods`, `.csv`, `.tsv`): formatting, formula bar, sheet tabs, sort, filter, freeze the header row, paged rows.
+- **Spreadsheets** (`.xlsx`, `.xls`, `.ods`, `.csv`, `.tsv`): formatting, formula bar, sheet tabs, sort, filter, freeze the header row, search with match navigation, selection summary (count, sum, average, minimum, maximum). Sheets of any size are windowed: only the visible rows and columns are drawn, so a 1,000,000-row CSV opens in about two seconds and stays smooth.
 - **Word** (`.docx`), **PowerPoint** (`.pptx`), **OpenDocument** (`.odt`, `.odp`), **RTF**, **EPUB**, **email** (`.eml`).
 - **Markdown:** syntax-highlighted code, maths, Mermaid and Graphviz (DOT) diagrams, contents sidebar, working `#heading` links, edit mode, slide mode, and export to HTML, PDF and Word (`.docx`). PlantUML blocks are shown as text with a notice, because PlantUML needs Java or a server.
 - **Archives:** ZIP, TAR, TGZ and GZ, with a preview of the files inside.

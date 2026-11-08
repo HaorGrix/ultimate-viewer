@@ -55,10 +55,10 @@ The 45 registered extensions, grouped. "Edit" means the viewer can write the fil
 
 | Extension | What you get | Edit |
 |---|---|---|
-| `.xlsx` | Cell formatting, formula bar, sheet tabs, sort, filter, freeze header row, paged rows, search | yes, lossy |
+| `.xlsx` | Cell formatting, formula bar, sheet tabs, sort, filter, freeze header row, windowed rows and columns (only the visible ones are drawn), search with match navigation, selection summary | yes, lossy |
 | `.xls` | Legacy Excel | no |
 | `.ods` | OpenDocument spreadsheet | no |
-| `.csv`, `.tsv` | Same grid as spreadsheets | yes |
+| `.csv`, `.tsv` | Same grid as spreadsheets. Files over 1 MiB open as a large text table (see Large sheets) | yes |
 | `.pptx` | Slides with text, tables and shapes | no |
 | `.odp` | OpenDocument presentation | no |
 
@@ -158,6 +158,12 @@ All of them are read only. Sorting and filtering exist only for files of at most
 | Decompressed `.zst` | 64 MiB |
 | Listing or reading an entry through libarchive | 30 seconds, then the worker is stopped |
 | Spreadsheet archive expansion (zip bomb guard) | 512 MB |
+| Sheet size drawn | 1,048,576 rows by 16,384 columns. Only the visible rows and columns (plus 6 rows and 2 columns of overscan) exist in the page, under 2,000 cells. A taller sheet than the browser's element-height cap (about 16 million pixels is used) gets a stretched scrollbar, so the last row is always reachable. |
+| CSV and TSV above 1 MiB | Held as text with a one-offset-per-row index. Never more than about 30 ms of work between yields, with a progress bar. A file with more than 1,048,576 rows is cut and opens read-only. |
+| Measured (2026-11-08, machine under heavy load) | 1,000,000 rows by 10 columns (72 MB CSV): opens in 1.9 to 6.8 s, JS heap 86 MB plus the 72 MB file buffer, longest main-thread task 110 to 240 ms (the page was shared with other test runs; unloaded slices are about 30 ms). 200,000-row by 4-column xlsx: opens in 7.4 s (ExcelJS reads it on the main thread). Test: `test/e2e/sheet-virtual.e2e.mjs` prints METRIC lines. |
+| One command on a selection (Delete, copy, paste, format) | 250,000 cells |
+| Sort and filter | In one go up to 20,000 rows, in slices with a progress message above that |
+| Matches kept for search | 200,000 (the count then reads "200,000+") |
 | PDF engine start timeout | 20 seconds |
 | TIFF | file 256 MB, 100 megapixels per page, 2,000 pages scanned, 60 seconds per decode |
 | PSD | file 256 MB, 50 megapixels (the reader holds channel planes and the picture together) |
@@ -181,6 +187,8 @@ Spreadsheet virtual scrolling (very large sheets are paged), print and export fo
 Spreadsheet virtual scrolling (very large sheets are paged), print and export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.7z`, `.heic` and `.heif` (the only decoder is LGPL; owner decision pending), `.drawio.png`, and better Word editing. Saving a Word or Excel file rebuilds it from what the viewer shows, so tracked changes, headers, footers, charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
 
 Spreadsheet virtual scrolling (very large sheets are paged), print and export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.7z`, `.heic`, `.tiff`, and Word editing of headers, footers, footnotes, lists, tracked changes and comments. Saving an Excel file rebuilds it from what the viewer shows, so charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
+
+Print and export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.7z`, `.heic`, `.tiff`, and better Word editing. Saving a Word or Excel file rebuilds it from what the viewer shows, so tracked changes, headers, footers, charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
 
 ## 4. Settings and commands
 
