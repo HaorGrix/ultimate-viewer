@@ -14,6 +14,7 @@ export type WebviewMessage =
     | { type: 'save'; data: Uint8Array }
     | { type: 'state'; state: Record<string, unknown> }
     | { type: 'exportFile'; name: string; format: ExportFormat; data: Uint8Array }
+    | { type: 'printFile'; name: string; data: Uint8Array }
     | { type: 'error'; message: string };
 
 /** How the user chose to look at a file: the hex view, or whatever viewer the content selects. */
@@ -46,6 +47,15 @@ export function isSafeExportName(name: string, format: string): boolean {
     // eslint-disable-next-line no-control-regex
     if (/[\\/:*?"<>|\u0000-\u001f]/.test(name) || name.startsWith('.')) return false;
     return name.toLowerCase().endsWith('.' + format) && name.length > format.length + 1;
+}
+
+/** True when the bytes contain the PDF header ("%PDF-") within the first 1024 bytes, where readers look for it. */
+export function hasPdfHeader(data: Uint8Array): boolean {
+    const head = data.subarray(0, Math.min(1024, data.byteLength));
+    for (let i = 0; i + 4 < head.length; i++) {
+        if (head[i] === 0x25 && head[i + 1] === 0x50 && head[i + 2] === 0x44 && head[i + 3] === 0x46 && head[i + 4] === 0x2d) return true;
+    }
+    return false;
 }
 
 /** Only web and mail links may leave the viewer. Anything else (file:, javascript:, command:) is refused. */
@@ -104,6 +114,11 @@ export function parseWebviewMessage(raw: unknown, maxBytes: number): WebviewMess
             if (!data || data.byteLength === 0 || data.byteLength > maxBytes) return null;
             if (typeof name !== 'string' || typeof format !== 'string' || !EXPORT_FORMATS.includes(format)) return null;
             return isSafeExportName(name, format) ? { type: 'exportFile', name, format: format as ExportFormat, data } : null;
+        }
+        case 'printFile': {
+            const data = toBytes(message.data);
+            if (!data || data.byteLength === 0 || data.byteLength > maxBytes || !hasPdfHeader(data)) return null;
+            return typeof message.name === 'string' && isSafeExportName(message.name, 'pdf') ? { type: 'printFile', name: message.name, data } : null;
         }
         case 'log':
             if (typeof message.message !== 'string') return null;

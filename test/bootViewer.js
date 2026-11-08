@@ -13,7 +13,7 @@ export const SCRIPTS = [
     'archiveCore.js', 'archiveBackend.js', 'zipView.js', 'sqliteCore.js', 'sqliteGrid.js', 'sqliteView.js', 'mediaView.js',
     'builtinViewers.js', 'imgFormats.js', 'rasterView.js', 'fontCore.js', 'fontView.js', 'drawioCore.js', 'drawioView.js',
     'dataFormat.js', 'avroReader.js', 'dataSources.js', 'dataView.js', 'hexCore.js', 'hexView.js', 'notebookCore.js',
-    'notebookView.js', 'session.js', 'viewer.js',
+    'notebookView.js', 'session.js', 'printCore.js', 'printUi.js', 'printProviders.js', 'viewer.js',
 ];
 
 /**

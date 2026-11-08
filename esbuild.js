@@ -16,7 +16,7 @@ const shared = {
 // One source, two builds: Node extension host (desktop) and web worker (vscode.dev, github.dev).
 const targets = [
   { ...shared, outfile: "dist/extension.js", platform: "node", external: ["vscode"] },
-  { ...shared, outfile: "dist/web/extension.js", platform: "browser", external: ["vscode", "crypto"], target: "es2020" },
+  { ...shared, outfile: "dist/web/extension.js", platform: "browser", external: ["vscode", "crypto", "fs/promises", "os", "path"], target: "es2020" },
 ];
 
 async function run() {

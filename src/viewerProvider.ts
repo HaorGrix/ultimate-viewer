@@ -7,6 +7,8 @@ import { LOSSY_EXTENSIONS, MAX_PDF_EDIT_BYTES, STREAMED_EXTENSIONS, canStream, e
 import { Logger } from './logger';
 import { parseWebviewMessage } from './messages';
 import { PendingBytes } from './pendingBytes';
+import { printDocument, nodeIo } from './printFile';
+import { PrintCopies } from './printTemp';
 import { SaveCoordinator } from './saveCoordinator';
 import { readSettings } from './settings';
 
@@ -75,6 +77,26 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         return { disposable, provider };
     }
 
+    /** The temporary print copies of this session, created on first use. */
+    private printCopies(): Promise<PrintCopies> {
+        this.printCopyList ??= nodeIo().then((io) => new PrintCopies(io));
+        return this.printCopyList;
+    }
+
+    /** Removes the temporary print copies. Called when the extension deactivates. */
+    async disposePrintCopies(): Promise<void> {
+        if (!this.printCopyList) return;
+        const failed = await (await this.printCopyList).dispose();
+        if (failed.length) this.logger.warn(`Could not remove ${failed.length} temporary print file(s).`);
+    }
+
+    /** Asks the viewer the person is looking at to print its file. Returns false when no viewer is in front. */
+    async requestPrint(): Promise<boolean> {
+        const panel = Array.from(this.panels.values()).find((candidate) => candidate.active);
+        if (!panel) return false;
+        return panel.webview.postMessage({ type: 'print' });
+    }
+
     /** Files the "Open as Hex" command is about to open, by URI. The next document created for one starts in the hex view. */
     private readonly hexRequests = new Set<string>();
     private readonly editEmitters = new Map<string, vscode.EventEmitter<vscode.CustomDocumentEditEvent<ViewerDocument>>>();
@@ -103,6 +125,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
     readonly onDidRender = this._onDidRender.event;
 
     private readonly panels = new Map<string, vscode.WebviewPanel>();
+    private printCopyList: Promise<PrintCopies> | undefined;
     private readonly saves = new SaveCoordinator();
     private readonly streamedDocuments = new Map<string, boolean>();
     private initId = 0;
@@ -219,6 +242,15 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                         const reason = error instanceof Error ? error.message : String(error);
                         this.logger.error(`${fileName}: export failed: ${reason}`);
                         void vscode.window.showErrorMessage(`Export failed: ${reason}`);
+                    }
+                    break;
+                case 'printFile':
+                    try {
+                        await panel.webview.postMessage(await printDocument(document.uri, message.name, message.data, () => this.printCopies(), (text) => this.logger.warn(`${fileName}: ${text}`)));
+                    } catch (error) {
+                        const reason = error instanceof Error ? error.message : String(error);
+                        this.logger.error(`${fileName}: print failed: ${reason}`);
+                        await panel.webview.postMessage({ type: 'printFailed', message: reason });
                     }
                     break;
                 case 'log':

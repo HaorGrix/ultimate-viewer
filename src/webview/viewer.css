@@ -1154,3 +1154,12 @@ input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 
 .uv-pdf-password-card input { padding: 6px 8px; border: 1px solid var(--uv-input-border); border-radius: 4px; background: var(--uv-input-bg); color: var(--uv-input-fg); font: inherit; }
 .uv-pdf-password-status { min-height: 1.2em; color: var(--uv-error); }
 .uv-pdf-password-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+/* Print progress and result */
+.uv-print-status {
+  position: fixed; z-index: 70; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 12px; align-items: center;
+  max-width: calc(100vw - 32px); padding: 8px 14px; border-radius: 6px;
+  background: var(--uv-surface); color: var(--uv-fg); border: 1px solid var(--uv-border);
+}
+.uv-print-status.hidden { display: none; }
+.uv-print-status progress { width: 120px; accent-color: var(--uv-accent); }

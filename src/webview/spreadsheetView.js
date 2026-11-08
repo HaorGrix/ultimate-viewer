@@ -649,6 +649,27 @@
             calculateRangeStats().catch((error) => report(error, 'Selection summary'));
         }
 
+        /**
+         * The sheet on screen for printing: rows in their current sort and filter order, each with its source row number.
+         * Cut at `limits.maxSheetRows` rows and `limits.maxSheetColumns` columns, and says so in `truncated`.
+         */
+        function printData(limits) {
+            if (!hasDocument()) return null;
+            const extent = grid.dataExtent();
+            const total = grid.isViewActive() ? grid.displayRowCount() : extent.rows;
+            const columns = Math.max(1, Math.min(extent.cols, limits.maxSheetColumns));
+            const count = Math.min(total, limits.maxSheetRows);
+            const source = currentSource();
+            const rows = [];
+            for (let d = 1; d <= count; d++) {
+                const number = srcRow(d);
+                const cells = [];
+                for (let c = 1; c <= columns; c++) cells.push(source.text(number, c));
+                rows.push({ number, cells });
+            }
+            return { name: sheetNames()[S.currentSheetIndex], rows, columns, truncated: total > count || extent.cols > columns };
+        }
+
         function destroy() {
             if (statsTimer) clearTimeout(statsTimer);
             statsToken += 1;
@@ -656,7 +677,7 @@
         }
 
         return {
-            render, save, captureState, restoreState, destroy,
+            render, save, captureState, restoreState, destroy, printData,
             reset: () => history.clear(),
             undoRedo: (kind) => (kind === 'undo' ? performUndo() : performRedo()),
             themeChanged: () => grid.paintCellColors(),
@@ -678,6 +699,7 @@
             toolbar: ['save'],
             render: (ctx) => get(ctx).render(),
             save: (ctx) => get(ctx).save(),
+            printData: (ctx, limits) => get(ctx).printData(limits),
             destroy: () => view && view.destroy(),
             reset: () => view && view.reset(),
             undoRedo: (kind, ctx) => get(ctx).undoRedo(kind),

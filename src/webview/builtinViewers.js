@@ -56,6 +56,16 @@
                 // Only an annotatable PDF has anything to save; a read-only one never gets here with edits.
                 if (pdfHandle && pdfHandle.editable) ctx.postSave(await pdfHandle.save());
             },
+            /** The PDF as it is now: the annotated bytes when it can be annotated, otherwise the file itself. */
+            async print(ctx) {
+                if (pdfHandle && pdfHandle.editable) return { kind: 'pdf', bytes: await pdfHandle.save() };
+                const { fileData } = ctx;
+                if (fileData.bytes && fileData.bytes.byteLength) return { kind: 'pdf', bytes: fileData.bytes };
+                if (!fileData.resourceUri) throw new Error('No file content loaded');
+                const response = await getWin().fetch(fileData.resourceUri);
+                if (!response.ok) throw new Error('The PDF could not be read.');
+                return { kind: 'pdf', bytes: new Uint8Array(await response.arrayBuffer()) };
+            },
             undoRedo(kind) {
                 if (pdfHandle) pdfHandle[kind]();
             },

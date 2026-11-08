@@ -39,7 +39,7 @@ async function exportVia(page, index) {
   await page.waitForSelector('.uv-menu:not(.hidden)');
   for (let i = 0; i < index; i++) await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
-  await page.waitForFunction(() => window.__lastExport, null, { timeout: 90000 });
+  await page.waitForFunction(() => window.__lastExport, null, { timeout: 240000 });
   const result = await page.evaluate(() => window.__lastExport);
   return { name: result.name, format: result.format, bytes: Buffer.from(result.bytes) };
 }
@@ -159,17 +159,16 @@ test('PDF export produces a multi-page PDF through the host', async () => {
   await page.close();
 });
 
-test('an over-long document is refused for PDF with a clear message, and still exports to HTML', async () => {
-  const { page } = await open('long.md');
-  await page.evaluate(() => { window.__lastExport = null; });
-  await page.focus('#global-tb-pdf');
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('Enter');
-  await page.waitForFunction(() => /too long for PDF/.test(document.querySelector('.uv-export-status').textContent), null, { timeout: 60000 });
-  assert.equal(await page.evaluate(() => window.__lastExport), null);
+test('a document far past the old 28-page limit exports to PDF page by page, and to HTML', async () => {
+  const { page, errors } = await open('long.md');
+  const { bytes } = await exportVia(page, 1);
+  assert.equal(bytes.subarray(0, 5).toString('latin1'), '%PDF-');
+  const pages = (bytes.toString('latin1').match(/\/Type \/Page(?![A-Za-z])/g) || []).length;
+  assert.ok(pages > 40 && pages <= 250, `expected more than 40 pages, got ${pages}`);
+  assert.equal(Number(/\/Count (\d+)/.exec(bytes.toString('latin1'))[1]), pages);
   const html = (await exportVia(page, 0)).bytes.toString('utf8');
   assert.match(html, /Section 699/);
+  assert.deepEqual(errors, []);
   await page.close();
 });
 

@@ -48,6 +48,7 @@
     const btnGlobalEdit = document.getElementById('global-tb-edit');
     const btnGlobalSave = document.getElementById('global-tb-save');
     const btnGlobalPdf = document.getElementById('global-tb-pdf');
+    const btnGlobalPrint = document.getElementById('global-tb-print');
     const toolbarButtons = { edit: btnGlobalEdit, save: btnGlobalSave, pdf: btnGlobalPdf };
 
     const fileData = {
@@ -109,6 +110,15 @@
         fileIconBadge.textContent = match ? match[1] : '📄';
     }
 
+    /** True while the preview page shows the text of the file, which can be printed. Set before the pane is shown. */
+    let fallbackPrintable = false;
+
+    /** What Print would draw for the pane on screen, as a function that makes it, or null when there is nothing to print. */
+    function printSource(paneEl) {
+        if (paneEl && paneEl.id === 'fallback-viewer') return fallbackPrintable ? () => Promise.resolve(UVPrintProviders.text(ctx)) : null;
+        return UVPrintProviders.forEntry(active, ctx);
+    }
+
     /** Shows one pane (an element or its id), with the global buttons its viewer asks for. */
     function showPane(pane) {
         const paneEl = typeof pane === 'string' ? document.getElementById(pane) : pane;
@@ -125,6 +135,7 @@
         if (entry) (entry.toolbar || []).forEach((name) => toolbarButtons[name].classList.remove('hidden'));
         // Only PDF and Word pages have a fixed (white) page colour that can be matched to the theme.
         if (entry && entry.appearance) btnAppearance.classList.remove('hidden');
+        btnGlobalPrint.classList.toggle('hidden', !printSource(paneEl));
         if (fileData.readOnly) {
             btnGlobalEdit.classList.add('hidden');
             btnGlobalSave.classList.add('hidden');
@@ -392,6 +403,7 @@
                 reveal: () => vscode.postMessage({ type: 'reveal' }),
             },
         });
+        fallbackPrintable = Boolean(asText && fileData.bytes);
         showPane('fallback-viewer');
     }
 
@@ -404,6 +416,13 @@
 
     btnGlobalEdit.addEventListener('click', () => { if (active && active.toggleEdit) active.toggleEdit(ctx); });
     btnGlobalPdf.addEventListener('click', () => { if (active && active.exportPdf) active.exportPdf(ctx); });
+    // Print: a print-ready PDF made here and opened by the host in the system's PDF app (the editor blocks window.print()).
+    UVPrintUi.create({
+        button: btnGlobalPrint,
+        getName: () => fileData.originalName,
+        source: () => printSource(document.querySelector('.viewer-pane:not(.hidden)')),
+        post: (message, transfer) => vscode.postMessage(message, transfer),
+    });
     // Save goes through VS Code so the dirty marker, backups and Save As stay in sync.
     btnGlobalSave.addEventListener('click', () => vscode.postMessage({ type: 'saveRequested' }));
 

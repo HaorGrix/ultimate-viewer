@@ -15,9 +15,12 @@ function activeUri(): vscode.Uri | undefined {
     return input?.uri ?? vscode.window.activeTextEditor?.document.uri;
 }
 
+let activeProvider: UltimateViewerProvider | undefined;
+
 export function activate(context: vscode.ExtensionContext): ExtensionApi {
     const logger = new Logger();
     const { disposable, provider } = UltimateViewerProvider.register(context, logger);
+    activeProvider = provider;
     const takeover = new TabTakeover(VIEW_TYPES, VIEW_TYPE, logger);
     context.subscriptions.push(
         logger,
@@ -48,6 +51,9 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
             }
             await provider.openAsHex(uri);
         }),
+        vscode.commands.registerCommand('ultimateViewer.print', async () => {
+            if (!(await provider.requestPrint())) void vscode.window.showInformationMessage(vscode.l10n.t('Open a file in Ultimate Viewer first.'));
+        }),
         vscode.commands.registerCommand('ultimateViewer.showLog', () => logger.show())
     );
     logger.info(`Ultimate Viewer activated on editor ${vscode.version}.`);
@@ -55,4 +61,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
     return { onDidRender: provider.onDidRender, ...(typeof process !== 'undefined' && process.env.ULTIMATE_VIEWER_TESTING === '1' ? { testing: provider.testing } : {}) };
 }
 
-export function deactivate(): void {}
+/** Removes the temporary print copies; VS Code waits for the promise. */
+export function deactivate(): Promise<void> | undefined {
+    return activeProvider?.disposePrintCopies();
+}

@@ -140,6 +140,9 @@ export async function buildWebviewHtml(
     ${script(asset('notebookCore.js').toString())}
     ${script(asset('notebookView.js').toString())}
     ${script(asset('session.js').toString())}
+    ${script(asset('printCore.js').toString())}
+    ${script(asset('printUi.js').toString())}
+    ${script(asset('printProviders.js').toString())}
     ${script(lib('html2pdf.bundle.min.js'))}
 </head>
 ${body}

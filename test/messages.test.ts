@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { MAX_STATE_BYTES, parseViewState, parseWebviewMessage } from '../src/messages';
+import { MAX_STATE_BYTES, hasPdfHeader, parseViewState, parseWebviewMessage } from '../src/messages';
 
 describe('links and file actions', () => {
     it('lets web and mail links out and refuses everything else', () => {
@@ -106,5 +106,30 @@ describe('exportFile', () => {
         expect(parseWebviewMessage({ type: 'exportFile', name: 'x.pdf', format: 'pdf', data: new Uint8Array(11) }, 10)).toBeNull();
         expect(parseWebviewMessage({ type: 'exportFile', name: 'x.pdf', format: 'pdf', data: 'abc' }, 10)).toBeNull();
         expect(parseWebviewMessage({ type: 'exportFile', name: 'x.pdf', format: 'pdf' }, 10)).toBeNull();
+    });
+});
+
+describe('printFile', () => {
+    const pdf = new Uint8Array(Buffer.from('%PDF-1.4\n1 0 obj\n'));
+    it('accepts a PDF with a safe name', () => {
+        expect(parseWebviewMessage({ type: 'printFile', name: 'report.pdf', data: pdf }, 1000)).toEqual({ type: 'printFile', name: 'report.pdf', data: pdf });
+        expect(parseWebviewMessage({ type: 'printFile', name: 'বাংলা.pdf', data: new Uint8Array(Buffer.from('junk%PDF-1.7 x')) }, 1000)).not.toBeNull();
+    });
+    it('refuses unsafe names and the wrong extension', () => {
+        for (const name of ['../x.pdf', 'a/b.pdf', '.pdf', '.h.pdf', 'x.html', 'x', '', 'a\u0000b.pdf', 7]) {
+            expect(parseWebviewMessage({ type: 'printFile', name, data: pdf }, 1000)).toBeNull();
+        }
+    });
+    it('refuses data that is not a PDF, empty, oversized or not binary', () => {
+        expect(parseWebviewMessage({ type: 'printFile', name: 'x.pdf', data: new Uint8Array(Buffer.from('<html>hello</html>')) }, 1000)).toBeNull();
+        expect(parseWebviewMessage({ type: 'printFile', name: 'x.pdf', data: new Uint8Array(0) }, 1000)).toBeNull();
+        expect(parseWebviewMessage({ type: 'printFile', name: 'x.pdf', data: pdf }, 5)).toBeNull();
+        expect(parseWebviewMessage({ type: 'printFile', name: 'x.pdf', data: 'abc' }, 1000)).toBeNull();
+        expect(parseWebviewMessage({ type: 'printFile', name: 'x.pdf' }, 1000)).toBeNull();
+    });
+    it('only finds the header in the first 1024 bytes', () => {
+        const late = new Uint8Array(2000);
+        late.set(Buffer.from('%PDF-1.4'), 1500);
+        expect(hasPdfHeader(late)).toBe(false);
     });
 });

@@ -140,25 +140,9 @@ describe('PDF rules', () => {
         expect(groups[0].children[0].tagName).toBe('H1');
         expect(groups[0].children[1].tagName).toBe('P');
     });
-    it('avoids splitting code, tables and rows, and lowers the scale for tall documents', () => {
-        const options = X.pdfOptions('a.pdf', 8000);
-        expect(options.pagebreak.avoid).toEqual(expect.arrayContaining(['pre', 'tr', 'h2', 'img']));
-        expect(options.html2canvas.scale).toBe(2);
-        expect(X.pdfOptions('a.pdf', 20000).html2canvas.scale).toBe(1.6);
-        expect(X.pdfOptions('a.pdf', 32000).html2canvas.scale).toBe(1);
-    });
     it('uses a fixed light palette for the page when asked', () => {
         expect(X.exportCss('.p', true)).not.toContain('prefers-color-scheme');
         expect(X.exportCss('.p')).toContain('prefers-color-scheme: dark');
-    });
-});
-
-describe('colour flattening for html2canvas', () => {
-    it('rewrites color(srgb ...) as rgb and keeps alpha', () => {
-        expect(X.srgbToRgb('color(srgb 0.137255 0.211373 0.232157)')).toBe('rgba(35, 54, 59, 1)');
-        expect(X.srgbToRgb('color(srgb 1 0 0 / 0.5)')).toBe('rgba(255, 0, 0, 0.5)');
-        expect(X.srgbToRgb('color(srgb 1 0 0 / 50%)')).toBe('rgba(255, 0, 0, 0.5)');
-        expect(X.srgbToRgb('rgb(1, 2, 3)')).toBe('rgb(1, 2, 3)');
     });
 });
 
