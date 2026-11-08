@@ -40,5 +40,9 @@
   "config.links.copyFormat": "What Copy Link to This Place puts on the clipboard.",
   "config.links.copyFormat.path": "A short link: the workspace path, then # and the place, for example docs/report.pdf#page=12.",
   "config.links.copyFormat.uri": "A full link that opens in the editor from anywhere, for example vscode://haorgrix.ultimate-viewer/open?file=docs/report.pdf&page=12.",
-  "config.links.copyFormat.both": "Both, on two lines."
+  "config.links.copyFormat.both": "Both, on two lines.",
+  "config.hiddenContent.autoScan": "What the hidden-content check does after a file opens. It finds content a person cannot see (hidden text, comments, scripts, invisible characters) and wording aimed at AI agents. Everything runs on this computer. The Hidden button on the toolbar always opens the full list.",
+  "config.hiddenContent.autoScan.badge": "Scan after the file is drawn and show only a count on the Hidden button.",
+  "config.hiddenContent.autoScan.banner": "Scan after the file is drawn, show the count, and show a banner when something suspicious is found.",
+  "config.hiddenContent.autoScan.off": "Do not scan on its own. The Hidden button scans when you ask."
 }

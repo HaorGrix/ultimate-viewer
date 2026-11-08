@@ -17,6 +17,7 @@ import { formPdf, hostilePdf } from './pdf-samples.mjs';
 import { loadSql, sampleDatabase, hostileDatabase, damagedDatabases } from './sqlite-samples.mjs';
 import * as formats from './format-samples.mjs';
 import { parquetBytes, arrowBytes, avroBytes, bigParquetBytes, hostile as hostileData } from './data-samples.mjs';
+import { allHiddenFixtures } from './hidden-fixtures.mjs';
 import { allOutputsNotebook, legacyNotebook, hostileNotebook, deepNestingNotebookText, toText as notebookText } from './notebook-samples.mjs';
 
 const require = createRequire(import.meta.url);
@@ -324,6 +325,8 @@ save('truncated.avro', await hostileData.avroTruncated());
 save('hostile-deflate-bomb.avro', hostileData.avroDeflateBomb());
 save('hostile-huge-array.avro', hostileData.avroHugeArray());
 save('hostile-deep-schema.avro', hostileData.avroDeepSchema());
+// ------------------------------------------------------------------ hidden-content inspector: crafted files that carry content a reader cannot see, and clean controls
+for (const [name, data] of Object.entries(await allHiddenFixtures())) save(name, data);
 
 console.log(`Wrote ${made.length} files to ${out}`);
 if (skipped.length) console.log(`Skipped: ${skipped.join('; ')}`);

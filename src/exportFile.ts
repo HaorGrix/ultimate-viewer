@@ -8,6 +8,7 @@ const FILTER_LABELS: Record<ExportFormat, string> = {
     csv: 'CSV file',
     svg: 'SVG image',
     json: 'JSON file',
+    md: 'Markdown file',
 };
 
 export type ExportOutcome = { type: 'exportSaved'; name: string } | { type: 'exportCancelled' };

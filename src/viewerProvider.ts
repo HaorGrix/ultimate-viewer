@@ -802,6 +802,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             language: vscode.env.language,
             pageAppearance: settings.pageAppearance,
             bengaliFont: settings.bengaliFont,
+            hiddenAutoScan: settings.hiddenContentAutoScan,
             onDisk: document.uri.scheme !== 'untitled',
             ...(reload ? { reload: true } : {}),
             ...(document.hexMode ? { viewer: 'hex' } : {}),

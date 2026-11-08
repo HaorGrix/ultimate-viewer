@@ -69,13 +69,21 @@ Location depends on the viewer: PDF page, Word paragraph, spreadsheet sheet and 
 - Selected text is wrapped as untrusted content (section 4). A hidden-content inspector (white-on-white text, hidden sheets, comments, metadata) is a separate planned feature that supports this.
 - Read-only documents (PDF) cannot be edited by the agent through the viewer; suggestions stay in the chat. Markdown, CSV and text files can be edited by the agent and live refresh shows the result.
 
+## 7a. Hidden-content check before text is sent (built; Ask AI will call it)
+The hidden-content inspector (Overview, "Hidden content inspector") is shipped and its scanners are pure code with no dependency on a window, so Ask AI can use the same ones without a second implementation. The plan, to be built with Ask AI on its own branch:
+- **Same module, no copy.** `UVHidden.scan(input, options)` for a whole file, `UVHidden.scanSnippet(text, { hidden })` for text that is about to leave the document. Both return `{ findings, counts, coverage, capped, ... }` and run on this computer.
+- **Before sending.** When the person asks to send a selection, Ask AI scans the document once (the viewer already has the result when the setting is `badge` or `banner`; with `off` it scans on first use) and also scans the exact text of the selection. If the document has a suspicious finding, or the selection itself contains a tag-character message, a direction override or a long zero-width run, the first-use dialog says so in one sentence ("This document has 2 suspicious hidden items. Review them before sending?") with **Review** (opens the Hidden panel), **Send anyway** and **Cancel**. Nothing is blocked silently and nothing is sent without the click.
+- **What goes into the prompt.** The selection is sent as the person sees it. Text that the inspector found hidden is never added. If the selection itself carries invisible characters, Ask AI can offer to strip them (tag characters, zero-width and direction controls) before sending; the stripped text is shown in the dialog.
+- **Honest limits.** The warning appears only for what the scanners found, and the coverage list says what they cannot see (covered text, style sheets, encrypted PDFs, picture content). A document with no finding is not declared safe; the dialog does not say "safe".
+- **Words in the dialog** come from the same strings as the panel, English and Bengali.
+
 ## 8. Order of work
 1. Live refresh and Refresh button (in progress).
 2. Click-to-open citations (`file#page=12`, `file#Sheet1!B7`).
 3. Floating "Ask AI" with the three transports, Claude Code, Copilot Chat and Kilo Code first, and the custom-target setting.
 4. Probe script and the remaining extension agents (Cline, Roo Code, Continue, Codex, Amazon Q).
 5. Built-in agents of Cursor, Antigravity, Windsurf and Kiro (research each; clipboard until then).
-6. Hidden-content inspector.
+6. Hidden-content inspector (built, see Overview; the Ask AI warning in section 7a comes with step 3).
 7. Before-and-after review of agent changes.
 8. A language model tool and an MCP server so agents can read documents safely (needs a version of the parsers that runs without a window).
 9. Cross-document search and rendered-page capture for agents.

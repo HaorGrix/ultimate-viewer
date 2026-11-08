@@ -15,6 +15,7 @@
                 <button id="global-tb-pdf" class="tb-btn hidden" title="Export" aria-haspopup="menu" aria-expanded="false">Export</button>
                 <button id="global-tb-slides" class="tb-btn hidden" title="Present as slides">Slides</button>
                 <button id="global-tb-print" class="tb-btn hidden" title="Print (Ctrl+P)">Print</button>
+                <button id="global-tb-hidden" class="tb-btn hidden" title="Hidden content" aria-haspopup="dialog" aria-expanded="false" aria-controls="uv-hidden-panel"><span class="uv-hidden-label">Hidden</span><span id="global-tb-hidden-count" class="uv-hidden-badge hidden" aria-hidden="true"></span><span id="global-tb-hidden-name" class="uv-visually-hidden"></span></button>
             </div>
         </header>
 
@@ -25,6 +26,11 @@
         </div>
 
         <div id="uv-nav-status" class="uv-banner uv-nav-status hidden" role="status" aria-live="polite"></div>
+        <div id="uv-hidden-banner" class="uv-banner uv-hidden-banner hidden" role="alert">
+            <span id="uv-hidden-banner-text"></span>
+            <button id="uv-hidden-banner-open" class="tb-btn" type="button">Review hidden content</button>
+            <button id="uv-hidden-banner-dismiss" class="tb-btn" type="button">Dismiss</button>
+        </div>
 
         <main id="viewer-body">
             <div id="loader" class="center-content">
@@ -441,4 +447,23 @@
                 </div>
             </div>
         </main>
+
+        <div id="uv-hidden-panel" class="uv-hidden-panel hidden" role="dialog" aria-modal="false" aria-labelledby="uv-hidden-title" tabindex="-1">
+            <div class="uv-hidden-head">
+                <h2 id="uv-hidden-title" tabindex="-1">Hidden content</h2>
+                <button id="uv-hidden-close" class="tb-btn" type="button" title="Close" aria-label="Close the hidden content panel">Close</button>
+            </div>
+            <p id="uv-hidden-status" class="uv-hidden-status" role="status" aria-live="polite"></p>
+            <div class="uv-hidden-actions">
+                <button id="uv-hidden-copy-report" class="tb-btn" type="button">Copy report as Markdown</button>
+                <button id="uv-hidden-save-report" class="tb-btn" type="button">Save report</button>
+                <button id="uv-hidden-scan" class="tb-btn" type="button">Scan again</button>
+                <button id="uv-hidden-cancel" class="tb-btn hidden" type="button">Cancel scan</button>
+            </div>
+            <div id="uv-hidden-list" class="uv-hidden-list"></div>
+            <details id="uv-hidden-coverage" class="uv-hidden-coverage">
+                <summary>What this check covers and what it cannot see</summary>
+                <div id="uv-hidden-coverage-body"></div>
+            </details>
+        </div>
     </div>

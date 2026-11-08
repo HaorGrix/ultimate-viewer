@@ -263,6 +263,22 @@ Host side.
 
 Tests. Unit: `location`, `links`, `messages`, `registry`, `navigation`, `mdLocate`. Browser: `test/e2e/citations.e2e.mjs` sends `goTo` to each viewer. Real editor: `test/integration/citations.ts` goes through the open link handler, `vscode.open` with fragments, the command, the link providers and the clipboard. The link handler is called through `testing.citations` (only with `ULTIMATE_VIEWER_TESTING=1`) because a `vscode://` URL sent to the operating system would reach whatever editor the machine has registered.
 
+## Hidden-content inspector
+
+Pure scanners in `src/webview/hidden/` (each a UMD module, so Node tests load them directly), a registry, a pure model, and one UI file.
+
+- `core.js`: the finding shape `{ id, scanner, severity, category, where, location, summary, excerpt, detail? }`, the category names, `visible()` (makes control characters visible, 300 characters), and the run (`createRun`): the findings list capped at 500 where a more serious finding replaces a less serious one, `tick()` that hands the thread back every 12 ms and throws on cancel, and `cover()` for the coverage notes.
+- `textScan.js` and `instructionPatterns.js`: the checks that apply to any text; large text is cut into 128 KB pieces with a tick between them. The pattern list is data.
+- `xmlLite.js`: a tolerant tokenizer for XML and HTML (no `DOMParser`, so it runs in Node). It moves forward with `indexOf`, caps nodes and depth, never expands entities or DOCTYPE, and has an async form that ticks. `mdLinks.js` finds Markdown links in linear time (one regular expression per link costs starts times address length on hostile input).
+- Format scanners: `markupScan.js`, `wordScan.js`, `excelScan.js` (sheets are streamed tag by tag, not parsed into a tree), `pptxScan.js`, `pdfScan.js` (its own object, object-stream and content-stream reader: no pdf.js, so it works in Node and does not depend on the PDF viewer), `archiveScan.js` (names only), `imageScan.js`, `sqliteScan.js` (reads the schema table's b-tree). `ooxmlShared.js` holds what the three Office scanners share.
+- `index.js` (`UVHidden`): `detect()` chooses the family from content first and extension second, `scan(input, options)` runs the scanner, merges, drops duplicates (including a visible-text note that repeats wording already rated in a hidden carrier), sorts, counts and returns the coverage. A scanner that throws becomes a coverage note; only cancellation stops the scan. `scanSnippet(text, { hidden })` is the entry point for text without a file.
+- `report.js` builds the Markdown report and escapes everything that came from the file; `model.js` holds the pure panel logic (grouping, badge, accessible name, the automatic-scan decision, the report file name).
+- `hiddenUi.js` (`UVHiddenUi`) and `hiddenView.css`: the button, banner and panel. `viewer.js` creates it once and calls `documentStarted` when a document arrives (the panel then copies the bytes, up to 64 MB, because a viewer can take the original buffer away) and `documentReady` after the file is drawn. The scan yields through a `MessageChannel`, because `setTimeout` is slowed to one second in a background tab. The report is saved through the existing `exportFile` message with format `md` (validated in `src/messages.ts`, written by `src/exportFile.ts`).
+- Host: `ultimateViewer.hiddenContent.autoScan` is read in `src/settings.ts` (parsed in `src/hiddenContent.ts`) and sent in the init message as `hiddenAutoScan`. The host does nothing else; no scanning happens in the extension host.
+- `Go to` calls `UVRegistry.goTo(ctx, location)` when it exists, else the active viewer's `goTo(ctx, location)`. A finding's `location` uses the citation keys (`page`, `sheet` and `cell`, `line`, `slide`, `paragraph`, `entry`, `offset`).
+
+Security: the scanners read bytes only. They run no code from the file, never use the network, decompress only with a cap (4 KB input slices, output limited), read zip central directories without expanding entries, and treat every parse as untrusted: depth, node, object and finding limits everywhere, with tests that feed truncated, overwritten and random bytes to each scanner.
+
 ## Security
 
 See `SECURITY.md`.

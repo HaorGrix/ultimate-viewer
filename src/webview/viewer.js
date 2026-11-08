@@ -88,7 +88,7 @@
         fileData,
         get readOnly() { return fileData.readOnly; },
         kind: null,
-        settings: { language: 'en', pageAppearance: 'original' },
+        settings: { language: 'en', pageAppearance: 'original', hiddenAutoScan: 'badge' },
         showPane,
         t: (key, vars) => UVI18n.t(key, vars),
         postMessage: (message, transfer) => {
@@ -265,6 +265,7 @@
 
         ctx.settings.language = message.language;
         ctx.settings.pageAppearance = message.pageAppearance;
+        ctx.settings.hiddenAutoScan = window.UVHiddenModel ? UVHiddenModel.parseMode(message.hiddenAutoScan) : 'badge';
         setPageAppearance(message.pageAppearance === 'match-theme');
         UVI18n.setLanguage(message.language);
         UVBengaliFont.setMode(document, message.bengaliFont);
@@ -287,6 +288,8 @@
 
         fileNameTitle.textContent = fileData.name;
         updateIconBadge(fileData.ext);
+        // The hidden-content panel keeps its own copy of the bytes now, before a viewer can take the buffer away.
+        if (hiddenUi) hiddenUi.documentStarted(fileData, ctx.settings.hiddenAutoScan);
         void loadDocument();
     }
 
@@ -485,7 +488,16 @@
         return result.status === 'failed' ? { app: lock.app, family: lock.family, message: result.message, translated: true } : lock;
     }
 
+    /** Draws the document, then tells the hidden-content panel it can show its button and scan. */
     async function loadDocument() {
+        try {
+            await drawDocument();
+        } finally {
+            if (hiddenUi) hiddenUi.documentReady();
+        }
+    }
+
+    async function drawDocument() {
         let kind = 'binary';
         const note = reloadNote;
         reloadNote = null;
@@ -619,6 +631,15 @@
     } catch (error) {
         console.warn('[UltimateViewer] Ask AI is not available:', error);
     }
+    // Hidden content: what a reader cannot see in the file (hidden text, comments, scripts, invisible characters, wording aimed at AI agents). The scan is local and optional.
+    const hiddenUi = window.UVHiddenUi && window.UVHiddenModel ? UVHiddenUi.create({
+        doc: document,
+        t: (key, vars) => UVI18n.t(key, vars),
+        getFile: () => fileData,
+        getActive: () => active,
+        getCtx: () => ctx,
+        post: (message, transfer) => vscode.postMessage(message, transfer),
+    }) : null;
     // Save goes through VS Code so the dirty marker, backups and Save As stay in sync.
     btnGlobalSave.addEventListener('click', () => { if (!fileData.decrypted) vscode.postMessage({ type: 'saveRequested' }); });
 

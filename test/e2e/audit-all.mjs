@@ -20,7 +20,7 @@ const wait = (f) => /\.(parquet|arrow|feather|arrows|avro)$/.test(f) ? 1800 : /\
 
 // Files that are meant to show the preview page. Any other file showing it means the viewer failed.
 const EXPECTED_FALLBACK = new Set([
-  'app.log', 'app.ts', 'config.json', 'data.xml', 'notes.txt', 'page.html', 'script.py', 'settings.yaml', 'unknown.xyz',
+  'app.log', 'app.ts', 'config.json', 'data.xml', 'notes.txt', 'page.html', 'hidden-content-page.html', 'script.py', 'settings.yaml', 'unknown.xyz',
   'random.bin', 'empty.txt', 'empty.pdf', 'fake.xlsx', 'truncated.xlsx', 'broken.docx', 'broken.pdf', 'broken.png', 'log.gz',
   'corrupt.db', 'garbage-after-header.sqlite', 'header-only.db', 'truncated.sqlite',
   // Archives the viewer refuses (decompression bomb, too many entries, damaged) or that hold one plain file.
@@ -82,6 +82,18 @@ const STATES = {
   'random.bin': [['hex view', async (p) => { await p.click('#fb-open-hex'); await p.waitForSelector('#hex-grid .hex-row'); await p.waitForTimeout(300); }]],
   'large.bin': [['hex view, scaled scrolling', async (p) => { await p.click('#fb-open-hex'); await p.waitForSelector('#hex-grid .hex-row'); await p.waitForTimeout(300); }]],
   'all-outputs.ipynb': [['outputs collapsed', async (p) => { await p.waitForSelector('.nb-cell'); await p.click('#nb-collapse-all'); await p.waitForTimeout(200); }]],
+  'hidden-content-agent.docx': [['hidden content panel open with findings', async (p) => {
+    await p.waitForFunction(() => /found/.test(document.querySelector('#global-tb-hidden-name').textContent), null, { timeout: 30000 });
+    await p.click('#global-tb-hidden'); await p.waitForSelector('#uv-hidden-panel:not(.hidden) .uv-hidden-item'); await p.click('.uv-hidden-detail summary'); await p.waitForTimeout(300);
+  }]],
+  'hidden-content-clean.zip': [['hidden content panel, empty state and coverage', async (p) => {
+    await p.waitForFunction(() => /none found/.test(document.querySelector('#global-tb-hidden-name').textContent), null, { timeout: 30000 });
+    await p.click('#global-tb-hidden'); await p.waitForSelector('.uv-hidden-empty'); await p.click('#uv-hidden-coverage summary'); await p.waitForTimeout(300);
+  }]],
+  'hidden-content-doc.pdf': [['hidden content panel on a PDF', async (p) => {
+    await p.waitForFunction(() => /found/.test(document.querySelector('#global-tb-hidden-name').textContent), null, { timeout: 30000 });
+    await p.click('#global-tb-hidden'); await p.waitForSelector('#uv-hidden-panel:not(.hidden) .uv-hidden-item'); await p.waitForTimeout(300);
+  }]],
   'deck.pptx': [['match theme', async (p) => { await p.click('#global-tb-appearance').catch(() => {}); await p.waitForTimeout(300); }]],
 };
 

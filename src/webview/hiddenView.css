@@ -1,0 +1,73 @@
+/* Hidden-content inspector: the toolbar badge, the banner and the side panel. Colours come only from the --uv-* tokens. */
+
+/* Toolbar button and its count */
+#global-tb-hidden { gap: 6px; }
+.uv-hidden-badge {
+  display: inline-block; min-width: 1.4em; padding: 0 5px; border-radius: 999px; border: 2px solid var(--uv-border);
+  font-size: 0.7rem; line-height: 1.3; font-weight: 700; text-align: center; color: var(--uv-header-fg); background: transparent;
+}
+.uv-hidden-badge.hidden { display: none; }
+.uv-hidden-badge.sev-suspicious { border-color: var(--uv-error); }
+.uv-hidden-badge.sev-warning { border-color: var(--uv-focus); }
+.uv-hidden-badge.sev-info { border-color: var(--uv-border); }
+.uv-hidden-badge.scanning { border-style: dotted; }
+
+/* Panel: full width on a narrow screen, a side column from 480 px up */
+.uv-hidden-panel {
+  position: fixed; z-index: 60; right: 0; bottom: 0; top: 40px; width: 100%; display: flex; flex-direction: column; gap: 8px;
+  padding: 12px 16px; overflow-y: auto; box-sizing: border-box;
+  background: var(--uv-surface); color: var(--uv-fg); border-left: 1px solid var(--uv-border); box-shadow: -2px 0 10px var(--uv-shadow);
+}
+.uv-hidden-panel.hidden { display: none; }
+.uv-hidden-panel:focus-visible, .uv-hidden-panel h2:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: 2px; }
+@media (min-width: 480px) { .uv-hidden-panel { width: min(30rem, 100%); } }
+
+.uv-hidden-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.uv-hidden-head h2 { margin: 0; font-size: 1.05rem; }
+.uv-hidden-status { margin: 0; font-size: 0.85rem; color: var(--uv-fg); }
+.uv-hidden-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.uv-hidden-panel .tb-btn {
+  min-height: 28px; height: auto; padding: 4px 10px; color: var(--uv-fg); border: 1px solid var(--uv-border); background: transparent; flex-direction: row;
+}
+.uv-hidden-panel .tb-btn:hover { background: var(--uv-hover); }
+.uv-hidden-panel .tb-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.uv-hidden-panel .tb-btn:focus-visible, #global-tb-hidden:focus-visible, .uv-hidden-banner .tb-btn:focus-visible, .uv-hidden-panel summary:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: 2px; }
+
+/* Findings */
+.uv-hidden-list { display: flex; flex-direction: column; gap: 12px; }
+.uv-hidden-group h3 { margin: 0 0 6px; font-size: 0.95rem; }
+.uv-hidden-group h4 { margin: 10px 0 4px; font-size: 0.85rem; font-weight: 600; color: var(--uv-fg); }
+.uv-hidden-group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.uv-hidden-item { padding: 8px 10px; border: 1px solid var(--uv-border); border-left-width: 4px; border-radius: 4px; background: var(--uv-code-bg); color: var(--uv-fg); }
+.uv-hidden-group.sev-suspicious .uv-hidden-item { border-left-color: var(--uv-error); }
+.uv-hidden-group.sev-warning .uv-hidden-item { border-left-color: var(--uv-focus); }
+.uv-hidden-group.sev-info .uv-hidden-item { border-left-color: var(--uv-border); }
+.uv-hidden-group.sev-suspicious h3 { color: var(--uv-error); }
+.uv-hidden-where { margin: 0; font-size: 0.78rem; font-weight: 600; overflow-wrap: anywhere; }
+.uv-hidden-text { margin: 2px 0 0; font-size: 0.85rem; overflow-wrap: anywhere; }
+.uv-hidden-excerpt { display: block; margin: 6px 0 0; padding: 4px 6px; max-height: 8em; overflow: auto; font-family: var(--vscode-editor-font-family, monospace); font-size: 0.78rem; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px dashed var(--uv-border); border-radius: 3px; background: var(--uv-bg); color: var(--uv-fg); }
+.uv-hidden-detail { margin-top: 4px; font-size: 0.78rem; }
+.uv-hidden-detail summary { cursor: pointer; }
+.uv-hidden-detail p { margin: 4px 0 0; overflow-wrap: anywhere; }
+.uv-hidden-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+/* Empty state and coverage */
+.uv-hidden-empty { margin: 0; padding: 12px; border: 1px solid var(--uv-border); border-radius: 6px; background: var(--uv-code-bg); }
+.uv-hidden-empty p { margin: 0 0 6px; font-size: 0.85rem; }
+.uv-hidden-empty p:last-child { margin-bottom: 0; }
+.uv-hidden-empty ul { margin: 0 0 6px; padding-left: 1.2em; font-size: 0.82rem; }
+.uv-hidden-coverage { font-size: 0.82rem; border-top: 1px solid var(--uv-border); padding-top: 8px; }
+.uv-hidden-coverage summary { cursor: pointer; font-weight: 600; }
+.uv-hidden-cov-title { margin: 8px 0 2px; font-size: 0.82rem; font-weight: 600; }
+.uv-hidden-coverage p { margin: 4px 0 2px; }
+.uv-hidden-coverage ul { margin: 0 0 4px; padding-left: 1.2em; }
+.uv-hidden-coverage li { overflow-wrap: anywhere; }
+
+
+/* A narrow window: with one more button the header would run off the screen, so it wraps instead (from 320 px up). */
+@media (max-width: 640px) {
+  #viewer-header { height: auto; min-height: 40px; flex-wrap: wrap; gap: 4px 8px; }
+  #toolbar-actions { flex-wrap: wrap; gap: 4px; }
+  .file-info { min-width: 0; max-width: 100%; }
+  #file-name-title { max-width: 60vw; }
+}

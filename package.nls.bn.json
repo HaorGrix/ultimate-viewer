@@ -40,5 +40,9 @@
   "config.links.copyFormat": "এই জায়গার লিংক কপি করলে ক্লিপবোর্ডে কী যাবে।",
   "config.links.copyFormat.path": "ছোট লিংক: ওয়ার্কস্পেসের পাথ, তারপর # ও জায়গা, যেমন docs/report.pdf#page=12।",
   "config.links.copyFormat.uri": "পূর্ণ লিংক, যা যেকোনো জায়গা থেকে এডিটরে খোলে, যেমন vscode://haorgrix.ultimate-viewer/open?file=docs/report.pdf&page=12।",
-  "config.links.copyFormat.both": "দুটোই, দুই লাইনে।"
+  "config.links.copyFormat.both": "দুটোই, দুই লাইনে।",
+  "config.hiddenContent.autoScan": "ফাইল খোলার পর লুকানো-বিষয়বস্তু পরীক্ষা কী করবে। এটি এমন বিষয়বস্তু খোঁজে যা মানুষ দেখতে পায় না (লুকানো লেখা, মন্তব্য, স্ক্রিপ্ট, অদৃশ্য অক্ষর) এবং AI এজেন্টের উদ্দেশ্যে লেখা বাক্য। সবকিছু এই কম্পিউটারেই চলে। টুলবারের Hidden বোতাম সবসময় পূর্ণ তালিকা খোলে।",
+  "config.hiddenContent.autoScan.badge": "ফাইল আঁকার পর স্ক্যান করুন এবং Hidden বোতামে শুধু সংখ্যা দেখান।",
+  "config.hiddenContent.autoScan.banner": "ফাইল আঁকার পর স্ক্যান করুন, সংখ্যা দেখান, এবং সন্দেহজনক কিছু পেলে একটি ব্যানার দেখান।",
+  "config.hiddenContent.autoScan.off": "নিজে থেকে স্ক্যান করবে না। আপনি চাইলে Hidden বোতাম স্ক্যান করবে।"
 }

@@ -76,6 +76,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Documents are identified by their URI without the fragment, so one file is one document whatever fragment opened it. The file watcher compares the same way.
 
+## [Unreleased] - 2026-11-08 (hidden content)
+
+### Added
+- Hidden-content inspector: a **Hidden** button with a count in every viewer, and a side panel that lists what a reader cannot see, grouped by severity (Suspicious, Warning, Information) and category, with place, summary, excerpt, Copy, Go to (when a viewer provides the `goTo` hook), **Copy report as Markdown**, **Save report** and **Scan again**. A calm empty state names what the check covers. Everything runs locally; nothing is uploaded and nothing from the file is run.
+- Scanners (all pure, in `src/webview/hidden/`): any text (invisible and zero-width characters, Unicode tag characters with the hidden message decoded, bidirectional controls, look-alike letters, long blank runs, instruction-like wording aimed at AI agents from a data file with false-positive notes), Markdown and HTML, Word, Excel (xlsx, ods, xls), PowerPoint, PDF (its own object and content stream reader), archives (zip, tar, tar.gz), images (EXIF, XMP, IPTC, PNG text chunks, data after the end marker) and SQLite (internals only). Each reports its coverage: what it checked and what it could not.
+- Setting `ultimateViewer.hiddenContent.autoScan` (`badge` default, `banner`, `off`), English and Bengali descriptions. The scan runs after the file is drawn, in time slices, can be cancelled, is capped at 500 findings (the panel says when capped) and is not automatic above 32 MB.
+- The report is saved through the existing export message, so `md` is now an accepted export format (`src/messages.ts`, `src/exportFile.ts`).
+- Crafted fixtures for every format in `test/fixtures/hidden/` (`scripts/make-hidden-fixtures.mjs`), also written by `scripts/make-samples.mjs` into the review pack.
+- Tests: a unit test per scanner, negative controls on every sample file, truncated, overwritten and random input for every scanner, performance tests (12 MB text, 300,000 cells, 4 MB Markdown), a browser test (`test/e2e/hidden.e2e.mjs`, 16 tests), accessibility audit states for the panel, the setting in the matrix and integration tests.
+- Documentation: Overview ("Hidden content inspector", with the coverage and the gaps), Architecture, Glossary terms, Learnings, and a section in AI-Agent-Integration.md on how Ask AI will use the same scanners.
+
+### Changed
+- On a window narrower than 640 px the header wraps instead of running off the screen (it overflowed at 320 px before this change).
+- The PDF annotation layer now names note icons and links that pdf.js leaves without a name (found by the accessibility audit on a PDF with annotations).
+
 ## [Unreleased] - 2026-11-08 (version skew)
 
 ### Fixed

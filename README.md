@@ -18,6 +18,7 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 - **Markdown:** syntax-highlighted code, maths, Mermaid and Graphviz (DOT) diagrams, contents sidebar, working `#heading` links, edit mode, slide mode, and export to HTML, PDF and Word (`.docx`). PlantUML blocks are shown as text with a notice, because PlantUML needs Java or a server.
 
 - **Markdown:** syntax-highlighted code, maths, Mermaid and Graphviz (DOT) diagrams, contents sidebar, working `#heading` links, edit mode, slide mode, and export to HTML, PDF and Word (`.docx`). PDF export has no 28-page limit: it draws one page at a time, up to 2,000 pages or 150 MB, with progress and Cancel, and takes the title and author from the front matter. PlantUML blocks are shown as text with a notice, because PlantUML needs Java or a server.
+- **Hidden content check** (a **Hidden** button in every viewer): finds what a reader cannot see and what AI agents would read, such as hidden or white text, comments, tracked changes, speaker notes, hidden sheets and slides, PDF layers, annotations and scripts, invisible and look-alike characters, hidden messages in Unicode tag characters, and wording aimed at AI agents. It rates each finding, says what it could not check, and exports a Markdown report. It runs on your computer and uploads nothing. See the Overview.
 - **Archives:** ZIP, TAR, TGZ and GZ, with a preview of the files inside.
 - **SQLite databases** (`.db`, `.sqlite`, `.sqlite3`, `.db3`, `.s3db`, `.sl3`, or any file with the SQLite header): read-only. Tables, views and indexes with row counts, schema, a paged and sortable grid with a filter, a SQL box for one read statement with a time limit, BLOB and image preview, copy, and CSV export. Opened in memory (up to 200 MB), never modified.
 
@@ -73,6 +74,7 @@ Saving a Word or Excel file rebuilds it from what the viewer shows. Features it 
 | `ultimateViewer.extract.maxCharacters` | 400000 | Most characters one headless extraction returns. |
 | `ultimateViewer.extract.timeoutSeconds` | 30 | Seconds one extraction may run. |
 | `ultimateViewer.extract.includeComments` | true | Include comments and tracked changes in extracted text, marked as such. |
+| `ultimateViewer.hiddenContent.autoScan` | badge | The hidden-content check after a file opens: `badge` (count on the Hidden button), `banner` (also a banner for suspicious findings) or `off`. |
 | `ultimateViewer.autoRefresh` | unlessEdited | What an open viewer does when its file changes on disk (an agent rewrote it): `always`, `unlessEdited` or `off`. |
 | `ultimateViewer.ai.enabled` | true | The Ask AI toolbar on a selection. |
 | `ultimateViewer.ai.defaultTarget` | empty | The AI target used last. |

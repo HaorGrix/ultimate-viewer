@@ -39,6 +39,8 @@ Select text in a viewer and use the bar that appears, or run **Ultimate Viewer: 
 
 `node --test --test-concurrency=1 test/e2e/citations.e2e.mjs` drives every viewer in the browser harness. `env -u ELECTRON_RUN_AS_NODE pnpm run test:integration` opens a PDF and a CSV through the link handler and through `vscode.open` with a fragment in a real editor. Try it by hand: run **Ultimate Viewer: Open File at a Place...**, enter `docs/report.pdf` and `page=2`.
 
+| `ultimateViewer.hiddenContent.autoScan` | badge | The hidden-content check after a file opens: `badge`, `banner` or `off`. |
+
 ## Release
 
 1. Update `CHANGELOG.md` and the version in `package.json`.
@@ -69,3 +71,5 @@ node scripts/extract-cli.mjs <file> --no-comments --max-chars 20000 --timeout 10
 It exits 1 with `{ "ok": false, "error": { "code", "message" } }` when the path does not exist, is a directory or is a symbolic link (links are never followed). `--wrap` puts the text inside the untrusted-content header and footer. Settings: `ultimateViewer.extract.maxCharacters` (400000), `ultimateViewer.extract.timeoutSeconds` (30), `ultimateViewer.extract.includeComments` (true). The interface for code is in [Extract-API.md](Extract-API.md).
 
 Tests for it: `pnpm exec vitest run test/extract` (about 1 minute). Fixtures are in `test/extract/fixtures`; the reviewed expected output of each is in `test/extract/golden`. After a deliberate change, regenerate with `UV_UPDATE_GOLDEN=1 pnpm exec vitest run test/extract/golden.test.ts` and read the diff. The performance test prints its measurements (`PERF ...` lines).
+
+`node scripts/make-hidden-fixtures.mjs [folder]` writes the crafted hidden-content files (and their clean controls) to `test/fixtures/hidden` or the folder given. `scripts/make-samples.mjs` writes the same files into the review pack. Run the scanners over a generated folder with `UV_SAMPLES=<folder> pnpm exec vitest run test/hidden/samples.test.js`: no file may be suspicious except the crafted and hostile ones.

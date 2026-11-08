@@ -329,6 +329,7 @@ export async function run(): Promise<void> {
             assert.strictEqual(config.get('openFromChatsAndAgents'), true);
             assert.strictEqual(config.get('pageAppearance'), 'original');
             assert.strictEqual(config.get('bengaliFont'), 'notoSerif');
+            assert.strictEqual(config.get('hiddenContent.autoScan'), 'badge');
         });
     });
 

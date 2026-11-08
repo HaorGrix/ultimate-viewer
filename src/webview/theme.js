@@ -137,6 +137,11 @@
         ['--uv-border', '--uv-surface', 3],
         ['--uv-focus', '--uv-surface', 3],
         ['--uv-error', '--uv-surface', 3],
+        // Hidden-content panel: text on a finding card and the severity colours that sit on the panel, the cards and the header badge.
+        ['--uv-fg', '--uv-code-bg', 4.5],
+        ['--uv-error', '--uv-surface', 4.5],
+        ['--uv-error', '--uv-header-bg', 3],
+        ['--uv-focus', '--uv-header-bg', 3],
     ];
 
     const TOKENS = Array.from(new Set(PAIRS.flat().filter((p) => typeof p === 'string').flatMap((p) => p.split('+'))));

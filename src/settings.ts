@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { type BengaliFontChoice, parseBengaliFont } from './bengaliFont';
 import { type AutoRefreshMode, parseAutoRefreshMode } from './liveRefresh';
+import { type HiddenAutoScanMode, parseHiddenAutoScan } from './hiddenContent';
 
 export interface ViewerSettings {
     /** Largest non-streamed file the viewer will load, in bytes. */
@@ -19,6 +20,8 @@ export interface ViewerSettings {
     linksEnabled: boolean;
     /** What "Copy link to this place" puts on the clipboard. */
     copyLinkFormat: 'path' | 'uri' | 'both';
+    /** Whether and how the hidden-content inspector scans a file once it is drawn. */
+    hiddenContentAutoScan: HiddenAutoScanMode;
 }
 
 /** The clipboard format setting; anything unknown means the short path link. */
@@ -39,5 +42,6 @@ export function readSettings(): ViewerSettings {
         bengaliFont: parseBengaliFont(config.get<string>('bengaliFont')),
         linksEnabled: config.get<boolean>('links.enabled', true),
         copyLinkFormat: parseCopyLinkFormat(config.get<string>('links.copyFormat')),
+        hiddenContentAutoScan: parseHiddenAutoScan(config.get<string>('hiddenContent.autoScan')),
     };
 }

@@ -33,8 +33,8 @@ export const UPDATED_ON_DISK_MESSAGE = { type: 'updatedOnDisk' } as const;
 export type ViewMode = 'hex' | 'auto';
 
 
-export type ExportFormat = 'html' | 'pdf' | 'docx' | 'csv' | 'svg' | 'json';
-const EXPORT_FORMATS: readonly string[] = ['html', 'pdf', 'docx', 'csv', 'svg', 'json'];
+export type ExportFormat = 'html' | 'pdf' | 'docx' | 'csv' | 'svg' | 'json' | 'md';
+const EXPORT_FORMATS: readonly string[] = ['html', 'pdf', 'docx', 'csv', 'svg', 'json', 'md'];
 const MAX_ERROR_LENGTH = 500;
 /** Largest view state (scroll, zoom, page, selection) the host keeps per document. */
 export const MAX_STATE_BYTES = 64 * 1024;
