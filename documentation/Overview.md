@@ -21,17 +21,13 @@ It also has a fallback for everything else. A file that no viewer recognises ope
 | Themes tested | 27 colour palettes, 26 in the accessibility audit (section 6) |
 | Interface languages | English and Bengali |
 | Settings | 6 |
-| Commands | 4 |
+| Commands | 5 |
 | Runtime npm dependencies | 0 (browser libraries are vendored, section 9) |
-| Package size | 5.6 MB `.vsix`, 266 files |
+| Package size | 7.9 MB `.vsix`, 351 files (2026-11-08) |
 
 ## 3. File types
 
-The 39 registered extensions, grouped. "Edit" means the viewer can write the file back.
-
-The 50 registered extensions, grouped. "Edit" means the viewer can write the file back.
-
-The 45 registered extensions, grouped. "Edit" means the viewer can write the file back.
+The 74 registered extensions (plus the optional "any file" editor), grouped. "Edit" means the viewer can write the file back.
 
 ### Documents
 
@@ -196,15 +192,13 @@ All of them are read only. Sorting and filtering exist only for files of at most
 | Columnar data: rows in one export | 100,000 |
 | Columnar data: columns drawn at once | 64 by default; the Columns menu chooses others |
 
-### Not built yet
+### Not built yet or not possible
 
-Spreadsheet virtual scrolling (very large sheets are paged), export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.heic`, `.tiff`, and better Word editing. Saving a Word or Excel file rebuilds it from what the viewer shows, so tracked changes, headers, footers, charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
-
-Spreadsheet virtual scrolling (very large sheets are paged), export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.7z`, `.heic` and `.heif` (the only decoder is LGPL; owner decision pending), `.drawio.png`, and better Word editing. Saving a Word or Excel file rebuilds it from what the viewer shows, so tracked changes, headers, footers, charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
-
-Spreadsheet virtual scrolling (very large sheets are paged), export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.7z`, `.heic`, `.tiff`, and Word editing of headers, footers, footnotes, lists, tracked changes and comments. Saving an Excel file rebuilds it from what the viewer shows, so charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
-
-Export for most formats, read-aloud, right-to-left interface languages (Hindi, Arabic, Urdu), `.7z`, `.heic`, `.tiff`, and better Word editing. Saving a Word or Excel file rebuilds it from what the viewer shows, so tracked changes, headers, footers, charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
+- **Not built:** read-aloud; right-to-left interface languages (Hindi, Arabic, Urdu); `.heic` and `.heif` (the only decoder is LGPL, owner decision pending, excluded by default); camera RAW images; `.drawio.png`; 3D models; OCR; file compare; Explorer thumbnails.
+- **Not possible with the current libraries:** passwords for 7z and RAR archives (the bundled libarchive 3.7.2 refuses them), and OpenDocument 1.4 (AES-GCM with Argon2id) and old Blowfish OpenDocument files, which show a clear message instead.
+- **Printed and exported PDF pages are pictures,** so their text cannot be selected. A text layer would need fonts that cover Bengali and other scripts.
+- **Word and Excel editing is lossy by design.** Saving a Word or Excel file rebuilds it from what the viewer shows, so tracked changes, headers, footers, charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
+- **Legacy and extra formats not registered:** `.doc`, `.ppt`, `.xlsm`, `.dotx` and `.html` (see `Competitor-Gap-Analysis.md` for who opens them).
 
 ## 4. Settings and commands
 
