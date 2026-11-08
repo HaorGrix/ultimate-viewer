@@ -771,6 +771,33 @@
     },
     "pdfjs/wasm/qcms_bg.wasm": {
       "sha256": "663d86126d5f5fcb1c61490f94353e2a8375660b8c5498ab3ebab5a34b08800e"
+    },
+    "pdfjs/images/altText_warning.svg": {
+      "sha256": "07264f4de78a45a4177ddefb48837217aa69b51462ef5b35d3fb9f90000c9ead"
+    },
+    "pdfjs/images/cursor-editorFreeHighlight.svg": {
+      "sha256": "90b04428328a67e184fe1b1a1f28cb0d62bf6e298614ca241b6564fb24cb9e7e"
+    },
+    "pdfjs/images/cursor-editorFreeText.svg": {
+      "sha256": "fedb05ee0dd510514ed9edb24b3b4da2707931279a0bf48e2a1deb3a1f4cf581"
+    },
+    "pdfjs/images/cursor-editorInk.svg": {
+      "sha256": "0ae889debe01269b49b89d8845995281223b8ae289405758631076b763da3efe"
+    },
+    "pdfjs/images/cursor-editorTextHighlight.svg": {
+      "sha256": "c6252b0edcb68dac87557a027180fcbdbd93466841aa34792530f7cce54cec5d"
+    },
+    "pdfjs/images/editor-toolbar-delete.svg": {
+      "sha256": "f1f47a2cb479a87807f9bd61bd5813c1fe857dbbcb4fb35ae7a77ca39114f920"
+    },
+    "pdfjs/images/toolbarButton-editorHighlight.svg": {
+      "sha256": "df0aac50621777fb63da60b38c71c5bbbde746c4dd55c30dd141621cb30b7cc4"
+    },
+    "pdfjs/images/toolbarButton-menuArrow.svg": {
+      "sha256": "2db41f97615a8c912f676a62c88b12e2b8715f4ed188df325737423501aa4a8a"
+    },
+    "pdfjs/pdf-annotations.css": {
+      "sha256": "60f176ccd31020e304ee0d6290cca76dffcec73e7a1edaa95ecd9c8ac15cd622"
     }
   }
 }

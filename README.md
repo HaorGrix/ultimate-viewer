@@ -26,7 +26,8 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 | `.xls` | yes | no, read-only |
 | `.docx` | yes | opt-in (`ultimateViewer.editWordDocuments`) |
 | `.md`, `.markdown` | yes | yes |
-| `.pdf`, `.zip` | yes | no |
+| `.pdf` | yes | yes: highlight, text, drawing, images, form fields (saved as an incremental update) |
+| `.zip` | yes | no |
 | `.mp3`, `.wav`, `.mp4`, `.mov`, `.webm` | yes, streamed | no |
 | `.png`, `.jpg`, `.gif`, `.webp`, `.bmp`, `.svg` | yes, streamed | no |
 

@@ -26,10 +26,20 @@ export function canStream(extension: string, scheme: string, sizeBytes: number):
 
 /** Formats the viewer can write back without changing their type. */
 export const EDITABLE_EXTENSIONS: ReadonlySet<string> = new Set([
-    'xlsx', 'csv', 'tsv', 'md', 'markdown', 'docx',
+    'xlsx', 'csv', 'tsv', 'md', 'markdown', 'docx', 'pdf',
 ]);
 
-/** Formats where saving re-creates the file from what is on screen. */
+/**
+ * PDFs larger than this open read-only. Annotating holds the file in the page, in the PDF worker and once more
+ * while saving, so the cap keeps three copies of the file within a few hundred megabytes.
+ */
+export const MAX_PDF_EDIT_BYTES = 100 * 1024 * 1024;
+
+/**
+ * Formats where saving re-creates the file from what is on screen. PDF is not listed: pdf.js saves annotations as
+ * an incremental update that appends to the original bytes, and the webview refuses to write a result that does
+ * not start with every original byte (see verifyIncrementalSave in pdfAnnotateCore.js).
+ */
 export const LOSSY_EXTENSIONS: ReadonlySet<string> = new Set(['docx', 'xlsx']);
 
 /** Formats whose rendering libraries need 'unsafe-eval' (ExcelJS). pdf.js runs with isEvalSupported off (CVE-2024-4367). */

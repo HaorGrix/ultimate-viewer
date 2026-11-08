@@ -71,6 +71,10 @@ Known limit: edits made in the last 500 ms before a tab is hidden are captured o
 
 The Export menu builds the file in the webview and posts `exportFile` (name, format, bytes). `viewerProvider.ts` hands it to `exportFile.ts`, which shows a Save dialog (suggesting the source folder), writes with `workspace.fs` and replies `exportSaved` or `exportCancelled`. Nothing is written without the user choosing a location.
 
+## PDF annotation
+
+`pdfAnnotate.js` (with pure helpers in `pdfAnnotateCore.js`) adds pdf.js's annotation layer, draw layer and annotation editor layer to each rendered page and owns the toolbar. `pdfView.js` calls it at five points (render options, attach and detach a page, scale, rotation, current page). Edits live in pdf.js's annotation storage. Save asks pdf.js for an incremental update and refuses to return it unless it starts with every original byte. Scripting stays off. `libs/pdfjs/pdf-annotations.css` is derived by `scripts/make-pdf-annotation-css.mjs`. Editing PDFs are sent as bytes (not streamed) up to 100 MB; larger ones stream read-only.
+
 ## Saving rebuilds some formats
 
 Word documents are rebuilt from the visible HTML, and workbooks are rewritten by ExcelJS. Both can drop features the viewer cannot show, so the first save asks for confirmation (`ultimateViewer.confirmLossySave`). `.xls` is read-only.

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { STREAM_THRESHOLD_BYTES, canStream, isEditable } from '../src/formats';
+
+import { LOSSY_EXTENSIONS, MAX_PDF_EDIT_BYTES, STREAM_THRESHOLD_BYTES, canStream, isEditable } from '../src/formats';
 import { toBase64 } from '../src/encoding';
 
 describe('canStream', () => {
@@ -33,7 +34,17 @@ describe('isEditable', () => {
         expect(isEditable('xlsx', on)).toBe(true);
         expect(isEditable('xlsx', { ...on, allowEditing: false })).toBe(false);
         expect(isEditable('xls', on)).toBe(false);
-        expect(isEditable('pdf', on)).toBe(false);
+        expect(isEditable('pdf', on)).toBe(true);
+        expect(isEditable('pdf', { ...on, allowEditing: false })).toBe(false);
+    });
+});
+
+describe('PDF saving', () => {
+    it('is not lossy: an incremental update keeps the original bytes, so no confirmation is asked', () => {
+        expect(LOSSY_EXTENSIONS.has('pdf')).toBe(false);
+    });
+    it('caps editing at 100 MB', () => {
+        expect(MAX_PDF_EDIT_BYTES).toBe(100 * 1024 * 1024);
     });
 });
 

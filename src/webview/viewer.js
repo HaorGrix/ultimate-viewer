@@ -154,6 +154,8 @@
         fileData.originalExt = String(message.fileExtension || '').toLowerCase();
         fileData.bytes = null;
         fileData.readOnly = Boolean(message.readOnly);
+        fileData.editBlocked = message.editBlocked || null;
+        fileData.editLimitMb = message.editLimitMb || null;
         fileData.textFormat = null;
         fileData.resourceUri = null;
         pendingState = message.state || null;

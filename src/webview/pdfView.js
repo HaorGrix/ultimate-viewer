@@ -71,6 +71,7 @@
         const searchStatus = $('pdf-search-status');
 
         let pdf = null;
+        let annotate = null;
         let scale = 1.25;
         let current = 1;
         const pages = [];
@@ -84,6 +85,7 @@
 
         function setScale(next) {
             scale = Math.min(4, Math.max(0.25, next));
+            if (annotate) annotate.setScale(scale);
             zoomLabel.textContent = Math.round((scale / 1.25) * 100) + '%';
             layout();
         }
@@ -113,12 +115,14 @@
             if (entry.task) { try { entry.task.cancel(); } catch { /* already finished */ } }
             entry.task = null;
             entry.rendered = false;
+            if (annotate) annotate.detachPage(entry);
             entry.wrap.querySelectorAll('canvas, .textLayer').forEach((n) => n.remove());
         }
 
         function layout() {
             pages.forEach((entry) => { clearPage(entry); sizeWrap(entry); });
-            pages.forEach((entry) => renderObserver && renderObserver.observe(entry.wrap));
+            // Observing again after unobserve makes the observer report every page afresh, so pages redraw even when their size did not change.
+            pages.forEach((entry) => { if (renderObserver) { renderObserver.unobserve(entry.wrap); renderObserver.observe(entry.wrap); } });
             goTo(current, false);
         }
 
@@ -142,7 +146,8 @@
                 entry.wrap.appendChild(canvas);
 
                 const ctx = canvas.getContext('2d');
-                entry.task = page.render({ canvas, canvasContext: ctx, viewport, transform: ratio !== 1 ? [ratio, 0, 0, ratio, 0, 0] : null });
+                const extra = annotate ? annotate.renderOptions(entry) : {};
+                entry.task = page.render({ canvas, canvasContext: ctx, viewport, transform: ratio !== 1 ? [ratio, 0, 0, ratio, 0, 0] : null, ...extra });
                 await entry.task.promise;
 
                 const layer = document.createElement('div');
@@ -152,6 +157,9 @@
                 const textLayer = new pdfjsLib.TextLayer({ textContentSource: page.streamTextContent(), container: layer, viewport });
                 await textLayer.render();
                 entry.textDivs = textLayer.textDivs;
+                if (annotate) {
+                    try { await annotate.attachPage(entry, page, viewport, layer); } catch (error) { console.error('[UltimateViewer] PDF annotation layer failed:', error); }
+                }
                 entry.rendered = true;
                 paintHighlights(entry);
             } catch (error) {
@@ -174,6 +182,7 @@
 
         function setCurrent(num) {
             current = num;
+            if (annotate) annotate.setPage(num);
             pageInput.value = String(num);
             pagesEl.setAttribute('aria-label', t('Page {n} of {total}', { n: num, total: pdf.numPages }));
             thumbsEl.querySelectorAll('button').forEach((b) => {
@@ -335,6 +344,7 @@
 
         function rotate() {
             rotation = (rotation + 90) % 360;
+            if (annotate) annotate.setRotation(rotation);
             thumbsEl.textContent = '';
             if (!thumbsEl.classList.contains('hidden')) buildThumbs();
             layout();
@@ -415,6 +425,14 @@
             pdf = doc;
             pagesEl.textContent = '';
             thumbsEl.textContent = '';
+            const annotateApi = deps.annotate || (typeof window !== 'undefined' ? window.UVPdfAnnotate : null);
+            if (annotateApi) {
+                annotate = annotateApi.create({
+                    pdfjs: pdfjsLib, pdf, host: $('pdf-viewer'), pagesEl, t,
+                    requested: Boolean(deps.editing), size: deps.size === undefined ? null : deps.size, editBlocked: deps.editBlocked || null, editLimitMb: deps.editLimitMb || null,
+                    post: deps.post || (() => {}), relayout: layout, goToDestination, goToPage: (n) => goTo(n, true),
+                });
+            }
             const first = await pdf.getPage(1);
             const base = first.getViewport({ scale: 1 });
             renderObserver = new IntersectionObserver((entries) => {
@@ -446,7 +464,17 @@
                     if (state && state.zoom > 0 && state.zoom !== scale) setScale(state.zoom);
                     if (state && state.page >= 1) goTo(state.page, false);
                 },
-                destroy() { document.removeEventListener('keydown', onKey); if (renderObserver) renderObserver.disconnect(); if (thumbObserver) thumbObserver.disconnect(); pdf.destroy(); },
+                editable: Boolean(annotate && annotate.editable),
+                save: () => annotate.save(),
+                undo: () => { if (annotate) annotate.undo(); },
+                redo: () => { if (annotate) annotate.redo(); },
+                destroy() {
+                    document.removeEventListener('keydown', onKey);
+                    if (renderObserver) renderObserver.disconnect();
+                    if (thumbObserver) thumbObserver.disconnect();
+                    if (annotate) annotate.destroy();
+                    pdf.destroy();
+                },
             };
         });
     }

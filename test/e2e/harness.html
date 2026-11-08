@@ -5,6 +5,8 @@
 <title>Viewer harness</title>
 <link rel="stylesheet" href="/viewer.css">
 <link rel="stylesheet" href="/pptx.css">
+<link rel="stylesheet" href="/libs/pdfjs/pdf-annotations.css">
+<link rel="stylesheet" href="/pdfAnnotate.css">
 <link rel="stylesheet" href="/libs/katex/katex.min.css">
 <link rel="stylesheet" href="/mdrich.css">
 <script src="/libs/jszip.min.js"></script>
@@ -34,6 +36,8 @@ window.__pdfjsReady = import('/libs/pdf.esm.min.js').then(function (m) { window.
 <script src="/i18n.js"></script>
 <script src="/a11y.js"></script>
 <script src="/registry.js"></script>
+<script src="/pdfAnnotateCore.js"></script>
+<script src="/pdfAnnotate.js"></script>
 <script src="/pdfView.js"></script>
 <script src="/imageView.js"></script>
 <script src="/formats.js"></script>
@@ -71,7 +75,7 @@ window.__pdfjsReady = import('/libs/pdf.esm.min.js').then(function (m) { window.
       if (m.type === 'exportFile') window.__lastExport = { name: m.name, format: m.format, bytes: Array.from(new Uint8Array(m.data)) };
       if (m.type !== 'ready') return;
       const bytes = new Uint8Array(await (await fetch('/samples/' + file)).arrayBuffer());
-      const info = { fileName: file, fileExtension: file.split('.').pop(), readOnly: params.get('readonly') === '1', language: params.get('lang') || 'en', ...(params.get('state') ? { state: JSON.parse(params.get('state')) } : {}) };
+      const info = { fileName: file, fileExtension: file.split('.').pop(), readOnly: params.get('readonly') === '1', editBlocked: params.get('editBlocked') || null, editLimitMb: Number(params.get('editLimitMb')) || undefined, language: params.get('lang') || 'en', ...(params.get('state') ? { state: JSON.parse(params.get('state')) } : {}) };
       if (params.get('chunked') === '1') {
         // Same protocol as the host: initStart, one initChunk per slice (base64), initEnd.
         const size = 32768;

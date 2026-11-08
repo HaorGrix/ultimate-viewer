@@ -8,7 +8,7 @@ import { chromium } from 'playwright-core';
 export const root = join(fileURLToPath(new URL('../..', import.meta.url)));
 const web = join(root, 'src', 'webview');
 const e2e = join(root, 'test', 'e2e');
-const types = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.html': 'text/html', '.pdf': 'application/pdf', '.png': 'image/png', '.mp4': 'video/mp4' };
+const types = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.html': 'text/html', '.pdf': 'application/pdf', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp4': 'video/mp4' };
 
 export async function start() {
   const samples = process.env.UV_SAMPLES ? resolve(process.env.UV_SAMPLES) : null;

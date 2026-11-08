@@ -41,7 +41,21 @@
                 // The pane must be visible first so page sizes and fit-to-width can be measured.
                 ctx.showPane('pdf-viewer');
                 const pdfjs = await win.__pdfjsReady;
-                pdfHandle = await win.UVPdf.open(pdfjs, source, { t: ctx.t });
+                pdfHandle = await win.UVPdf.open(pdfjs, source, {
+                    t: ctx.t,
+                    editing: !fileData.readOnly,
+                    editBlocked: fileData.editBlocked,
+                    editLimitMb: fileData.editLimitMb,
+                    size: fileData.bytes ? fileData.bytes.byteLength : null,
+                    post: (message) => ctx.postMessage(message),
+                });
+            },
+            async save(ctx) {
+                // Only an annotatable PDF has anything to save; a read-only one never gets here with edits.
+                if (pdfHandle && pdfHandle.editable) ctx.postSave(await pdfHandle.save());
+            },
+            undoRedo(kind) {
+                if (pdfHandle) pdfHandle[kind]();
             },
             destroy() {
                 if (pdfHandle) pdfHandle.destroy();

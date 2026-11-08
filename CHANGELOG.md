@@ -31,6 +31,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PDFs and images stream only above 32 MiB; below that they are sent as bytes, so the document's folder is no longer exposed. Media still always streams.
 - "Save As Copy" and cancelling the lossy-save prompt no longer show an error toast.
 
+### Added
+- PDF annotation and form filling, saved into the PDF. Highlight selected text (five colours with 7:1 contrast against black text), add text boxes, draw, add a PNG, JPEG, WebP or GIF image, delete annotations, undo and redo. AcroForm fields (text, checkbox, radio, dropdown, list) can be filled. Existing highlights, text boxes, drawings and stamps in a file can be edited too. Links in PDFs now work (web and mail links open through the host).
+- Saving a PDF is an incremental update that appends to the original bytes. The webview checks that the result begins with every original byte before it hands the file to the host, so pages, outline and annotations cannot be dropped. For that reason PDF is not a lossy format and no confirmation is asked.
+- PDFs over 100 MB (or over `maxFileSizeMB` when that is lower) open read-only with a message. Editing PDFs are sent as bytes so hot exit can restore unsaved annotations.
+- Form and hostile (JavaScript actions) PDF samples in `scripts/make-samples.mjs`; `test/e2e/pdf-annotate.e2e.mjs`.
+- `scripts/make-pdf-annotation-css.mjs` derives the annotation layer stylesheet from pdfjs-dist 6.5.438 for Chromium 102.
+
+### Changed
+- PDF pages now redraw when a layer changes even if their size did not.
+- A shim for `AbortSignal.any` (Chromium 116) in `pdfPolyfills.js`.
+
 ### Security
 - pdf.js upgraded from 3.4.120 to 6.5.438 (legacy build). 3.4.120 allowed a crafted PDF to run script (CVE-2024-4367). PDFs now open with eval and XFA forms off and without `unsafe-eval`; the page allows only `wasm-unsafe-eval` for the JPEG 2000 and JBIG2 decoders.
 - ExcelJS 4.4.0 replaced by exceljs-hardened 5.1.0, which fixes zip-bomb, huge-range and forged-sheet-id denial of service. A spreadsheet with a merge over every cell used to crash the page and now opens.

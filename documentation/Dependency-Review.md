@@ -7,6 +7,7 @@ Last full review: 2026-11-08. Run `pnpm audit --audit-level high` (npm tree) and
 | Library | Version | Notes |
 |---|---|---|
 | pdf.js (pdfjs-dist, legacy build) | 6.5.438 | Replaced 3.4.120, which allowed script execution from a crafted PDF (CVE-2024-4367). Opened with `isEvalSupported` and `enableXfa` off. QuickJS scripting files removed. The page allows `wasm-unsafe-eval` for the JPEG 2000 and JBIG2 decoders only. |
+| pdf.js stylesheet and icons (libs/pdfjs/pdf-annotations.css, images/) | 6.5.438 | Same package and licence (Apache-2.0) as pdf.js. Derived from `web/pdf_viewer.css` by `scripts/make-pdf-annotation-css.mjs` (nesting flattened, `light-dark()` resolved, only annotation rules kept). No new dependency. |
 | exceljs-hardened | 5.1.0 | Replaces ExcelJS 4.4.0, which has unfixed denial-of-service flaws: zip bombs, merge or validation ranges that expand to billions of cells, and forged sheet ids. A test file with a merge over A1:XFD1048576 crashed the page on 4.4.0 and opens on 5.1.0. |
 | SheetJS CE | 0.20.3 | OSV lists GHSA-4r6h-8v6p-xvw6 and GHSA-5pgg-2g8v-p4x9 because it only knows the stale npm package. The official advisories (cdn.sheetjs.com/advisories) fix them in 0.19.3 and 0.20.2. Accepted in `scripts/audit-libs.mjs`. |
 | html2pdf.js | 0.14.0 | Bundles jsPDF 4.x, past the 4.2.0 fix for the AcroForm and addJS injection advisories. |
