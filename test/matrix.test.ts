@@ -107,6 +107,12 @@ describe('settings defaults in package.json', () => {
         expect(p['ultimateViewer.extract.maxCharacters'].default).toBe(400000);
         expect(p['ultimateViewer.extract.timeoutSeconds'].default).toBe(30);
         expect(p['ultimateViewer.extract.includeComments'].default).toBe(true);
-        expect(Object.keys(p)).toHaveLength(11);
+        expect(p['ultimateViewer.ai.enabled'].default).toBe(true);
+        expect(p['ultimateViewer.ai.defaultTarget'].default).toBe('');
+        expect(p['ultimateViewer.ai.confirmBeforeSend'].default).toBe(true);
+        expect(p['ultimateViewer.ai.maxChars'].default).toBe(20000);
+        expect(p['ultimateViewer.ai.customTargets'].default).toEqual([]);
+        expect(p['ultimateViewer.ai.allowAutoRun'].default).toBe(false);
+        expect(Object.keys(p)).toHaveLength(17);
     });
 });

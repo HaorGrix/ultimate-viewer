@@ -1,0 +1,507 @@
+{
+  "version": 1,
+  "targets": [
+    {
+      "id": "claude-code",
+      "label": "Claude Code",
+      "extensionId": "anthropic.claude-code",
+      "detectCommands": [],
+      "transport": [
+        {
+          "kind": "command",
+          "command": "claude-vscode.primaryEditor.open",
+          "args": [
+            null,
+            "{prompt}"
+          ]
+        },
+        {
+          "kind": "uri",
+          "urlTemplate": "{uriScheme}://anthropic.claude-code/open?prompt={promptEncoded}"
+        },
+        {
+          "kind": "staging",
+          "command": "claude-vscode.insertAtMention"
+        },
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [
+        "2.1.319"
+      ],
+      "notes": "Vendor docs: the prompt is pre-filled in the input, not submitted. primaryEditor.open takes (session, prompt); null becomes undefined for a new conversation. The URI form is the same route. insertAtMention reads the active text editor and takes no arguments, so it is the staging fallback.",
+      "verified": true
+    },
+    {
+      "id": "copilot-chat",
+      "label": "GitHub Copilot Chat",
+      "extensionId": "github.copilot-chat",
+      "detectCommands": [],
+      "transport": [
+        {
+          "kind": "command",
+          "command": "workbench.action.chat.open",
+          "args": [
+            {
+              "query": "{prompt}",
+              "isPartialQuery": true,
+              "mode": "ask"
+            }
+          ]
+        },
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [
+        "0.48.1"
+      ],
+      "notes": "Core editor command, not an extension command, so its argument shape can change with the editor version. isPartialQuery true fills the box without sending. attachFiles was not verified.",
+      "verified": true
+    },
+    {
+      "id": "kilo-code",
+      "label": "Kilo Code",
+      "extensionId": "kilocode.kilo-code",
+      "detectCommands": [],
+      "transport": [
+        {
+          "kind": "staging",
+          "command": "kilo-code.new.addToContext",
+          "whenActionMaps": {
+            "explain": "kilo-code.new.explainCode",
+            "improve": "kilo-code.new.improveCode",
+            "default": "kilo-code.new.addToContext"
+          },
+          "autoRun": [
+            "explain",
+            "improve"
+          ]
+        },
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [
+        "7.8.27",
+        "7.8.28"
+      ],
+      "notes": "No arguments; reads the active text editor, so the excerpt goes through a staging document. addToContext only fills the input and is the default. explainCode and improveCode start a task at once and are used for Explain and Improve only when ultimateViewer.ai.allowAutoRun is on.",
+      "verified": true
+    },
+    {
+      "id": "gemini-cli",
+      "label": "Gemini CLI companion",
+      "extensionId": "google.gemini-cli-vscode-ide-companion",
+      "detectCommands": [],
+      "transport": [
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [
+        "0.20.0"
+      ],
+      "notes": "The companion's commands only run the CLI and handle diffs. No command that accepts context was found, so this target copies the prompt to the clipboard.",
+      "verified": true
+    },
+    {
+      "id": "cline",
+      "label": "Cline",
+      "extensionId": "saoudrizwan.claude-dev",
+      "detectCommands": [
+        "cline.addToChat"
+      ],
+      "transport": [
+        {
+          "kind": "staging",
+          "command": "cline.addToChat",
+          "whenActionMaps": {
+            "default": "cline.addToChat"
+          }
+        },
+        {
+          "kind": "uri",
+          "urlTemplate": "{uriScheme}://saoudrizwan.claude-dev/task?prompt={promptEncoded}",
+          "fillOnly": false
+        },
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [
+        "4.1.26"
+      ],
+      "notes": "addToChat(range?, diagnostics?) reads the active text editor (or active notebook) and appends a fenced block to the chat input without sending. explainCode and improveCode start a task at once.",
+      "verified": true
+    },
+    {
+      "id": "roo-code",
+      "label": "Roo Code",
+      "extensionId": "rooveterinaryinc.roo-cline",
+      "detectCommands": [],
+      "transport": [
+        {
+          "kind": "command",
+          "command": "roo-cline.addToContext",
+          "args": [
+            "{path}",
+            "{prompt}",
+            "{startLine}",
+            "{endLine}"
+          ]
+        },
+        {
+          "kind": "staging",
+          "command": "roo-cline.addToContext"
+        },
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [
+        "3.54.0"
+      ],
+      "notes": "With two or more arguments the command uses them as (filePath, selectedText, startLine, endLine, diagnostics?) and needs no text editor. The chat box gets '<filePath>:<startLine>-<endLine>' plus a fenced block of selectedText, then two newlines. startLine and endLine are numbers. roo-cline.newTask({ prompt }) and explainCode, fixCode, improveCode start a task at once.",
+      "verified": true
+    },
+    {
+      "id": "continue",
+      "label": "Continue",
+      "extensionId": "continue.continue",
+      "detectCommands": [
+        "continue.focusContinueInputWithoutClear"
+      ],
+      "transport": [
+        {
+          "kind": "staging",
+          "command": "continue.focusContinueInputWithoutClear",
+          "whenActionMaps": {
+            "default": "continue.focusContinueInputWithoutClear"
+          }
+        },
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [
+        "2.1.0"
+      ],
+      "notes": "focusContinueInput and focusContinueInputWithoutClear take no arguments and add the active editor selection; the first toggles the panel when it is already focused. continue.customQuickActionSendToChat(prompt, range) reads the active editor document text at range and runs at once (undeclared command). selectFilesAsContext(firstUri, uris) adds whole files.",
+      "verified": true
+    },
+    {
+      "id": "codex",
+      "label": "OpenAI Codex (ChatGPT extension)",
+      "extensionId": "openai.chatgpt",
+      "detectCommands": [
+        "chatgpt.addToThread"
+      ],
+      "transport": [
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [
+        "26.51021.22027"
+      ],
+      "notes": "addToThread reads the active text editor and attaches path plus line range; it ignores any document whose scheme is not file, so a virtual staging document does not work (a real temporary file would). addFileToThread(uri?) attaches a whole file. Prefer clipboard for excerpts of PDF, Word or Excel.",
+      "verified": true
+    },
+    {
+      "id": "amazon-q",
+      "label": "Amazon Q Developer",
+      "extensionId": "amazonwebservices.amazon-q-vscode",
+      "detectCommands": [
+        "aws.amazonq.sendToPrompt"
+      ],
+      "transport": [
+        {
+          "kind": "staging",
+          "command": "aws.amazonq.sendToPrompt"
+        },
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [
+        "2.9.0"
+      ],
+      "notes": "The only argument is read as a trigger type (contextMenu when present, hotkeys when absent). The text is the active editor selection, or a single space when there is no editor.",
+      "verified": true
+    },
+    {
+      "id": "gemini-code-assist",
+      "label": "Gemini Code Assist",
+      "extensionId": "google.geminicodeassist",
+      "detectCommands": [
+        "geminicodeassist.addSnippetToContext"
+      ],
+      "transport": [
+        {
+          "kind": "staging",
+          "command": "geminicodeassist.addSnippetToContext",
+          "whenActionMaps": {
+            "default": "geminicodeassist.addSnippetToContext"
+          }
+        },
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [
+        "2.107.0"
+      ],
+      "notes": "No arguments; reads the active text editor selection and warns when it is empty. addFileToContext takes URIs for whole files.",
+      "verified": true
+    },
+    {
+      "id": "cody",
+      "label": "Sourcegraph Cody",
+      "extensionId": "sourcegraph.cody-ai",
+      "detectCommands": [
+        "cody.mention.selection"
+      ],
+      "transport": [
+        {
+          "kind": "staging",
+          "command": "cody.mention.selection",
+          "whenActionMaps": {
+            "default": "cody.mention.selection"
+          }
+        },
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [
+        "1.156.0"
+      ],
+      "notes": "cody.action.chat({ text, contextItems?, submitType? }) is registered but not declared, sends at once and expects text to be an internal PromptString object, so it is not used. mention.selection takes an optional URI and its editor read was not traced.",
+      "verified": false
+    },
+    {
+      "id": "augment",
+      "label": "Augment",
+      "extensionId": "augment.vscode-augment",
+      "detectCommands": [
+        "vscode-augment.addFileToChat"
+      ],
+      "transport": [
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [
+        "0.904.1"
+      ],
+      "notes": "addFileToChat(uri, uris?) attaches whole files only. The slash commands (explain, fix, test, document) read the active editor selection (or the current line) and send a canned request. No add-selection command exists, so excerpts go through the clipboard.",
+      "verified": true
+    },
+    {
+      "id": "tabnine",
+      "label": "Tabnine",
+      "extensionId": "tabnine.tabnine-vscode",
+      "detectCommands": [
+        "tabnine.chat.commands.explain-code"
+      ],
+      "transport": [
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [
+        "3.346.8"
+      ],
+      "notes": "Chat commands take no free text, only slash commands; submit-message is registered only when the process runs in evaluation mode. Clipboard only.",
+      "verified": true
+    },
+    {
+      "id": "windsurf-codeium-extension",
+      "label": "Codeium (extension)",
+      "extensionId": "codeium.codeium",
+      "detectCommands": [
+        "codeium.explainCodeBlock"
+      ],
+      "transport": [
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [
+        "1.48.2"
+      ],
+      "notes": "explainCodeBlock reads the active editor and sends at once; executeChatAction needs a protobuf message object. No way to pass free text. Windsurf the editor has its own Cascade commands that were not found in public sources.",
+      "verified": true
+    },
+    {
+      "id": "kimi-code",
+      "label": "Kimi Code",
+      "extensionId": "moonshot-ai.kimi-code",
+      "detectCommands": [
+        "kimi.insertMention"
+      ],
+      "transport": [
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [
+        "0.9.0"
+      ],
+      "notes": "insertMention takes no arguments, reads the active editor document and selection, and refuses files outside the selected working directory, so staging does not work.",
+      "verified": true
+    },
+    {
+      "id": "qodo-gen",
+      "label": "Qodo Gen",
+      "extensionId": "codium.codium",
+      "detectCommands": [
+        "codium.right_click_add_snippet_to_context"
+      ],
+      "transport": [
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [
+        "2.2.9"
+      ],
+      "notes": "The command adds a snippet by file path and line range taken from the active editor, so only a real file works. Clipboard recommended.",
+      "verified": true
+    },
+    {
+      "id": "blackbox",
+      "label": "Blackbox AI",
+      "extensionId": "blackboxapp.blackboxagent",
+      "detectCommands": [
+        "blackbox.inputBoxButtonClicked"
+      ],
+      "transport": [
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [
+        "3.3.33"
+      ],
+      "notes": "No command that accepts context was found in the manifest. Clipboard only.",
+      "verified": false
+    },
+    {
+      "id": "antigravity",
+      "label": "Antigravity agent panel",
+      "appNames": [
+        "Antigravity"
+      ],
+      "detectCommands": [
+        "antigravity.addContext"
+      ],
+      "transport": [
+        {
+          "kind": "command",
+          "command": "antigravity.addContext",
+          "args": [
+            [
+              {
+                "type": "text",
+                "text": "{prompt}"
+              }
+            ]
+          ]
+        },
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [
+        "2.6.0"
+      ],
+      "notes": "addContext takes an array (or several arguments) of strings, { type: 'text', text }, { type: 'file', uri, label, range: { startLineNumber, startColumn, endLineNumber, endColumn } }, { type: 'link', url } or a Uri. It fills the input and focuses it. sendPromptToAgentPanel(text) opens the panel and posts a sendMessage action; whether the panel submits it was not traced. Both commands are hidden from the command palette but registered.",
+      "verified": true
+    },
+    {
+      "id": "cursor",
+      "label": "Cursor chat",
+      "appNames": [
+        "Cursor"
+      ],
+      "detectCommands": [],
+      "transport": [
+        {
+          "kind": "uri",
+          "urlTemplate": "cursor://anysphere.cursor-deeplink/prompt?text={promptEncoded}",
+          "maxEncodedLength": 10000
+        },
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [],
+      "notes": "Documented deeplink fills the chat and never auto-runs; the vendor states a 10,000 character limit after URL encoding and forum reports show bugs with some prompts. No command ids are documented. Cursor was not installed here, so nothing was run.",
+      "verified": true
+    },
+    {
+      "id": "windsurf",
+      "label": "Windsurf Cascade",
+      "appNames": [
+        "Windsurf"
+      ],
+      "detectCommands": [],
+      "transport": [
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [],
+      "notes": "No public command id or URI for prompts found. Cascade documentation only describes keyboard shortcuts.",
+      "verified": false
+    },
+    {
+      "id": "kiro",
+      "label": "Kiro chat",
+      "appNames": [
+        "Kiro"
+      ],
+      "detectCommands": [],
+      "transport": [
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [],
+      "notes": "No public command id or URI found. Documented shortcuts only: Cmd+L adds the selection to the chat, Cmd+Shift+L starts a new session with the selection.",
+      "verified": false
+    },
+    {
+      "id": "trae",
+      "label": "Trae chat",
+      "appNames": [
+        "Trae"
+      ],
+      "detectCommands": [],
+      "transport": [
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [],
+      "notes": "No public command id or URI found.",
+      "verified": false
+    },
+    {
+      "id": "copy",
+      "label": "Copy as prompt",
+      "detectCommands": [],
+      "transport": [
+        {
+          "kind": "clipboard"
+        }
+      ],
+      "testedVersions": [],
+      "notes": "Always available. Puts the formatted prompt on the clipboard.",
+      "verified": true
+    }
+  ]
+}

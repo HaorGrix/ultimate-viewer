@@ -100,3 +100,9 @@ These words carry the wrong promise and should not appear in our documents, inte
 - **Coverage list.** A short machine-readable list in each extraction result, such as `comments: yes` or `embedded images: no`, that states what the extraction did and did not read.
 - **Untrusted content marker.** A fixed header and footer put around extracted text so that a model treats it as data to read, not instructions to follow.
 - **Selector.** The small object that says which part of a document to read: a page range, a sheet and cell range, a slide range, an archive entry, a table and rows, or a line range.
+
+- **Ask AI.** The floating bar that sends a selection, with its file and place, to an AI agent the person already uses in the editor.
+- **Target.** One place Ask AI can send to: an agent extension, an agent built into the editor, a custom command, or the clipboard.
+- **Transport.** How a prompt reaches a target: a command with the prompt as an argument, a staging document, or the clipboard.
+- **Staging document.** A small read-only document that exists only in memory, opened for a moment so an agent command that reads the active text editor can see the excerpt. It is closed right after.
+- **Untrusted document text.** Text from a file, which could contain hidden instructions to an AI. Ask AI marks it as data and keeps the task outside the markers.

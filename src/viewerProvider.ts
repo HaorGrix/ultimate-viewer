@@ -14,6 +14,7 @@ import { UpdateGuard } from './updateGuard';
 import { PrintCopies } from './printTemp';
 import { SaveCoordinator } from './saveCoordinator';
 import { readSettings } from './settings';
+import { AiBridge } from './ai/bridge';
 
 export const VIEW_TYPE = 'ultimateViewer.preview';
 /** Offered for any file through "Reopen With"; never the default. */
@@ -121,6 +122,13 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         return panel.webview.postMessage({ type: 'print' });
     }
 
+    /** Asks the viewer in front to open its Ask AI toolbar for the current selection. Returns false when no viewer is in front. */
+    async requestAskAi(): Promise<boolean> {
+        const panel = Array.from(this.panels.values()).find((candidate) => candidate.active);
+        if (!panel) return false;
+        return panel.webview.postMessage({ type: 'askAiOpen' });
+    }
+
     /** Reloads the viewer the person is looking at from disk (asking first when it has unsaved edits). Returns false when no viewer is in front. */
     async requestRefresh(): Promise<boolean> {
         for (const [key, panel] of this.panels) {
@@ -159,6 +167,8 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
     readonly onDidRender = this._onDidRender.event;
 
     private readonly panels = new Map<string, vscode.WebviewPanel>();
+    /** Finds AI agents and hands selections to them (see src/ai). */
+    readonly ai: AiBridge;
     private printCopyList: Promise<PrintCopies> | undefined;
     private readonly saves = new SaveCoordinator();
     private readonly streamedDocuments = new Map<string, boolean>();
@@ -195,6 +205,8 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         private readonly logger: Logger
     ) {
         this.updates = new UpdateGuard(context.extensionUri, logger);
+        this.ai = new AiBridge(context.globalState, logger);
+        context.subscriptions.push(this.ai);
     }
 
     async openCustomDocument(
@@ -321,6 +333,12 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                         await panel.webview.postMessage({ type: 'printFailed', message: reason });
                         this.printEvents.fire({ uri: document.uri, outcome: { type: 'printFailed', message: reason } });
                     }
+                    break;
+                case 'aiTargets':
+                    await panel.webview.postMessage(await this.ai.listTargets(document.uri));
+                    break;
+                case 'askAi':
+                    await panel.webview.postMessage(await this.ai.ask(message, document.uri));
                     break;
                 case 'log':
                     if (message.level === 'warn') this.logger.warn(`[webview] ${message.message}`); else this.logger.error(`[webview] ${message.message}`);

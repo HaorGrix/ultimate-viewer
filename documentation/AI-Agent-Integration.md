@@ -1,6 +1,6 @@
 # Ultimate Viewer and AI agents: design notes
 
-Written 2026-11-08 for the owner. This is a plan, not shipped code. Facts marked "verified" were read in extension code installed in the owner's Antigravity on that date; everything else is "not verified".
+Written 2026-11-08 for the owner. Section 10 says what is now built; the rest is the design it follows. Facts marked "verified" were read in extension code installed in the owner's Antigravity on that date; everything else is "not verified".
 
 ## 1. Goal
 Most AI agents in editors are extensions (Claude Code, GitHub Copilot Chat, Kilo Code, Cline, Roo Code, Continue, Codex, Gemini CLI companion, others), plus a few agents built into the editor (Antigravity, Cursor, Windsurf, Kiro). Agents edit files all the time and cannot read PDF, Word or Excel inside the editor. Ultimate Viewer should work with them in both directions:
@@ -91,3 +91,31 @@ Location depends on the viewer: PDF page, Word paragraph, spreadsheet sheet and 
 - How each agent handles very long prompts (only Cursor documents a limit).
 - What each editor allows for language model tools and MCP registration from an extension.
 - Whether a staging document is acceptable to users, or a "Copy as prompt" step is enough as the second choice.
+
+## 10. Status: what is implemented (2026-11-08, branch agent9/ask-ai)
+
+Step 3 of section 8, the floating "Ask AI" with the three transports, is built. The user-facing description is in `Overview.md` section 4.2 and the design in `Architecture.md` ("Ask AI").
+
+Implemented:
+- The floating bar, its keyboard command (`Alt+Shift+A`), the target menu, the first-send preview and the settings `ultimateViewer.ai.enabled`, `defaultTarget`, `confirmBeforeSend`, `maxChars` and `customTargets`.
+- The context format of section 4 exactly, with the task outside the markers, the end marker defused and a documented character limit (default 20,000).
+- Selection hooks for every viewer with selectable content. Not provided: fonts, audio and video (nothing to select). Images, PSD and TIFF send size and "whole image" only through the keyboard command, because there is no region tool yet. Markdown uses the heading path when you select in the rendered page, because the renderer keeps no source line numbers; selecting in the editor gives exact lines.
+- The three transports with automatic fallback, a data-driven registry and the custom-target setting.
+- Targets: the registry in `src/ai/targets.json` holds the agents probed in `AI-Agent-Targets.md`: Claude Code, GitHub Copilot Chat, Kilo Code, Cline, Roo Code, Continue, Codex, Amazon Q, Gemini Code Assist, Cody, Augment, Tabnine, Codeium, Kimi Code, Qodo Gen, Blackbox, Antigravity, Cursor, Windsurf, Kiro, Trae, the Gemini CLI companion and Copy as prompt. Entries were taken from `targets.candidates.json` of the probe work; versions in `testedVersions` are the probed ones.
+- A fourth transport kind, `uri` (`urlTemplate`, `maxEncodedLength`), for vendor links (Claude Code, Cursor, Cline). Schemes such as http, https, file and command are refused at load.
+- Fill-only by default: transports marked `fillOnly: false` and staging commands listed in `autoRun` are skipped unless `ultimateViewer.ai.allowAutoRun` is on, and then ask for confirmation in a modal. Roo Code gets numeric `{startLine}` and `{endLine}`.
+
+Verified by running: the page behaviour in Chrome (markdown, CSV, spreadsheet, PDF, Word, hex), message validation with the host's own code, and the host side in a real editor against a fake agent extension that registers the same command ids as the shipped targets and records the arguments (direct arguments, the staging document with exactly the selection selected and closed afterwards, fallbacks, custom targets, the limit, the off switch).
+
+Still unverified (needs the real agent, run by hand):
+- Claude Code's `primaryEditor.open` is documented by the vendor to fill the input without submitting (open question 1 in section 9 is answered by documents, not by a run).
+- That the staged document works with the real `claude-vscode.insertAtMention` and the Kilo Code commands. The fake agent proves our side (the active editor is the staged document, fully selected); the agents' own handling of a virtual `ultimateviewer-context:` document is not proven. If an agent refuses a non-file document, the send falls back to the clipboard only when its command throws; one that quietly does nothing would not be noticed.
+- `workbench.action.chat.open` with `isPartialQuery` in each editor version, and the Copilot `mode` option (not set, so the chat keeps its mode).
+- How each agent treats very long prompts.
+- Everything in `AI-Agent-Targets.md` was read in code or documents and never run: the argument shapes of Roo Code, Antigravity, Copilot Chat and the staging commands of the other agents are as verified there, not by a real send from this feature.
+- Cursor, Windsurf, Kiro and Trae were not installed, so only Cursor's documented link is wired; Windsurf, Kiro and Trae are clipboard only until a route is found.
+- Whether Antigravity's `sendPromptToAgentPanel` submits was not traced, so it is not used.
+- Cody's staging command was only partly traced (`verified: false`).
+- Whether the shortcut `Alt+Shift+A` clashes with a user's own bindings; it applies only while a viewer tab is active.
+
+Open question 4 (is a staging document acceptable) is answered in code the safe way: it is second in order and closes itself, and Copy as prompt is always there.

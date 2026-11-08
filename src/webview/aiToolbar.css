@@ -1,0 +1,239 @@
+/* Ask AI toolbar, menu, notice and preview dialog. Colours come only from the --uv-* tokens (theme.js guards each pair). */
+.uv-ai {
+    position: fixed;
+    z-index: 60;
+    box-sizing: border-box;
+    max-width: calc(100vw - 16px);
+    padding: 4px;
+    background-color: var(--uv-surface);
+    color: var(--uv-fg);
+    border: 1px solid var(--uv-border);
+    border-radius: 6px;
+    box-shadow: 0 2px 8px var(--uv-border);
+    font: inherit;
+    font-size: 0.9rem;
+}
+
+.uv-ai.hidden,
+.uv-ai .hidden,
+.uv-ai-notice.hidden {
+    display: none;
+}
+
+.uv-ai-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+}
+
+.uv-ai-btn {
+    box-sizing: border-box;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 2px 10px;
+    font: inherit;
+    color: var(--uv-fg);
+    background-color: var(--uv-surface);
+    border: 1px solid var(--uv-border);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.uv-ai-btn:hover:not(:disabled) {
+    background-color: var(--uv-hover);
+}
+
+.uv-ai-btn:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.uv-ai-btn:focus-visible,
+.uv-ai-input:focus-visible,
+.uv-ai-item:focus-visible,
+.uv-ai-dialog-text:focus-visible {
+    outline: 2px solid var(--uv-focus);
+    outline-offset: 1px;
+}
+
+.uv-ai-last {
+    background-color: var(--uv-selected);
+    color: var(--uv-on-selected);
+}
+
+.uv-ai-primary {
+    background-color: var(--uv-accent);
+    color: var(--uv-on-accent);
+    border-color: var(--uv-accent);
+}
+
+.uv-ai-target {
+    margin-inline-start: 4px;
+    max-width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.uv-ai-ask {
+    display: flex;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.uv-ai-input {
+    box-sizing: border-box;
+    flex: 1 1 12rem;
+    min-width: 0;
+    min-height: 28px;
+    padding: 2px 8px;
+    font: inherit;
+    color: var(--uv-input-fg);
+    background-color: var(--uv-input-bg);
+    border: 1px solid var(--uv-border);
+    border-radius: 4px;
+}
+
+.uv-ai-menu {
+    margin: 4px 0 0;
+    padding: 2px;
+    list-style: none;
+    background-color: var(--uv-surface);
+    border: 1px solid var(--uv-border);
+    border-radius: 4px;
+}
+
+.uv-ai-item {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    align-items: baseline;
+    min-height: 28px;
+    box-sizing: border-box;
+    padding: 4px 8px;
+    cursor: pointer;
+    border-radius: 3px;
+}
+
+.uv-ai-item:hover {
+    background-color: var(--uv-hover);
+}
+
+.uv-ai-item[aria-checked="true"] {
+    background-color: var(--uv-selected);
+    color: var(--uv-on-selected);
+}
+
+.uv-ai-item-note {
+    font-size: 0.8rem;
+    color: inherit;
+}
+
+.uv-ai-status {
+    margin: 4px 0 0;
+    padding: 2px 6px;
+    max-width: 28rem;
+    border-inline-start: 3px solid var(--uv-accent);
+    overflow-wrap: anywhere;
+}
+
+.uv-ai-status.uv-ai-error {
+    border-inline-start-color: var(--uv-error);
+}
+
+.uv-ai-notice {
+    position: fixed;
+    z-index: 61;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    box-sizing: border-box;
+    max-width: calc(100vw - 32px);
+    margin: 0;
+    padding: 6px 12px;
+    background-color: var(--uv-surface);
+    color: var(--uv-fg);
+    border: 1px solid var(--uv-border);
+    border-radius: 6px;
+}
+
+.uv-ai-backdrop {
+    position: fixed;
+    z-index: 70;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+.uv-ai-backdrop::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--uv-bg);
+    opacity: 0.75;
+}
+
+.uv-ai-dialog {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(44rem, 100%);
+    max-height: 100%;
+    padding: 12px;
+    background-color: var(--uv-surface);
+    color: var(--uv-fg);
+    border: 1px solid var(--uv-border);
+    border-radius: 8px;
+}
+
+.uv-ai-dialog-title {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.uv-ai-dialog-note {
+    margin: 0;
+}
+
+.uv-ai-dialog-text {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 8px;
+    min-height: 4rem;
+    overflow: auto;
+    background-color: var(--uv-bg);
+    color: var(--uv-fg);
+    border: 1px solid var(--uv-border);
+    border-radius: 4px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace);
+    font-size: 0.85rem;
+}
+
+.uv-ai-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+@media (min-width: 720px) {
+    .uv-ai {
+        font-size: 0.95rem;
+    }
+}
+
+.uv-ai-primary:hover:not(:disabled) {
+    background-color: var(--uv-accent);
+}
+
+.uv-ai-last:hover:not(:disabled) {
+    background-color: var(--uv-selected);
+}

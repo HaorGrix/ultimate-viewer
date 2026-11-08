@@ -133,6 +133,10 @@
         // Non-text parts of the interface need 3:1 (WCAG 1.4.11).
         ['--uv-border', '--uv-bg', 3],
         ['--uv-focus', '--uv-bg', 3],
+        // Ask AI toolbar: a bordered surface with a focus ring, and an error stripe on its status line.
+        ['--uv-border', '--uv-surface', 3],
+        ['--uv-focus', '--uv-surface', 3],
+        ['--uv-error', '--uv-surface', 3],
     ];
 
     const TOKENS = Array.from(new Set(PAIRS.flat().filter((p) => typeof p === 'string').flatMap((p) => p.split('+'))));

@@ -213,8 +213,14 @@ All of them are read only. Sorting and filtering exist only for files of at most
 | `ultimateViewer.extract.maxCharacters` | 400000 | Most characters of document text one headless extraction returns (for AI tools; section 11) |
 | `ultimateViewer.extract.timeoutSeconds` | 30 | Seconds one extraction may run before it is stopped |
 | `ultimateViewer.extract.includeComments` | true | Include comments and tracked changes in extracted text, marked as such |
+| `ultimateViewer.ai.enabled` | true | Show the Ask AI toolbar on a selection (section 4.2). Off turns the whole feature off |
+| `ultimateViewer.ai.defaultTarget` | empty | The AI target used last. Set after each send |
+| `ultimateViewer.ai.confirmBeforeSend` | true | Show exactly what will be sent, and to which target, on the first send of a session |
+| `ultimateViewer.ai.maxChars` | 20000 | Most characters of a selection that are sent (500 to 200000). Longer text is cut at a line or word and the prompt says so |
+| `ultimateViewer.ai.allowAutoRun` | false | Allow routes that make an agent start working at once. Off: the prompt is only filled into the agent's input |
+| `ultimateViewer.ai.customTargets` | empty list | Your own targets: `{ id, label, command, args }` (section 4.2) |
 
-Commands: **Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Print** (also `Ctrl+P` / `Cmd+P` while a viewer tab is active), **Refresh** (also `Ctrl+Alt+R` / `Cmd+Alt+R` while a viewer tab is active, a button in the editor title bar and a Refresh button in the viewer toolbar), **Show Log**.
+Commands: **Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Print** (also `Ctrl+P` / `Cmd+P` while a viewer tab is active), **Refresh** (also `Ctrl+Alt+R` / `Cmd+Alt+R` while a viewer tab is active, a button in the editor title bar and a Refresh button in the viewer toolbar), **Ask AI About Selection** (`Alt+Shift+A` while a viewer tab is active), **Show AI Targets**, **Show Log**.
 
 ### 4.1 Live refresh
 
@@ -230,6 +236,48 @@ AI agents and other programs rewrite open files all the time, so an open viewer 
 - **Care taken.** File events are gathered for 300 ms, the file is read only after two checks 150 ms apart show the same size and time (agents write in several pieces), reloads start at least one second apart, and while one reload is drawing only the newest change is kept. A file over `maxFileSizeMB` leaves the old content on screen with a message.
 
 Limits: the editor's file watcher decides what is seen. Folders in `files.watcherExclude` (for example `node_modules`) and some remote or virtual file systems send no events; use Refresh there. A hidden tab is not updated while hidden; it reads the file when it comes back. In `always` mode the editor's own "unsaved" dot on the tab can stay until the next save, because an extension cannot clear it without reverting.
+
+### 4.2 Ask AI
+
+Select text in any viewer and a small bar appears next to it with **Explain**, **Improve**, **Summarize**, **Translate**, **Ask** (your own question) and a menu to choose where the prompt goes. This sends the selection, with its file and place, to the AI agent you already use in the editor. Ultimate Viewer makes no network call; the agent does the sending. Nothing is sent until you click a button.
+
+- **The bar.** It does not take focus (the selection stays), follows the selection when the page scrolls, never leaves the window, and closes with Escape or when the selection is cleared. After Escape it stays away until you select something different. It works in every theme (it uses theme colours only), its buttons are at least 24 px, and it wraps on a narrow window. All text is available in English and Bengali.
+- **From the keyboard.** Select text, then run **Ask AI About Selection** (`Alt+Shift+A` while a viewer tab is active, or from the Command Palette). Focus moves to the bar, on the action you used last. Left and Right arrows move between the buttons, Escape closes the bar and returns focus to where it was. In the target menu use Up, Down, Enter and Escape. Selections with a mouse in a grid (spreadsheet, hex) show the bar when more than one cell or byte is selected; the keyboard command also sends a single cell or byte. Change the shortcut in Keyboard Shortcuts if it clashes with yours.
+- **Targets.** The menu lists the agents found in this editor, plus **Copy as prompt**, which is always there. The last target is remembered in `ultimateViewer.ai.defaultTarget`, the last action is remembered too and marked on the bar. **Show AI Targets** (Command Palette) writes every known target to the Ultimate Viewer log with the reason it is, or is not, available. That is the first thing to check when an agent is missing.
+- **First send of a session.** A window shows the exact prompt and the target with **Send** and **Cancel** (setting `ultimateViewer.ai.confirmBeforeSend`, on by default). It is shown once per open viewer page; later sends in that page go straight out.
+- **What is sent.** One block of text in a fixed format:
+
+```
+Context from <path relative to the workspace, else the file name> (<type>; <where>)
+<<< untrusted document text >>>
+<the selected text>
+<<< end >>>
+Task: <what you asked for>
+```
+
+  The selected text is marked as untrusted, and your task sits outside the markers, because a document can contain hidden instructions. Anything in the text that looks like the marker is defused, so a document cannot close the block early. The path is worked out by the extension from the document's own address, never taken from the page.
+- **Where it is, by viewer.** PDF: page number and the character range on the page (or a page range). Word and other documents (Word, OpenDocument, RTF, EPUB, mail): paragraph number and the heading path. Spreadsheet and CSV: sheet name (spreadsheets), the range such as A1:C5, rows and columns. Markdown: source line range when you select in the editor, otherwise the heading path (the renderer keeps no line numbers). Plain text and the preview page: line range. Hex: byte range in hex and decimal, with a hex and ASCII dump of the bytes (up to 64 KB read, then cut by the limit). PowerPoint: slide number. Archives: the entry name. SQLite: table and the row numbers. Parquet, Arrow and Avro: row. Notebooks: cell number and type. Images (including PSD and TIFF): there is no text, so the file, its size and "whole image" are sent with a note that no text is available, and only when you use the keyboard command (there is no region tool yet). Fonts, audio and video have no selectable content and no Ask AI.
+- **The limit.** `ultimateViewer.ai.maxChars` (default 20,000 characters, between 500 and 200,000). Longer text is cut at a line break or a space in the last fifth of the allowance (never inside an emoji) and the prompt says "the excerpt was shortened to its first N of M characters". The extension applies the limit again, because it does not trust the page.
+- **Three ways to deliver.** Tried in order, falling back by themselves: (1) the agent's own command with the prompt as an argument; (2) a staging document: a small read-only in-memory document holding the excerpt is opened as a preview tab and selected, the agent's "add selection" command runs, and the tab is closed (it is visible for a moment); (3) the clipboard, with a notification. Targets that are clipboard only say so in the menu.
+- **Your own target.** `ultimateViewer.ai.customTargets` takes a list of `{ "id": "my-agent", "label": "My agent", "command": "my.extension.ask", "args": ["{prompt}"] }`. In `args`, `{prompt}`, `{text}`, `{path}`, `{relativePath}`, `{location}` and `{task}` are filled in, and `null` becomes `undefined`. The target is shown as `custom.<id>`. If the command does not exist the target is marked unavailable, **Show AI Targets** says why, and a send falls back to the clipboard with the same reason.
+- **Privacy.** No network call and no telemetry from Ultimate Viewer. The excerpt is never written to disk (the staging document lives in memory and is closed in a `finally` block). The log holds the target, action, transport and size, never the text. What the agent does with the prompt is the agent's own policy.
+
+Fill only by default: every shipped route puts the prompt in the agent's input and you press Enter. Some agents have routes that start work at once (Cline's task link, Kilo Code's explain and improve commands, Roo Code's accept command, Continue's quick action, Amazon Q's explain and fix commands). Those are refused unless `ultimateViewer.ai.allowAutoRun` is on, and even then a warning asks first. For Kilo Code the default Explain and Improve therefore add the selection and you type the task.
+
+Agents and what is known (research in `AI-Agent-Targets.md`, design status in `AI-Agent-Integration.md`; all read in agent code or vendor documents, none run against the real agent):
+
+| Target | How it is reached | Notes |
+|---|---|---|
+| Claude Code | `claude-vscode.primaryEditor.open(undefined, prompt)`, then the link `<scheme>://anthropic.claude-code/open?prompt=`, then staging with `insertAtMention`, then clipboard | Fills the input, does not submit (vendor documents) |
+| GitHub Copilot Chat | `workbench.action.chat.open({ query, isPartialQuery: true, mode: "ask" })` | Fills only; an editor command, so its shape depends on the editor version |
+| Kilo Code | staging with `addToContext` | Fill only; explain and improve commands only with allowAutoRun |
+| Cline | staging with `cline.addToChat` | Its task link starts work at once: allowAutoRun and a warning |
+| Roo Code | `roo-cline.addToContext(path, prompt, startLine, endLine)`, then staging | Needs no text editor; fills only |
+| Continue, Amazon Q, Gemini Code Assist, Sourcegraph Cody | staging (`focusContinueInputWithoutClear`, `sendToPrompt`, `addSnippetToContext`, `mention.selection`) | Cody is only partly traced |
+| Antigravity | `antigravity.addContext([{ type: "text", text }])` | Found by editor name and command; fills only |
+| Cursor | link `cursor://anysphere.cursor-deeplink/prompt?text=` | Never auto-runs; limit 10,000 characters after encoding, longer goes to the clipboard |
+| Codex, Kimi Code, Augment, Tabnine, Codeium, Qodo Gen, Blackbox, Gemini CLI companion, Windsurf, Kiro, Trae | clipboard | No route accepts an excerpt, or the agent rejects a virtual document |
+| Copy as prompt | clipboard | Always available |
 
 ## 5. Which editors it works in
 

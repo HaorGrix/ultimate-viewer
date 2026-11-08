@@ -21,6 +21,17 @@ Run from source: open the folder in VS Code and press F5.
 | `ultimateViewer.extract.timeoutSeconds` | 30 | Seconds one extraction may run. |
 | `ultimateViewer.extract.includeComments` | true | Include comments and tracked changes in extracted text, marked as such. |
 
+| `ultimateViewer.ai.enabled` | true | Show the Ask AI toolbar on a selection. |
+| `ultimateViewer.ai.defaultTarget` | empty | The AI target used last (set automatically). |
+| `ultimateViewer.ai.confirmBeforeSend` | true | Show what will be sent before the first send of a session. |
+| `ultimateViewer.ai.maxChars` | 20000 | Most characters of a selection that are sent (500 to 200000). |
+| `ultimateViewer.ai.allowAutoRun` | false | Allow routes that make an agent start working at once. Off: the prompt is only filled into the agent's input |
+| `ultimateViewer.ai.customTargets` | empty | Your own AI targets: `{ id, label, command, args }` with `{prompt}`, `{text}`, `{path}`, `{relativePath}`, `{location}`, `{task}` in `args`. |
+
+## Ask AI
+
+Select text in a viewer and use the bar that appears, or run **Ultimate Viewer: Ask AI About Selection** (`Alt+Shift+A`). **Ultimate Viewer: Show AI Targets** lists the agents found in this editor and why each is or is not available (in the Ultimate Viewer log). To test the host side without a real agent, `pnpm run test:integration` loads a fake agent extension from `test/integration/fixtures/fake-agent`. To add an agent, add an entry to `src/ai/targets.json`; no code change is needed.
+
 ## Release
 
 1. Update `CHANGELOG.md` and the version in `package.json`.

@@ -7,7 +7,7 @@ import { RenderResult, UltimateViewerProvider, VIEW_TYPE, VIEW_TYPES } from './v
 export interface ExtensionApi {
     onDidRender: vscode.Event<RenderResult>;
     /** Present only when the test runner sets ULTIMATE_VIEWER_TESTING=1, so other extensions cannot inject messages. */
-    testing?: UltimateViewerProvider['testing'];
+    testing?: UltimateViewerProvider['testing'] & { ai: UltimateViewerProvider['ai'] };
 }
 
 function activeUri(): vscode.Uri | undefined {
@@ -60,11 +60,15 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
         vscode.workspace.onDidChangeConfiguration((event) => {
             if (event.affectsConfiguration('ultimateViewer.bengaliFont')) void provider.broadcastBengaliFont();
         }),
+        vscode.commands.registerCommand('ultimateViewer.askAi', async () => {
+            if (!(await provider.requestAskAi())) void vscode.window.showInformationMessage(vscode.l10n.t('Open a file in Ultimate Viewer first.'));
+        }),
+        vscode.commands.registerCommand('ultimateViewer.showAiTargets', () => provider.ai.showTargets()),
         vscode.commands.registerCommand('ultimateViewer.showLog', () => logger.show())
     );
     logger.info(`Ultimate Viewer activated on editor ${vscode.version}.`);
     void notifyIfEditorIsOld(context);
-    return { onDidRender: provider.onDidRender, ...(typeof process !== 'undefined' && process.env.ULTIMATE_VIEWER_TESTING === '1' ? { testing: provider.testing } : {}) };
+    return { onDidRender: provider.onDidRender, ...(typeof process !== 'undefined' && process.env.ULTIMATE_VIEWER_TESTING === '1' ? { testing: { ...provider.testing, ai: provider.ai } } : {}) };
 }
 
 /** Removes the temporary print copies; VS Code waits for the promise. */

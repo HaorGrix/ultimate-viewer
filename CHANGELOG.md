@@ -46,6 +46,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Known gaps
 - Legacy `.doc` and `.7z` return `unsupported`. PDF has no OCR. Excel cell comments, charts and pivot tables are not extracted. Not available in the web build.
 
+## [Unreleased] - 2026-11-08 (Ask AI)
+
+### Added
+- Ask AI: a floating bar on any selection with Explain, Improve, Summarize, Translate, Ask and a target menu. It does not take focus, follows scrolling, stays on screen, closes with Escape or when the selection is cleared, uses theme colours only and has 24 px targets.
+- Commands **Ask AI About Selection** (`Alt+Shift+A` while a viewer tab is active) and **Show AI Targets**.
+- Settings `ultimateViewer.ai.enabled`, `ultimateViewer.ai.defaultTarget`, `ultimateViewer.ai.confirmBeforeSend`, `ultimateViewer.ai.maxChars` and `ultimateViewer.ai.customTargets`, with English and Bengali text.
+- `src/webview/aiContext.js`: the context object, the fixed prompt format (selected text marked untrusted, task outside the markers, end marker defused), truncation at a boundary and per-viewer location labels.
+- An optional `getAiSelection(ctx, { explicit })` hook in the viewer registry, implemented for PDF, Word and other documents, spreadsheet and CSV, Markdown, the preview page, hex, PowerPoint, archives, SQLite, columnar data, notebooks, images and diagrams.
+- Host bridge in `src/ai/`: a data-driven registry (`targets.json`) with Claude Code, GitHub Copilot Chat, Kilo Code, Gemini CLI companion and Copy as prompt; detection by editor, extension and command; three transports (command, in-memory staging document, clipboard) with automatic fallback; messages `aiTargets`, `askAi` and `askAiResult` validated in `src/messages.ts`.
+- Registry of 23 targets from the probe research (`AI-Agent-Targets.md`), a `uri` transport kind, and fill-only behaviour by default: routes that start an agent working at once need `ultimateViewer.ai.allowAutoRun` and a confirmation.
+- Tests: unit tests for the context builder, registry, detection, transports, messages and Bengali coverage; `ask-ai.e2e.mjs`; theme audit states for the toolbar and the preview dialog; a real-editor suite with a fake agent extension.
+
+### Changed
+- `src/webview/theme.js` guards three more colour pairs used by the bar (border, focus ring and error stripe on a surface).
+- The browser test harness records every message the page posts in `window.__posted`.
+
 ## [Unreleased] - 2026-11-08 (version skew)
 
 ### Fixed

@@ -4,6 +4,7 @@ import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import Mocha from 'mocha';
+import { registerAskAiSuite, type AiApi, type Tdd } from './askAi';
 
 const VIEW_TYPE = 'ultimateViewer.preview';
 const SAMPLES = path.resolve(__dirname, '..', '..', 'test', 'e2e', 'samples');
@@ -299,6 +300,13 @@ export async function run(): Promise<void> {
                 const kinds = vscode.window.tabGroups.all.flatMap((gr) => gr.tabs).map((t) => (t.input as { viewType?: string })?.viewType);
                 assert.ok(kinds.includes('ultimateViewer.any'));
             });
+        });
+
+        registerAskAiSuite(g as unknown as Tdd, {
+            activateApi: async () => (await activateApi()) as unknown as AiApi,
+            openWithViewer: (name) => openWithViewer(name),
+            closeAll,
+            uri: (name) => vscode.Uri.file(path.join(SAMPLES, name)),
         });
 
         g.test('exposes its settings with the documented defaults', () => {
