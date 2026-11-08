@@ -87,7 +87,7 @@ test('the panel is a dialog with findings grouped by severity and category, and 
   const first = page.locator('.uv-hidden-item').first();
   assert.ok((await first.locator('.uv-hidden-where').textContent()).length > 0);
   assert.ok((await first.locator('code.uv-hidden-excerpt').textContent()).length > 0);
-  assert.equal(await page.locator('.uv-hidden-item button', { hasText: 'Go to' }).count(), 0, 'no Go to without a viewer hook');
+  assert.ok(await page.locator('.uv-hidden-item button', { hasText: 'Go to' }).count() > 0, 'the Markdown viewer can go to a place, so findings with a place offer Go to');
   await page.close();
 });
 

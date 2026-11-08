@@ -134,6 +134,11 @@ test('the panel lists changes with old and new text, is a labelled dialog and wo
 test('Go to shows the place as text when the viewer has no goTo, and calls goTo when it has', async () => {
   const { page } = await open('notes.md');
   await host(page, state({ baseline: 'previous', summary: lineSummary }));
+  // Text files now have a goTo hook of their own (links to a place): take it away to test the viewer without one.
+  await page.evaluate(() => {
+    const entry = window.UVRegistry.all().find((e) => e.paneId === document.querySelector('.viewer-pane:not(.hidden)').id);
+    delete entry.goTo;
+  });
   await page.click('#global-tb-review');
   await page.click('.uv-review-go >> nth=0');
   assert.equal(await page.textContent('#uv-review-live'), 'line 3');
