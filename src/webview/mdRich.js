@@ -363,7 +363,16 @@
             }
         }
 
-        async function drawAll(container) {
+        // Mermaid keeps global state, so render calls must never overlap (a theme change can arrive mid-draw).
+        let drawQueue = Promise.resolve();
+
+        function drawAll(container) {
+            const run = drawQueue.then(() => drawNow(container));
+            drawQueue = run.catch(() => undefined);
+            return run;
+        }
+
+        async function drawNow(container) {
             if (!mermaid) return;
             const boxes = Array.from(container.querySelectorAll('.' + DIAGRAM_CLASS));
             if (!boxes.length) return;

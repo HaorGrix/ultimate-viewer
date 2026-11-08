@@ -452,6 +452,7 @@
         card.style.aspectRatio = size.cx + ' / ' + size.cy;
         item.appendChild(card);
         let notes = null;
+        const urlMark = urls.length;
         try {
             const slideXml = await pkg.xml(path);
             if (!slideXml) throw new Error('Missing slide part');
@@ -467,6 +468,8 @@
             await renderShapes(doc, tree, card, { pkg, size, palette, theme, t, urls, rels, layout, bg, group: IDENTITY });
             notes = await renderNotes(doc, pkg, rels, t).catch(() => null);
         } catch {
+            // The failed card replaces the slide, so the pictures made for it are released now.
+            for (const url of urls.splice(urlMark)) doc.defaultView.URL.revokeObjectURL(url);
             failedCard(doc, card, n, t);
         }
         if (notes) item.appendChild(notes);
@@ -520,20 +523,23 @@
         const urls = [];
         const deck = { pkg, size, palette, theme: doc.defaultView.UVTheme || null, t, urls };
 
-        container.setAttribute('role', 'region');
-        container.setAttribute('aria-label', t('Slides'));
-        container.classList.add('uv-pptx');
-        const list = doc.createDocumentFragment();
-        for (let i = 0; i < paths.length; i++) list.appendChild(await renderSlide(doc, deck, paths[i], i + 1, paths.length));
-        container.appendChild(list);
-
-        return {
-            slideCount: paths.length,
-            destroy() {
-                for (const url of urls.splice(0)) doc.defaultView.URL.revokeObjectURL(url);
-                container.textContent = '';
-            },
+        const release = () => {
+            for (const url of urls.splice(0)) doc.defaultView.URL.revokeObjectURL(url);
+            container.textContent = '';
         };
+        try {
+            container.setAttribute('role', 'region');
+            container.setAttribute('aria-label', t('Slides'));
+            container.classList.add('uv-pptx');
+            const list = doc.createDocumentFragment();
+            for (let i = 0; i < paths.length; i++) list.appendChild(await renderSlide(doc, deck, paths[i], i + 1, paths.length));
+            container.appendChild(list);
+        } catch (error) {
+            release();
+            throw error;
+        }
+
+        return { slideCount: paths.length, destroy: release };
     }
 
     return { render };
