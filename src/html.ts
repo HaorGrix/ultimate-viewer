@@ -46,6 +46,7 @@ export async function buildWebviewHtml(
     <link rel="stylesheet" href="${asset('pptx.css')}?v=${nonce}">
     <link rel="stylesheet" href="${asset('libs', 'pdfjs', 'pdf-annotations.css')}">
     <link rel="stylesheet" href="${asset('pdfAnnotate.css')}?v=${nonce}">
+    <link rel="stylesheet" href="${asset('sqliteView.css')}?v=${nonce}">
     ${richStyles.map((href) => `<link rel="stylesheet" href="${href}">`).join('\n    ')}
 
     <script nonce="${nonce}">
@@ -102,6 +103,9 @@ export async function buildWebviewHtml(
     ${script(asset('markdownView.js').toString())}
     ${script(asset('docxEditView.js').toString())}
     ${script(asset('zipView.js').toString())}
+    ${script(asset('sqliteCore.js').toString())}
+    ${script(asset('sqliteGrid.js').toString())}
+    ${script(asset('sqliteView.js').toString())}
     ${script(asset('mediaView.js').toString())}
     ${script(asset('builtinViewers.js').toString())}
     ${script(asset('session.js').toString())}

@@ -12,6 +12,7 @@ Last full review: 2026-11-08. Run `pnpm audit --audit-level high` (npm tree) and
 | SheetJS CE | 0.20.3 | OSV lists GHSA-4r6h-8v6p-xvw6 and GHSA-5pgg-2g8v-p4x9 because it only knows the stale npm package. The official advisories (cdn.sheetjs.com/advisories) fix them in 0.19.3 and 0.20.2. Accepted in `scripts/audit-libs.mjs`. |
 | html2pdf.js | 0.14.0 | Bundles jsPDF 4.x, past the 4.2.0 fix for the AcroForm and addJS injection advisories. |
 | docx (Word writer) | 9.15.3 | MIT. Added 2026-11-08 for Markdown to Word export. See the review below. |
+| sql.js (SQLite WebAssembly, browser build) | 1.15.2 | MIT. Added 2026-11-08 for the SQLite viewer. See the review below. |
 | @hpcc-js/wasm-graphviz | 1.30.0 | Apache-2.0. Added 2026-11-08 for Graphviz DOT diagrams. See the review below. |
 | jszip, docx-preview, marked, DOMPurify, highlight.js, KaTeX, Mermaid | see MANIFEST.json | No open advisories in OSV. |
 | html-docx-js | 0.3.1 | Unmaintained, no newer release, no known advisory. Only used when `ultimateViewer.editWordDocuments` is on (default off), and only to write the user's own edited page out as a .docx. It never reads untrusted files. Replace it when the Word engine is decided. |
@@ -71,6 +72,18 @@ Graphviz compiled to WebAssembly by the HPCC Systems project. Chosen over `@hpcc
 - The only change from the npm file is removing the trailing `sourceMappingURL` comment, so the browser does not request a map that is not shipped.
 - It loads lazily on the first `dot` block and only for Markdown pages. The layout runs on the page thread and cannot be interrupted, so DOT source is capped at 64 KB.
 - The output SVG is sanitised with DOMPurify and a hook that keeps only `#` links, because DOT can carry `URL`, `href` and `image` attributes.
+
+## sql.js review (2026-11-08)
+
+sql.js compiles SQLite (3.54.0 in this release) to WebAssembly. It is the only maintained browser build of SQLite that runs without a server and without a SharedArrayBuffer or cross-origin isolation (the official SQLite wasm build needs a worker plus, for most features, special headers; sql.js works as a plain in-memory engine, which is all a read-only viewer needs).
+
+- Licence MIT. 0 advisories in OSV for 1.15.2 (`pnpm run libs:audit`).
+- Vendored files: `libs/sql-wasm-browser.js` (46 KB, unchanged from `dist/`) and `libs/sqljs/sql-wasm-browser.wasm` (685 KB, unchanged) with its LICENSE, all pinned by SHA-256. The `-debug`, `-asm`, `-inline` and worker builds are not shipped.
+- No `eval`, no `new Function`, no `importScripts`. The loader has `fetch` and `XMLHttpRequest` paths that load the `.wasm`; the viewer passes `wasmBinary`, so neither runs. The page needs `wasm-unsafe-eval` only (already in the policy for pdf.js). `connect-src` stays limited to the extension's files, `data:` and `blob:`.
+- Chromium 102 (VS Code 1.75): the JavaScript uses optional chaining and logical assignment (Chromium 80 and 85) and BigInt; a scan found no later API (`at`, `structuredClone`, `findLast`, `Object.hasOwn`, `replaceAll`, `toSorted`). The wasm module has a data count section (bulk memory, Chromium 75) and no exception, SIMD or tail-call sections. The end-to-end tests run on current Chrome only; this was not run on an actual Chromium 102.
+- It loads lazily: the page fetches it only when a database is opened, and runs it in a Web Worker built from a Blob, so a query that never ends is stopped by ending the worker.
+- Hardening applied by the viewer: `PRAGMA query_only=ON`, `trusted_schema=OFF`, `cell_size_check=ON`; one read statement per request; no extension loading (`load_extension` does not exist in this build and is also refused by the classifier); 200 MB file cap.
+- Known behaviour: the database is copied into the SQLite heap, so memory use is about three times the file size (page copy, worker copy, SQLite heap). Large integers come back as BigInt and are converted to exact text when outside plus or minus 2^53.
 
 ## PlantUML review (2026-11-08)
 

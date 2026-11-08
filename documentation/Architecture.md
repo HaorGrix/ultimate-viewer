@@ -29,13 +29,14 @@ The webview has no bundler. Every file is a plain script loaded by `src/html.ts`
 - `mdExport.js`: pure export logic (HTML document, PDF page rules, rendered HTML to block model, block model to Word with `docx`). Loads in Node for tests.
 - `mdExportUi.js`: the Export menu, progress status, the three export pipelines and the Slides button.
 - `mdSlides.js`: slide splitting and the presentation dialog.
+- SQLite viewer: `sqliteView.js` (shell, sidebar, tabs, schema, SQL box, detail panel, worker client; registers with a `detect` hook on the 16-byte header), `sqliteGrid.js` (windowed ARIA grid), `sqliteCore.js` (pure: statement classifier, browse and count queries, paging, value and BLOB preview, CSV), `sqliteWorker.js` (runs inside the worker), `sqliteView.css`. See "SQLite viewer" below.
 - `libs/`: vendored browser libraries, recorded in `MANIFEST.json`. `docx.iife.js` and `graphviz.esm.js` are injected on first use, not at page load.
 
 ### Adding a format
 
 A new format needs:
 
-1. Its own module, for example `src/webview/fooView.js`, in the UMD pattern of the others. When loaded in a page that has `UVRegistry` it calls `UVRegistry.register({ id, extensions, kinds, paneId, render(ctx), save?(ctx), destroy?(), ... })`. A read-only viewer needs only `id`, `extensions`, `kinds`, `paneId` and `render`.
+1. Its own module (a viewer with a heavy engine, such as the SQLite one, loads it lazily on first render and keeps pure logic in a separate file for unit tests), for example `src/webview/fooView.js`, in the UMD pattern of the others. When loaded in a page that has `UVRegistry` it calls `UVRegistry.register({ id, extensions, kinds, paneId, render(ctx), save?(ctx), destroy?(), ... })`. A read-only viewer needs only `id`, `extensions`, `kinds`, `paneId` and `render`.
 2. The pane element in `src/webview/body.html` (`paneId`) and its strings in `i18n.js` with Bengali entries.
 3. One script line in `src/html.ts` and one in `test/e2e/harness.html`, plus the name in `SCRIPTS` in `test/bootViewer.js`. `test/viewers.test.js` fails when the three lists differ.
 4. One entry in the `selectors` of `package.json` (`customEditors`), and the extension in `src/formats.ts` (streaming, editable, lossy) and `src/takeoverRules.ts`.
@@ -74,6 +75,14 @@ The Export menu builds the file in the webview and posts `exportFile` (name, for
 ## PDF annotation
 
 `pdfAnnotate.js` (with pure helpers in `pdfAnnotateCore.js`) adds pdf.js's annotation layer, draw layer and annotation editor layer to each rendered page and owns the toolbar. `pdfView.js` calls it at five points (render options, attach and detach a page, scale, rotation, current page). Edits live in pdf.js's annotation storage. Save asks pdf.js for an incremental update and refuses to return it unless it starts with every original byte. Scripting stays off. `libs/pdfjs/pdf-annotations.css` is derived by `scripts/make-pdf-annotation-css.mjs`. Editing PDFs are sent as bytes (not streamed) up to 100 MB; larger ones stream read-only.
+
+## SQLite viewer
+
+The page never opens the database itself. On the first database, `sqliteView.js` fetches `libs/sql-wasm-browser.js`, `sqliteCore.js`, `sqliteWorker.js` and `libs/sqljs/sql-wasm-browser.wasm` from the extension folder, joins the three scripts into one Blob and starts a Web Worker from it (a webview cannot start a worker from a cross-origin file; `worker-src` allows `blob:`). The wasm bytes are passed in, so the worker does no fetching. The worker owns the database: `open`, `schema`, `objectInfo`, `page`, `count`, `sql` and `exportCsv` requests, one at a time, answered with plain data.
+
+Time limits are enforced by the page: a request that runs too long, or is cancelled, ends the worker (SQLite on a single thread cannot be interrupted from outside, and sql.js has no interrupt), the pending request fails with a timeout, and the next request starts a new worker that opens the database again from the page's copy of the bytes. Row counts run in the background one at a time and wait while the user is doing something. Nothing in the worker keeps state beyond the open database, so a restart is invisible apart from the delay.
+
+Messages to the host: a CSV export uses the existing `exportFile` message with format `csv` (validated in `src/messages.ts`, saved by `src/exportFile.ts`).
 
 ## Saving rebuilds some formats
 

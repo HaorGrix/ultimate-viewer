@@ -25,6 +25,7 @@ const NPM_NAMES = {
     'mermaid.min.js': 'mermaid',
     'docx.iife.js': 'docx',
     'graphviz.esm.js': '@hpcc-js/wasm-graphviz',
+    'sql-wasm-browser.js': 'sql.js',
 };
 
 /**

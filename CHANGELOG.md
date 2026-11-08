@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-08 (SQLite viewer)
+
+### Added
+- Read-only SQLite database viewer for `.db`, `.sqlite`, `.sqlite3`, `.db3`, `.s3db` and `.sl3`, and for any file that starts with the `SQLite format 3` header. Sidebar of tables, views and indexes with bounded row counts, schema view, paged and sortable data grid with a filter box (bound parameters), a SQL box for one `SELECT`, `WITH`, `VALUES`, `EXPLAIN` or read-only `PRAGMA` statement, BLOB hex preview and image display, long-text detail panel, copy cell or row, CSV export through the host Save dialog, keyboard and screen reader support (ARIA grid), all themes, Bengali strings.
+- The database runs in a Web Worker on the vendored sql.js 1.15.2 (SQLite 3.54.0, MIT) opened with `query_only`; a time limit (2, 10, 30 or 60 seconds) or Cancel ends a runaway query and the worker restarts. Results are capped at 10,000 rows, files at 200 MB.
+- `exportFile` accepts the `csv` format.
+- Samples: a database, a renamed database, a database with 3,000 tables and a never-ending view, and four damaged files.
+
 ## [Unreleased] - 2026-11-08 (Markdown export and diagrams)
 
 ### Added
