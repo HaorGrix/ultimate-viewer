@@ -425,13 +425,13 @@ The Bengali interface strings are still machine-written and need a native review
 
 ## 8. How it is verified
 
-All figures were run on 2026-11-08.
+Figures were run on 2026-11-08 and 2026-11-09 (final build). See also `Morning-Report.md`.
 
 | Check | Result |
 |---|---|
-| Unit tests (Vitest), including 305 extension-by-setting combinations, a guard against unprotected `color-mix()`, a contract test between host and page, and the print contrast checks | 1,666 pass |
-| Browser end-to-end tests (Chrome), including edit and save round trips, session, Markdown export, PDF annotation, print, passwords and page-drawing tests | 480: 465 passed in the full run; the other 15 were the theme contrast checks, fixed afterwards (`themes.e2e.mjs` 69 of 69) |
-| Accessibility audit, 26 themes x 143 files plus open states (axe, WCAG 2.2 A and AA plus best practice) | 4,420 pages, no violations (full run after the last theme change) |
+| Unit tests (Vitest), including 305 extension-by-setting combinations, a guard against unprotected `color-mix()`, a contract test between host and page, and the print contrast checks | 2,738 pass |
+| Browser end-to-end tests (Chrome), including edit and save round trips, session, Markdown export, PDF annotation, print, passwords and page-drawing tests | 566 of 566 pass |
+| Accessibility audit, 26 themes x 143 files plus open states (axe, WCAG 2.2 A and AA plus best practice) | 4,602 pages, 1 finding (fixed); re-run limited to the affected files is clean |
 | Real VS Code 1.145.2 | all 143 sample files render |
 | Real VS Code 1.75.0 | all 143 sample files render |
 | Web build in a browser-based VS Code (test browser) | all 143 sample files render |
