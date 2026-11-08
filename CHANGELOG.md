@@ -15,6 +15,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `documentation/Themes-Reference.md`: how the viewer follows the editor theme, the 27-pair contrast guard and its algorithm, every `--uv-*` token, all 27 tested themes with colours, contrast before and after the guard and audit results, page appearance modes, fixed (unthemed) colours, high contrast and forced colours behaviour, how to test a new theme, and known gaps.
 
+## [Unreleased] - 2026-11-09 (file types reference)
+
+### Added
+- `documentation/File-Types-Reference.md`: a reference of every registered file pattern (74, plus the optional any-file editor) with viewer, view or edit, size limit, feature count and the tests that name it, and sections for features shared by all viewers, what is not supported and how the document was verified.
+- `documentation/file-types/`: one page per family (documents, email, spreadsheets, presentations, Markdown and text, images, audio and video, archives, databases, columnar data, fonts, diagrams, notebooks, hex view and preview page) with every toolbar button, key, panel, limit and message, each checked against the source it names.
+
+### Changed
+- `documentation/Overview.md`: the See also list links the new reference.
+
 ## [Unreleased] - 2026-11-08 (agent tools)
 
 ### Added

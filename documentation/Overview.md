@@ -586,6 +586,8 @@ AI agents in editors cannot read PDF, Word, Excel or PowerPoint. Three read-only
 
 - [Themes-Reference.md](Themes-Reference.md): how the viewer follows the editor theme, the contrast guard, every tested theme with its numbers, and how to test a new theme.
 - [Glossary.md](Glossary.md): plain-English meanings of the technical terms used in these documents.
+- [File-Types-Reference.md](File-Types-Reference.md): every registered file pattern with its viewer, limits, tests and features, then the features all viewers share and what is not supported. The pages per family:
+  [documents](file-types/documents.md), [email](file-types/email.md), [spreadsheets](file-types/spreadsheets.md), [presentations](file-types/presentations.md), [Markdown, text and code](file-types/markdown-text-code.md), [images](file-types/images.md), [audio and video](file-types/audio-video.md), [archives](file-types/archives.md), [databases](file-types/databases.md), [columnar data](file-types/columnar-data.md), [fonts](file-types/fonts.md), [diagrams](file-types/diagrams.md), [notebooks](file-types/notebooks.md), [hex view, any-file editor and preview page](file-types/hex-and-other.md).
 - [Learnings.md](Learnings.md): technical and process lessons from building 0.3.0.
 - [Market-Research.md](Market-Research.md): competitors, price, maintenance and positioning (data from 2026-11-08).
 - [Publishing-Plan.md](Publishing-Plan.md): decisions, registries, release gates, steps and open work.
