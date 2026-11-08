@@ -146,10 +146,11 @@ describe('limits and geometry', () => {
         expect(P.paperForLanguage('bn')).toBe('a4');
         expect(P.paperForLanguage(undefined)).toBe('a4');
     });
-    it('lowers the raster scale as a document grows so the output stays inside the cap', () => {
-        expect(P.renderSettings(150).scale).toBe(2);
-        expect(P.renderSettings(600).scale).toBe(1.5);
-        expect(P.renderSettings(2000).scale).toBe(1.25);
+    it('lowers the raster scale and quality as a document grows so the output stays inside the cap', () => {
+        expect(P.renderSettings(40)).toEqual({ scale: 2, quality: 0.85 });
+        expect(P.renderSettings(150).scale).toBe(1.5);
+        expect(P.renderSettings(600).scale).toBe(1.25);
+        expect(P.renderSettings(2000)).toEqual({ scale: 1, quality: 0.75 });
     });
 });
 
@@ -171,6 +172,7 @@ describe('documentMeta', () => {
         const hostile = '<img src=x onerror=alert(1)>\u0000\u202e\n<script>x</script>';
         const meta = P.documentMeta({ title: hostile, author: ['A', 'B'] }, 'f');
         expect(meta.title).toContain('<img src=x onerror=alert(1)>');
+        // eslint-disable-next-line no-control-regex
         expect(meta.title).not.toMatch(/[\u0000-\u001f\u2028\u2029]/);
         expect(meta.author).toBe('A, B');
         expect(P.documentMeta({ title: 'x'.repeat(5000) }, 'f').title).toHaveLength(200);

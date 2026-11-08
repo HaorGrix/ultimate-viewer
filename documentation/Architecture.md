@@ -31,7 +31,8 @@ The webview has no bundler. Every file is a plain script loaded by `src/html.ts`
 - `md.js`: Markdown rendering. Adds GitHub-style heading ids from the rendered text, sanitises the output, resolves `#anchor` clicks.
 - `mdRich.js`: the rich Markdown renderer (highlighting, KaTeX, Mermaid, Graphviz, PlantUML notice).
 - `mdGraphviz.js`: lazy loader for the vendored Graphviz WebAssembly build, DOT size budget and SVG sanitiser.
-- `mdExport.js`: pure export logic (HTML document, PDF page rules, rendered HTML to block model, block model to Word with `docx`). Loads in Node for tests.
+- `mdExport.js`: pure export logic (HTML document, colour flattening, rendered HTML to block model, block model to Word with `docx`). Loads in Node for tests.
+- `mdPdf.js`: the page-by-page PDF composer. `planPages` (pure) assigns blocks, or rows, list items and code lines of a tall block, to fixed-size pages; `composePdf` rasterises one page at a time. Loads in Node for tests.
 - `mdExportUi.js`: the Export menu, progress status, the three export pipelines and the Slides button.
 - `mdSlides.js`: slide splitting and the presentation dialog.
 - SQLite viewer: `sqliteView.js` (shell, sidebar, tabs, schema, SQL box, detail panel, worker client; registers with a `detect` hook on the 16-byte header), `sqliteGrid.js` (windowed ARIA grid), `sqliteCore.js` (pure: statement classifier, browse and count queries, paging, value and BLOB preview, CSV), `sqliteWorker.js` (runs inside the worker), `sqliteView.css`. See "SQLite viewer" below.
@@ -106,6 +107,8 @@ The viewer holds the file bytes (up to `maxFileSizeMB`) and reads from them lazi
 ## Exporting Markdown
 
 The Export menu builds the file in the webview and posts `exportFile` (name, format, bytes). `viewerProvider.ts` hands it to `exportFile.ts`, which shows a Save dialog (suggesting the source folder), writes with `workspace.fs` and replies `exportSaved` or `exportCancelled`. Nothing is written without the user choosing a location.
+
+PDF output does not go through html2pdf's whole-document path, which drew everything on one canvas and stopped at about 28 pages (Chromium caps a canvas at 32,767 pixels). `mdPdf.js` lays the document out once at the width of a page's text area (A4 or Letter by locale, 12 mm sides, 14 mm top and bottom), measures each top-level block, plans the pages with `planPages`, and then builds a small DOM for one page, draws it with html2canvas (reached through html2pdf's worker, because the bundle keeps html2canvas and jsPDF private), adds the JPEG to a jsPDF document and releases the canvas before starting the next page. The measuring layout is removed from the document before the first page is drawn, because html2canvas clones the whole document for each page. A heading stays with the start of the next block; a table is split between rows with its header repeated; a list between items; a code block between lines; a picture or diagram is capped to one page height; only a block with none of these (one very tall paragraph) is cut by height. The page yields to the event loop after every page, shows `Page n of m`, and the status has a Cancel button that stops before the next page. Work cap: 2,000 pages or 150 MB of page images (the raster scale and JPEG quality fall in steps as the page count grows), with a message naming the limit. Pages are pictures, so text is not selectable: an invisible text layer would need jsPDF's built-in fonts, which cannot draw Bengali or most non-Latin scripts. The front matter block is left out of HTML, PDF and Word bodies; its `title` and `author` become the document title and author of each output (plain text, control characters removed, 200 characters at most), and the file name is the title when there is none.
 
 ## PDF annotation
 

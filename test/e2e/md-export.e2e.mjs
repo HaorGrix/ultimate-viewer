@@ -19,7 +19,6 @@ before(async () => {
   await copyFile(join(root, 'test', 'e2e', 'samples', 'export.md'), join(dir, 'export.md'));
   await copyFile(join(root, 'test', 'e2e', 'samples', 'guide.md'), join(dir, 'guide.md'));
   await writeFile(join(dir, 'hostile.md'), '# Hostile Markdown\n\n<script>alert("script")</script>\n\n<img src=x onerror="alert(1)">\n\n[click](javascript:alert(1))\n\n<iframe src="https://example.com"></iframe>\n\n```dot\ndigraph { a [URL="javascript:alert(1)", label=<<b>x</b>>]; b [image="https://evil.example/p.png"]; a -> b }\n```\n\nIf the viewer is safe, none of the above does anything.\n');
-  await writeFile(join(dir, 'long.md'), Array.from({ length: 700 }, (_, i) => `## Section ${i}\n\nParagraph ${i} with some words to fill a line or two of text so the page grows tall enough.\n`).join('\n'));
   await writeFile(join(dir, 'slides.md'), '# One\n\nfirst\n\nNote: hidden remark\n\n---\n\n# Two\n\nsecond\n\n```mermaid\nflowchart LR\n  A-->B\n```\n\n## Three\n\nthird\n');
   env = await start();
 });
@@ -156,20 +155,6 @@ test('PDF export produces a multi-page PDF through the host', async () => {
   assert.equal(bytes.subarray(0, 5).toString('latin1'), '%PDF-');
   assert.ok(bytes.length > 8000);
   assert.deepEqual(errors, []);
-  await page.close();
-});
-
-test('an over-long document is refused for PDF with a clear message, and still exports to HTML', async () => {
-  const { page } = await open('long.md');
-  await page.evaluate(() => { window.__lastExport = null; });
-  await page.focus('#global-tb-pdf');
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('Enter');
-  await page.waitForFunction(() => /too long for PDF/.test(document.querySelector('.uv-export-status').textContent), null, { timeout: 60000 });
-  assert.equal(await page.evaluate(() => window.__lastExport), null);
-  const html = (await exportVia(page, 0)).bytes.toString('utf8');
-  assert.match(html, /Section 699/);
   await page.close();
 });
 

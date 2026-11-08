@@ -1,3 +1,4 @@
+/* global performance */
 /* Markdown to PDF, one page at a time.
  *
  * html2pdf draws a whole document on one canvas and Chromium caps a canvas at 32,767 pixels, which limited exports to
@@ -76,9 +77,10 @@
 
     /** Raster scale and JPEG quality for a document of this many pages, so the output stays inside the byte cap. */
     function renderSettings(pageCount) {
-        if (pageCount <= 400) return { scale: 2, quality: 0.95 };
-        if (pageCount <= 900) return { scale: 1.5, quality: 0.9 };
-        return { scale: 1.25, quality: 0.85 };
+        if (pageCount <= 60) return { scale: 2, quality: 0.85 };
+        if (pageCount <= 300) return { scale: 1.5, quality: 0.85 };
+        if (pageCount <= 800) return { scale: 1.25, quality: 0.8 };
+        return { scale: 1, quality: 0.75 };
     }
 
     /**
@@ -343,6 +345,16 @@
         if (memory && memory.usedJSHeapSize > stats.peakHeapBytes) stats.peakHeapBytes = memory.usedJSHeapSize;
     }
 
+    /** The canvas as JPEG bytes (no base64 copy, which would triple the memory held per page). */
+    function canvasToJpeg(canvas, quality) {
+        return new Promise((resolve, reject) => {
+            canvas.toBlob((blob) => {
+                if (!blob) { reject(new Error('The page could not be encoded.')); return; }
+                blob.arrayBuffer().then((buffer) => resolve(new Uint8Array(buffer)), reject);
+            }, 'image/jpeg', quality);
+        });
+    }
+
     /** A jsPDF document with no pages, taken from html2pdf's worker (the bundle keeps jsPDF private). */
     async function createPdf(win, geometry) {
         const seed = win.document.createElement('div');
@@ -425,15 +437,15 @@
                         margin: 0,
                         html2canvas: { scale: settings.scale, useCORS: false, logging: false, backgroundColor: '#ffffff' },
                     }).from(slice).toCanvas().get('canvas');
-                    image = canvas.toDataURL('image/jpeg', settings.quality);
+                    image = await canvasToJpeg(canvas, settings.quality);
                 } finally {
                     if (canvas) { canvas.width = 0; canvas.height = 0; }
                     slice.remove();
                 }
-                total = addOutputBytes(total, Math.floor(image.length * 0.75));
+                total = addOutputBytes(total, image.length);
                 pdf.addPage();
                 pdf.addImage(image, 'JPEG', 0, 0, geometry.widthMm, geometry.heightMm, 'page' + n, 'FAST');
-                image = '';
+                image = null;
                 sampleHeap();
                 await pause();
             }

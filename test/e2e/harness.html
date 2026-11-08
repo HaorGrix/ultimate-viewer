@@ -105,7 +105,7 @@ window.__pdfjsReady = import('/libs/pdf.esm.min.js').then(function (m) { window.
       // The host remembers the hex view mode and sends it with every init.
       if (m.type === 'viewMode') window.__hostViewer = m.mode === 'hex' ? 'hex' : null;
       if (m.type === 'save') window.__lastSave = Array.from(new Uint8Array(m.data));
-      if (m.type === 'exportFile') window.__lastExport = { name: m.name, format: m.format, bytes: Array.from(new Uint8Array(m.data)) };
+      if (m.type === 'exportFile') { window.__lastExportBuffer = m.data; window.__lastExport = { name: m.name, format: m.format, size: m.data.byteLength, bytes: m.data.byteLength <= 4194304 ? Array.from(new Uint8Array(m.data)) : null }; }
       if (m.type !== 'ready') return;
       const bytes = new Uint8Array(await (await fetch('/samples/' + file)).arrayBuffer());
       const info = { fileName: file, fileExtension: file.split('.').pop(), readOnly: params.get('readonly') === '1', editBlocked: params.get('editBlocked') || null, editLimitMb: Number(params.get('editLimitMb')) || undefined, language: params.get('lang') || 'en', ...((window.__hostViewer === undefined ? params.get('viewer') : window.__hostViewer) === 'hex' ? { viewer: 'hex' } : {}), ...(params.get('state') ? { state: JSON.parse(params.get('state')) } : {}) };
