@@ -18,7 +18,7 @@ export default tseslint.config(
         acquireVsCodeApi: 'readonly', marked: 'readonly', DOMPurify: 'readonly', UVMarkdown: 'readonly',
         fetch: 'readonly', IntersectionObserver: 'readonly', MutationObserver: 'readonly', Option: 'readonly', UVI18n: "readonly", UVTheme: "readonly", UVImage: "readonly", UVFormats: "readonly", UVMarkdownToc: "readonly", hljs: "readonly", katex: "readonly", mermaid: "readonly", UVDocs: "readonly", UVFallback: "readonly", UVPptx: "readonly", UVA11y: "readonly", UVPdf: "readonly",
         pdfjsLib: 'readonly', ExcelJS: 'readonly', XLSX: 'readonly', docx: 'readonly', JSZip: 'readonly',
-        html2pdf: 'readonly', require: 'readonly', UVMarkdownRich: 'readonly', UVMarkdownToc: 'readonly', katex: 'readonly', hljs: 'readonly', mermaid: 'readonly', htmlDocx: 'readonly', Node: 'readonly', Event: 'readonly',
+        html2pdf: 'readonly', require: 'readonly', UVMarkdownRich: 'readonly', UVMdExportUi: 'readonly', UVMarkdownToc: 'readonly', katex: 'readonly', hljs: 'readonly', mermaid: 'readonly', htmlDocx: 'readonly', Node: 'readonly', Event: 'readonly',
         MouseEvent: 'readonly', alert: 'readonly', confirm: 'readonly', prompt: 'readonly',
         requestIdleCallback: 'readonly', Uint8Array: 'readonly', DecompressionStream: 'readonly', UVFormats: 'readonly', HTMLElement: 'readonly',
       },

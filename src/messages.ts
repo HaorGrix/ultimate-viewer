@@ -11,9 +11,21 @@ export type WebviewMessage =
     | { type: 'log'; level: 'warn' | 'error'; message: string }
     | { type: 'renderFailed'; message: string }
     | { type: 'save'; data: Uint8Array }
+    | { type: 'exportFile'; name: string; format: ExportFormat; data: Uint8Array }
     | { type: 'error'; message: string };
 
+export type ExportFormat = 'html' | 'pdf' | 'docx';
+const EXPORT_FORMATS: readonly string[] = ['html', 'pdf', 'docx'];
 const MAX_ERROR_LENGTH = 500;
+const MAX_EXPORT_NAME_LENGTH = 200;
+
+/** An export file name is a bare name with the format's extension: no folders, no control characters, no leading dot. */
+export function isSafeExportName(name: string, format: string): boolean {
+    if (name.length === 0 || name.length > MAX_EXPORT_NAME_LENGTH) return false;
+    // eslint-disable-next-line no-control-regex
+    if (/[\\/:*?"<>|\u0000-\u001f]/.test(name) || name.startsWith('.')) return false;
+    return name.toLowerCase().endsWith('.' + format) && name.length > format.length + 1;
+}
 
 /** Only web and mail links may leave the viewer. Anything else (file:, javascript:, command:) is refused. */
 export function isSafeLink(url: string): boolean {
@@ -58,6 +70,13 @@ export function parseWebviewMessage(raw: unknown, maxBytes: number): WebviewMess
             const data = toBytes(message.data);
             if (!data || data.byteLength > maxBytes) return null;
             return { type: 'save', data };
+        }
+        case 'exportFile': {
+            const data = toBytes(message.data);
+            const { name, format } = message;
+            if (!data || data.byteLength === 0 || data.byteLength > maxBytes) return null;
+            if (typeof name !== 'string' || typeof format !== 'string' || !EXPORT_FORMATS.includes(format)) return null;
+            return isSafeExportName(name, format) ? { type: 'exportFile', name, format: format as ExportFormat, data } : null;
         }
         case 'log':
             if (typeof message.message !== 'string') return null;

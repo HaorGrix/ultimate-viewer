@@ -2434,28 +2434,14 @@
         }
     }
 
-    // PDF Print Export / PDF Action
-    btnGlobalPdf.addEventListener('click', () => {
-        if (fileData.ext === 'md' || fileData.ext === 'markdown') {
-            if (isMdEditing) {
-                btnGlobalEdit.click();
-            }
-            const exportLabel = btnGlobalPdf.textContent;
-            btnGlobalPdf.textContent = UVI18n.t('Exporting...');
-            const opt = {
-                margin:       10,
-                filename:     fileData.name.replace(/\.(md|markdown)$/i, '.pdf'),
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2 },
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
-            html2pdf().set(opt).from(mdContainer).save().catch((error) => {
-                vscode.postMessage({ type: 'error', message: 'PDF export failed: ' + (error && error.message ? error.message : String(error)) });
-            }).finally(() => {
-                btnGlobalPdf.textContent = exportLabel;
-            });
-        }
-    });
+    // Export menu (HTML, PDF, Word) and Slides button; see mdExportUi.js. Only Markdown pages load it.
+    if (window.UVMdExportUi) {
+        UVMdExportUi.init({
+            exportButton: btnGlobalPdf, slidesButton: document.getElementById('global-tb-slides'), rich: richMarkdown,
+            getName: () => fileData.name, getSource: () => (isMdEditing ? mdEditor.value : mdRawText),
+            post: (message, transfer) => vscode.postMessage(message, transfer),
+        });
+    }
 
     // Dynamic Zoom Scaling for DOCX Previews
     function adjustDocxScale() {
