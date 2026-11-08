@@ -15,8 +15,7 @@ const onlyThemes = only('UV_THEMES');
 const onlyFiles = only('UV_FILES');
 const workers = Number(process.env.UV_WORKERS || 4);
 const files = (await readdir(process.env.UV_SAMPLES)).filter((f) => !f.startsWith('.') && (!onlyFiles || onlyFiles.has(f))).sort();
-const wait = (f) => /\.md$/.test(f) ? 3200 : /\.pptx$/.test(f) ? 2200 : /\.pdf$/.test(f) ? 2000 : /\.docx$/.test(f) ? 1800 : /\.(mp4|mov|webm|mp3|wav)$/.test(f) ? 1500 : /\.(xlsx|xls|ods|csv|tsv)$/.test(f) ? 1000 : /\.(db|sqlite|dat)$/.test(f) ? 2500 : 800;
-const wait = (f) => /\.md$/.test(f) ? 3200 : /\.pptx$/.test(f) ? 2200 : /\.pdf$/.test(f) ? 2000 : /\.docx$/.test(f) ? 1800 : /\.(mp4|mov|webm|mp3|wav)$/.test(f) ? 1500 : /\.(xlsx|xls|ods|csv|tsv)$/.test(f) ? 1000 : /\.(tif|tiff|psd|icns|drawio|dio|xml)$/.test(f) ? 1400 : /\.(ttf|otf|woff|woff2)$/.test(f) ? 1000 : 800;
+const wait = (f) => /\.md$/.test(f) ? 3200 : /\.pptx$/.test(f) ? 2200 : /\.pdf$/.test(f) ? 2000 : /\.docx$/.test(f) ? 1800 : /\.(mp4|mov|webm|mp3|wav)$/.test(f) ? 1500 : /\.(xlsx|xls|ods|csv|tsv)$/.test(f) ? 1000 : /\.(db|sqlite|dat)$/.test(f) ? 2500 : /\.(tif|tiff|psd|icns|drawio|dio|xml)$/.test(f) ? 1400 : /\.(ttf|otf|woff|woff2)$/.test(f) ? 1000 : 800;
 
 // Files that are meant to show the preview page. Any other file showing it means the viewer failed.
 const EXPECTED_FALLBACK = new Set([
