@@ -23,7 +23,10 @@ async function audit(page) {
 
 async function pairs(page) {
   return page.evaluate(() => UVTheme.PAIRS.map(([fg, bg, min]) => {
-    const f = UVTheme.readToken(document, fg), b = UVTheme.over(UVTheme.readToken(document, bg), UVTheme.over(UVTheme.readToken(document, '--uv-bg'), UVTheme.WHITE));
+    const page = UVTheme.over(UVTheme.readToken(document, '--uv-bg'), UVTheme.WHITE);
+    const f = UVTheme.readToken(document, fg);
+    // A background may name layers, top first, joined by "+" (a tint over another tint).
+    const b = bg.split('+').reduceRight((under, layer) => UVTheme.over(UVTheme.readToken(document, layer), under), page);
     return { fg, bg, min, ratio: UVTheme.contrast(f, b) };
   }));
 }

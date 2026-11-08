@@ -135,7 +135,7 @@
         ['--uv-focus', '--uv-bg', 3],
     ];
 
-    const TOKENS = Array.from(new Set(PAIRS.flat().filter((p) => typeof p === 'string')));
+    const TOKENS = Array.from(new Set(PAIRS.flat().filter((p) => typeof p === 'string').flatMap((p) => p.split('+'))));
 
     function resolve(doc, probe, value) {
         probe.style.color = '';
