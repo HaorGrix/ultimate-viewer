@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-09 (theme documentation)
+
+### Added
+- `documentation/Themes-Reference.md`: how the viewer follows the editor theme, the 27-pair contrast guard and its algorithm, every `--uv-*` token, all 27 tested themes with colours, contrast before and after the guard and audit results, page appearance modes, fixed (unthemed) colours, high contrast and forced colours behaviour, how to test a new theme, and known gaps.
+
 ## [Unreleased] - 2026-11-08 (agent tools)
 
 ### Added
