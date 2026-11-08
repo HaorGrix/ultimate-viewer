@@ -1,7 +1,7 @@
 // Every kind of file opens to something useful. No file, however damaged or unknown, ends in an error page.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFile, mkdtemp } from 'node:fs/promises';
+import { writeFile, mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { copyFile } from 'node:fs/promises';
@@ -27,6 +27,11 @@ before(async () => {
   await writeFile(join(dir, 'note.rtf'), String.raw`{\rtf1\ansi Hello \b world\b0 \par Second paragraph}`);
   await writeFile(join(dir, 'mail.eml'), 'From: a@example.com\r\nTo: b@example.com\r\nSubject: Hello there\r\nDate: Thu, 5 Nov 2026 10:00:00 +0000\r\n\r\nBody of the message.\r\n');
   await copyFile(join(import.meta.dirname, 'samples', 'deck.pptx'), join(dir, 'deck.pptx'));
+  // A few hundred bytes of XML that ask for a merge over every cell of the sheet (17 billion cells).
+  const sales = await JSZip.loadAsync(await readFile(join(import.meta.dirname, 'samples', 'sales.xlsx')));
+  const sheet1 = await sales.file('xl/worksheets/sheet1.xml').async('string');
+  sales.file('xl/worksheets/sheet1.xml', sheet1.replace('</worksheet>', '<mergeCells count="1"><mergeCell ref="A1:XFD1048576"/></mergeCells></worksheet>'));
+  await writeFile(join(dir, 'merge-bomb.xlsx'), await sales.generateAsync({ type: 'nodebuffer' }));
   const zipOf = async (files, mimetype) => {
     const zip = new JSZip();
     if (mimetype) zip.file('mimetype', mimetype, { compression: 'STORE' });
@@ -81,6 +86,14 @@ test('text and JSON previews show the content, binary shows a hex dump', async (
   await page.close();
   ({ page } = await open('mystery.bin'));
   assert.match(await page.textContent('#fallback-preview'), /^00000000 {2}/);
+  await page.close();
+});
+
+test('a spreadsheet that claims a merge over every cell opens without freezing the viewer', async () => {
+  const { page, errors } = await open('merge-bomb.xlsx');
+  await page.waitForFunction(() => document.querySelector('#spreadsheet-viewer:not(.hidden) table, #fallback-viewer:not(.hidden), #error-pane:not(.hidden)'), null, { timeout: 20000 });
+  assert.equal(await page.evaluate(() => document.body.innerText.length > 0), true, 'the page is still responsive');
+  assert.deepEqual(errors, []);
   await page.close();
 });
 

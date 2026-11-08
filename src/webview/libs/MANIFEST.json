@@ -9,11 +9,11 @@
       "sha256": "c4a133c65a112799e35b143c572dfff9e923a3bf39b5fd3b07a06aa0f8f530c2"
     },
     "exceljs.min.js": {
-      "name": "exceljs",
-      "version": "4.4.0 (verified by SHA-256 against the npm package)",
+      "name": "exceljs-hardened (ExcelJS 4.4.0 with the decompression, range and sheet-id denial-of-service fixes)",
+      "version": "5.1.0 (dist/exceljs.min.js from the npm package; reviewed 2026-11-08: no install scripts, no network or process APIs, URL set differs from ExcelJS 4.4.0 only by pivot-table XML namespaces)",
       "license": "MIT",
-      "source": "https://github.com/exceljs/exceljs",
-      "sha256": "7e49da68588e250dbb8bba190d2caa8ab3787cc0284bda1d8b2f805c4df742c9"
+      "source": "https://github.com/mateocallec/exceljs-hardened",
+      "sha256": "76517c744f6ee62ca10980f2313e1fbde4630187ceab5ce1b7d80b850c0b6d1c"
     },
     "html-docx.js": {
       "name": "html-docx-js",
