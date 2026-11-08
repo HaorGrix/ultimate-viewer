@@ -326,7 +326,9 @@ test('a file with a byte order mark and Windows line endings keeps both when a c
   await page.waitForFunction(() => document.getElementById('cell-30000-2').textContent === 'Lyon, "centre"');
   await page.evaluate(() => { window.__lastSave = null; window.dispatchEvent(new MessageEvent('message', { data: { type: 'requestSave' } })); });
   await page.waitForFunction(() => window.__lastSave, null, { timeout: 30000 });
-  const bytes = Buffer.from(await page.evaluate(() => window.__lastSave));
+  // The page keeps saved bytes as a plain array; read them back as one string, not as a million-item array.
+  const binary = await page.evaluate(() => { const a = window.__lastSave; let out = ''; for (let i = 0; i < a.length; i += 8192) out += String.fromCharCode.apply(null, a.slice(i, i + 8192)); return out; });
+  const bytes = Buffer.from(binary, 'latin1');
   const original = Buffer.from(await (await fetch(`${env.base}/samples/mid.csv`)).arrayBuffer());
   assert.deepEqual([...bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf]);
   const expected = original.toString('utf8').split('\r\n');
