@@ -1,4 +1,4 @@
-/* global performance, PerformanceObserver */
+/* global PerformanceObserver, navigator, MessageEvent */
 // The hidden-content inspector in a real browser: the toolbar badge, the panel, the setting, the report export, the keyboard, Bengali, a hostile file and a big one.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,10 +16,10 @@ before(async () => {
   const fixtures = join(root, 'test', 'fixtures', 'hidden');
   for (const name of await readdir(fixtures)) await copyFile(join(fixtures, name), join(dir, name));
   for (const name of ['report.pdf', 'photo.jpg', 'guide.md', 'sales.xlsx']) await copyFile(join(root, 'test', 'e2e', 'samples', name), join(dir, name));
-  const lines = Array.from({ length: 700 }, (_, i) => `row ${i} marker​​ end`);
+  const lines = Array.from({ length: 700 }, (_, i) => `row ${i} marker\u200B\u200B end`);
   await writeFile(join(dir, 'flood.txt'), lines.join('\n') + '\n');
   const filler = 'The quarterly report shows revenue growth in every region and the team agreed on the plan.\n';
-  await writeFile(join(dir, 'huge.txt'), filler.repeat(Math.ceil(24 * 1024 * 1024 / filler.length)) + 'end​​marker\n');
+  await writeFile(join(dir, 'huge.txt'), filler.repeat(Math.ceil(24 * 1024 * 1024 / filler.length)) + 'end\u200B\u200Bmarker\n');
   env = await start();
 });
 after(async () => { await env?.stop(); });
