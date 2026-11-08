@@ -48,7 +48,10 @@
   },
   "license": "MIT",
   "main": "./dist/extension.js",
-  "activationEvents": [],
+  "activationEvents": [
+    "onStartupFinished",
+    "onUri"
+  ],
   "contributes": {
     "customEditors": [
       {
@@ -324,6 +327,17 @@
         "command": "ultimateViewer.showLog",
         "title": "%ultimateViewer.showLog.title%",
         "category": "%category%"
+      },
+      {
+        "command": "ultimateViewer.openAt",
+        "title": "%ultimateViewer.openAt.title%",
+        "category": "%category%"
+      },
+      {
+        "command": "ultimateViewer.copyLink",
+        "title": "%ultimateViewer.copyLink.title%",
+        "category": "%category%",
+        "enablement": "activeCustomEditorId =~ /^ultimateViewer\\./"
       }
     ],
     "keybindings": [
@@ -337,6 +351,12 @@
         "command": "ultimateViewer.refresh",
         "key": "ctrl+alt+r",
         "mac": "cmd+alt+r",
+        "when": "activeCustomEditorId =~ /^ultimateViewer\\./"
+      },
+      {
+        "command": "ultimateViewer.copyLink",
+        "key": "ctrl+alt+l",
+        "mac": "cmd+alt+l",
         "when": "activeCustomEditorId =~ /^ultimateViewer\\./"
       }
     ],
@@ -416,6 +436,26 @@
           ],
           "default": "unlessEdited",
           "description": "%config.autoRefresh%"
+        },
+        "ultimateViewer.links.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.links.enabled%"
+        },
+        "ultimateViewer.links.copyFormat": {
+          "type": "string",
+          "enum": [
+            "path",
+            "uri",
+            "both"
+          ],
+          "enumDescriptions": [
+            "%config.links.copyFormat.path%",
+            "%config.links.copyFormat.uri%",
+            "%config.links.copyFormat.both%"
+          ],
+          "default": "path",
+          "description": "%config.links.copyFormat%"
         }
       }
     }

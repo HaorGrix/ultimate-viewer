@@ -104,12 +104,14 @@ describe('open links', () => {
         }
     });
 
-    it('builds links that read back the same', () => {
-        const location = { sheet: 'My Sheet', cell: 'B7' };
-        const uri = buildOpenUri('vscode', 'docs/a b.xlsx', location);
-        expect(uri).toBe('vscode://haorgrix.ultimate-viewer/open?file=docs/a%20b.xlsx&sheet=My%20Sheet&cell=B7');
-        const query = uri.split('?')[1];
-        expect(parseOpenQuery(query)).toEqual({ ok: true, file: 'docs/a b.xlsx', location });
+    it('builds links that read back the same, even when a value holds & or =', () => {
+        const location = { sheet: 'Q&A = 100%', cell: 'B7' };
+        const uri = buildOpenUri('vscode', 'docs/a b&c.xlsx', location);
+        expect(uri.startsWith('vscode://haorgrix.ultimate-viewer/open?file=docs/a%2520b%2526c.xlsx&sheet=')).toBe(true);
+        // The editor percent-decodes the query once before the extension sees it.
+        const seen = decodeURIComponent(uri.split('?')[1]);
+        expect(parseOpenQuery(seen)).toEqual({ ok: true, file: 'docs/a b&c.xlsx', location });
+        expect(parseOpenQuery('file=docs/a b.pdf&search=net income&page=3')).toEqual({ ok: true, file: 'docs/a b.pdf', location: { page: 3, search: 'net income' } });
         expect(buildFileLink('docs/a b.pdf', { page: 3 })).toBe('docs/a%20b.pdf#page=3');
         expect(buildFileLink('x.md', { line: 4, endLine: 9 })).toBe('x.md#L4-9');
         expect(() => buildOpenUri('vscode', 'a.pdf', { page: 0 })).toThrow();

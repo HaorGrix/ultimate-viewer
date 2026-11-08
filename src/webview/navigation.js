@@ -102,8 +102,20 @@
             }
             if (ok) say(t('Went to {place}', { place: describe(location) }), true);
             else if (!said) say(t('This view cannot jump to {place}.', { place: describe(location) }));
-            post({ type: 'navigated', ok, id });
+            post({ type: 'navigated', ok, id, place: ok ? currentPlace() : undefined });
             return ok;
+        }
+
+        /** Where the viewer says it is now, or undefined. Reported with each answer so the host (and the tests) can see where it landed. */
+        function currentPlace() {
+            const entry = deps.active();
+            try {
+                const place = entry && typeof entry.currentLocation === 'function' ? entry.currentLocation() : null;
+                return place ? deps.location.validate(place) || undefined : undefined;
+            } catch (error) {
+                win.console.warn('Could not read the current place:', error);
+                return undefined;
+            }
         }
 
         /** Called by the shell after a document is drawn: runs the request that arrived early, if any. */

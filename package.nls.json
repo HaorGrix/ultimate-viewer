@@ -19,5 +19,12 @@
   "config.autoRefresh": "What an open viewer does when its file changes on disk, for example when an AI agent rewrites it. The Refresh button always reloads from disk.",
   "config.autoRefresh.always": "Reload at once, even if you have unsaved edits (they are discarded).",
   "config.autoRefresh.unlessEdited": "Reload at once, unless you have unsaved edits. Then a banner lets you choose.",
-  "config.autoRefresh.off": "Never reload on its own. Use the Refresh button."
+  "config.autoRefresh.off": "Never reload on its own. Use the Refresh button.",
+  "ultimateViewer.openAt.title": "Open File at a Place...",
+  "ultimateViewer.copyLink.title": "Copy Link to This Place",
+  "config.links.enabled": "Act on links to a place in a file: a fragment such as report.pdf#page=12, the vscode://haorgrix.ultimate-viewer/open link, and clickable file references in text, Markdown, logs and the terminal. Files outside the workspace always ask first.",
+  "config.links.copyFormat": "What Copy Link to This Place puts on the clipboard.",
+  "config.links.copyFormat.path": "A short link: the workspace path, then # and the place, for example docs/report.pdf#page=12.",
+  "config.links.copyFormat.uri": "A full link that opens in the editor from anywhere, for example vscode://haorgrix.ultimate-viewer/open?file=docs/report.pdf&page=12.",
+  "config.links.copyFormat.both": "Both, on two lines."
 }

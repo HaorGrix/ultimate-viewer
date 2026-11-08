@@ -102,6 +102,8 @@ describe('settings defaults in package.json', () => {
         expect(p['ultimateViewer.openFromChatsAndAgents'].default).toBe(true);
         expect(p['ultimateViewer.pageAppearance'].default).toBe('original');
         expect(p['ultimateViewer.autoRefresh'].default).toBe('unlessEdited');
-        expect(Object.keys(p)).toHaveLength(7);
+        expect(p['ultimateViewer.links.enabled'].default).toBe(true);
+        expect(p['ultimateViewer.links.copyFormat'].default).toBe('path');
+        expect(Object.keys(p)).toHaveLength(9);
     });
 });

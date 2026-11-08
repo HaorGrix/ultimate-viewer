@@ -219,6 +219,7 @@
     }
 
     const FRIENDLY_LINE = /^L([0-9]{1,9})(?:C([0-9]{1,6}))?(?:-([0-9]{1,9}))?$/;
+    // eslint-disable-next-line no-control-regex
     const FRIENDLY_SHEET = /^(?:'((?:[^'\u0000-\u001f]|'')+)'|([^'!&=\s][^!&=]*))!([A-Za-z0-9:]{2,24})$/;
 
     /** Parses the text after '#'. A leading '#' is accepted. Returns { ok: true, location } or { ok: false, error }. */

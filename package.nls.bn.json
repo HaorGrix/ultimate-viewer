@@ -19,5 +19,12 @@
   "config.autoRefresh": "খোলা ভিউয়ারের ফাইল ডিস্কে বদলালে (যেমন কোনো AI এজেন্ট ফাইল নতুন করে লিখলে) ভিউয়ার কী করবে। রিফ্রেশ বোতাম সবসময় ডিস্ক থেকে আবার লোড করে।",
   "config.autoRefresh.always": "সঙ্গে সঙ্গে আবার লোড করুন, সংরক্ষণ না করা পরিবর্তন থাকলেও (সেগুলো বাদ যাবে)।",
   "config.autoRefresh.unlessEdited": "সঙ্গে সঙ্গে আবার লোড করুন, তবে সংরক্ষণ না করা পরিবর্তন থাকলে নয়। তখন একটি ব্যানারে আপনি বেছে নিতে পারবেন।",
-  "config.autoRefresh.off": "নিজে থেকে কখনও আবার লোড করবে না। রিফ্রেশ বোতাম ব্যবহার করুন।"
+  "config.autoRefresh.off": "নিজে থেকে কখনও আবার লোড করবে না। রিফ্রেশ বোতাম ব্যবহার করুন।",
+  "ultimateViewer.openAt.title": "ফাইল নির্দিষ্ট জায়গায় খুলুন...",
+  "ultimateViewer.copyLink.title": "এই জায়গার লিংক কপি করুন",
+  "config.links.enabled": "ফাইলের নির্দিষ্ট জায়গার লিংক কাজ করবে কিনা: report.pdf#page=12 এর মতো ফ্র্যাগমেন্ট, vscode://haorgrix.ultimate-viewer/open লিংক, এবং টেক্সট, মার্কডাউন, লগ ও টার্মিনালের ক্লিকযোগ্য ফাইল উল্লেখ। ওয়ার্কস্পেসের বাইরের ফাইল খোলার আগে সবসময় জিজ্ঞেস করা হয়।",
+  "config.links.copyFormat": "এই জায়গার লিংক কপি করলে ক্লিপবোর্ডে কী যাবে।",
+  "config.links.copyFormat.path": "ছোট লিংক: ওয়ার্কস্পেসের পাথ, তারপর # ও জায়গা, যেমন docs/report.pdf#page=12।",
+  "config.links.copyFormat.uri": "পূর্ণ লিংক, যা যেকোনো জায়গা থেকে এডিটরে খোলে, যেমন vscode://haorgrix.ultimate-viewer/open?file=docs/report.pdf&page=12।",
+  "config.links.copyFormat.both": "দুটোই, দুই লাইনে।"
 }

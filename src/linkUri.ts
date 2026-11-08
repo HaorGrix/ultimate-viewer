@@ -18,7 +18,7 @@ const decode = (part: string): string | null => {
 };
 
 /**
- * Reads the raw (still percent-encoded) query of an open link. Only "file" and the place keys are accepted, each at most once.
+ * Reads the query of an open link as the editor hands it over (percent-decoded once; see buildOpenUri). Only "file" and the place keys are accepted, each at most once.
  * The place is optional: a link with only a file just opens it.
  */
 export function parseOpenQuery(rawQuery: string): OpenRequest {
@@ -53,11 +53,20 @@ export function locationQuery(location: Location): string {
     return formatLocation(location);
 }
 
-/** The full link: <scheme>://haorgrix.ultimate-viewer/open?file=<path>&<place>. */
+/**
+ * The full link: <scheme>://haorgrix.ultimate-viewer/open?file=<path>&<place>.
+ * The editor percent-decodes the query once before an extension sees it, which would turn an escaped "&" or "=" in a value into
+ * a separator. So each value is escaped twice here: the editor undoes the first layer and parseOpenQuery the second.
+ */
 export function buildOpenUri(scheme: string, file: string, location: Location): string {
     const clean = validateLocation(location);
     if (!clean) throw new Error('Not a valid location.');
-    return `${scheme}://${EXTENSION_ID}${OPEN_PATH}?file=${encodeURIComponent(file).replace(/%2F/g, '/')}&${locationQuery(clean)}`;
+    const again = (pair: string): string => {
+        const cut = pair.indexOf('=');
+        return pair.slice(0, cut + 1) + encodeURIComponent(pair.slice(cut + 1));
+    };
+    const fileValue = encodeURIComponent(encodeURIComponent(file)).replace(/%252F/g, '/');
+    return `${scheme}://${EXTENSION_ID}${OPEN_PATH}?file=${fileValue}&${locationQuery(clean).split('&').map(again).join('&')}`;
 }
 
 /** The short link: <path>#<place>, with friendly forms where they lose nothing. Spaces in the path are written as %20. */

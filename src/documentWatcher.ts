@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { documentKey } from './uriKey';
 import { type FileStamp, RefreshScheduler, type SchedulerDeps, watchPatternFor } from './liveRefresh';
 
 /** Stamp of a file through the editor's file system (so remote and virtual files work), or null when it does not exist. */
@@ -22,11 +23,11 @@ export type WatchHandlers = Pick<SchedulerDeps, 'onChange' | 'onMissing' | 'onEr
 export function watchDocument(uri: vscode.Uri, handlers: WatchHandlers): vscode.Disposable {
     const folder = vscode.Uri.joinPath(uri, '..');
     const fileName = uri.path.split('/').pop() ?? uri.path;
-    const target = uri.toString();
+    const target = documentKey(uri);
     const scheduler = new RefreshScheduler({ stat: () => statStamp(uri), ...handlers });
     const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(folder, watchPatternFor(fileName)));
     const forward = (changed: vscode.Uri): void => {
-        if (changed.toString() === target) scheduler.notify();
+        if (documentKey(changed) === target) scheduler.notify();
     };
     return vscode.Disposable.from(
         watcher,

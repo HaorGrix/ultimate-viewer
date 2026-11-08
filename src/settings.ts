@@ -12,6 +12,15 @@ export interface ViewerSettings {
     pageAppearance: 'original' | 'match-theme';
     /** What an open viewer does when its file changes on disk. */
     autoRefresh: AutoRefreshMode;
+    /** Whether links to a place in a file (URI fragments, the open link, text and terminal links) are acted on. */
+    linksEnabled: boolean;
+    /** What "Copy link to this place" puts on the clipboard. */
+    copyLinkFormat: 'path' | 'uri' | 'both';
+}
+
+/** The clipboard format setting; anything unknown means the short path link. */
+export function parseCopyLinkFormat(value: string | undefined): ViewerSettings['copyLinkFormat'] {
+    return value === 'uri' || value === 'both' ? value : 'path';
 }
 
 export function readSettings(): ViewerSettings {
@@ -24,5 +33,7 @@ export function readSettings(): ViewerSettings {
         editWordDocuments: config.get<boolean>('editWordDocuments', false),
         pageAppearance: config.get<'original' | 'match-theme'>('pageAppearance', 'original'),
         autoRefresh: parseAutoRefreshMode(config.get<string>('autoRefresh')),
+        linksEnabled: config.get<boolean>('links.enabled', true),
+        copyLinkFormat: parseCopyLinkFormat(config.get<string>('links.copyFormat')),
     };
 }

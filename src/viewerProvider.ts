@@ -11,6 +11,10 @@ import { parseWebviewMessage, UPDATED_ON_DISK_MESSAGE } from './messages';
 import { PendingBytes } from './pendingBytes';
 import { printDocument, nodeIo, PrintOutcome } from './printFile';
 import { UpdateGuard } from './updateGuard';
+import { documentKey } from './uriKey';
+import { GoToCoordinator } from './goToCoordinator';
+import { type Location, parseLocation } from './location';
+import { copyPlaceLink } from './copyLink';
 import { PrintCopies } from './printTemp';
 import { SaveCoordinator } from './saveCoordinator';
 import { readSettings } from './settings';
@@ -152,6 +156,8 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
     private readonly initFromCache = new Map<string, boolean>();
     private readonly refreshers = new Map<string, (discard: boolean) => Promise<void>>();
     private readonly reloads = new Map<string, { size: number; count: number }>();
+    private readonly goTo = new GoToCoordinator();
+    private readonly navigateEvents = new vscode.EventEmitter<{ uri: vscode.Uri; ok: boolean; place?: Location }>();
 
     /**
      * Hooks for the real-editor tests, which cannot click inside a webview. They go through the
@@ -159,14 +165,18 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
      */
     private readonly printEvents = new vscode.EventEmitter<{ uri: vscode.Uri; outcome: PrintOutcome | { type: 'printFailed'; message: string }; file?: string }>();
     readonly testing = {
-        dispatch: async (uri: vscode.Uri, message: unknown): Promise<void> => { await this.handlers.get(uri.toString())?.(message); },
-        pendingBytes: (uri: vscode.Uri): Uint8Array | undefined => this.documents.get(uri.toString())?.pending.bytes,
-        flushPending: async (uri: vscode.Uri): Promise<void> => { await this.documents.get(uri.toString())?.pending.flush(); },
-        lastInitUsedCache: (uri: vscode.Uri): boolean | undefined => this.initFromCache.get(uri.toString()),
+        dispatch: async (uri: vscode.Uri, message: unknown): Promise<void> => { await this.handlers.get(documentKey(uri))?.(message); },
+        pendingBytes: (uri: vscode.Uri): Uint8Array | undefined => this.documents.get(documentKey(uri))?.pending.bytes,
+        flushPending: async (uri: vscode.Uri): Promise<void> => { await this.documents.get(documentKey(uri))?.pending.flush(); },
+        lastInitUsedCache: (uri: vscode.Uri): boolean | undefined => this.initFromCache.get(documentKey(uri)),
         /** Fires with what the host did after each print request, and the path of the temporary copy when one was written. */
         onDidPrint: this.printEvents.event,
         /** How many live reloads the viewer made for this file, and the size of the bytes of the last one. */
-        reloads: (uri: vscode.Uri): { size: number; count: number } | undefined => this.reloads.get(uri.toString()),
+        reloads: (uri: vscode.Uri): { size: number; count: number } | undefined => this.reloads.get(documentKey(uri)),
+        /** Fires when a viewer answered a request to go to a place: whether it got there and the place it reports it is at. */
+        onDidNavigate: this.navigateEvents.event,
+        /** How many documents the host currently has a viewer panel for, whatever the fragments of the URIs that opened them. */
+        openPanels: (): number => this.panels.size,
     };
     private readonly documents = new Map<string, ViewerDocument>();
     private readonly updates: UpdateGuard;
@@ -183,17 +193,19 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         openContext: vscode.CustomDocumentOpenContext
     ): Promise<ViewerDocument> {
         const restored = openContext.backupId ? vscode.Uri.parse(openContext.backupId) : undefined;
-        const key = uri.toString();
+        const key = documentKey(uri);
         const fileName = uri.path.split('/').pop() ?? uri.path;
         const document = new ViewerDocument(
             uri,
             restored,
             () => this.requestBytes(key),
             (error) => this.logger.warn(`Could not cache the edited bytes of ${fileName}: ${error.message}`),
-            () => { this.documents.delete(key); }
+            () => { if (this.documents.get(key) === document) this.documents.delete(key); }
         );
         document.hexMode = this.hexRequests.delete(key);
-        this.documents.set(key, document);
+        // A document opened with a fragment (a link such as report.pdf#page=12) is the same file as one already open: it must not replace it.
+        if (!uri.fragment || !this.documents.has(key)) this.documents.set(key, document);
+        this.queueFragment(key, uri);
         return document;
     }
 
@@ -202,11 +214,22 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
     }
 
     private async resolveFor(document: ViewerDocument, panel: vscode.WebviewPanel, viewType: string): Promise<void> {
-        const key = document.uri.toString();
+        const key = documentKey(document.uri);
         this.viewTypes.set(key, viewType);
         const fileName = document.uri.path.split('/').pop() ?? document.uri.path;
         const extension = extensionOf(fileName);
         const { streamed } = await this.planDelivery(document, extension);
+
+        // The same file is already shown in another tab and this one was opened by a link with a fragment: go to the place in the
+        // tab that exists and close the new one, so a click never leaves a duplicate.
+        const existing = this.panels.get(key);
+        if (existing && existing !== panel && document.uri.fragment) {
+            this.logger.info(`Reused the open viewer for ${fileName} instead of a second tab.`);
+            existing.reveal(undefined, false);
+            if (existing.visible) this.goTo.flush(key, (location, id) => void existing.webview.postMessage({ type: 'goTo', location, id }));
+            panel.dispose();
+            return;
+        }
 
         this.panels.set(key, panel);
         this.streamedDocuments.set(key, streamed);
@@ -224,6 +247,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             this.streamedDocuments.delete(key);
             this.handlers.delete(key);
             this.refreshers.delete(key);
+            this.goTo.cancel(key);
             this.saves.close(key, 'The viewer was closed before the save finished.');
         });
         panel.onDidChangeViewState(() => {
@@ -323,8 +347,19 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                     break;
                 case 'rendered':
                     this._onDidRender.fire({ uri: document.uri, ok: true });
+                    this.goTo.flush(key, (location, id) => void panel.webview.postMessage({ type: 'goTo', location, id }));
                     break;
+                case 'navigated':
+                    this.goTo.answer(message.id, message.ok);
+                    this.navigateEvents.fire({ uri: document.uri, ok: message.ok, ...(message.place ? { place: message.place } : {}) });
+                    break;
+                case 'copyLink': {
+                    const text = await copyPlaceLink(document.uri, message.location, this.logger);
+                    await panel.webview.postMessage({ type: 'linkCopied', text });
+                    break;
+                }
                 case 'renderFailed':
+                    this.goTo.cancel(key);
                     this.logger.error(`${fileName} failed to render: ${message.message}`);
                     this._onDidRender.fire({ uri: document.uri, ok: false, message: message.message });
                     break;
@@ -341,12 +376,61 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         panel.webview.onDidReceiveMessage(handle);
     }
 
+    /** Reads the place a link carries in the URI fragment and holds it until the viewer has drawn the file. */
+    private queueFragment(key: string, uri: vscode.Uri): void {
+        if (!uri.fragment || !readSettings().linksEnabled) return;
+        const parsed = parseLocation(uri.fragment);
+        if (!parsed.ok) {
+            this.logger.warn(`Ignored the fragment of a link: ${parsed.error}`);
+            return;
+        }
+        this.logger.info('Opening at a place given in the link.');
+        void this.goTo.queue(key, parsed.location);
+    }
+
+    /**
+     * Opens a file in the viewer at a place, or moves the viewer that already shows it. Resolves true when the page reports it got there.
+     * A viewer that is open is reused (no second tab). A file open in another kind of editor opens in the viewer beside it.
+     */
+    async openAt(uri: vscode.Uri, location: Location | null, open: (target: vscode.Uri) => Promise<void>): Promise<boolean> {
+        const key = documentKey(uri);
+        const panel = this.panels.get(key);
+        if (panel) {
+            if (!location) {
+                panel.reveal(undefined, false);
+                return true;
+            }
+            if (panel.visible) {
+                panel.reveal(undefined, false);
+                return this.goTo.request(location, (target, id) => void panel.webview.postMessage({ type: 'goTo', location: target, id }));
+            }
+            const waiting = this.goTo.queue(key, location);
+            panel.reveal(undefined, false);
+            return waiting;
+        }
+        const waiting = location ? this.goTo.queue(key, location) : Promise.resolve(true);
+        try {
+            await open(uri.with({ fragment: '' }));
+        } catch (error) {
+            this.goTo.cancel(key);
+            throw error;
+        }
+        return waiting;
+    }
+
+    /** Asks the viewer the person is looking at to copy a link to its current place. Returns false when no viewer is in front. */
+    async requestCopyLink(): Promise<boolean> {
+        const panel = Array.from(this.panels.values()).find((candidate) => candidate.active);
+        if (!panel) return false;
+        return panel.webview.postMessage({ type: 'copyLinkRequest' });
+    }
+
     /**
      * Shows a file in the hex view. A file this viewer already has open switches in place; any other file is opened
      * in the "any file" editor, whose first render is the hex view.
      */
     async openAsHex(uri: vscode.Uri): Promise<void> {
-        const key = uri.toString();
+        const key = documentKey(uri);
         const document = this.documents.get(key);
         const panel = this.panels.get(key);
         if (document && panel) {
@@ -375,7 +459,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
     async revertCustomDocument(document: ViewerDocument): Promise<void> {
         document.pending.clear();
         document.restoredFrom = undefined;
-        const key = document.uri.toString();
+        const key = documentKey(document.uri);
         const panel = this.panels.get(key);
         if (!panel) return;
         const fileName = document.uri.path.split('/').pop() ?? document.uri.path;
@@ -431,7 +515,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
     }
 
     private fireEdit(document: ViewerDocument, panel: vscode.WebviewPanel): void {
-        const emitter = this.editEmitters.get(this.viewTypes.get(document.uri.toString()) ?? VIEW_TYPE) ?? this._onDidChangeCustomDocument;
+        const emitter = this.editEmitters.get(this.viewTypes.get(documentKey(document.uri)) ?? VIEW_TYPE) ?? this._onDidChangeCustomDocument;
         emitter.fire({
             document,
             label: 'Edit',
@@ -454,8 +538,8 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
      * live page, so the cached edits are used, or the file on disk when nothing was edited.
      */
     private async currentBytes(document: ViewerDocument): Promise<Uint8Array> {
-        const panel = this.panels.get(document.uri.toString());
-        if (panel?.visible) return this.requestBytes(document.uri.toString());
+        const panel = this.panels.get(documentKey(document.uri));
+        if (panel?.visible) return this.requestBytes(documentKey(document.uri));
         return document.pending.bytes ?? vscode.workspace.fs.readFile(document.restoredFrom ?? document.uri);
     }
 
@@ -473,10 +557,10 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
     }
 
     private isTabDirty(uri: vscode.Uri): boolean {
-        const key = uri.toString();
+        const key = documentKey(uri);
         return vscode.window.tabGroups.all.some((group) => group.tabs.some((tab) => {
             const input = tab.input as { uri?: vscode.Uri } | undefined;
-            return tab.isDirty && input?.uri?.toString() === key;
+            return tab.isDirty && input?.uri !== undefined && documentKey(input.uri) === key;
         }));
     }
 
@@ -490,7 +574,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
 
     /** The watcher saw the file settle at a new size or time. */
     private async onDiskChanged(document: ViewerDocument, panel: vscode.WebviewPanel, extension: string, streamed: boolean, stamp: FileStamp): Promise<void> {
-        const key = document.uri.toString();
+        const key = documentKey(document.uri);
         // A hidden tab has no page to update: it reads the file again when it comes back (see sendInit).
         if (this.panels.get(key) !== panel || !panel.visible) return;
         if (sameStamp(document.diskStamp, stamp)) {
@@ -515,7 +599,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
     }
 
     private async onDiskMissing(document: ViewerDocument, panel: vscode.WebviewPanel): Promise<void> {
-        if (this.panels.get(document.uri.toString()) !== panel || !panel.visible) return;
+        if (this.panels.get(documentKey(document.uri)) !== panel || !panel.visible) return;
         if (readSettings().autoRefresh === 'off' || document.missing) return;
         document.missing = true;
         await this.postDiskStatus(panel, 'deleted');
@@ -546,8 +630,8 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
     private awaitRender(uri: vscode.Uri, ms: number): { done: Promise<void>; cancel(): void } {
         let finish: () => void = () => undefined;
         const done = new Promise<void>((resolve) => { finish = resolve; });
-        const key = uri.toString();
-        const subscription = this.onDidRender((result) => { if (result.uri.toString() === key) finish(); });
+        const key = documentKey(uri);
+        const subscription = this.onDidRender((result) => { if (documentKey(result.uri) === key) finish(); });
         const timer = setTimeout(finish, ms);
         void done.then(() => { clearTimeout(timer); subscription.dispose(); });
         return { done, cancel: finish };
@@ -632,7 +716,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             document.pending.clear(revision);
             document.diskStamp = (await statStamp(target)) ?? undefined;
             document.notifiedStamp = undefined;
-            const panel = this.panels.get(document.uri.toString());
+            const panel = this.panels.get(documentKey(document.uri));
             if (panel) await this.postDiskStatus(panel, 'ok');
         }
         this.logger.info(`Saved ${bytes.byteLength} bytes to ${target.toString()}`);
@@ -671,7 +755,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         const reload = options.reload === true;
         const settings = readSettings();
         const plan = await this.planDelivery(document, extension);
-        const key = document.uri.toString();
+        const key = documentKey(document.uri);
         const header = {
             fileName,
             fileExtension: extension,

@@ -21,7 +21,7 @@ export type WebviewMessage =
     | { type: 'printFile'; name: string; data: Uint8Array }
     | { type: 'error'; message: string }
     | { type: 'copyLink'; location: Location }
-    | { type: 'navigated'; ok: boolean; id?: number };
+    | { type: 'navigated'; ok: boolean; id?: number; place?: Location };
 
 /** The host tells the page that the extension's files on disk changed after the host started. The page shows a reload bar. */
 export const UPDATED_ON_DISK_MESSAGE = { type: 'updatedOnDisk' } as const;
@@ -139,8 +139,10 @@ export function parseWebviewMessage(raw: unknown, maxBytes: number): WebviewMess
         }
         case 'navigated': {
             if (typeof message.ok !== 'boolean') return null;
-            if (message.id === undefined) return { type: 'navigated', ok: message.ok };
-            return typeof message.id === 'number' && Number.isSafeInteger(message.id) && message.id >= 0 ? { type: 'navigated', ok: message.ok, id: message.id } : null;
+            if (message.id !== undefined && !(typeof message.id === 'number' && Number.isSafeInteger(message.id) && message.id >= 0)) return null;
+            const place = message.place === undefined ? null : validateLocation(message.place);
+            if (message.place !== undefined && place === null) return null;
+            return { type: 'navigated', ok: message.ok, ...(message.id === undefined ? {} : { id: message.id }), ...(place ? { place } : {}) };
         }
         case 'log':
             if (typeof message.message !== 'string') return null;
