@@ -1,0 +1,56 @@
+{
+  "_note": "Single source of truth for the product identity. Edit this file, then run: node scripts/apply-brand.mjs (dry run), node scripts/apply-brand.mjs --write, node scripts/verify-brand.mjs. See documentation/Release-Runbook.md.",
+  "productName": "Ultimate Viewer",
+  "documentViewerName": "Ultimate Document Viewer",
+  "extensionId": "ultimate-viewer",
+  "displayName": "Ultimate Viewer: PDF, Spreadsheet, Word, Markdown & Media",
+  "displayNameBn": "Ultimate Viewer: PDF, স্প্রেডশিট, Word, Markdown ও মিডিয়া",
+  "description": "Open PDF, spreadsheet, Word, Markdown, ZIP, audio, video and image files in an editor tab, offline. Search PDFs, sort and filter sheets, safe Markdown.",
+  "publisher": {
+    "vscodeMarketplace": "haorgrix",
+    "openVsx": "musfiqurtuhin"
+  },
+  "repoPublisher": "vscodeMarketplace",
+  "copyrightHolder": "COPYRIGHT HOLDER (set before release)",
+  "copyrightYear": "2026",
+  "license": "MIT",
+  "securityEmail": "SECURITY EMAIL (set before release)",
+  "conductEmail": "CONDUCT EMAIL (set before release)",
+  "codeowner": "CODEOWNER HANDLE (set before release)",
+  "repositoryUrl": "https://github.com/MusfiqurTuhin/ultimate-viewer.git",
+  "homepage": "https://haorgrix.com/",
+  "bugsUrl": "https://github.com/MusfiqurTuhin/ultimate-viewer/issues",
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "accessible",
+    "bengali",
+    "csv viewer",
+    "custom editor",
+    "document viewer",
+    "docx viewer",
+    "file preview",
+    "markdown viewer",
+    "media viewer",
+    "office viewer",
+    "pdf search",
+    "pdf viewer",
+    "sort and filter",
+    "sqlite viewer",
+    "spreadsheet editor",
+    "universal viewer",
+    "xlsx viewer",
+    "zip viewer",
+    "arrow viewer",
+    "avro viewer",
+    "parquet viewer"
+  ],
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#12323a",
+    "theme": "dark"
+  },
+  "minimumEditorVersion": "1.75.0"
+}

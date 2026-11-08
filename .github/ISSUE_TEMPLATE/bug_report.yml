@@ -1,0 +1,55 @@
+name: Bug report
+description: Something does not work or looks wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report security problems here. Follow SECURITY.md instead.
+        Do not attach files that hold real personal or confidential data.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the file type and, if you can share one safely, a small file that shows it.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Extension version
+      placeholder: "0.3.0"
+    validations:
+      required: true
+  - type: input
+    id: editor
+    attributes:
+      label: Editor and version
+      description: For example VS Code 1.105, Antigravity, Cursor, VSCodium, vscode.dev.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [PDF, Spreadsheet, Word, PowerPoint, Markdown, Archive, SQLite or data, Image or media, Ask AI, Accessibility, Bengali text, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log output
+      description: Open the output panel and pick the extension's channel. Remove anything private.
+      render: text

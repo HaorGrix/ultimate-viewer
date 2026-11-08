@@ -1,0 +1,43 @@
+{
+  "note": "Explicit allow-list of files whose product-name phrases scripts/apply-brand.mjs may rewrite. test/brand.test.ts fails when any other shipped source contains the product name, so this list cannot drift. Never add CHANGELOG.md, competitor documents, third-party notices or test fixtures.",
+  "phraseFiles": [
+    "README.md",
+    "package.json",
+    "package.nls.json",
+    "package.nls.bn.json",
+    "l10n/bundle.l10n.bn.json",
+    "src/ai/bridge.ts",
+    "src/compat.ts",
+    "src/extension.ts",
+    "src/html.ts",
+    "src/logger.ts",
+    "src/updateGuard.ts",
+    "src/viewerProvider.ts",
+    "src/webview/aiToolbar.js",
+    "src/webview/bengaliFont.js",
+    "src/webview/cryptoOdf.js",
+    "src/webview/cryptoOffice.js",
+    "src/webview/cryptoZip.js",
+    "src/webview/i18n.js",
+    "src/webview/libs/fonts/NOTICE-NotoSerifBengali.md",
+    "src/webview/mdExport.js",
+    "src/webview/mdPdf.js",
+    "src/webview/pdfView.js",
+    "src/webview/printCore.js",
+    "src/webview/skewGuard.js",
+    "src/webview/viewer.css",
+    "src/webview/viewer.js",
+    "test/skewGuard.test.js"
+  ],
+  "docHeaderFiles": [
+    "documentation/AI-Agent-Integration.md",
+    "documentation/Competitor-Gap-Analysis.md",
+    "documentation/Learnings.md",
+    "documentation/Market-Research.md",
+    "documentation/Overview.md",
+    "documentation/Publishing-Plan.md",
+    "documentation/Roadmap-Decisions.md"
+  ],
+  "scanRoots": ["src", "l10n", "package.json", "package.nls.json", "package.nls.bn.json", "README.md"],
+  "scanSkip": ["src/webview/libs/MANIFEST.json"]
+}

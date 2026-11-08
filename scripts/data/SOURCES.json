@@ -1,0 +1,9 @@
+{
+  "note": "Provenance of downloaded legal texts. Each was fetched once on 2026-11-08 and committed unchanged. test/brandData.test.ts checks the hashes.",
+  "files": {
+    "licenses/MIT.txt": { "source": "https://raw.githubusercontent.com/spdx/license-list-data/main/text/MIT.txt", "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5" },
+    "licenses/Apache-2.0.txt": { "source": "https://raw.githubusercontent.com/spdx/license-list-data/main/text/Apache-2.0.txt", "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff" },
+    "licenses/FSL-1.1-MIT.txt": { "source": "https://raw.githubusercontent.com/spdx/license-list-data/main/text/FSL-1.1-MIT.txt", "sha256": "0905af4c021cb64aff11a80aae7f25f0d7bafc69c14e97992273873d175a718b" },
+    "third-party/contributor-covenant-2.1.md": { "source": "https://raw.githubusercontent.com/EthicalSource/contributor_covenant/release/content/version/2/1/code_of_conduct.md", "sha256": "c1d88617e6d856a1c8de43e8dab307fd47500b07ec2047efcd5bd692e7dd5080" }
+  }
+}
