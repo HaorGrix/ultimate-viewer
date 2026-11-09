@@ -1,3 +1,4 @@
+/* global MessageEvent */
 // Gap package A in a real browser: archive search and extraction (the host is stood in for by a test reply), zip aliases,
 // CSV dialect and encoding controls, JSON Lines as a table, .parq and .pq, and the data profile panels.
 import { test, before, after } from 'node:test';
