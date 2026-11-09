@@ -17,7 +17,7 @@
     const MAX_LISTED = 1000;
     const BACKGROUND_COUNT_TABLES = 200;
     const OPEN_TIME_LIMIT_MS = 120000;
-    const EXTENSIONS = ['db', 'sqlite', 'sqlite3', 'db3', 's3db', 'sl3'];
+    const EXTENSIONS = ['db', 'sqlite', 'sqlite3', 'db3', 's3db', 'sl3', 'gpkg', 'sdb'];
 
     class QueryError extends Error {
         constructor(kind, message) {

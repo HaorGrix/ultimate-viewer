@@ -130,7 +130,8 @@
                 const decoded = win.UVFormats.decodeTextFile(fileData.bytes);
                 fileData.textFormat = { bom: decoded.bom, eol: decoded.eol };
                 const container = $('markdown-container');
-                rawText = decoded.text;
+                // A .mmd or .mermaid file is one diagram: it is shown as a Markdown file holding a single Mermaid block.
+                rawText = win.UVDiagramFile.isDiagramExtension(fileData.originalExt) ? win.UVDiagramFile.asMarkdown(decoded.text) : decoded.text;
                 $('markdown-editor').value = rawText;
                 if (!container.dataset.anchorsBound) {
                     win.UVMarkdown.bindAnchorLinks(container);

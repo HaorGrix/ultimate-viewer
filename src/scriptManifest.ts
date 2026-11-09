@@ -42,7 +42,8 @@ export function parseScriptManifest(text: string): ScriptManifest {
 export type PageKind = 'markdown' | 'notebook' | 'plain';
 
 export function pageKindOf(fileExtension: string): PageKind {
-    if (fileExtension === 'md' || fileExtension === 'markdown') return 'markdown';
+    // A standalone Mermaid file is drawn by the Markdown viewer, so its page carries the diagram library too.
+    if (fileExtension === 'md' || fileExtension === 'markdown' || fileExtension === 'mmd' || fileExtension === 'mermaid') return 'markdown';
     return fileExtension === 'ipynb' ? 'notebook' : 'plain';
 }
 

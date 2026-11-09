@@ -46,7 +46,7 @@ describe('scripts.json', () => {
         expect(nb).toContain('mdRich.js');
         expect(nb).not.toContain('mdExportUi.js');
         expect(pageScripts(manifest, 'plain').after).not.toContain('mdRich.js');
-        expect([pageKindOf('md'), pageKindOf('markdown'), pageKindOf('ipynb'), pageKindOf('pdf')]).toEqual(['markdown', 'markdown', 'notebook', 'plain']);
+        expect([pageKindOf('md'), pageKindOf('markdown'), pageKindOf('mmd'), pageKindOf('mermaid'), pageKindOf('ipynb'), pageKindOf('pdf')]).toEqual(['markdown', 'markdown', 'markdown', 'markdown', 'notebook', 'plain']);
     });
     it('is rejected when it is not the expected shape', () => {
         expect(() => parseScriptManifest('{}')).toThrow(/scripts.json/);

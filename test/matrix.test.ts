@@ -65,7 +65,7 @@ describe('editing and streaming by extension and setting', () => {
 
     it('allows unsafe-eval only for spreadsheet formats, never for PDF', () => {
         const withEval = registered.filter((ext) => needsEval(ext)).sort();
-        expect(withEval).toEqual(['csv', 'ods', 'tsv', 'xls', 'xlsx']);
+        expect(withEval).toEqual(['csv', 'ods', 'tsv', 'xls', 'xlsm', 'xlsx', 'xltm', 'xltx']);
         expect(needsEval('pdf')).toBe(false);
     });
 });

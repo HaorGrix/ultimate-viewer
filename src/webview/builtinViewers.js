@@ -88,7 +88,7 @@
 
         registry.register({
             id: 'pptx',
-            extensions: ['pptx'],
+            extensions: ['pptx', 'pptm', 'ppsx', 'potx'],
             kinds: ['pptx'],
             paneId: 'pptx-viewer',
             async render(ctx) {

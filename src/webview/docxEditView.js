@@ -583,7 +583,7 @@
         };
         return registry.register({
             id: 'docx',
-            extensions: ['docx'],
+            extensions: ['docx', 'dotx', 'dotm', 'docm'],
             kinds: ['docx'],
             paneId: 'docx-viewer',
             toolbar: ['edit', 'save'],

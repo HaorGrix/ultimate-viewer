@@ -13,7 +13,7 @@ const core = require('../src/webview/printCore.js') as {
 describe('canStream', () => {
     const MIB = 1024 * 1024;
     it('always streams media from local and remote files', () => {
-        for (const ext of ['mp3', 'wav', 'mp4', 'mov', 'webm']) {
+        for (const ext of ['mp3', 'wav', 'mp4', 'mov', 'webm', 'ogg', 'flac', 'm4a', 'aac', 'aiff', 'amr']) {
             expect(canStream(ext, 'file', 0)).toBe(true);
             expect(canStream(ext, 'vscode-remote', 1)).toBe(true);
             expect(canStream(ext, 'vscode-vfs', 100 * MIB)).toBe(false);

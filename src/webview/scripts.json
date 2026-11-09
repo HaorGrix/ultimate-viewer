@@ -90,6 +90,7 @@
     "sheetGrid.js",
     "spreadsheetView.js",
     "textHistory.js",
+    "diagramFile.js",
     "markdownView.js",
     "docxModel.js",
     "docxZip.js",
