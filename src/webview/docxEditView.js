@@ -60,6 +60,9 @@
         let structural = false;
         let chain = Promise.resolve();
         let cache = { xml: null, bytes: null };
+        let tools = null;
+        // Reading switches: draw comments and tracked changes. They are off while editing (see toggleEdit).
+        let review = { comments: false, changes: false };
 
         // ---- messages ------------------------------------------------------
 
@@ -233,7 +236,7 @@
             container.querySelectorAll('img[src^="blob:"]').forEach((img) => win.URL.revokeObjectURL(img.src));
             container.innerHTML = '';
             // ignoreLastRenderedPageBreak avoids XML mismatch issues in files that use non-standard page break markers.
-            const options = { className: 'docx', inWrapper: false, ignoreWidth: false, ignoreHeight: false, ignoreLastRenderedPageBreak: true, breakPages: false };
+            const options = { className: 'docx', inWrapper: false, ignoreWidth: false, ignoreHeight: false, ignoreLastRenderedPageBreak: true, breakPages: false, renderComments: review.comments, renderChanges: review.changes };
             // docx-preview expects an ArrayBuffer; slice() makes a clean copy that avoids offset views.
             const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
             busy = true;
@@ -249,6 +252,24 @@
             if (wrapper) wrapper.scrollTop = top;
             win.clearTimeout(scaleTimer);
             scaleTimer = win.setTimeout(adjustScale, 100);
+            if (tools) tools.refresh();
+        }
+
+        /** Redraws with comments and/or tracked changes shown or hidden. Ignored while editing. */
+        async function setReview(next) {
+            if (editing || busy) return;
+            review = { comments: Boolean(next.comments), changes: Boolean(next.changes) };
+            await draw(fileData.bytes);
+        }
+
+        function attachTools() {
+            if (tools) return;
+            win.UVSkew.need(win, ['UVDocxTools']);
+            tools = win.UVDocxTools.attach({
+                doc, win, viewer: $('docx-viewer'), wrapper: $('docx-container-wrapper'), container: $('docx-container'), t: ctx.t,
+                paragraphs: paragraphElements, setReview, canReview: () => !editing,
+            });
+            tools.refresh();
         }
 
         async function loadModel() {
@@ -284,6 +305,7 @@
             await loadModel();
             try {
                 await draw(fileData.bytes);
+                attachTools();
             } catch (docxErr) {
                 console.error('[UltimateViewer] docx-preview error:', docxErr);
                 editable = false;
@@ -484,7 +506,12 @@
                     notice(ctx.t('This document cannot be edited here: {reason}', { reason }));
                     return;
                 }
+                if (review.comments || review.changes) {
+                    notice(ctx.t('Turn off Show comments and Show tracked changes to edit.'));
+                    return;
+                }
                 editing = true;
+                if (tools) tools.refresh();
                 container.setAttribute('contenteditable', 'true');
                 container.classList.add('uv-editing');
                 container.style.outline = '2px dashed var(--ide-accent)';
@@ -498,6 +525,7 @@
             } else {
                 if (flush() === 'error') queue(settle);
                 editing = false;
+                if (tools) tools.refresh();
                 container.setAttribute('contenteditable', 'false');
                 container.classList.remove('uv-editing');
                 container.style.outline = 'none';
@@ -570,6 +598,8 @@
             destroy() {
                 win.clearTimeout(scaleTimer);
                 win.clearTimeout(flushTimer);
+                if (tools) tools.destroy();
+                tools = null;
             },
         };
     }

@@ -95,6 +95,7 @@
     "markdownView.js",
     "docxModel.js",
     "docxZip.js",
+    "docxTools.js",
     "docxEditView.js",
     "archiveCore.js",
     "archiveBackend.js",
