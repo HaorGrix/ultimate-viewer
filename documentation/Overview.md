@@ -217,7 +217,7 @@ All of them are read only. Sorting and filtering exist only for files of at most
 - **Not possible with the current libraries:** passwords for 7z and RAR archives (the bundled libarchive 3.7.2 refuses them), and OpenDocument 1.4 (AES-GCM with Argon2id) and old Blowfish OpenDocument files, which show a clear message instead.
 - **Printed and exported PDF pages are pictures,** so their text cannot be selected. A text layer would need fonts that cover Bengali and other scripts.
 - **Word and Excel editing is lossy by design.** Saving a Word or Excel file rebuilds it from what the viewer shows, so tracked changes, headers, footers, charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
-- **Legacy and extra formats not registered:** `.doc`, `.ppt`, `.xlsm`, `.dotx` and `.html` (see `Competitor-Gap-Analysis.md` for who opens them).
+- **Legacy and extra formats not registered:** `.doc`, `.ppt`, `.xlsb` and `.html` (see `Competitor-Gap-Analysis.md` for who opens them).
 
 ## 4. Settings and commands
 

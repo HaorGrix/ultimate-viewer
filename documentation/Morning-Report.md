@@ -37,8 +37,8 @@ The real-editor suite fails intermittently (3 of about 10 full runs). When it fa
 - #15319 (`haorgrix`) and #15441 (`musfiqurtuhin`) wait for the administrators.
 - In Open VSX settings, confirm `haorgrix` is listed under your account. On the VS Code Marketplace, confirm the publisher `haorgrix` exists.
 
-## Not built yet (wave 3, see `Roadmap-Decisions.md`)
-Archive extraction, CSV dialect controls, PDF page tools and view settings, Word parity, spreadsheet conversion, render capture, safe agent edits, marketing text.
+## Wave 3 status (updated 2026-11-10)
+Built and merged: archive extraction, CSV dialect controls, PDF view settings and page tools, Word reading tools, slide navigation, spreadsheet conversion, 33 new file patterns (107 in total), marketing text. Not built: rendered-page capture and safe agent edits.
 
 ## Ship steps
 Follow `Release-Runbook.md`. Every publish step waits for your explicit yes.

@@ -364,7 +364,7 @@ Each item below is checked against the code; "exact behaviour" says what the vie
 | You might expect | Exact behaviour |
 |---|---|
 | Legacy Word `.doc` and PowerPoint `.ppt` | Not read. Through Open With: type "Legacy Office file (.doc, .xls or .ppt)", message "There is no dedicated viewer for this kind of file, so here is a preview.", and a hex preview (first 4,096 bytes, "Show more" adds 16,384 each). The hidden-content scan says it cannot check old binary Word and PowerPoint files. The headless reader refuses `.doc` with "Legacy binary Word (.doc) files are not read: there is no safe text reader for the OLE format yet. Save the file as .docx, .odt or .rtf and open that instead." (a `.ppt` gets the same Word wording). Password-protected modern Office files in the same old container are recognised and ask for the password. |
-| Excel with macros `.xlsm`, templates `.xltx` | Not registered. Their content is a normal Excel package, so Open With shows them in the spreadsheet viewer (by reading the code; not run), always read only because only `.xlsx` is editable. Macros never run. |
+| Excel with macros `.xlsm`, templates `.xltx` and `.xltm` | Registered since 0.3.0 (wave 3). Same spreadsheet viewer; macros are never run. Not tested with a real macro-enabled file. |
 | Word templates and macro documents `.dotx`, `.docm` | Same: the content is recognised as Word, shown through Open With, read only. |
 | HTML `.html` and `.htm` | Not rendered. Open With shows the source on the preview page ("HTML document"), no scripts run, no page is drawn. |
 | JSON, YAML, XML, logs, source code | Normal text editor by default. Open With shows plain text on the preview page without highlighting (JSON is pretty-printed once the whole file is shown). |
@@ -453,7 +453,6 @@ Everything else in this document was read in the source and not executed, includ
 6. **Task-list check boxes in Markdown** are removed because `input` is in the forbidden tag list (derived from the list; the render was not run).
 7. **Row and column resize:** for workbooks the new size is written to the workbook and marks the file as changed (`persistsSizes`); whether it is stored for a small CSV is not verified.
 8. **Files opened with the Explorer command "Open With Ultimate Viewer" when their extension is not one of the 107:** the command asks for the main editor type; VS Code accepting this was not run.
-9. **Behaviour of files outside the 107 patterns reached by Open With** (`.xlsm`, `.dotx`, `.xlsb`, Pages and Numbers files, `.mkv`, `.m4a`): derived from the detection code only.
 8. **Files opened with the Explorer command "Open With Ultimate Viewer" when their extension is not one of the 107:** the command asks for the main editor type; VS Code accepting this was not run.
 9. **Behaviour of files outside the 107 patterns reached by Open With** (`.xlsb`, Pages and Numbers files, `.mkv`; `.xlsm`, `.dotx` and `.m4a` are now registered): derived from the detection code only.
 10. **Results of the accessibility audit, the browser tests and the real-editor tests:** not run for this document. Numbers such as "1,144 pages audited" in Overview.md are quoted from there, not repeated here.
