@@ -34,7 +34,7 @@ The family pages:
 
 ## 1. How a file reaches a viewer
 
-**Two editors.** The extension adds two custom editors to VS Code (a custom editor is a way for an extension to draw its own view of a file in an editor tab). The main one, "Ultimate Document Viewer" (id `ultimateViewer.preview`, priority `default`), is registered for the 74 file patterns in the table below, so those files open in it when you double-click them. The second, "Ultimate Viewer (any file)" (id `ultimateViewer.any`, priority `option`, pattern `*`), is never chosen automatically: it appears under "Open With..." for any file (see package.json).
+**Two editors.** The extension adds two custom editors to VS Code (a custom editor is a way for an extension to draw its own view of a file in an editor tab). The main one, "Ultimate Document Viewer" (id `ultimateViewer.preview`, priority `default`), is registered for the 86 file patterns in the table below, so those files open in it when you double-click them. The second, "Ultimate Viewer (any file)" (id `ultimateViewer.any`, priority `option`, pattern `*`), is never chosen automatically: it appears under "Open With..." for any file (see package.json).
 
 **Host and page.** The extension has two halves. The **host** runs inside the editor and does what only the editor can do: read and write files, show dialogs, copy to the clipboard, open links. The **page** (a webview, a small web page inside the tab) draws the file. The host sends the file to the page; the page works out what the file really is and chooses a viewer. Messages from the page are checked again by the host before it acts on them (see src/messages.ts). The page is allowed no network (a strict content security policy lets it load only files shipped with the extension, plus `data:` and `blob:` addresses), and scripts are allowed only with a one-time nonce (see src/html.ts).
 
@@ -52,14 +52,14 @@ The family pages:
 
 ## 2. Every registered file pattern
 
-The 74 patterns of the main editor, in the order of package.json (see package.json, `contributes.customEditors`), grouped by family. The columns are:
+The 86 patterns of the main editor, in the order of package.json (see package.json, `contributes.customEditors`), grouped by family. The columns are:
 
 - **Viewer**: the viewer id and its family page.
 - **View/edit**: whether the viewer can save the file, in the default settings.
 - **What you see**: one line.
 - **Size limit**: the limit that applies first. "Host cap" means `ultimateViewer.maxFileSizeMB` (default 100 MB). "Streamed" means files that stream are not limited by that setting. "Per type" limits are given as well.
 - **Features**: the number of feature rows (table rows of controls, keys and features) documented for the viewer on its family page, counted by script (see section 6).
-- **Tested**: test files that name this extension or its kind, plus `matrix.test.ts`, which tests the host rules (editing, streaming, takeover, script permissions) for every one of the 74 patterns. A path starting with `e2e/` is a browser test; others are unit tests (see test/). Files under `extract/`, `hidden/` and `review/` test the headless reader, the hidden-content scan and the change comparison for that type, not the viewer itself. `e2e/audit-all.mjs` is the accessibility audit, which opens every file of a sample folder that is not in the repository. A kind-level hit is marked "by its kind".
+- **Tested**: test files that name this extension or its kind, plus `matrix.test.ts`, which tests the host rules (editing, streaming, takeover, script permissions) for every one of the 86 patterns. A path starting with `e2e/` is a browser test; others are unit tests (see test/). Files under `extract/`, `hidden/` and `review/` test the headless reader, the hidden-content scan and the change comparison for that type, not the viewer itself. `e2e/audit-all.mjs` is the accessibility audit, which opens every file of a sample folder that is not in the repository. A kind-level hit is marked "by its kind".
 
 | Pattern | Viewer | View / edit | What you see | Size limit | Features | Tested |
 |---|---|---|---|---|---|---|
@@ -111,6 +111,14 @@ The 74 patterns of the main editor, in the order of package.json (see package.js
 | `*.whl` | archive ([page](file-types/archives.md)) | View | File tree and entry preview | Host cap; entries previewed up to 256 KB text, 20 MB image | 12 | `archives.test.js`, and by its kind: `e2e/archives.e2e.mjs`, `cryptoZip.test.js`; host rules in `matrix.test.ts` |
 | `*.nupkg` | archive ([page](file-types/archives.md)) | View | File tree and entry preview | Host cap; entries previewed up to 256 KB text, 20 MB image | 12 | by its kind (not this exact extension): `e2e/archives.e2e.mjs`, `archives.test.js`; host rules in `matrix.test.ts` |
 | `*.xpi` | archive ([page](file-types/archives.md)) | View | File tree and entry preview | Host cap; entries previewed up to 256 KB text, 20 MB image | 12 | by its kind (not this exact extension): `e2e/archives.e2e.mjs`, `archives.test.js`; host rules in `matrix.test.ts` |
+| `*.ear` | archive ([page](file-types/archives.md)) | View | File tree and entry preview | Host cap; entries previewed up to 256 KB text, 20 MB image; extraction up to 5,000 entries, 64 MB each, 256 MB in all | 12 | `e2e/archives.e2e.mjs`, `archives.test.js`, `gapA.test.js`, `e2e/gap-a.e2e.mjs`; host rules in `matrix.test.ts` |
+| `*.aar` | archive ([page](file-types/archives.md)) | View | File tree and entry preview | Host cap; entries previewed up to 256 KB text, 20 MB image; extraction up to 5,000 entries, 64 MB each, 256 MB in all | 12 | `e2e/archives.e2e.mjs`, `archives.test.js`, `gapA.test.js`, `e2e/gap-a.e2e.mjs`; host rules in `matrix.test.ts` |
+| `*.crx` | archive ([page](file-types/archives.md)) | View | File tree and entry preview | Host cap; entries previewed up to 256 KB text, 20 MB image; extraction up to 5,000 entries, 64 MB each, 256 MB in all | 12 | `e2e/archives.e2e.mjs`, `archives.test.js`, `gapA.test.js`, `e2e/gap-a.e2e.mjs`; host rules in `matrix.test.ts` |
+| `*.cbz` | archive ([page](file-types/archives.md)) | View | File tree and entry preview | Host cap; entries previewed up to 256 KB text, 20 MB image; extraction up to 5,000 entries, 64 MB each, 256 MB in all | 12 | `e2e/archives.e2e.mjs`, `archives.test.js`, `gapA.test.js`, `e2e/gap-a.e2e.mjs`; host rules in `matrix.test.ts` |
+| `*.kmz` | archive ([page](file-types/archives.md)) | View | File tree and entry preview | Host cap; entries previewed up to 256 KB text, 20 MB image; extraction up to 5,000 entries, 64 MB each, 256 MB in all | 12 | `e2e/archives.e2e.mjs`, `archives.test.js`, `gapA.test.js`, `e2e/gap-a.e2e.mjs`; host rules in `matrix.test.ts` |
+| `*.ipa` | archive ([page](file-types/archives.md)) | View | File tree and entry preview | Host cap; entries previewed up to 256 KB text, 20 MB image; extraction up to 5,000 entries, 64 MB each, 256 MB in all | 12 | `e2e/archives.e2e.mjs`, `archives.test.js`, `gapA.test.js`, `e2e/gap-a.e2e.mjs`; host rules in `matrix.test.ts` |
+| `*.appx` | archive ([page](file-types/archives.md)) | View | File tree and entry preview | Host cap; entries previewed up to 256 KB text, 20 MB image; extraction up to 5,000 entries, 64 MB each, 256 MB in all | 12 | `e2e/archives.e2e.mjs`, `archives.test.js`, `gapA.test.js`, `e2e/gap-a.e2e.mjs`; host rules in `matrix.test.ts` |
+| `*.msix` | archive ([page](file-types/archives.md)) | View | File tree and entry preview | Host cap; entries previewed up to 256 KB text, 20 MB image; extraction up to 5,000 entries, 64 MB each, 256 MB in all | 12 | `e2e/archives.e2e.mjs`, `archives.test.js`, `gapA.test.js`, `e2e/gap-a.e2e.mjs`; host rules in `matrix.test.ts` |
 | `*.ico` | image ([page](file-types/images.md)) | View | Picture with zoom, pan, details | Streamed above 32 MB; else host cap | 17 | `formats.test.js`; host rules in `matrix.test.ts` |
 | `*.avif` | image ([page](file-types/images.md)) | View | Picture with zoom, pan, details | Streamed above 32 MB; else host cap | 17 | `formats.test.js`; host rules in `matrix.test.ts` |
 | `*.db` | sqlite ([page](file-types/databases.md)) | View (read-only SQL) | Tables, schema and a read-only SQL box | Host cap; 200 MB | 14 | `e2e/sqlite.e2e.mjs`, `sqlite.test.js`, `hidden/hostile.test.js`, and by its kind: `extract/extractors.test.ts`, `e2e/audit-all.mjs`; host rules in `matrix.test.ts` |
@@ -132,11 +140,15 @@ The 74 patterns of the main editor, in the order of package.json (see package.js
 | `*.dio` | drawio ([page](file-types/diagrams.md)) | View | Pages of the diagram with zoom and search | Host cap; 20 MB, 20,000 cells per page | 18 | `e2e/drawio.e2e.mjs`, `extract/extractors.test.ts`, and by its kind: `e2e/audit-all.mjs`; host rules in `matrix.test.ts` |
 | `*.drawio.xml` | drawio ([page](file-types/diagrams.md)) | View | Pages of the diagram with zoom and search | Host cap; 20 MB, 20,000 cells per page | 18 | `e2e/drawio.e2e.mjs`, and by its kind: `extract/extractors.test.ts`, `e2e/audit-all.mjs`; host rules in `matrix.test.ts` |
 | `*.parquet` | data ([page](file-types/columnar-data.md)) | View | Windowed table, schema, row details, export | Host cap; footer 16 MB, page 64 MB | 16 | `e2e/data.e2e.mjs`, `data.test.js`, `extract/extractors.test.ts`; host rules in `matrix.test.ts` |
+| `*.parq` | data ([page](file-types/columnar-data.md)) | View | Windowed table, schema, row details, export | Host cap; footer 16 MB, page 64 MB | 16 | `e2e/data.e2e.mjs`, `data.test.js`, `gapA.test.js`, `e2e/gap-a.e2e.mjs`, `extract/extractors.test.ts`; host rules in `matrix.test.ts` |
+| `*.pq` | data ([page](file-types/columnar-data.md)) | View | Windowed table, schema, row details, export | Host cap; footer 16 MB, page 64 MB | 16 | `e2e/data.e2e.mjs`, `data.test.js`, `gapA.test.js`, `e2e/gap-a.e2e.mjs`, `extract/extractors.test.ts`; host rules in `matrix.test.ts` |
 | `*.arrow` | data ([page](file-types/columnar-data.md)) | View | Windowed table, schema, row details, export | Host cap; footer 16 MB, page 64 MB | 16 | `e2e/data.e2e.mjs`, `data.test.js`, `extract/extractors.test.ts`; host rules in `matrix.test.ts` |
 | `*.feather` | data ([page](file-types/columnar-data.md)) | View | Windowed table, schema, row details, export | Host cap; footer 16 MB, page 64 MB | 16 | `e2e/data.e2e.mjs`, `data.test.js`, `extract/extractors.test.ts`; host rules in `matrix.test.ts` |
 | `*.arrows` | data ([page](file-types/columnar-data.md)) | View | Windowed table, schema, row details, export | Host cap; footer 16 MB, page 64 MB | 16 | `e2e/data.e2e.mjs`, `data.test.js`, and by its kind: `extract/extractors.test.ts`; host rules in `matrix.test.ts` |
 | `*.avro` | data ([page](file-types/columnar-data.md)) | View | Windowed table, schema, row details, export | Host cap; footer 16 MB, page 64 MB | 16 | `e2e/data.e2e.mjs`, `data.test.js`, `extract/extractors.test.ts`; host rules in `matrix.test.ts` |
 | `*.ipynb` | notebook ([page](file-types/notebooks.md)) | View | Cells and outputs, never run | Host cap; 50 MB, 5,000 cells | 14 | `e2e/notebook.e2e.mjs`, `notebookView.test.js`, `extract/extractors.test.ts`; host rules in `matrix.test.ts` |
+| `*.jsonl` | data ([page](file-types/columnar-data.md)) | View | JSON Lines as a table: columns are the keys, one row per line, skipped lines counted | Host cap; 256 MB, 1,000,000 rows, 500 columns, 4M characters per line | 16 | `gapA.test.js`, `e2e/gap-a.e2e.mjs`; host rules in `matrix.test.ts` |
+| `*.ndjson` | data ([page](file-types/columnar-data.md)) | View | JSON Lines as a table: columns are the keys, one row per line, skipped lines counted | Host cap; 256 MB, 1,000,000 rows, 500 columns, 4M characters per line | 16 | `gapA.test.js`, `e2e/gap-a.e2e.mjs`; host rules in `matrix.test.ts` |
 
 The pattern `*` of the any-file editor has no extension of its own. Files that reach it are shown by whichever viewer their content selects, or by the preview page.
 
@@ -365,9 +377,9 @@ Two small throwaway scripts, kept outside the repository, read `package.json` an
 
 | What | Result |
 |---|---|
-| Patterns in the main editor (`customEditors[0].selector`) | 74 |
+| Patterns in the main editor (`customEditors[0].selector`) | 86 |
 | Patterns in the any-file editor | 1 (`*`) |
-| Rows in the summary table of section 2 | 74 |
+| Rows in the summary table of section 2 | 86 |
 | Table rows that are not in package.json, package.json patterns that are not in the table, duplicates, order differences | 0, 0, 0, 0 (same set, same order) |
 | Commands, keyboard shortcuts, settings, language model tools in package.json | 12, 4, 25, 3 |
 | Bengali strings in `src/webview/i18n.js` | 946 |
@@ -396,7 +408,7 @@ Two small throwaway scripts, kept outside the repository, read `package.json` an
 
 (The per-extension "Features" column in section 2 gives the rows of the viewer's own section, plus the shared grid or pane where the viewer is shared, so the same number repeats across extensions of one viewer.)
 
-**Tests named in the table.** For every extension a script checked that each cited test file exists and contains the extension as a `.ext` literal or as a quoted `'ext'` token. An extension whose only hit is the file name of the kind it belongs to is written "by its kind (not this exact extension)". Nine extensions are in that group: `.txz`, `.tbz2`, `.tbz`, `.tzst` (their kind is covered, the extension is not named), and `.jar`, `.war`, `.apk`, `.nupkg`, `.xpi` (ordinary zip files; the zip tests do not name them). No extension is without any hit. `test/matrix.test.ts` is run against every one of the 74 patterns for editing, streaming, takeover and script permissions, so each has at least that test. I did not run the tests: this document is about what the code says; the unit and browser suites were run separately by the driver.
+**Tests named in the table.** For every extension a script checked that each cited test file exists and contains the extension as a `.ext` literal or as a quoted `'ext'` token. An extension whose only hit is the file name of the kind it belongs to is written "by its kind (not this exact extension)". Nine extensions are in that group: `.txz`, `.tbz2`, `.tbz`, `.tzst` (their kind is covered, the extension is not named), and `.jar`, `.war`, `.apk`, `.nupkg`, `.xpi` (ordinary zip files; the zip tests do not name them). No extension is without any hit. `test/matrix.test.ts` is run against every one of the 86 patterns for editing, streaming, takeover and script permissions, so each has at least that test. I did not run the tests: this document is about what the code says; the unit and browser suites were run separately by the driver.
 
 ### 6.2 Read in code and also run
 
@@ -417,8 +429,8 @@ Everything else in this document was read in the source and not executed, includ
 5. **Animated GIF and WebP, the control set of the audio and video player, codec support** (including `.mov` and `.m4a`): decided by the editor's web engine.
 6. **Task-list check boxes in Markdown** are removed because `input` is in the forbidden tag list (derived from the list; the render was not run).
 7. **Row and column resize:** for workbooks the new size is written to the workbook and marks the file as changed (`persistsSizes`); whether it is stored for a small CSV is not verified.
-8. **Files opened with the Explorer command "Open With Ultimate Viewer" when their extension is not one of the 74:** the command asks for the main editor type; VS Code accepting this was not run.
-9. **Behaviour of files outside the 74 patterns reached by Open With** (`.xlsm`, `.dotx`, `.xlsb`, Pages and Numbers files, `.mkv`, `.m4a`): derived from the detection code only.
+8. **Files opened with the Explorer command "Open With Ultimate Viewer" when their extension is not one of the 86:** the command asks for the main editor type; VS Code accepting this was not run.
+9. **Behaviour of files outside the 86 patterns reached by Open With** (`.xlsm`, `.dotx`, `.xlsb`, Pages and Numbers files, `.mkv`, `.m4a`): derived from the detection code only.
 10. **Results of the accessibility audit, the browser tests and the real-editor tests:** not run for this document. Numbers such as "1,144 pages audited" in Overview.md are quoted from there, not repeated here.
 
 ### 6.4 Differences found while writing

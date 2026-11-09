@@ -14,7 +14,7 @@ It also has a fallback for everything else. A file that no viewer recognises ope
 
 | | |
 |---|---|
-| File extensions registered | 74 (section 3) |
+| File extensions registered | 86 (section 3) |
 | Extra: open any file | yes, an optional "Ultimate Viewer (any file)" editor, plus content-based detection |
 | Editors verified in a real run | VS Code 1.145.2, VS Code 1.75.0, VS Code in the browser (section 5) |
 | Minimum editor version | VS Code 1.75 (`engines.vscode ^1.75.0`) |
@@ -27,7 +27,7 @@ It also has a fallback for everything else. A file that no viewer recognises ope
 
 ## 3. File types
 
-The 74 registered extensions (plus the optional "any file" editor), grouped. "Edit" means the viewer can write the file back.
+The 86 registered extensions (plus the optional "any file" editor), grouped. "Edit" means the viewer can write the file back.
 
 ### Documents
 
@@ -49,7 +49,7 @@ The 74 registered extensions (plus the optional "any file" editor), grouped. "Ed
 | `.xlsx` | Cell formatting, formula bar, sheet tabs, sort, filter, freeze header row, windowed rows and columns (only the visible ones are drawn), search with match navigation, selection summary | yes, lossy |
 | `.xls` | Legacy Excel | no |
 | `.ods` | OpenDocument spreadsheet | no |
-| `.csv`, `.tsv` | Same grid as spreadsheets. Files over 1 MiB open as a large text table (see Large sheets) | yes |
+| `.csv`, `.tsv` | Same grid as spreadsheets. Files over 1 MiB open as a large text table (see Large sheets). The **Format** button sets the encoding (automatic, UTF-8, UTF-16, Windows-1250/1251/1252, ISO-8859-2/15, KOI8-R, GBK, GB18030, Big5, Shift_JIS, EUC-JP, EUC-KR), the separator (automatic, comma, semicolon, tab, pipe or one other character), the quote character (double, single, none) and whether the first row is a header. Any choice other than the defaults re-reads the file and shows it **read-only**: the file is never rewritten in another encoding or separator. The choice is remembered for the file while the viewer stays open (it is kept in the viewer state). A legacy-encoded CSV that is not valid UTF-8 opens as a table (the name and the absence of NUL bytes decide). Not built: skip lines, comment prefix, quote and line-ending control on save. | yes (default choices only) |
 | `.pptx` | Slides with text, tables and shapes | no |
 | `.odp` | OpenDocument presentation | no |
 
@@ -57,11 +57,13 @@ The 74 registered extensions (plus the optional "any file" editor), grouped. "Ed
 
 | Extension | What you get |
 |---|---|
-| `.zip`, `.jar`, `.war`, `.apk`, `.vsix`, `.whl`, `.nupkg`, `.xpi` | File tree with sizes and dates and a preview of the files inside. The extra names are ordinary zip files. |
+| `.zip`, `.jar`, `.war`, `.apk`, `.vsix`, `.whl`, `.nupkg`, `.xpi`, `.ear`, `.aar`, `.crx`, `.cbz`, `.kmz`, `.ipa`, `.appx`, `.msix` | File tree with sizes and dates and a preview of the files inside. The extra names are ordinary zip files (a `.crx` has a short "Cr24" header before the zip, which is handled). |
 | `.tar`, `.tgz`, `.gz` | Same, for tar archives and gzip files |
 | `.7z`, `.rar`, `.cab` | Same tree. Read-only: RAR is read, never written. Dates are not shown (the library does not report them). |
 | `.tar.xz` (`.txz`), `.tar.bz2` (`.tbz2`, `.tbz`) | Tarballs, read through libarchive |
 | `.zst` (`.tzst`) | Zstandard files and tarballs. A `.zst` that is not a tarball opens as the file inside it, like `.gz`. |
+
+**Searching and extracting.** A search box above the tree keeps the files whose path contains the text, with the folders above them. Every row has a checkbox. "Extract selected" writes the checked files (a checked folder means everything under it, or the highlighted row when nothing is checked); "Extract all" writes every safe file. One file opens a Save dialog. Several files go into a folder named after the archive, inside a folder you pick; if that folder already exists and is not empty, a confirm asks Merge (keep other files, overwrite same-named ones) or Replace (the old folder goes to the trash first). Safety: absolute names, names with `..`, drive letters, control characters, Windows-reserved names, symbolic links and repeated names are never written and are listed as skipped; the host checks each name again and refuses to write through a symbolic link already on disk. Limits: 5,000 entries, 64 MB per file, 256 MB in all, and the host's maximum file size setting. Nothing is written until you pick the place.
 
 All archive types share one tree and one preview. Text and images preview with the same size caps as zip. A file inside an archive that is itself an archive (name ends in a known archive extension) shows an "Open as archive" button: it opens inside the viewer with a breadcrumb and a Back button, up to four levels deep, and nothing is written to disk. Symbolic links are listed and never followed. Names with `..`, absolute paths or control characters are shown as text with an "unsafe path" badge and are never used as file paths. Encrypted archives are detected and reported; passwords are not supported in this version. Reading shows a status line with a Cancel button, and closing the viewer stops the worker.
 
@@ -99,9 +101,12 @@ Known limits: the whole file is held in memory (once in the page, once in the wo
 
 | Extension | What you get |
 |---|---|
-| `.parquet` | Apache Parquet: schema panel (types, nullability, nested and logical types, key-value metadata, row groups, compression), a windowed grid that reads only the row groups and pages on screen, row detail tree for lists, structs and maps, exact 64-bit integers, decimals, dates, timestamps with time zone, binary as size and hex, NaN and null shown apart, copy cell or row, export a row range to CSV or JSON. Compression: uncompressed, snappy, gzip, brotli, zstd, lz4. |
+| `.parquet`, `.parq`, `.pq` | Apache Parquet (the three names are the same format): schema panel (types, nullability, nested and logical types, key-value metadata, row groups, compression), a windowed grid that reads only the row groups and pages on screen, row detail tree for lists, structs and maps, exact 64-bit integers, decimals, dates, timestamps with time zone, binary as size and hex, NaN and null shown apart, copy cell or row, export a row range to CSV or JSON. Compression: uncompressed, snappy, gzip, brotli, zstd, lz4. |
 | `.arrow`, `.feather`, `.arrows` | Arrow IPC file, Feather version 2 (the same format) and Arrow IPC stream. Same viewer. Feather version 1 is not supported. |
 | `.avro` | Avro object container file with the null, deflate and snappy codecs. Same viewer. |
+| `.jsonl`, `.ndjson` | JSON Lines as a table: one row per line, columns are the top-level keys in first-seen order (a line that is not an object goes in a `value` column). Nested values open in the row detail tree. Lines that are not valid JSON are skipped and counted; the Schema panel lists the first 20. Limits: 256 MB, 1,000,000 rows, 500 columns, 4 million characters per line. Integers above 2^53 lose low digits (JSON numbers are read as doubles); the file is never changed. |
+
+**Data profile.** The Profile button (data viewer) and the Profile button of the sheet tools strip (CSV, TSV, xlsx) show, for each column, the type, how many values are present and missing, how many are different, and the smallest and largest value. It reads at most 100,000 rows and 2 million cells, remembers at most 5,000 different values per column (past that the count is shown as a lower bound, ">= 5,000"), and says how many rows it used. It is computed in the page; nothing leaves it. In the data viewer it covers the shown columns only. Histograms are not built.
 
 All of them are read only. Sorting and filtering exist only for files of at most 100,000 rows and 4 million cells, because they need every row in memory; larger files scroll and export but do not sort. ORC is not supported (no small permissive reader exists).
 

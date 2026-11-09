@@ -75,5 +75,16 @@
   "Revert": "আগের অবস্থায় ফেরান",
   "Revert {0} to the {1} version? This replaces the file on disk. The current content is kept in memory so you can undo.": "{0} ফাইলকে {1} সংস্করণে ফেরাবেন? এটি ডিস্কের ফাইলটি প্রতিস্থাপন করবে। বর্তমান বিষয়বস্তু মেমরিতে রাখা হবে, যাতে আপনি পূর্বাবস্থায় ফেরাতে পারেন।",
   "Revert without undo": "পূর্বাবস্থা ছাড়াই ফেরান",
-  "The current content of {0} is too large to keep in memory, so this revert cannot be undone. Revert anyway?": "{0}-এর বর্তমান বিষয়বস্তু মেমরিতে রাখার জন্য অনেক বড়, তাই এই ফেরানো পূর্বাবস্থায় আনা যাবে না। তবুও ফেরাবেন?"
+  "The current content of {0} is too large to keep in memory, so this revert cannot be undone. Revert anyway?": "{0}-এর বর্তমান বিষয়বস্তু মেমরিতে রাখার জন্য অনেক বড়, তাই এই ফেরানো পূর্বাবস্থায় আনা যাবে না। তবুও ফেরাবেন?",
+  "Extract": "বের করুন",
+  "Extract here": "এখানে বের করুন",
+  "Merge": "মার্জ করুন",
+  "Replace": "প্রতিস্থাপন করুন",
+  "The folder \"{0}\" already exists.": "\"{0}\" ফোল্ডারটি আগে থেকেই আছে।",
+  "Merge keeps the other files in the folder and overwrites the {0} file(s) that have the same name. Replace moves the whole existing folder to the trash first, then extracts.": "মার্জ করলে ফোল্ডারের অন্য ফাইল থাকে এবং একই নামের {0}টি ফাইল ওভাররাইট হয়। প্রতিস্থাপনে আগে পুরো ফোল্ডার ট্র্যাশে যায়, তারপর বের করা হয়।",
+  "The chosen place is a symbolic link or a folder, so nothing was written.": "বাছা জায়গাটি সিমলিংক বা ফোল্ডার, তাই কিছু লেখা হয়নি।",
+  "\"{0}\" already exists and is not a plain folder, so nothing was written.": "\"{0}\" আগে থেকেই আছে এবং সাধারণ ফোল্ডার নয়, তাই কিছু লেখা হয়নি।",
+  "No file could be written.": "কোনো ফাইল লেখা যায়নি।",
+  "None of the selected items can be written safely.": "বাছা কোনো আইটেম নিরাপদে লেখা যায় না।",
+  "The request was refused. Select fewer or smaller items and try again.": "অনুরোধ প্রত্যাখ্যাত হয়েছে। কম বা ছোট আইটেম বেছে আবার চেষ্টা করুন।"
 }

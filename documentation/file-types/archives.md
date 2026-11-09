@@ -65,3 +65,17 @@ The kind is decided by the content (signatures for gzip, 7z, rar, xz, zstd, cab,
 - **Live refresh and remembered place.** The open levels are not remembered across a hidden tab (the generic scroll position is).
 - **Languages.** English and Bengali, including the status and error messages above.
 - **Known limits.** No extraction to disk, no search inside, no sorting options, no archive creation or editing, no support for ISO, DMG, DEB, RPM or Zip64 with passwords.
+
+## Search and extraction {#extract}
+
+Also opened as zip: `.ear`, `.aar`, `.crx`, `.cbz`, `.kmz`, `.ipa`, `.appx`, `.msix` (see src/webview/zipView.js). A `.crx` starts with a "Cr24" header before the zip; the viewer detects it by name and marker.
+
+The archive side panel has a search box (`#zip-search`), a checkbox on every row, and the buttons Extract selected, Extract all and Cancel (see src/webview/archiveExtractUi.js). The pure rules are in src/webview/archiveExtractCore.js and, on the host, src/archivePaths.ts and src/archiveExtract.ts.
+
+- Which entries: checked rows (a checked folder means all files under it), else the highlighted row, or all files. Folders, symbolic links, special files, repeated names and unsafe names are not sent and are listed as skipped.
+- Unsafe names (checked again on the host): empty, absolute (`/x`, `\x`, `C:`), any `..` part (also with backslashes), control or direction-override characters, characters Windows forbids, reserved device names, names ending in a dot or space, parts over 255 characters, paths over 1,024 characters or 64 deep. Names that differ only by case count as the same name.
+- Limits: 5,000 entries, 64 MB per entry, 256 MB per request (the "maximum file size" setting also applies), 30 seconds per entry read as for previews.
+- Where: one file asks with a Save dialog. Several files ask for a folder, then write into `<folder>/<archive name>/`. If that folder exists and has content, a modal asks Merge (other files stay, same names are overwritten) or Replace (the old folder is moved to the trash first); Cancel writes nothing.
+- On disk: the host checks every folder on the way and the target; a symbolic link or a file in the way skips that entry. The reply `extractResult` always arrives, with the count written, the count skipped and the first 20 reasons.
+- Tests: `test/archivePaths.test.ts`, `test/gapA.test.js`, `test/e2e/gap-a.e2e.mjs` and the real-editor test "Archive extraction in the real editor".
+- Not built: expand all, collapse all, copy path, resizable columns, extracting from inside a password-protected archive, opening an entry in its own viewer.

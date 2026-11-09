@@ -867,6 +867,13 @@
             kinds: FORMATS,
             paneId: 'spreadsheet-viewer',
             toolbar: ['save'],
+            // A CSV in a legacy encoding (GBK, Shift_JIS ...) is not valid UTF-8, so the sniffer calls it binary; the name and the absence of NUL bytes say it is text.
+            detect: (ctx) => {
+                const data = ctx.fileData;
+                const ext = String(data.ext || '').toLowerCase();
+                if ((ext !== 'csv' && ext !== 'tsv') || !data.bytes) return null;
+                return data.bytes.subarray(0, 8192).includes(0) ? null : ext;
+            },
             render: (ctx) => get(ctx).render(),
             save: (ctx) => get(ctx).save(),
             printData: (ctx, limits) => get(ctx).printData(limits),

@@ -100,3 +100,11 @@ A file that cannot be shown opens a panel (role alert) titled "This file cannot 
 - **Remembered place.** First visible row, active row and column.
 - **Languages.** English and Bengali.
 - **Known limits.** Read only; nested data is shown as text and in the details tree; no charts; no SQL; no joins.
+
+## Parquet names, JSON Lines and the data profile {#gap-a}
+
+`.parq` and `.pq` are registered for the Parquet viewer (content `PAR1` still decides; the extension is the fallback, see src/webview/dataFormat.js).
+
+`.jsonl` and `.ndjson` open as a table (src/webview/jsonlSource.js, kind `jsonl`, found by `detectText` because the file is text). One row per non-blank line; columns are top-level keys in first-seen order; a line that is not an object goes in a `value` column; nested values stay values. Limits: 256 MB, 1,000,000 rows, 500 columns (more keys are left out, with a note), 4,000,000 characters per line. A line that is not valid JSON is skipped and counted; the Schema panel lists the first 20 with their line number. A file where no line is valid shows an error. Numbers are doubles. The reader is read-only.
+
+The Profile button opens a panel (src/webview/dataProfile.js, profileView.js) with type, values present, missing (count and percent), distinct (a lower bound `>= 5,000` past the cap), smallest and largest. Limits: 100,000 rows, 2,000,000 cells, 5,000 distinct values per column, 500 columns; only the shown columns are read, and the panel says how many rows it used. Date columns show their text. No histogram.

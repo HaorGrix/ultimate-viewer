@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-10 (gap package A: archives, CSV, JSON Lines, profile)
+
+### Added
+- Archive viewer: search box, per-row checkboxes, Extract selected and Extract all. One file uses a Save dialog; several go to a folder named after the archive with a Merge or Replace confirm when it exists. Unsafe names, symbolic links and repeated names are never written; limits 5,000 entries, 64 MB each, 256 MB in all.
+- Zip aliases registered: `.ear`, `.aar`, `.crx` (with its Cr24 header), `.cbz`, `.kmz`, `.ipa`, `.appx`, `.msix`.
+- CSV and TSV Format panel: encoding (including GBK, Shift_JIS, Big5, EUC), separator, quote and header row. Non-default choices open the file read-only; the file is never rewritten. Legacy-encoded CSV files now open as tables.
+- JSON Lines (`.jsonl`, `.ndjson`) as a table in the data viewer.
+- `.parq` and `.pq` open in the Parquet viewer.
+- Data profile panel (types, missing and distinct counts, smallest and largest) in the data viewer and the spreadsheet viewer, bounded by row, cell and distinct-value limits.
+- Registered patterns: 74 to 86.
+
 ## [Unreleased] - 2026-11-09 (editor compatibility)
 
 ### Added
