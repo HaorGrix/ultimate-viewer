@@ -153,3 +153,6 @@ These words carry the wrong promise and should not appear in our documents, inte
 **Data profile.** A summary per column: type, missing values, different values, smallest and largest value.
 
 **Dialect (CSV).** The choices that decide how a delimited text file is read: encoding, separator, quote character and header row.
+**Save a copy as.** The spreadsheet menu that writes the sheet in another format (CSV, TSV, XLSX or JSON) to a new file you choose. The original stays as it is.
+
+**Auto-fit.** Setting a column's width so its longest text fits.

@@ -106,8 +106,10 @@
                     </div>
                     <div class="toolbar-separator"></div>
                     <div class="toolbar-group">
+                        <button id="tb-add-row-above" class="tb-btn" title="Insert Row Above" aria-label="Insert Row Above"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M12 10V4M9 7h6"/></svg></button>
                         <button id="tb-add-row" class="tb-btn" title="Insert Row Below"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1"/><path d="M12 14v6M9 17h6"/></svg></button>
                         <button id="tb-del-row" class="tb-btn" title="Delete Selected Row"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1"/><path d="M9 17h6"/></svg></button>
+                        <button id="tb-add-col-left" class="tb-btn" title="Insert Column Left" aria-label="Insert Column Left"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="3" width="6" height="18" rx="1"/><path d="M10 12H4M7 9v6"/></svg></button>
                         <button id="tb-add-col" class="tb-btn" title="Insert Column Right"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="6" height="18" rx="1"/><path d="M14 12h6M17 9v6"/></svg></button>
                         <button id="tb-del-col" class="tb-btn" title="Delete Selected Column"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="6" height="18" rx="1"/><path d="M14 12h6"/></svg></button>
                     </div>
@@ -121,9 +123,45 @@
                     </div>
                     <div class="toolbar-separator"></div>
                     <div class="toolbar-group" style="margin-left: auto; display: flex; gap: 8px;">
+                        <button id="tb-autofit" class="tb-btn" title="Auto-fit column width" aria-label="Auto-fit column width"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M4 12l3-3M4 12l3 3M20 12l-3-3M20 12l-3 3"/><path d="M12 5v2M12 17v2"/></svg></button>
+                        <button id="tb-find" class="tb-btn" title="Find and replace (Ctrl+F)" aria-label="Find and replace"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></button>
+                        <select id="tb-convert" class="tb-select" title="Save a copy as" aria-label="Save a copy as">
+                            <option value="" selected>Save a copy as...</option>
+                        </select>
+                        <button id="tb-open-text" class="tb-btn hidden" title="Open this file in the VS Code text editor">Edit in VS Code</button>
                         <input type="text" id="sheet-search-input" placeholder="Search data in sheet...">
                         <span id="sheet-search-results"></span>
                     </div>
+                </div>
+
+                <div id="sheet-convert-notice" class="sheet-panel hidden" role="alertdialog" aria-labelledby="sheet-convert-title" aria-describedby="sheet-convert-list">
+                    <strong id="sheet-convert-title"></strong>
+                    <ul id="sheet-convert-list"></ul>
+                    <div class="sheet-panel-actions">
+                        <button id="sheet-convert-go" class="tb-btn tb-primary" type="button">Choose a file name</button>
+                        <button id="sheet-convert-cancel" class="tb-btn" type="button">Cancel</button>
+                    </div>
+                </div>
+
+                <div id="sheet-find-panel" class="sheet-panel hidden" role="group" aria-label="Find and replace">
+                    <label class="sf-field"><span>Find</span> <input type="text" id="sf-find" class="tb-input"></label>
+                    <label class="sf-field"><span>Replace with</span> <input type="text" id="sf-replace" class="tb-input"></label>
+                    <label class="sf-check"><input type="checkbox" id="sf-case"> <span>Match case</span></label>
+                    <label class="sf-check"><input type="checkbox" id="sf-whole"> <span>Entire cell</span></label>
+                    <label class="sf-field"><span>Look in</span>
+                        <select id="sf-scope" class="tb-select">
+                            <option value="sheet" selected>This sheet</option>
+                            <option value="all">All sheets</option>
+                        </select>
+                    </label>
+                    <span class="sheet-panel-actions">
+                        <button id="sf-prev" class="tb-btn" type="button">Previous</button>
+                        <button id="sf-next" class="tb-btn" type="button">Next</button>
+                        <button id="sf-replace-one" class="tb-btn" type="button">Replace</button>
+                        <button id="sf-replace-all" class="tb-btn" type="button">Replace all</button>
+                        <button id="sf-close" class="tb-btn" type="button">Close</button>
+                    </span>
+                    <span id="sf-status" role="status" aria-live="polite"></span>
                 </div>
 
                 <div id="formula-bar">

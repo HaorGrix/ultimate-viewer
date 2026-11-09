@@ -9,6 +9,7 @@
     "pdfAnnotate.css",
     "sqliteView.css",
     "dataView.css",
+    "sheetTools.css",
     "hexNotebook.css",
     "aiToolbar.css",
     "reviewView.css"
@@ -89,6 +90,8 @@
     "sheetText.js",
     "sheetGrid.js",
     "csvDialect.js",
+    "dataToolsStrip.js",
+    "sheetTools.js",
     "sheetToolsUi.js",
     "spreadsheetView.js",
     "textHistory.js",
