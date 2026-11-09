@@ -1,6 +1,7 @@
 import { type BaselineKind, isBaselineKind } from './review/types';
 import { ACTIONS, type AiAction, type AiContext, MAX_CUSTOM_PROMPT, MAX_MAX_CHARS, validateContext } from './webview/aiContext';
 import { type Location, validateLocation } from './location';
+import { EXTRACT_LIMITS, type ExtractEntry } from './extractPaths';
 
 /** Messages the webview may send to the extension host. Everything else is dropped. */
 export type WebviewMessage =
@@ -21,6 +22,7 @@ export type WebviewMessage =
     | { type: 'state'; state: Record<string, unknown> }
     | { type: 'exportFile'; name: string; format: ExportFormat; data: Uint8Array }
     | { type: 'printFile'; name: string; data: Uint8Array }
+    | { type: 'extractArchive'; archiveName: string; entries: ExtractEntry[] }
     | { type: 'reviewCompare'; baseline: BaselineKind }
     | { type: 'reviewAccept' }
     | { type: 'reviewRevert'; baseline: BaselineKind }
@@ -86,6 +88,23 @@ export function isSafeLink(url: string): boolean {
     }
 }
 
+/** Entries sent to be written to disk: a list of names with their bytes, within the entry count and the byte budget. */
+function parseExtractEntries(value: unknown, maxBytes: number): ExtractEntry[] | null {
+    if (!Array.isArray(value) || value.length === 0 || value.length > EXTRACT_LIMITS.maxEntries) return null;
+    const entries: ExtractEntry[] = [];
+    let total = 0;
+    for (const item of value) {
+        if (typeof item !== 'object' || item === null) return null;
+        const { path, data } = item as Record<string, unknown>;
+        const bytes = toBytes(data);
+        if (typeof path !== 'string' || path.length === 0 || path.length > EXTRACT_LIMITS.maxPathChars || !bytes) return null;
+        total += bytes.byteLength;
+        if (total > maxBytes) return null;
+        entries.push({ path, data: bytes });
+    }
+    return entries;
+}
+
 function toBytes(value: unknown): Uint8Array | null {
     if (value instanceof ArrayBuffer) return new Uint8Array(value);
     if (ArrayBuffer.isView(value)) {
@@ -141,6 +160,11 @@ export function parseWebviewMessage(raw: unknown, maxBytes: number): WebviewMess
             const data = toBytes(message.data);
             if (!data || data.byteLength === 0 || data.byteLength > maxBytes || !hasPdfHeader(data)) return null;
             return typeof message.name === 'string' && isSafeExportName(message.name, 'pdf') ? { type: 'printFile', name: message.name, data } : null;
+        }
+        case 'extractArchive': {
+            if (typeof message.archiveName !== 'string' || message.archiveName.length === 0 || message.archiveName.length > MAX_EXPORT_NAME_LENGTH) return null;
+            const entries = parseExtractEntries(message.entries, maxBytes);
+            return entries ? { type: 'extractArchive', archiveName: message.archiveName, entries } : null;
         }
         case 'reviewAccept':
         case 'reviewUndoRevert':
