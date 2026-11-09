@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { chunkedInitMessages, fitsSingleInit } from './chunking';
 import { toBase64 } from './encoding';
 import { saveExport } from './exportFile';
+import { type ExtractOutcome, type ExtractUi, defaultExtractUi, extractArchive, extractRefused } from './archiveExtract';
 import { statStamp, watchDocument } from './documentWatcher';
 import { buildWebviewHtml } from './html';
 import { LOSSY_EXTENSIONS, MAX_PDF_EDIT_BYTES, STREAMED_EXTENSIONS, canStream, extensionOf, isEditable } from './formats';
@@ -193,7 +194,13 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
      * same validation and handlers as a message from the page.
      */
     private readonly printEvents = new vscode.EventEmitter<{ uri: vscode.Uri; outcome: PrintOutcome | { type: 'printFailed'; message: string }; file?: string }>();
+    private extractUi: ExtractUi = defaultExtractUi;
+    private readonly extractEvents = new vscode.EventEmitter<{ uri: vscode.Uri; outcome: ExtractOutcome }>();
     readonly testing = {
+        /** Answers the extraction questions (where to save, merge or replace) without dialogs; undefined restores the real ones. */
+        setExtractUi: (ui: ExtractUi | undefined): void => { this.extractUi = ui ?? defaultExtractUi; },
+        /** Fires with what the host did after each extraction request. */
+        onDidExtract: this.extractEvents.event,
         dispatch: async (uri: vscode.Uri, message: unknown): Promise<void> => { await this.handlers.get(documentKey(uri))?.(message); },
         pendingBytes: (uri: vscode.Uri): Uint8Array | undefined => this.documents.get(documentKey(uri))?.pending.bytes,
         flushPending: async (uri: vscode.Uri): Promise<void> => { await this.documents.get(documentKey(uri))?.pending.flush(); },
@@ -328,6 +335,10 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             const message = parseWebviewMessage(raw, settings.maxFileBytes);
             if (!message) {
                 this.logger.warn(`Dropped an invalid webview message for ${fileName}.`);
+                // An extraction waits for an answer, so a refused request is answered instead of leaving the page waiting.
+                if (typeof raw === 'object' && raw !== null && (raw as { type?: unknown }).type === 'extractArchive') {
+                    await panel.webview.postMessage(extractRefused());
+                }
                 return;
             }
             switch (message.type) {
@@ -366,6 +377,20 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                         const reason = error instanceof Error ? error.message : String(error);
                         this.logger.error(`${fileName}: export failed: ${reason}`);
                         void vscode.window.showErrorMessage(`Export failed: ${reason}`);
+                    }
+                    break;
+                case 'extractArchive':
+                    try {
+                        const outcome = await extractArchive(document.uri, message, this.extractUi);
+                        await panel.webview.postMessage(outcome);
+                        this.extractEvents.fire({ uri: document.uri, outcome });
+                    } catch (error) {
+                        const reason = error instanceof Error ? error.message : String(error);
+                        this.logger.error(`${fileName}: extraction failed: ${reason}`);
+                        void vscode.window.showErrorMessage(`Extraction failed: ${reason}`);
+                        const outcome = extractRefused(reason);
+                        await panel.webview.postMessage(outcome);
+                        this.extractEvents.fire({ uri: document.uri, outcome });
                     }
                     break;
                 case 'printFile':

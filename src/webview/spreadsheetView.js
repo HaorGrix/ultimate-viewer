@@ -31,6 +31,13 @@
             viewState: { sortCol: 0, sortDir: 'asc', filterCol: 0, filterText: '', frozen: false },
         };
         const history = SheetHistory.createHistory();
+        /** The remembered reading choices for a CSV or TSV file (see csvDialect.js). Anything but the defaults opens the file read-only. */
+        let dialect = null;
+        let dialectFile = null;
+        let tools = null;
+        const win = () => document.defaultView;
+        const Dialect = () => win().UVCsvDialect;
+        const dialectActive = () => Boolean(dialect) && Dialect() !== undefined && !Dialect().isDefault(dialect);
 
         // Toolbar and formula bar elements, looked up on every render.
         let tbUndo, tbRedo, tbFontFamily, tbFontSize, tbBold, tbItalic, tbUnderline, tbStrike;
@@ -47,7 +54,7 @@
         const $ = (id) => document.getElementById(id);
         const sheet = () => S.currentWorkbook.worksheets[S.currentSheetIndex];
         const isText = () => S.table !== null;
-        const isReadOnly = () => Boolean(fileData.readOnly) || S.truncated;
+        const isReadOnly = () => Boolean(fileData.readOnly) || S.truncated || (isDelimited() && dialectActive());
         const isDelimited = () => fileData.ext === 'csv' || fileData.ext === 'tsv';
         const hasDocument = () => isText() || S.currentWorkbook !== null;
         const currentSource = () => (isText() ? textSource : SheetGrid.sheetSource(sheet()));
@@ -58,6 +65,7 @@
             'tb-align-left', 'tb-align-center', 'tb-align-right', 'tb-wrap', 'tb-merge', 'tb-add-row', 'tb-del-row', 'tb-add-col', 'tb-del-col'];
         const bounds = () => Cells.selectionBounds({ startRow: S.startSelectionRow, endRow: S.endSelectionRow, startCol: S.startSelectionCol, endCol: S.endSelectionCol });
         let revision = 0;
+        let pendingNote = '';
         let savedCache = null;
         const markWorkbookDirty = () => {
             revision += 1;
@@ -561,12 +569,12 @@
             say(on ? ctx.t('Large file: formatting and row or column changes are off.') : '');
         }
 
-        async function openLarge() {
+        async function openLarge(bytes) {
             ctx.showPane('spreadsheet-viewer');
             const label = (f) => ctx.t('Reading rows… {percent}%', { percent: Math.round(f * 100) });
             grid.showProgress(0, label(0));
             try {
-                const opened = await SheetText.openTextTable(fileData.bytes, fileData.ext, { slicer, onProgress: (f) => grid.showProgress(f, label(f)) });
+                const opened = await SheetText.openTextTable(bytes, dialectActive() ? 'csv' : fileData.ext, { slicer, onProgress: (f) => grid.showProgress(f, label(f)) });
                 S.table = opened.table;
                 S.currentWorkbook = null;
                 S.truncated = opened.table.truncated;
@@ -589,15 +597,37 @@
             textSource = null;
             savedCache = null;
             history.clear();
-            if ((fileData.ext === 'csv' || fileData.ext === 'tsv') && fileData.bytes.length > SheetText.LARGE_TEXT_BYTES) {
-                await openLarge();
+            if (dialectFile !== fileData.name) { dialect = Dialect() ? Dialect().defaults() : null; dialectFile = fileData.name; }
+            let bytes = fileData.bytes;
+            let ext = fileData.ext;
+            let header = null;
+            if (isDelimited() && dialectActive()) {
+                // Read with the chosen choices: the text is converted to plain comma text in memory; the file is untouched.
+                const applied = Dialect().apply(bytes, dialect, (b) => libs().UVFormats.decodeTextFile(b).text, fileData.ext);
+                bytes = new TextEncoder().encode(applied.text);
+                ext = 'csv';
+                header = applied.header;
+                const notes = [];
+                if (applied.replaced > 0) notes.push(ctx.t('Some bytes are not valid in this encoding and show as a replacement character.'));
+                if (applied.truncated) notes.push(ctx.t('Only the first rows are shown.'));
+                notes.push(ctx.t('Read-only: viewing with your format choices. The file is not rewritten.'));
+                pendingNote = notes.join(' ');
             } else {
-                const loaded = await SheetIO.loadWorkbook(libs(), fileData.ext, fileData.bytes);
+                pendingNote = '';
+            }
+            if (isDelimited() && bytes.length > SheetText.LARGE_TEXT_BYTES) {
+                await openLarge(bytes);
+            } else {
+                const loaded = await SheetIO.loadWorkbook(libs(), ext, bytes);
                 S.currentWorkbook = loaded.workbook;
                 if (loaded.textFormat) fileData.textFormat = loaded.textFormat;
                 setLargeMode(false);
             }
             S.currentSheetIndex = 0;
+            if (header !== null) S.viewState.frozen = header;
+            if (dialectActive() && isDelimited()) FORMAT_BUTTONS.forEach((id) => { const el = $(id); if (el) el.disabled = true; });
+            if (pendingNote) say(pendingNote);
+            ensureTools();
 
             grid.renderSheetTabs();
             grid.loadSheet(0);
@@ -609,7 +639,7 @@
         /** Writes the document: CSV or TSV as text, workbooks as xlsx. See SheetIO.planSave for the .csv-named spreadsheet case. */
         function save() {
             return history.exec(async () => {
-                if (!hasDocument()) return;
+                if (!hasDocument() || (isDelimited() && dialectActive())) return;
                 // Saving twice without an edit in between (the host asks again for hot exit or Save As) reuses the bytes.
                 if (savedCache && savedCache.revision === revision) {
                     ctx.postSave(savedCache.bytes);
@@ -635,15 +665,72 @@
             });
         }
 
+        // ---- tools strip: data profile and CSV format ------------------------------------------
+
+        /** The profile of the open sheet: the first rows of every column, as text. */
+        async function runProfile() {
+            const Profile = win().UVDataProfile;
+            if (!Profile) throw new Error(ctx.t('The profile is not available. Reload the window.'));
+            const source = currentSource();
+            const m = source.measure();
+            const cols = Math.min(m.dataCols, Profile.LIMITS.MAX_COLUMNS);
+            const useHeader = S.viewState.frozen || (Dialect() && m.dataRows > 1 && Dialect().looksLikeHeader([0, 1].map((r) => Array.from({ length: cols }, (_, c) => source.text(r + 1, c + 1)))));
+            const names = Array.from({ length: cols }, (_, c) => (useHeader && source.text(1, c + 1) !== '' ? source.text(1, c + 1) : ctx.t('Column {n}', { n: c + 1 })));
+            const first = useHeader ? 2 : 1;
+            return Profile.profileSource(names, {
+                total: Math.max(0, m.dataRows - first + 1),
+                fromText: true,
+                read: async (from, to) => {
+                    const rows = [];
+                    for (let r = from; r < to; r++) rows.push(Array.from({ length: cols }, (_, c) => source.text(first + r, c + 1)));
+                    return rows;
+                },
+            });
+        }
+
+        async function setDialect(next) {
+            dialect = Dialect().sanitize(next);
+            if (tools) tools.invalidate();
+            try {
+                await render();
+                if (tools) tools.say(ctx.t('Reread with your format choices.'));
+            } catch (error) {
+                dialect = Dialect().defaults();
+                report(error, 'Reading with the chosen format');
+                say(ctx.t('The file could not be read with those choices: {reason}', { reason: String((error && error.message) || error) }));
+                await render();
+            }
+        }
+
+        function ensureTools() {
+            if (tools || !win().UVSheetTools || !Dialect()) return;
+            const anchor = $('spreadsheet-toolbar');
+            if (!anchor) return;
+            tools = win().UVSheetTools.create(document, {
+                t: (key, vars) => ctx.t(key, vars), anchor, isDelimited, getDialect: () => dialect || Dialect().defaults(), setDialect, runProfile, say,
+            });
+            tools.update();
+        }
+
         // ---- remembered view state -----------------------------------------------------------
 
         function captureState() {
             if (!hasDocument()) return null;
-            return { sheet: S.currentSheetIndex, row: S.activeRow, col: S.activeCol, endRow: S.endSelectionRow, endCol: S.endSelectionCol };
+            return { sheet: S.currentSheetIndex, row: S.activeRow, col: S.activeCol, endRow: S.endSelectionRow, endCol: S.endSelectionCol, ...(dialectActive() ? { dialect: { ...dialect } } : {}) };
         }
 
         function restoreState(state) {
             if (!hasDocument() || !state) return;
+            if (state.dialect && isDelimited() && Dialect()) {
+                const wanted = Dialect().sanitize(state.dialect);
+                if (JSON.stringify(wanted) !== JSON.stringify(dialect)) {
+                    dialect = wanted;
+                    const rest = { ...state };
+                    delete rest.dialect;
+                    void render().then(() => restoreState(rest)).catch((error) => report(error, 'Restoring the format'));
+                    return;
+                }
+            }
             const count = sheetNames().length;
             if (Number.isInteger(state.sheet) && state.sheet >= 0 && state.sheet < count && state.sheet !== S.currentSheetIndex) {
                 grid.loadSheet(state.sheet);
@@ -755,6 +842,7 @@
         function destroy() {
             if (statsTimer) clearTimeout(statsTimer);
             statsToken += 1;
+            if (tools) { tools.destroy(); tools = null; }
             grid.destroy();
         }
 
@@ -779,6 +867,13 @@
             kinds: FORMATS,
             paneId: 'spreadsheet-viewer',
             toolbar: ['save'],
+            // A CSV in a legacy encoding (GBK, Shift_JIS ...) is not valid UTF-8, so the sniffer calls it binary; the name and the absence of NUL bytes say it is text.
+            detect: (ctx) => {
+                const data = ctx.fileData;
+                const ext = String(data.ext || '').toLowerCase();
+                if ((ext !== 'csv' && ext !== 'tsv') || !data.bytes) return null;
+                return data.bytes.subarray(0, 8192).includes(0) ? null : ext;
+            },
             render: (ctx) => get(ctx).render(),
             save: (ctx) => get(ctx).save(),
             printData: (ctx, limits) => get(ctx).printData(limits),

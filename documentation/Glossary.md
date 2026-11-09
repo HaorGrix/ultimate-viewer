@@ -143,3 +143,13 @@ These words carry the wrong promise and should not appear in our documents, inte
 **Brand config.** `brand.config.json`, the one file that holds the product name, licence, copyright holder and contacts. `scripts/apply-brand.mjs` copies it into the tree.
 
 **Protected environment.** A GitHub setting that makes a workflow job wait for a named person to approve it. Both publish jobs use one.
+
+**Zip slip.** An attack where an archive holds a file named like `../../x` or `/etc/x`, so that extracting it writes outside the chosen folder. The extractor refuses such names and never writes through a symbolic link.
+
+**Symbolic link (symlink).** A file that points at another place. Extraction never creates one and never writes through one.
+
+**JSON Lines.** A text format with one JSON value per line (`.jsonl`, `.ndjson`). The viewer shows it as a table.
+
+**Data profile.** A summary per column: type, missing values, different values, smallest and largest value.
+
+**Dialect (CSV).** The choices that decide how a delimited text file is read: encoding, separator, quote character and header row.

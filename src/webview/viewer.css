@@ -1196,3 +1196,33 @@ input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 
 @media (forced-colors: active) {
     .uv-cite-flash, .uv-cite-rect { forced-color-adjust: none; outline-color: Highlight; border-color: Highlight; }
 }
+
+/* Archive tools: search, extraction buttons and their status line. Colours are the shared tokens only. */
+.zip-tools { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--uv-border); }
+.zip-search { width: 100%; box-sizing: border-box; min-height: 28px; padding: 2px 6px; background: var(--uv-input-bg); color: var(--uv-input-fg); border: 1px solid var(--uv-border); border-radius: 3px; font: inherit; }
+.zip-tool-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.zip-extract-status { margin: 0; font-size: 0.8rem; overflow-wrap: anywhere; }
+.zip-extract-status.hidden, .tree-view li.hidden, .zip-tool-buttons .hidden { display: none; }
+.tree-check { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: var(--uv-accent); cursor: pointer; }
+.tree-view li:focus-within { outline: 2px solid var(--uv-focus); outline-offset: -2px; }
+@media (max-width: 480px) { #zip-sidebar { width: 100%; } .zip-layout { flex-direction: column; } }
+
+/* Data profile table (dataProfile.js, profileView.js), shared by the data viewer and the spreadsheet viewer. */
+.dp-note { margin: 4px 0 8px; font-size: 0.8rem; color: var(--uv-fg-muted); }
+.dp-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.dp-table caption { text-align: start; font-weight: 600; padding: 2px 0 6px; }
+.dp-table th, .dp-table td { text-align: start; padding: 3px 6px; border-bottom: 1px solid var(--uv-border); overflow-wrap: anywhere; vertical-align: top; }
+.dp-table thead th { position: sticky; top: 0; background: var(--uv-surface); color: var(--uv-fg); }
+.dp-table tbody th { font-weight: 600; }
+
+/* Spreadsheet tools strip: Profile and Format (sheetToolsUi.js). */
+.st-strip { display: flex; flex-direction: column; border-bottom: 1px solid var(--uv-border); font-size: 0.8rem; }
+.st-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px; }
+.st-buttons .hidden, .st-panel.hidden { display: none; }
+.st-panel { padding: 6px 8px; max-height: 40vh; overflow: auto; background: var(--uv-surface); color: var(--uv-fg); display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.st-panel#sheet-profile { display: block; }
+.st-panel#sheet-profile.hidden { display: none; }
+.st-field { display: flex; flex-direction: column; gap: 2px; }
+.st-select, .st-input { min-height: 28px; background: var(--uv-input-bg); color: var(--uv-input-fg); border: 1px solid var(--uv-border); border-radius: 3px; font: inherit; }
+.st-input { width: 3em; }
+.st-live { font-size: 0.8rem; color: var(--uv-fg-muted); }

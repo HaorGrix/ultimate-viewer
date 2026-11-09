@@ -27,6 +27,8 @@ interface Api {
         pendingBytes(uri: vscode.Uri): Uint8Array | undefined;
         flushPending(uri: vscode.Uri): Promise<void>;
         lastInitUsedCache(uri: vscode.Uri): boolean | undefined;
+        setExtractUi(ui: { pickFile(d: vscode.Uri): Promise<vscode.Uri | undefined>; pickFolder(d: vscode.Uri): Promise<vscode.Uri | undefined>; chooseConflict(name: string, existing: number): Promise<'merge' | 'replace' | undefined> } | undefined): void;
+        onDidExtract: vscode.Event<{ uri: vscode.Uri; outcome: { status: string; written: number; skipped: number; skippedDetail: { path: string; reason: string }[]; destination?: string; message?: string } }>;
         onDidPrint: vscode.Event<{ uri: vscode.Uri; outcome: { type: string; message?: string; name?: string }; file?: string }>;
         reloads(uri: vscode.Uri): { size: number; count: number } | undefined;
         bengaliFontSent(): { count: number; last: string | undefined };
@@ -123,6 +125,89 @@ export async function run(): Promise<void> {
             });
         }
 
+
+        g.suite('Archive extraction in the real editor', () => {
+            const utf8 = (text: string): Uint8Array => new TextEncoder().encode(text);
+            const outcomeOf = async (api: Api, uri: vscode.Uri, message: unknown): Promise<{ status: string; written: number; skipped: number; skippedDetail: { path: string; reason: string }[]; destination?: string }> => {
+                const done = new Promise<{ status: string; written: number; skipped: number; skippedDetail: { path: string; reason: string }[]; destination?: string }>((resolve, reject) => {
+                    const timer = setTimeout(() => reject(new Error('no extraction outcome within 20s')), 20000);
+                    const sub = api.testing.onDidExtract((e) => { clearTimeout(timer); sub.dispose(); resolve(e.outcome); });
+                });
+                await api.testing.dispatch(uri, message);
+                return done;
+            };
+
+            g.test('writes safe entries, refuses unsafe names and symbolic links, and honours merge and replace', async () => {
+                await closeAll();
+                const api = await activateApi();
+                await openWithViewer('project.zip');
+                const uri = vscode.Uri.file(path.join(SAMPLES, 'project.zip'));
+                const work = fs.mkdtempSync(path.join(os.tmpdir(), 'uv-extract-'));
+                const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'uv-outside-'));
+                const answers = { folder: vscode.Uri.file(work), conflict: 'merge' as 'merge' | 'replace' | undefined, asked: 0 };
+                api.testing.setExtractUi({
+                    pickFile: async () => vscode.Uri.file(path.join(work, 'single.txt')),
+                    pickFolder: async () => answers.folder,
+                    chooseConflict: async () => { answers.asked += 1; return answers.conflict; },
+                });
+                try {
+                    const entries = [
+                        { path: 'a/b.txt', data: utf8('B') },
+                        { path: '../escape.txt', data: utf8('X') },
+                        { path: '/abs.txt', data: utf8('X') },
+                        { path: 'C:\\drive.txt', data: utf8('X') },
+                        { path: 'ok.txt', data: utf8('OK') },
+                    ];
+                    const first = await outcomeOf(api, uri, { type: 'extractArchive', archiveName: 'project.zip', entries });
+                    assert.strictEqual(first.status, 'done');
+                    assert.strictEqual(first.written, 2);
+                    assert.strictEqual(first.skipped, 3);
+                    assert.strictEqual(fs.readFileSync(path.join(work, 'project', 'a', 'b.txt'), 'utf8'), 'B');
+                    assert.ok(!fs.existsSync(path.join(work, 'escape.txt')) && !fs.existsSync(path.join(work, 'project', 'escape.txt')), 'nothing escaped');
+                    assert.strictEqual(answers.asked, 0, 'a new folder asks nothing');
+
+                    // Merge keeps a file that is not in the archive and overwrites one that is.
+                    fs.writeFileSync(path.join(work, 'project', 'keep.txt'), 'KEEP');
+                    fs.writeFileSync(path.join(work, 'project', 'ok.txt'), 'OLD');
+                    const merged = await outcomeOf(api, uri, { type: 'extractArchive', archiveName: 'project.zip', entries });
+                    assert.strictEqual(merged.status, 'done');
+                    assert.strictEqual(answers.asked, 1);
+                    assert.strictEqual(fs.readFileSync(path.join(work, 'project', 'keep.txt'), 'utf8'), 'KEEP');
+                    assert.strictEqual(fs.readFileSync(path.join(work, 'project', 'ok.txt'), 'utf8'), 'OK');
+
+                    // Cancelling the question writes nothing.
+                    answers.conflict = undefined;
+                    fs.writeFileSync(path.join(work, 'project', 'ok.txt'), 'OLD');
+                    const cancelled = await outcomeOf(api, uri, { type: 'extractArchive', archiveName: 'project.zip', entries });
+                    assert.strictEqual(cancelled.status, 'cancelled');
+                    assert.strictEqual(fs.readFileSync(path.join(work, 'project', 'ok.txt'), 'utf8'), 'OLD');
+
+                    // A symbolic link on the way is never followed.
+                    const linkedWork = fs.mkdtempSync(path.join(os.tmpdir(), 'uv-extract-link-'));
+                    answers.folder = vscode.Uri.file(linkedWork);
+                    answers.conflict = 'merge';
+                    fs.mkdirSync(path.join(linkedWork, 'project'));
+                    fs.symlinkSync(outside, path.join(linkedWork, 'project', 'a'));
+                    const linked = await outcomeOf(api, uri, { type: 'extractArchive', archiveName: 'project.zip', entries });
+                    assert.ok(linked.skippedDetail.some((s) => s.path === 'a/b.txt'), 'the entry under the link is skipped');
+                    assert.deepStrictEqual(fs.readdirSync(outside), [], 'nothing was written through the link');
+                    assert.strictEqual(fs.readFileSync(path.join(linkedWork, 'project', 'ok.txt'), 'utf8'), 'OK');
+
+                    // A single entry uses the Save dialog.
+                    const single = await outcomeOf(api, uri, { type: 'extractArchive', archiveName: 'project.zip', entries: [{ path: 'dir/one.txt', data: utf8('ONE') }] });
+                    assert.strictEqual(single.status, 'done');
+                    assert.strictEqual(fs.readFileSync(path.join(work, 'single.txt'), 'utf8'), 'ONE');
+
+                    // Nothing safe to write is a failure with the reasons, and a refused request is answered.
+                    const nothing = await outcomeOf(api, uri, { type: 'extractArchive', archiveName: 'project.zip', entries: [{ path: '../x', data: utf8('X') }] });
+                    assert.strictEqual(nothing.status, 'failed');
+                    assert.strictEqual(nothing.skippedDetail[0].path, '../x');
+                } finally {
+                    api.testing.setExtractUi(undefined);
+                    await closeAll();
+                }
+            });
+        });
 
         g.suite('Print in the real editor', () => {
             // Print makes a PDF in the page and hands it to the host. The test seam (ULTIMATE_VIEWER_TESTING=1) reports the

@@ -5,9 +5,9 @@
  * Loaded as a classic script (window.UVDataSources) and in Node tests through module.exports. */
 (function (root, factory) {
     const scriptUrl = typeof document !== 'undefined' && document.currentScript ? document.currentScript.src : '';
-    if (typeof module === 'object' && module.exports) module.exports = factory(require('./dataFormat.js'), require('./avroReader.js'), '');
-    else root.UVDataSources = factory(root.UVDataFormat, root.UVAvro, scriptUrl);
-})(typeof self !== 'undefined' ? self : this, function (Fmt, Avro, scriptUrl) {
+    if (typeof module === 'object' && module.exports) module.exports = factory(require('./dataFormat.js'), require('./avroReader.js'), require('./jsonlSource.js'), '');
+    else root.UVDataSources = factory(root.UVDataFormat, root.UVAvro, root.UVJsonl, scriptUrl);
+})(typeof self !== 'undefined' ? self : this, function (Fmt, Avro, Jsonl, scriptUrl) {
     'use strict';
 
     const { LIMITS, DataError } = Fmt;
@@ -356,8 +356,12 @@
         };
     }
 
-    /** Opens bytes as the given format ('parquet', 'arrow', 'avro'). */
+    /** Opens bytes as the given format ('parquet', 'arrow', 'avro', 'jsonl'). */
     function open(format, bytes, win) {
+        if (format === 'jsonl') {
+            if (!Jsonl) return Promise.reject(new DataError('format', 'The JSON Lines reader is not loaded. Reload the window.'));
+            return Jsonl.openJsonl(bytes);
+        }
         if (format === 'parquet') return openParquet(bytes, win);
         if (format === 'arrow') return openArrow(bytes, win);
         if (format === 'avro') return openAvro(bytes, win);

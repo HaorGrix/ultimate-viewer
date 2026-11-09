@@ -290,6 +290,15 @@
                             <button id="zip-cancel" type="button" class="tb-btn hidden">Cancel</button>
                         </div>
                         <p id="zip-notice" class="zip-notice hidden" role="note"></p>
+                        <div class="zip-tools" role="group" aria-label="Archive tools">
+                            <input id="zip-search" type="search" class="zip-search" placeholder="Search files" aria-label="Search files in the archive" autocomplete="off">
+                            <div class="zip-tool-buttons">
+                                <button id="zip-extract-selected" type="button" class="tb-btn" disabled>Extract selected</button>
+                                <button id="zip-extract-all" type="button" class="tb-btn">Extract all</button>
+                                <button id="zip-extract-cancel" type="button" class="tb-btn hidden">Cancel</button>
+                            </div>
+                            <p id="zip-extract-status" class="zip-extract-status hidden" role="status"></p>
+                        </div>
                         <ul id="zip-tree" class="tree-view"></ul>
                     </aside>
                     <section id="zip-content-preview">
