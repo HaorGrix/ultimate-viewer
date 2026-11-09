@@ -3,8 +3,8 @@
   "productName": "FileGrix",
   "documentViewerName": "FileGrix Document Viewer",
   "extensionId": "ultimate-viewer",
-  "displayName": "FileGrix: PDF, Word, Excel Viewer, Editor & Converter",
-  "displayNameBn": "FileGrix: PDF, Word, Excel ভিউয়ার, এডিটর ও কনভার্টার",
+  "displayName": "FileGrix: Ultimate File Viewer, Editor & Converter",
+  "displayNameBn": "FileGrix: আল্টিমেট ফাইল ভিউয়ার, এডিটর ও কনভার্টার",
   "description": "View, search, edit and export PDF, Word, Excel, PowerPoint, CSV, Markdown, EPUB, archives, SQLite, Parquet and notebooks in your editor. Send any selection to the AI agent you already use, and give agents safe tools and an MCP server to read your documents. Offline, no telemetry.",
   "publisher": {
     "vscodeMarketplace": "haorgrix",

@@ -1,5 +1,5 @@
 {
-  "displayName": "FileGrix: PDF, Word, Excel Viewer, Editor & Converter",
+  "displayName": "FileGrix: Ultimate File Viewer, Editor & Converter",
   "description": "View, search, edit and export PDF, Word, Excel, PowerPoint, CSV, Markdown, EPUB, archives, SQLite, Parquet and notebooks in your editor. Send any selection to the AI agent you already use, and give agents safe tools and an MCP server to read your documents. Offline, no telemetry.",
   "category": "FileGrix",
   "ultimateViewer.openWith.title": "Open With FileGrix",
