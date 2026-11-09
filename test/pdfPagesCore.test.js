@@ -170,3 +170,67 @@ describe('hostile and protected input', () => {
         expect((await failure(core.extractPages(PDFLib, huge, [1]))).code).toBe('too-large');
     });
 });
+
+/** Every indirect object of a saved document as text, to look for content that should not be there. */
+async function allObjectText(bytes) {
+    const doc = await PDFLib.PDFDocument.load(bytes, { updateMetadata: false });
+    return doc.context.enumerateIndirectObjects().map(([, object]) => String(object)).join('\n');
+}
+
+/** Two pages. Page 1 carries a secret marker. Page 2 has a link to page 1, a form-field widget and a highlight that names page 1 as its parent. */
+async function linkedSample() {
+    const doc = await PDFLib.PDFDocument.create();
+    const first = doc.addPage([100, 100]);
+    first.node.set(PDFLib.PDFName.of('UVSecret'), PDFLib.PDFString.of('page-one-secret'));
+    const second = doc.addPage([200, 100]);
+    const ctx = doc.context;
+    const link = ctx.register(ctx.obj({ Type: 'Annot', Subtype: 'Link', Rect: [0, 0, 10, 10], Dest: [first.ref, 'Fit'], P: first.ref }));
+    const web = ctx.register(ctx.obj({ Type: 'Annot', Subtype: 'Link', Rect: [10, 0, 20, 10], A: { S: 'URI', URI: PDFLib.PDFString.of('https://example.com/') } }));
+    const script = ctx.register(ctx.obj({ Type: 'Annot', Subtype: 'Link', Rect: [20, 0, 30, 10], A: { S: 'JavaScript', JS: PDFLib.PDFString.of('app.alert(1)') } }));
+    const field = ctx.register(ctx.obj({ Type: 'Annot', Subtype: 'Widget', FT: 'Tx', T: PDFLib.PDFString.of('name'), Rect: [0, 20, 50, 40], P: first.ref }));
+    const mark = ctx.register(ctx.obj({ Type: 'Annot', Subtype: 'Highlight', Rect: [0, 50, 10, 60], P: first.ref }));
+    second.node.set(PDFLib.PDFName.of('Annots'), ctx.obj([link, web, script, field, mark]));
+    return doc.save();
+}
+
+describe('pages that are left out are really gone', () => {
+    it('delete leaves no trace of the deleted page in the file', async () => {
+        const out = await core.deletePages(PDFLib, await linkedSample(), [1]);
+        expect(await allObjectText(out.bytes)).not.toContain('page-one-secret');
+        expect(out.pageCount).toBe(1);
+    });
+    it('extract does not pull in other pages through links, widgets or annotation parents', async () => {
+        const out = await core.extractPages(PDFLib, await linkedSample(), [2]);
+        const text = await allObjectText(out.bytes);
+        expect(text).not.toContain('page-one-secret');
+        expect((text.match(/\/Type \/Page\b/g) || []).length).toBe(1);
+    });
+    it('keeps the web link and the highlight, and reports the form field, the page link and the script action it dropped', async () => {
+        const out = await core.extractPages(PDFLib, await linkedSample(), [2]);
+        expect(out.dropped).toEqual({ fields: 1, links: 2 });
+        const text = await allObjectText(out.bytes);
+        expect(text).toContain('https://example.com/');
+        expect(text).toContain('/Highlight');
+        expect(text).not.toContain('app.alert');
+        expect(text).not.toContain('/Widget');
+    });
+    it('merge applies the same rules to every document it joins', async () => {
+        const out = await core.mergeDocuments(PDFLib, [{ name: 'a.pdf', bytes: await linkedSample() }, { name: 'b.pdf', bytes: await sample(1) }]);
+        expect(out.pageCount).toBe(3);
+        expect(out.dropped.fields).toBe(1);
+    });
+    it('delete and extract keep the document title and author', async () => {
+        const doc = await PDFLib.PDFDocument.create();
+        doc.addPage([100, 100]);
+        doc.addPage([100, 100]);
+        doc.setTitle('Annual report');
+        doc.setAuthor('Finance');
+        const out = await core.extractPages(PDFLib, await doc.save(), [2]);
+        const reread = await PDFLib.PDFDocument.load(out.bytes, { updateMetadata: false });
+        expect([reread.getTitle(), reread.getAuthor()]).toEqual(['Annual report', 'Finance']);
+    });
+    it('rotate and reorder drop nothing', async () => {
+        expect((await core.rotatePages(PDFLib, await linkedSample(), [1], 90)).dropped).toEqual({ fields: 0, links: 0 });
+        expect((await core.reorderPages(PDFLib, await linkedSample(), [2, 1])).dropped).toEqual({ fields: 0, links: 0 });
+    });
+});

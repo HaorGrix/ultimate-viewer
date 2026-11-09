@@ -1,6 +1,12 @@
 /* Page tools for PDF files: delete, rotate, extract, merge and reorder pages, built on pdf-lib (MIT), which runs in the page.
  * Pure logic with no DOM. The pdf-lib namespace is passed in, so Vitest can load this file with the npm copy.
  *
+ * Delete, extract and merge copy the chosen pages into a new document, so only what those pages use is written: a
+ * deleted page is really gone from the file (pdf-lib would otherwise keep its objects). To make that hold, anything
+ * on a copied page that points at another page is removed first: links and actions that go to other pages, form
+ * fields (their field tree reaches every page), and page-private data. The result reports what was dropped.
+ * Rotate and reorder change the document in place and drop nothing.
+ *
  * Every tool takes bytes and returns new bytes. Nothing here writes a file: the result goes to the host's export
  * dialog, which asks where to save and before replacing, so the original file is never touched.
  * Password-protected PDFs are refused: pdf-lib cannot decrypt them, and a copy written without the password
@@ -112,7 +118,7 @@
             throw new PagesError('verify', error && error.message);
         });
         if (check.getPageCount() !== expectedPages) throw new PagesError('verify', 'page count');
-        return { bytes, pageCount: expectedPages };
+        return { bytes, pageCount: expectedPages, dropped: { fields: 0, links: 0 } };
     }
 
     function requirePages(pages, total) {
@@ -120,15 +126,81 @@
         if (!pages.every((n) => Number.isInteger(n) && n >= 1 && n <= total)) throw new PagesError('empty-selection');
     }
 
-    /** Removes the listed pages (1-based). The rest of the document, its bookmarks and metadata stay as they were. */
+    /** Page keys that can reach other pages or carry private application data; they are not copied. */
+    const PAGE_KEYS_DROPPED = ['B', 'PieceInfo', 'AA', 'Thumb'];
+    /** Annotation actions that are kept: opening a web address cannot reach another page. Every other action is dropped. */
+    const ACTION_KEPT = '/URI';
+
+    /**
+     * Cuts the references from the chosen pages to the rest of the document, on the loaded copy (never the file).
+     * @returns {{ fields: number, links: number }} how many form fields and links or actions were removed
+     */
+    function detachPages(PDFLib, doc, indices) {
+        const { PDFName, PDFArray, PDFDict } = PDFLib;
+        const context = doc.context;
+        const dropped = { fields: 0, links: 0 };
+        for (const index of indices) {
+            const node = doc.getPage(index).node;
+            for (const key of PAGE_KEYS_DROPPED) node.delete(PDFName.of(key));
+            const annots = context.lookupMaybe(node.get(PDFName.of('Annots')), PDFArray);
+            if (!annots) continue;
+            const kept = [];
+            for (const ref of annots.asArray()) {
+                const annot = context.lookupMaybe(ref, PDFDict);
+                if (!annot) continue;
+                const subtype = annot.get(PDFName.of('Subtype'));
+                if (subtype && String(subtype) === '/Widget') { dropped.fields++; continue; }
+                annot.delete(PDFName.of('P'));
+                annot.delete(PDFName.of('AA'));
+                if (annot.get(PDFName.of('Dest')) !== undefined) { annot.delete(PDFName.of('Dest')); dropped.links++; }
+                const action = context.lookupMaybe(annot.get(PDFName.of('A')), PDFDict);
+                if (annot.get(PDFName.of('A')) !== undefined && (!action || String(action.get(PDFName.of('S'))) !== ACTION_KEPT)) { annot.delete(PDFName.of('A')); dropped.links++; }
+                kept.push(ref);
+            }
+            node.set(PDFName.of('Annots'), context.obj(kept));
+        }
+        return dropped;
+    }
+
+    function copyInfo(source, target) {
+        const text = (read) => { try { return read.call(source); } catch { return undefined; } };
+        const title = text(source.getTitle);
+        const author = text(source.getAuthor);
+        const subject = text(source.getSubject);
+        const keywords = text(source.getKeywords);
+        if (title) target.setTitle(title, { showInWindowTitleBar: false });
+        if (author) target.setAuthor(author);
+        if (subject) target.setSubject(subject);
+        if (keywords) target.setKeywords([keywords]);
+    }
+
+    /** Copies the chosen pages of each source (1-based numbers, in the order given) into one new document. */
+    async function copyInto(PDFLib, parts, expectedPages) {
+        const out = await PDFLib.PDFDocument.create({ updateMetadata: false });
+        const dropped = { fields: 0, links: 0 };
+        for (const part of parts) {
+            const indices = part.pages.map((n) => n - 1);
+            const found = detachPages(PDFLib, part.doc, indices);
+            dropped.fields += found.fields;
+            dropped.links += found.links;
+            const copied = await out.copyPages(part.doc, indices);
+            copied.forEach((page) => out.addPage(page));
+        }
+        if (parts.length === 1) copyInfo(parts[0].doc, out);
+        const result = await finish(PDFLib, out, expectedPages);
+        return { ...result, dropped };
+    }
+
+    /** Removes the listed pages (1-based) by copying the others into a new document, so the removed pages are not in the file at all. */
     async function deletePages(PDFLib, bytes, pages) {
         const doc = await load(PDFLib, bytes, 'document');
         const total = doc.getPageCount();
         requirePages(pages, total);
-        const unique = [...new Set(pages)].sort((a, b) => b - a);
-        if (unique.length >= total) throw new PagesError('all-pages');
-        for (const n of unique) doc.removePage(n - 1);
-        return finish(PDFLib, doc, total - unique.length);
+        const removed = new Set(pages);
+        if (removed.size >= total) throw new PagesError('all-pages');
+        const kept = [];
+        for (let n = 1; n <= total; n++) if (!removed.has(n)) kept.push(n);
+        return copyInto(PDFLib, [{ doc, pages: kept }], kept.length);
     }
 
     /** Turns the listed pages clockwise by 90, 180 or 270 degrees on top of their current rotation. */
@@ -146,12 +218,9 @@
 
     /** Copies the listed pages, in the order given, into a new document. */
     async function extractPages(PDFLib, bytes, pages) {
-        const source = await load(PDFLib, bytes, 'document');
-        requirePages(pages, source.getPageCount());
-        const out = await PDFLib.PDFDocument.create({ updateMetadata: false });
-        const copied = await out.copyPages(source, pages.map((n) => n - 1));
-        copied.forEach((page) => out.addPage(page));
-        return finish(PDFLib, out, pages.length);
+        const doc = await load(PDFLib, bytes, 'document');
+        requirePages(pages, doc.getPageCount());
+        return copyInto(PDFLib, [{ doc, pages }], pages.length);
     }
 
     /** Joins documents end to end, in the order given. */
@@ -160,16 +229,15 @@
         if (list.length > MAX_MERGE_DOCUMENTS) throw new PagesError('too-many-files');
         const total = list.reduce((sum, item) => sum + (item.bytes ? item.bytes.byteLength : 0), 0);
         if (total > MAX_TOTAL_BYTES) throw new PagesError('too-large', 'merge');
-        const out = await PDFLib.PDFDocument.create({ updateMetadata: false });
+        const parts = [];
         let pageCount = 0;
         for (const item of list) {
-            const source = await load(PDFLib, item.bytes, item.name);
-            pageCount += source.getPageCount();
+            const doc = await load(PDFLib, item.bytes, item.name);
+            pageCount += doc.getPageCount();
             if (pageCount > MAX_PAGES) throw new PagesError('too-many-pages', item.name);
-            const copied = await out.copyPages(source, source.getPageIndices());
-            copied.forEach((page) => out.addPage(page));
+            parts.push({ doc, pages: doc.getPageIndices().map((i) => i + 1) });
         }
-        return finish(PDFLib, out, pageCount);
+        return copyInto(PDFLib, parts, pageCount);
     }
 
     /** Puts the pages in a new order. `order` lists every page number once, in the order they should appear. */
