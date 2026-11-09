@@ -92,6 +92,10 @@
         let thumbObserver = null;
         let rotation = 0;
         const outlineEl = $('pdf-outline');
+        let modes = null;
+        let present = null;
+        let viewBar = null;
+        const say = (message) => { const el = $('pdf-search-status'); if (el) el.textContent = message; };
 
         function setScale(next) {
             scale = Math.min(4, Math.max(0.25, next));
@@ -110,7 +114,18 @@
             const first = await pdf.getPage(1);
             const base = first.getViewport({ scale: 1 });
             const unscaled = rotation % 180 === 0 ? base.width : base.height;
-            setScale((pagesEl.clientWidth - 48) / unscaled);
+            const columns = modes ? modes.columns() : 1;
+            setScale((pagesEl.clientWidth - 48 - (columns - 1) * 14) / (unscaled * columns));
+        }
+
+        async function fitPage() {
+            const first = await pdf.getPage(1);
+            const base = first.getViewport({ scale: 1 });
+            const turned = rotation % 180 !== 0;
+            const columns = modes ? modes.columns() : 1;
+            const w = (turned ? base.height : base.width) * columns;
+            const h = turned ? base.width : base.height;
+            setScale(Math.min((pagesEl.clientWidth - 48 - (columns - 1) * 14) / w, (pagesEl.clientHeight - 36) / h));
         }
 
         function sizeWrap(entry) {
@@ -143,6 +158,7 @@
                 const page = await pdf.getPage(entry.num);
                 const viewport = page.getViewport({ scale, rotation: (page.rotate + rotation) % 360 });
                 entry.baseViewport = page.getViewport({ scale: 1, rotation: page.rotate });
+                entry.viewport = viewport;
                 entry.wrap.style.width = Math.floor(viewport.width) + 'px';
                 entry.wrap.style.height = Math.floor(viewport.height) + 'px';
 
@@ -180,14 +196,8 @@
         }
 
         function updateCurrentFromScroll() {
-            const top = pagesEl.getBoundingClientRect().top;
-            const mid = top + pagesEl.clientHeight / 3;
-            let best = current;
-            for (const entry of pages) {
-                const rect = entry.wrap.getBoundingClientRect();
-                if (rect.top <= mid && rect.bottom >= mid) { best = entry.num; break; }
-            }
-            if (best !== current) setCurrent(best);
+            const best = modes ? modes.pageUnderView(current) : current;
+            if (best !== null && best !== current) setCurrent(best);
         }
 
         function setCurrent(num) {
@@ -204,8 +214,15 @@
             const n = Math.min(pdf.numPages, Math.max(1, Math.floor(num) || 1));
             const entry = pages[n - 1];
             if (!entry) return;
-            pagesEl.scrollTo({ top: entry.wrap.offsetTop - pagesEl.offsetTop - 12, behavior: smooth === false ? 'auto' : 'smooth' });
             setCurrent(n);
+            if (modes && modes.isPage()) {
+                modes.show(n);
+                pagesEl.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+                renderPage(entry);
+                return;
+            }
+            const target = modes ? modes.scrollTarget(entry) : { top: entry.wrap.offsetTop - pagesEl.offsetTop - 12, left: pagesEl.scrollLeft };
+            pagesEl.scrollTo({ top: target.top, left: target.left, behavior: smooth === false ? 'auto' : 'smooth' });
         }
 
         /** Outlines a box on a page. Values up to 1 are fractions of the page, larger ones are points at 100% zoom. */
@@ -386,8 +403,8 @@
         // ---- wiring ------------------------------------------------------
 
         function bind() {
-            $('pdf-prev').onclick = () => goTo(current - 1, true);
-            $('pdf-next').onclick = () => goTo(current + 1, true);
+            $('pdf-prev').onclick = () => goTo(modes ? modes.step(current, -1) : current - 1, true);
+            $('pdf-next').onclick = () => goTo(modes ? modes.step(current, 1) : current + 1, true);
             $('pdf-zoom-in').onclick = () => stepZoom(1);
             $('pdf-zoom-out').onclick = () => stepZoom(-1);
             $('pdf-fit').onclick = () => { fitWidth(); };
@@ -414,6 +431,70 @@
             else if (mod && e.key === '-') { e.preventDefault(); stepZoom(-1); }
             else if (e.key === 'F3') { e.preventDefault(); showMatch(matchIndex + (e.shiftKey ? -1 : 1)); }
         }
+
+        const parseSettings = (raw) => window.UVPdfViewModes.parseViewSettings(raw);
+
+        /** Builds the view bar (layout modes, tools, presentation, properties, page tools) and applies the person's default settings. */
+        async function setupView() {
+            const win = window;
+            win.UVSkew.need(win, ['UVPdfViewModes', 'UVPdfPresent', 'UVPdfDocInfo', 'UVPdfPagesUi', 'UVPdfDialog']);
+            const defaults = parseSettings(deps.viewSettings);
+            modes = win.UVPdfViewModes.create({
+                doc: document, pagesEl, pages, t, say,
+                onChange: () => { rotationRelayout(); },
+            });
+            const getBytes = async () => (annotate && annotate.editable ? annotate.save() : deps.bytes);
+            present = win.UVPdfPresent.create({
+                doc: document, host: $('pdf-viewer'), t, say,
+                hooks: {
+                    enter() {
+                        const saved = { ...modes.get(), scale, page: current };
+                        modes.set({ scroll: 'page', spread: 'none' }, true);
+                        return saved;
+                    },
+                    exit(saved) {
+                        modes.set({ scroll: saved.scroll, spread: saved.spread }, true);
+                        setScale(saved.scale);
+                        goTo(saved.page, false);
+                    },
+                    fit: () => { void fitPage(); },
+                    goTo: (n) => goTo(n, false),
+                    step: (direction) => modes.step(current, direction),
+                    current: () => current,
+                    pageCount: () => pdf.numPages,
+                },
+            });
+            const info = document.createElement('button');
+            info.type = 'button';
+            info.className = 'tb-btn';
+            info.id = 'pdf-properties';
+            info.title = t('Document properties');
+            info.setAttribute('aria-label', t('Document properties'));
+            // The icon markup is constant, never file content.
+            info.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>';
+            info.addEventListener('click', () => { void win.UVPdfDocInfo.show({ pdf, doc: document, host: $('pdf-viewer'), t, size: deps.size === undefined ? null : deps.size, locale: document.documentElement.lang }); });
+            const pageTools = win.UVPdfPagesUi.create({
+                doc: document, host: $('pdf-viewer'), t, say, pdf, fileName: deps.fileName,
+                available: Boolean(deps.bytes) && deps.bytes.byteLength <= win.UVPdfPagesCore.MAX_SOURCE_BYTES,
+                getBytes, current: () => current, post: deps.post || (() => {}),
+            });
+            viewBar = document.createElement('div');
+            viewBar.id = 'pdf-view-bar';
+            viewBar.className = 'pdf-controls pdf-view-bar';
+            viewBar.setAttribute('role', 'toolbar');
+            viewBar.setAttribute('aria-label', t('View and page tools'));
+            viewBar.append(...modes.controls(), present.button, info, pageTools.button);
+            $('pdf-viewer').querySelector('.pdf-controls').after(viewBar);
+            modes.set({ scroll: defaults.scroll, spread: defaults.spread }, true);
+            if (defaults.zoom === 'fitWidth') await fitWidth();
+            else if (defaults.zoom === 'fitPage') await fitPage();
+            else if (defaults.zoom !== 'actual') setScale(Number(defaults.zoom) / 100 * 1.25);
+            if (defaults.sidebar === 'thumbnails') toggleThumbs();
+            else if (defaults.sidebar === 'outline' && !$('pdf-outline-toggle').classList.contains('hidden')) $('pdf-outline-toggle').click();
+            goTo(1, false);
+        }
+
+        function rotationRelayout() { layout(); }
 
         // Webviews cannot start a worker straight from a vscode-resource URL, so the worker script is
         // fetched and started from a blob URL (allowed by the page's worker-src policy).
@@ -488,7 +569,7 @@
                 annotate = annotateApi.create({
                     pdfjs: pdfjsLib, pdf, host: $('pdf-viewer'), pagesEl, t,
                     requested: Boolean(deps.editing), size: deps.size === undefined ? null : deps.size, editBlocked: deps.editBlocked || null, editLimitMb: deps.editLimitMb || null,
-                    post: deps.post || (() => {}), relayout: layout, goToDestination, goToPage: (n) => goTo(n, true),
+                    post: deps.post || (() => {}), relayout: layout, goToDestination, goToPage: (n) => goTo(n, true), entry: (n) => pages[n - 1],
                 });
             }
             const first = await pdf.getPage(1);
@@ -497,7 +578,7 @@
                 for (const e of entries) {
                     if (e.isIntersecting) renderPage(pages[Number(e.target.dataset.page) - 1]);
                 }
-            }, { root: pagesEl, rootMargin: '900px 0px' });
+            }, { root: pagesEl, rootMargin: '900px' });
             for (let n = 1; n <= pdf.numPages; n++) {
                 const wrap = document.createElement('div');
                 wrap.className = 'pdf-page';
@@ -514,11 +595,13 @@
             bind();
             await setupOutline();
             setCurrent(1);
+            await setupView();
             return {
                 pageCount: pdf.numPages,
-                /** Where the reader is, for remembering across a hidden tab: the current page and the zoom factor. */
-                getState: () => ({ page: current, zoom: scale }),
+                /** Where the reader is, for remembering across a hidden tab: the current page, the zoom factor and the layout. */
+                getState: () => ({ page: current, zoom: scale, ...modes.get() }),
                 restoreState(state) {
+                    if (state && modes) modes.set(parseSettings({ ...modes.get(), scroll: state.scroll, spread: state.spread }), true);
                     if (state && state.zoom > 0 && state.zoom !== scale) setScale(state.zoom);
                     if (state && state.page >= 1) goTo(state.page, false);
                 },
@@ -544,6 +627,9 @@
                 undo: () => { if (annotate) annotate.undo(); },
                 redo: () => { if (annotate) annotate.redo(); },
                 destroy() {
+                    if (present) present.destroy();
+                    if (modes) modes.destroy();
+                    if (viewBar) viewBar.remove();
                     if (closePrompt) closePrompt();
                     document.removeEventListener('keydown', onKey);
                     if (renderObserver) renderObserver.disconnect();

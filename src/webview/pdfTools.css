@@ -1,0 +1,56 @@
+/* View modes, hand tool, presentation mode, and the PDF dialogs. Colours come only from the --uv-* tokens. */
+.pdf-view-bar { border-top: 0; }
+.pdf-view-bar .tb-input { max-width: 100%; }
+
+/* Scroll modes. The default (vertical) is the plain block layout. */
+#pdf-pages .pdf-spread { display: flex; justify-content: center; gap: 14px; margin-bottom: 14px; }
+#pdf-pages .pdf-spread .pdf-page { margin: 0; }
+#pdf-pages[data-scroll="horizontal"] { display: flex; align-items: flex-start; gap: 14px; padding: 12px; }
+#pdf-pages[data-scroll="horizontal"] .pdf-page, #pdf-pages[data-scroll="horizontal"] .pdf-spread { flex: none; margin: 0; }
+#pdf-pages[data-scroll="wrapped"] { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 14px; padding: 12px; }
+#pdf-pages[data-scroll="wrapped"] .pdf-page, #pdf-pages[data-scroll="wrapped"] .pdf-spread { flex: none; margin: 0; }
+#pdf-pages[data-scroll="page"] { display: flex; justify-content: center; align-items: flex-start; padding: 12px; }
+#pdf-pages[data-scroll="page"] .pdf-page, #pdf-pages[data-scroll="page"] .pdf-spread { margin: 0; }
+#pdf-pages .uv-off { display: none; }
+
+/* Hand tool */
+#pdf-pages.uv-hand { cursor: grab; }
+#pdf-pages.uv-hand .textLayer, #pdf-pages.uv-hand .textLayer * { user-select: none; cursor: grab; }
+#pdf-pages.uv-panning, #pdf-pages.uv-panning * { cursor: grabbing; }
+
+/* Presentation mode */
+#pdf-viewer.uv-presenting { position: fixed; inset: 0; z-index: 50; background: var(--uv-bg); }
+#pdf-viewer.uv-presenting .pdf-controls, #pdf-viewer.uv-presenting #pdf-thumbs, #pdf-viewer.uv-presenting #pdf-outline { display: none; }
+#pdf-viewer.uv-presenting #pdf-pages { align-items: center; }
+.uv-present-hud { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 60; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--uv-border); border-radius: 8px; background: var(--uv-bg); color: var(--uv-fg); }
+.uv-present-position { padding: 0 6px; font-variant-numeric: tabular-nums; }
+
+/* Dialogs */
+.uv-pdf-dialog { position: absolute; inset: 0; z-index: 40; display: flex; align-items: flex-start; justify-content: center; padding: 12px; overflow: auto; background: var(--uv-bg); }
+.uv-pdf-dialog-card { width: min(520px, 100%); max-height: 100%; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--uv-border); border-radius: 8px; background: var(--uv-bg); color: var(--uv-fg); }
+.uv-pdf-dialog-wide { width: min(760px, 100%); }
+.uv-pdf-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.uv-pdf-dialog-head h2 { margin: 0; font-size: 1.1rem; }
+.uv-pdf-dialog-body { display: flex; flex-direction: column; gap: 8px; }
+.uv-pdf-dialog input[type="text"], .uv-pdf-dialog select { padding: 6px 8px; border: 1px solid var(--uv-input-border); border-radius: 4px; background: var(--uv-input-bg); color: var(--uv-input-fg); font: inherit; }
+.uv-pdf-dialog button:focus-visible, .uv-pdf-dialog input:focus-visible, .uv-pdf-dialog select:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: 2px; }
+.uv-pdf-info { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
+.uv-pdf-info dt { color: var(--uv-fg-muted); }
+.uv-pdf-info dd { margin: 0; overflow-wrap: anywhere; }
+.uv-pt-actions { border: 1px solid var(--uv-border); border-radius: 4px; display: flex; flex-direction: column; gap: 4px; }
+.uv-pt-radio { min-height: 24px; display: flex; align-items: center; gap: 4px; }
+.uv-pt-hint, .uv-pt-note { margin: 0; font-size: 0.85rem; color: var(--uv-fg-muted); }
+.uv-pt-status { margin: 0; min-height: 1.2em; }
+.uv-pt-status[role="alert"] { color: var(--uv-error); }
+.uv-pt-merge { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.uv-pt-merge li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.uv-pt-reorder { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.uv-pt-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.uv-pt-item { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 24px; min-height: 60px; padding: 6px; border: 1px solid var(--uv-border); border-radius: 4px; background: transparent; color: var(--uv-fg); font: inherit; cursor: pointer; }
+.uv-pt-item canvas { max-width: 100%; background: #fff; }
+.uv-pt-item:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: 2px; }
+.uv-pt-cell .uv-pt-move { min-width: 24px; min-height: 24px; }
+
+@media (forced-colors: active) {
+    .uv-pdf-dialog-card, .uv-present-hud, .uv-pt-item { border-color: CanvasText; }
+}

@@ -7,6 +7,11 @@
 .pdf-swatch:hover { border-color: var(--uv-fg); }
 .pdf-swatch:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: 2px; }
 .pdf-swatch[aria-pressed="true"] { border-color: var(--uv-fg); box-shadow: 0 0 0 2px var(--uv-bg), 0 0 0 4px var(--uv-fg); }
+/* Underline and strikethrough waiting to be saved. They are drawn on the page, so they use ink colours and not the editor theme. */
+.pdf-page .uv-markup { position: absolute; pointer-events: none; }
+.pdf-page .uv-markup::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: var(--uv-markup-colour); forced-color-adjust: none; }
+.pdf-page .uv-markup-underline::after { bottom: 6%; }
+.pdf-page .uv-markup-strikeout::after { top: 50%; margin-top: -1px; }
 #pdf-annotate-notice { border-bottom: 1px solid var(--uv-border); }
 
 /* The layers sit exactly over the page. */

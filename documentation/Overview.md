@@ -33,7 +33,7 @@ The 86 registered extensions (plus the optional "any file" editor), grouped. "Ed
 
 | Extension | What you get | Edit |
 |---|---|---|
-| `.pdf` | Continuous scrolling, selectable text, search with highlights, outline, page thumbnails, zoom, fit to width, rotate. Annotate (highlight, text box, drawing, image, delete, undo and redo) and fill AcroForm fields, saved into the PDF as an incremental update. PDFs that cannot be edited (over 100 MB, or editing off) are read straight from disk. | yes (not lossy: original bytes kept) |
+| `.pdf` | Continuous scrolling, selectable text, search with highlights, outline, page thumbnails, zoom, fit to width, rotate. Scroll modes (vertical, horizontal, wrapped, single page), spread modes, hand and text selection tools, presentation mode, document properties, page tools (delete, rotate, extract, merge, reorder; saved as a new PDF). Annotate (highlight, underline, strikethrough, text box, drawing, image, delete, undo and redo) and fill AcroForm fields, saved into the PDF as an incremental update. PDFs that cannot be edited (over 100 MB, or editing off) are read straight from disk. | yes (not lossy: original bytes kept) |
 | `.docx` | Word document with formatting and tables | opt-in (`editWordDocuments`): text, paragraphs and basic formatting, written into the original file |
 | `.odt` | OpenDocument text | no |
 | `.rtf` | Rich text | no |
@@ -219,6 +219,10 @@ All of them are read only. Sorting and filtering exist only for files of at most
 | `ultimateViewer.confirmLossySave` | true | Ask before overwriting Excel files |
 | `ultimateViewer.editWordDocuments` | false | Allow editing `.docx` |
 | `ultimateViewer.openFromChatsAndAgents` | true | Take over files that chats or agents open as text |
+| `ultimateViewer.pdf.defaultZoom` | actual | Zoom a PDF opens at: `actual` (100%), `fitWidth`, `fitPage`, `75`, `125`, `150`, `200`. Per folder. |
+| `ultimateViewer.pdf.defaultSidebar` | none | `none`, `thumbnails` or `outline`. Per folder. |
+| `ultimateViewer.pdf.scrollMode` | vertical | `vertical`, `horizontal`, `wrapped` or `page`. Per folder. |
+| `ultimateViewer.pdf.spreadMode` | none | `none`, `odd` (page 1 starts a pair) or `even` (page 1 alone, like a book). Per folder. |
 | `ultimateViewer.pageAppearance` | original | `match-theme` recolours PDF and Word pages for dark themes |
 | `ultimateViewer.review.enabled` | true | Changes button and in-memory earlier versions (section 4.1.1) |
 | `ultimateViewer.review.maxBaselineMB` | 50 | Memory for earlier versions of all open files |

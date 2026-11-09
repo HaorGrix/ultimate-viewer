@@ -32,6 +32,7 @@ const NPM_NAMES = {
     'ag-psd.min.js': 'ag-psd',
     'opentype.min.js': 'opentype.js',
     'fflate.min.js': 'fflate',
+    'pdf-lib.min.js': 'pdf-lib',
     'hyparquet.iife.js': 'hyparquet',
     'arrow.iife.js': 'apache-arrow',
 };

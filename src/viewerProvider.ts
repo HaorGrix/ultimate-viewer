@@ -3,6 +3,7 @@ import { chunkedInitMessages, fitsSingleInit } from './chunking';
 import { toBase64 } from './encoding';
 import { saveExport, type ExportPicker } from './exportFile';
 import { type ExtractOutcome, type ExtractUi, defaultExtractUi, extractArchive, extractRefused } from './archiveExtract';
+import { readPdfViewSettings } from './pdfSettings';
 import { statStamp, watchDocument } from './documentWatcher';
 import { buildWebviewHtml } from './html';
 import { LOSSY_EXTENSIONS, MAX_PDF_EDIT_BYTES, STREAMED_EXTENSIONS, canStream, extensionOf, isEditable } from './formats';
@@ -892,6 +893,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             pageAppearance: settings.pageAppearance,
             bengaliFont: settings.bengaliFont,
             hiddenAutoScan: settings.hiddenContentAutoScan,
+            ...(extension === 'pdf' ? { pdfView: readPdfViewSettings(document.uri) } : {}),
             onDisk: document.uri.scheme !== 'untitled',
             ...(reload ? { reload: true } : {}),
             ...(document.hexMode ? { viewer: 'hex' } : {}),

@@ -7,6 +7,7 @@
     "formatsExtra.css",
     "libs/pdfjs/pdf-annotations.css",
     "pdfAnnotate.css",
+    "pdfTools.css",
     "sqliteView.css",
     "dataView.css",
     "sheetTools.css",
@@ -28,7 +29,8 @@
     "libs/xlsx.full.min.js",
     "libs/docx-preview.min.js",
     "libs/marked.min.js",
-    "libs/purify.min.js"
+    "libs/purify.min.js",
+    "libs/pdf-lib.min.js"
   ],
   "markdown": {
     "libs": [
@@ -69,8 +71,16 @@
     "a11y.js",
     "registry.js",
     "pdfAnnotateCore.js",
+    "pdfMarkupCore.js",
+    "pdfMarkup.js",
     "pdfAnnotate.js",
     "passwordPrompt.js",
+    "pdfDialog.js",
+    "pdfDocInfo.js",
+    "pdfViewModes.js",
+    "pdfPresent.js",
+    "pdfPagesCore.js",
+    "pdfPagesUi.js",
     "pdfView.js",
     "imageView.js",
     "formats.js",

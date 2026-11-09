@@ -258,6 +258,7 @@
         removeProtectedNote();
         fileData.editBlocked = message.editBlocked || null;
         fileData.editLimitMb = message.editLimitMb || null;
+        fileData.pdfView = message.pdfView || null;
         fileData.textFormat = null;
         fileData.resourceUri = null;
         pendingState = snapshot || message.state || null;

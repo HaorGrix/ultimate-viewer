@@ -156,3 +156,8 @@ These words carry the wrong promise and should not appear in our documents, inte
 **Save a copy as.** The spreadsheet menu that writes the sheet in another format (CSV, TSV, XLSX or JSON) to a new file you choose. The original stays as it is.
 
 **Auto-fit.** Setting a column's width so its longest text fits.
+**Incremental update.** A way to change a PDF by adding new objects and a new cross-reference section at the end, leaving every original byte in place.
+
+**Spread.** Two PDF pages shown side by side, like an open book.
+
+**Quad points.** The four corners (as eight numbers) of each box a highlight, underline or strikethrough annotation covers.

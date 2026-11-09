@@ -50,7 +50,9 @@
                     editBlocked: fileData.editBlocked,
                     editLimitMb: fileData.editLimitMb,
                     size: fileData.bytes ? fileData.bytes.byteLength : null,
-                    post: (message) => ctx.postMessage(message),
+                    post: (message, transfer) => ctx.postMessage(message, transfer),
+                    bytes: fileData.bytes || null,
+                    viewSettings: fileData.pdfView || null,
                 });
             },
             async save(ctx) {
