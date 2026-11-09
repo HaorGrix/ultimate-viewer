@@ -149,3 +149,8 @@ The box looks for the typed text (trimmed, case-insensitive, as part of a cell's
 - **Live refresh.** The file is read again when it changes on disk, and the place is kept.
 - **Languages.** English and Bengali for every label above.
 - **Accessibility.** Grid, rowgroup, columnheader, rowheader and gridcell roles, aria-rowcount and aria-colcount for the full size, aria-selected on selected cells, a progress bar with a name while rows are read, filter, sort and search progress in text, and sheet tabs that are a real tab list with a single tab stop.
+
+## `.xlsm`, `.xltx`, `.xltm` (added 2026-11-10)
+
+These macro-enabled and template workbooks are registered and open in the same grid as `.xlsx`. They are read-only (editing and saving are limited to `.xlsx`, `.csv` and `.tsv`), and the macro part (`vbaProject.bin`) is never read or run. They are allowed the same script permission as `.xlsx` because the spreadsheet library needs it (see `needsEval` in src/formats.ts).
+

@@ -36,3 +36,8 @@ Five extensions open in the media pane (id media-viewer): `.mp3`, `.wav` (audio)
 **Hidden-content scan.** Not done: "This file is streamed from disk, so it was not scanned." **Print, Ask AI, Go to a place, Copy link.** Not available. **Review changes.** Compared as bytes up to 16 MB each, otherwise by size and a hash. **Headless extraction.** Identified by signature (MP3, WAV, MP4/QuickTime, WebM/Matroska) with metadata (size) and a hex preview of the first 256 bytes; the media content is not read (see src/extract/extractors/binary.ts). **Live refresh.** Yes (the address carries a version stamp so the new file is fetched). **Languages.** The viewer adds no text of its own except the failure message (English and Bengali).
 
 **Known limits.** No playlist, no speed control or captions beyond what the engine's player gives, no waveform, no tags view (ID3 data is not read), no conversion.
+
+## More audio types (added 2026-11-10)
+
+`.ogg`, `.flac`, `.m4a`, `.aac`, `.aiff` and `.amr` use the audio player and stream like `.mp3`. Playback depends on the codecs of the editor's browser engine; when the player cannot play a file the preview page is shown. For files that arrive as bytes (not streamed), the type is found from the first bytes: `OggS`, `fLaC`, an AIFF or AIFC form, `#!AMR`, and an `M4A `, `M4B ` or `M4P ` brand in the MP4 header; an AAC stream also needs the name `.aac` because its signature is weak.
+

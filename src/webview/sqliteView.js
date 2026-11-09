@@ -298,7 +298,59 @@
             closeDetail();
             if (name === 'data') return loadData();
             if (name === 'schema') void loadSchema();
+            if (name === 'info') void loadInfo();
             return undefined;
+        }
+
+        // ------------------------------------------------------------------ info tab
+
+        /** One read-only pragma, answered as its first value. */
+        async function readPragma(name) {
+            return win.UVSqliteInfo.firstValue(await client.call('sql', { sql: 'PRAGMA ' + name }, { timeoutMs: timeLimit() }));
+        }
+
+        async function loadInfo() {
+            win.UVSkew.need(win, ['UVSqliteInfo']);
+            const I = win.UVSqliteInfo;
+            ui.info.textContent = '';
+            ui.info.appendChild(h(doc, 'p', { class: 'sq-empty', text: t('Loading...') }));
+            const answers = {};
+            try {
+                for (const name of I.INFO_PRAGMAS) answers[name] = await readPragma(name);
+            } catch (error) {
+                if (destroyed) return;
+                ui.info.textContent = '';
+                ui.info.appendChild(h(doc, 'p', { class: 'sq-error', role: 'alert', text: describeError(error) }));
+                return;
+            }
+            if (destroyed) return;
+            const rows = I.infoRows(answers, core.formatBytes).map((r) => [t(r.label), r.value]);
+            ui.info.textContent = '';
+            ui.info.appendChild(simpleTable(t('Database information'), [t('Setting'), t('Value')], rows));
+            const result = h(doc, 'div', { class: 'sq-integrity', role: 'status' });
+            const check = h(doc, 'button', { type: 'button', class: 'tb-btn', id: 'sq-integrity', text: t('Run integrity check') });
+            check.addEventListener('click', async () => {
+                check.disabled = true;
+                result.textContent = t('Checking...');
+                try {
+                    const summary = I.integritySummary(await client.call('sql', { sql: 'PRAGMA integrity_check' }, { timeoutMs: timeLimit() }));
+                    if (destroyed) return;
+                    result.textContent = '';
+                    if (summary.ok) {
+                        result.appendChild(h(doc, 'p', { text: t('The integrity check found no problems.') }));
+                    } else {
+                        result.appendChild(h(doc, 'p', { class: 'sq-error', text: t('The integrity check found problems:') }));
+                        result.appendChild(h(doc, 'ul', {}, ...summary.problems.map((m) => h(doc, 'li', { text: m }))));
+                        if (summary.more) result.appendChild(h(doc, 'p', { class: 'sq-note', text: t('There are more problems than are listed here.') }));
+                    }
+                } catch (error) {
+                    if (!destroyed) result.textContent = describeError(error);
+                } finally {
+                    check.disabled = false;
+                }
+            });
+            ui.info.append(check, result);
+            announce(t('Database information loaded.'));
         }
 
         function selectObject(object) {
@@ -544,7 +596,21 @@
                 ui.detailBody.appendChild(h(doc, 'pre', { class: 'sq-value', tabindex: '0', 'aria-label': t('Cell value'), text: String(cell) }));
             } else if (typeof cell === 'string' || cell.t === 'text' || cell.t === 'big') {
                 const text = typeof cell === 'string' ? cell : cell.s;
-                ui.detailBody.appendChild(h(doc, 'pre', { class: 'sq-value', tabindex: '0', 'aria-label': t('Cell value'), text }));
+                const complete = typeof cell === 'string' || cell.t === 'big' || cell.s.length === cell.n;
+                win.UVSkew.need(win, ['UVSqliteInfo']);
+                const formatted = complete ? win.UVSqliteInfo.prettyJson(text) : null;
+                const value = h(doc, 'pre', { class: 'sq-value', tabindex: '0', 'aria-label': formatted ? t('Cell value as formatted JSON') : t('Cell value'), text: formatted || text });
+                if (formatted) {
+                    const toggle = h(doc, 'button', { type: 'button', class: 'tb-btn', id: 'sq-json-toggle', 'aria-pressed': 'true', text: t('Show raw text') });
+                    toggle.addEventListener('click', () => {
+                        const raw = toggle.getAttribute('aria-pressed') === 'true';
+                        toggle.setAttribute('aria-pressed', raw ? 'false' : 'true');
+                        toggle.textContent = raw ? t('Show formatted JSON') : t('Show raw text');
+                        value.textContent = raw ? text : formatted;
+                    });
+                    ui.detailBody.appendChild(toggle);
+                }
+                ui.detailBody.appendChild(value);
                 if (cell.t === 'text') ui.detailBody.appendChild(h(doc, 'p', { class: 'sq-note', text: t('Showing the first {n} of {total} characters.', { n: num(cell.s.length), total: num(cell.n) }) }));
             } else if (cell.t === 'blob') {
                 ui.detailBody.appendChild(h(doc, 'p', { text: t('BLOB, {size}', { size: core.formatBytes(cell.n) }) + (cell.img ? ' (' + cell.img + ')' : '') }));
@@ -619,7 +685,7 @@
             const objects = h(doc, 'div', { class: 'sq-objects' });
             const side = h(doc, 'nav', { class: 'sq-side', 'aria-label': t('Database objects') }, sideTitle, objectFilter, objects);
 
-            const tabNames = [['data', t('Data')], ['schema', t('Schema')], ['sql', t('SQL')]];
+            const tabNames = [['data', t('Data')], ['schema', t('Schema')], ['sql', t('SQL')], ['info', t('Info')]];
             const tabs = {};
             const tabList = h(doc, 'div', { class: 'sq-tabs', role: 'tablist', 'aria-label': t('Views of the database') });
             for (const [key, label] of tabNames) {
@@ -647,6 +713,9 @@
             const dataHost = h(doc, 'div', { class: 'sq-grid-host', id: 'sq-data-grid' });
             const dataPanel = h(doc, 'div', { class: 'sq-panel', id: 'sq-panel-data', role: 'tabpanel', 'aria-labelledby': 'sq-tab-data' }, dataBar, dataBusy, dataNote, dataHost);
 
+            const info = h(doc, 'div', { class: 'sq-info', id: 'sq-info' });
+            const infoPanel = h(doc, 'div', { class: 'sq-panel hidden', id: 'sq-panel-info', role: 'tabpanel', 'aria-labelledby': 'sq-tab-info' }, info);
+
             const schema = h(doc, 'div', { class: 'sq-schema' });
             const schemaPanel = h(doc, 'div', { class: 'sq-panel hidden', id: 'sq-panel-schema', role: 'tabpanel', 'aria-labelledby': 'sq-tab-schema' }, schema);
 
@@ -673,12 +742,12 @@
                 h(doc, 'div', { class: 'sq-bar' }, detailTitle, copyCell, copyRow, closeButton), detailBody);
 
             const status = h(doc, 'div', { class: 'sq-status', id: 'sq-status', role: 'status', 'aria-live': 'polite' });
-            const main = h(doc, 'div', { class: 'sq-main' }, top, dataPanel, schemaPanel, sqlPanel, detailEl, status);
+            const main = h(doc, 'div', { class: 'sq-main' }, top, dataPanel, schemaPanel, sqlPanel, infoPanel, detailEl, status);
             pane.textContent = '';
             pane.appendChild(h(doc, 'div', { class: 'sq-layout' }, side, main));
 
             ui = {
-                objectFilter, objects, tabs, panels: { data: dataPanel, schema: schemaPanel, sql: sqlPanel }, limit, filter, prev, next, range, size,
+                objectFilter, objects, tabs, panels: { data: dataPanel, schema: schemaPanel, sql: sqlPanel, info: infoPanel }, info, limit, filter, prev, next, range, size,
                 exportData, dataBusy, dataNote, schema, sqlInput, run, cancel, exportSql, sqlBusy, sqlMessage, detail: detailEl, detailTitle,
                 detailBody, status,
             };

@@ -143,3 +143,13 @@ These words carry the wrong promise and should not appear in our documents, inte
 **Brand config.** `brand.config.json`, the one file that holds the product name, licence, copyright holder and contacts. `scripts/apply-brand.mjs` copies it into the tree.
 
 **Protected environment.** A GitHub setting that makes a workflow job wait for a named person to approve it. Both publish jobs use one.
+
+**CSS Custom Highlight API.** A browser feature that paints a background behind chosen text ranges without adding elements. The Word search uses it so the text stays as drawn.
+
+**Editor association.** A line in the VS Code setting `workbench.editorAssociations` that says which editor opens files matching a pattern such as `*.docx`. The Choose File Types command writes these lines.
+
+**LEB128.** A way to store a whole number in one or more bytes, seven bits per byte, with the high bit saying "more follows". ULEB128 is unsigned, SLEB128 signed. The hex inspector reads both.
+
+**Intel HEX.** A text format for binary data in which each line holds an address, up to 16 bytes and a checksum. The hex view can copy a selection in this format.
+
+**Macro-enabled file.** An Office file (`.docm`, `.xlsm`, `.pptm` and similar) that may carry programs. The viewer reads it as data only and never runs the programs.

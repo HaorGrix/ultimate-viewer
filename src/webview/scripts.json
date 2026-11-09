@@ -101,6 +101,7 @@
     "archiveBackend.js",
     "zipView.js",
     "sqliteCore.js",
+    "sqliteInfo.js",
     "sqliteGrid.js",
     "sqliteView.js",
     "mediaView.js",

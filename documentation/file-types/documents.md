@@ -207,3 +207,17 @@ If the dialog is cancelled the preview page shows: "This {app} is password-prote
 **Limits.** At most 5,000 chapters, 100 MB of chapter text in total, 50 MB per chapter. Errors: "This EPUB has no package file (.opf)" and "This EPUB has no readable chapters".
 
 **Read only.** Print (flowing document), Ask AI (paragraph and heading path), review diff (paragraphs), headless extraction of the chapter text (images and table of contents not covered).
+
+## Word reading tools, templates and macro files (added 2026-11-10)
+
+The Word viewer (id `docx`) now has a reading bar above the page (see src/webview/docxTools.js).
+
+| Control | What it does |
+|---|---|
+| Outline | Opens a list of the headings (paragraphs whose Word style is a heading or title) and scrolls to the one you press. |
+| Search in document | Finds text in the drawn paragraphs. Enter and Shift+Enter move to the next and previous match, Match case switches case sensitivity, Ctrl+F or Cmd+F focuses the box. Matches are marked with the CSS Custom Highlight API, so the text is not changed. At most 5,000 matches are kept. |
+| Zoom out, zoom in, reset | 50, 75, 100, 125, 150, 200 and 300 percent; Ctrl or Cmd with plus, minus or 0. |
+| Show comments, Show tracked changes | Redraw the page with docx-preview's `renderComments` and `renderChanges`. They are off by default and are refused while editing (editing asks you to turn them off first). |
+
+`.dotx`, `.dotm` and `.docm` use the same viewer. They are always read-only and no macro is run. The viewer reads the file's content, not its name, so any zip with a Word document part opens here.
+
