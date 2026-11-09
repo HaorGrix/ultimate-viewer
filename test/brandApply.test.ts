@@ -47,10 +47,10 @@ describe('licence and conduct rendering', () => {
 });
 
 describe('apply-brand on a tree whose config equals the current values', () => {
-    it('changes nothing except the files generated from the owner placeholders', () => {
+    it('changes nothing on a tree whose identity files are already applied', () => {
         const dir = makeFixture();
         const files = (planBrand(dir) as { file: string }[]).map((p) => p.file).sort();
-        expect(files).toEqual(['.github/CODEOWNERS', 'CODE_OF_CONDUCT.md', 'SECURITY.md']);
+        expect(files).toEqual([]);
     });
     it('reaches zero changes after --write and a second dry run', () => {
         const dir = makeFixture();
@@ -73,7 +73,7 @@ describe('apply-brand renames', () => {
         const r = run(dir);
         expect(r.status).toBe(0);
         expect(r.stdout).toContain('README.md');
-        expect(r.stdout).toMatch(/\d+ - # Ultimate Viewer/);
+        expect(r.stdout).toMatch(/\d+ - # FileGrix/);
         expect(r.stdout).toContain('Dry run only');
         expect(read(dir, 'README.md')).toBe(before);
         expect(run(dir, '--check').status).toBe(1);

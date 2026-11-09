@@ -17,10 +17,10 @@ export function copyFiles(to, files) {
     }
 }
 
-/** A config equal to the current tree but with real-looking values in place of the owner placeholders. */
+/** A config equal to the current tree: the repository's own brand.config.json, with optional overrides. */
 export function currentConfig(overrides = {}) {
     const cfg = JSON.parse(readFileSync(join(repoRoot, 'brand.config.json'), 'utf8'));
-    return { ...cfg, copyrightHolder: 'musfiqurtuhin', securityEmail: 'security@example.org', conductEmail: 'conduct@example.org', codeowner: '@example-org/maintainers', ...overrides };
+    return { ...cfg, ...overrides };
 }
 
 export function makeFixture(overrides = {}) {

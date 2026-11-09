@@ -320,251 +320,6 @@
             "filenamePattern": "*.ipynb"
           },
           {
-            "filenamePattern": "*.jsonl"
-          },
-          {
-            "filenamePattern": "*.ndjson"
-          }
-        ],
-        "priority": "default"
-      },
-      {
-        "viewType": "ultimateViewer.any",
-        "displayName": "FileGrix (any file)",
-        "selector": [
-          {
-            "filenamePattern": "*"
-          }
-        ],
-        "priority": "option"
-      },
-      {
-        "viewType": "ultimateViewer.preview",
-        "displayName": "FileGrix Document Viewer",
-        "selector": [
-          {
-            "filenamePattern": "*.pdf"
-          },
-          {
-            "filenamePattern": "*.xlsx"
-          },
-          {
-            "filenamePattern": "*.xls"
-          },
-          {
-            "filenamePattern": "*.csv"
-          },
-          {
-            "filenamePattern": "*.tsv"
-          },
-          {
-            "filenamePattern": "*.md"
-          },
-          {
-            "filenamePattern": "*.markdown"
-          },
-          {
-            "filenamePattern": "*.docx"
-          },
-          {
-            "filenamePattern": "*.zip"
-          },
-          {
-            "filenamePattern": "*.mp3"
-          },
-          {
-            "filenamePattern": "*.wav"
-          },
-          {
-            "filenamePattern": "*.mp4"
-          },
-          {
-            "filenamePattern": "*.mov"
-          },
-          {
-            "filenamePattern": "*.webm"
-          },
-          {
-            "filenamePattern": "*.png"
-          },
-          {
-            "filenamePattern": "*.jpg"
-          },
-          {
-            "filenamePattern": "*.jpeg"
-          },
-          {
-            "filenamePattern": "*.gif"
-          },
-          {
-            "filenamePattern": "*.webp"
-          },
-          {
-            "filenamePattern": "*.bmp"
-          },
-          {
-            "filenamePattern": "*.svg"
-          },
-          {
-            "filenamePattern": "*.pptx"
-          },
-          {
-            "filenamePattern": "*.odt"
-          },
-          {
-            "filenamePattern": "*.ods"
-          },
-          {
-            "filenamePattern": "*.odp"
-          },
-          {
-            "filenamePattern": "*.rtf"
-          },
-          {
-            "filenamePattern": "*.epub"
-          },
-          {
-            "filenamePattern": "*.eml"
-          },
-          {
-            "filenamePattern": "*.tar"
-          },
-          {
-            "filenamePattern": "*.gz"
-          },
-          {
-            "filenamePattern": "*.tgz"
-          },
-          {
-            "filenamePattern": "*.7z"
-          },
-          {
-            "filenamePattern": "*.rar"
-          },
-          {
-            "filenamePattern": "*.cab"
-          },
-          {
-            "filenamePattern": "*.xz"
-          },
-          {
-            "filenamePattern": "*.txz"
-          },
-          {
-            "filenamePattern": "*.bz2"
-          },
-          {
-            "filenamePattern": "*.tbz2"
-          },
-          {
-            "filenamePattern": "*.tbz"
-          },
-          {
-            "filenamePattern": "*.zst"
-          },
-          {
-            "filenamePattern": "*.tzst"
-          },
-          {
-            "filenamePattern": "*.jar"
-          },
-          {
-            "filenamePattern": "*.war"
-          },
-          {
-            "filenamePattern": "*.apk"
-          },
-          {
-            "filenamePattern": "*.vsix"
-          },
-          {
-            "filenamePattern": "*.whl"
-          },
-          {
-            "filenamePattern": "*.nupkg"
-          },
-          {
-            "filenamePattern": "*.xpi"
-          },
-          {
-            "filenamePattern": "*.ico"
-          },
-          {
-            "filenamePattern": "*.avif"
-          },
-          {
-            "filenamePattern": "*.db"
-          },
-          {
-            "filenamePattern": "*.sqlite"
-          },
-          {
-            "filenamePattern": "*.sqlite3"
-          },
-          {
-            "filenamePattern": "*.db3"
-          },
-          {
-            "filenamePattern": "*.s3db"
-          },
-          {
-            "filenamePattern": "*.sl3"
-          },
-          {
-            "filenamePattern": "*.tif"
-          },
-          {
-            "filenamePattern": "*.tiff"
-          },
-          {
-            "filenamePattern": "*.psd"
-          },
-          {
-            "filenamePattern": "*.icns"
-          },
-          {
-            "filenamePattern": "*.ttf"
-          },
-          {
-            "filenamePattern": "*.otf"
-          },
-          {
-            "filenamePattern": "*.woff"
-          },
-          {
-            "filenamePattern": "*.woff2"
-          },
-          {
-            "filenamePattern": "*.ttc"
-          },
-          {
-            "filenamePattern": "*.drawio"
-          },
-          {
-            "filenamePattern": "*.dio"
-          },
-          {
-            "filenamePattern": "*.drawio.xml"
-          },
-          {
-            "filenamePattern": "*.parquet"
-          },
-          {
-            "filenamePattern": "*.arrow"
-          },
-          {
-            "filenamePattern": "*.feather"
-          },
-          {
-            "filenamePattern": "*.arrows"
-          },
-          {
-            "filenamePattern": "*.avro"
-          },
-          {
-            "filenamePattern": "*.ipynb"
-          },
-          {
             "filenamePattern": "*.dotx"
           },
           {
@@ -626,9 +381,25 @@
           },
           {
             "filenamePattern": "*.sdb"
+          },
+          {
+            "filenamePattern": "*.jsonl"
+          },
+          {
+            "filenamePattern": "*.ndjson"
           }
         ],
         "priority": "default"
+      },
+      {
+        "viewType": "ultimateViewer.any",
+        "displayName": "Ultimate Viewer (any file)",
+        "selector": [
+          {
+            "filenamePattern": "*"
+          }
+        ],
+        "priority": "option"
       }
     ],
     "commands": [

@@ -28,8 +28,10 @@ describe('verify-brand', () => {
         expect(errorsOf(copy())).toEqual([]);
     });
 
-    it('fails on the placeholders of the real repository config', () => {
-        const errors = checkBrand(repoRoot) as string[];
+    it('fails on the placeholders of the owner fields', () => {
+        const dir = copy();
+        setConfig(dir, { copyrightHolder: 'COPYRIGHT HOLDER (set before release)', securityEmail: 'SECURITY EMAIL (set before release)', conductEmail: 'CONDUCT EMAIL (set before release)', codeowner: 'CODEOWNER HANDLE (set before release)' });
+        const errors = checkBrand(dir) as string[];
         expect(has(errors, 'copyrightHolder is still a placeholder')).toBe(true);
         expect(has(errors, 'securityEmail is still a placeholder')).toBe(true);
         expect(has(errors, 'conductEmail is still a placeholder')).toBe(true);
@@ -148,7 +150,7 @@ describe('product name in shipped sources', () => {
 
     it('detects a file outside the allow-list', () => {
         const dir = copy();
-        writeFileSync(join(dir, 'src', 'rogue.ts'), "export const x = 'Ultimate Viewer';\n");
+        writeFileSync(join(dir, 'src', 'rogue.ts'), "export const x = 'FileGrix';\n");
         expect(findUnlistedNameUses(dir)).toEqual(['src/rogue.ts']);
     });
 
