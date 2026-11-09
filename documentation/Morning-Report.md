@@ -33,8 +33,7 @@ The real-editor suite fails intermittently (3 of about 10 full runs). When it fa
 4. Who reviews `Bengali-Review.csv`.
 
 ## Open VSX
-- The TXT record for issue #15319 (`haorgrix`) is live on haorgrix.com. Reply on the issue that it is in place.
-- #15319 (`haorgrix`) and #15441 (`musfiqurtuhin`) wait for the administrators.
+- Both namespace requests were granted and closed (checked 2026-11-10): #15319 for `haorgrix` and #15441 for `musfiqurtuhin`.
 - In Open VSX settings, confirm `haorgrix` is listed under your account. On the VS Code Marketplace, confirm the publisher `haorgrix` exists.
 
 ## Wave 3 status (updated 2026-11-10)
