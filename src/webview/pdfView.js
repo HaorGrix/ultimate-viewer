@@ -539,7 +539,7 @@
                 const arm = () => {
                     clearTimeout(timer);
                     timer = setTimeout(() => {
-                        reject(new Error('The PDF engine did not start. Reopen the file, or check the Ultimate Viewer log.'));
+                        reject(new Error('The PDF engine did not start. Reopen the file, or check the FileGrix log.'));
                         task.destroy();
                     }, ENGINE_TIMEOUT_MS);
                 };

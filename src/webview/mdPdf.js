@@ -425,7 +425,7 @@
         const settings = renderSettings(plan.length);
         stats.scale = settings.scale;
         const pdf = await createPdf(win, geometry);
-        pdf.setProperties({ title: opts.title, author: opts.author, creator: 'Ultimate Viewer' });
+        pdf.setProperties({ title: opts.title, author: opts.author, creator: 'FileGrix' });
         const staging = doc.createElement('div');
         staging.setAttribute('aria-hidden', 'true');
         staging.style.cssText = 'position:fixed;left:-100000px;top:0;width:' + geometry.pageWidthPx + 'px;pointer-events:none;';

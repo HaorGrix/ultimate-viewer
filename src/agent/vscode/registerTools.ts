@@ -48,7 +48,7 @@ export function registerLanguageModelTools(getService: () => ExtractService, log
     }
 
     async function invoke(spec: ToolSpec, input: unknown, confirmed: boolean, token?: vscode.CancellationToken): Promise<string[]> {
-        if (!agentToolsEnabled()) return ['Ultimate Viewer agent tools are turned off in the setting ultimateViewer.agentTools.enabled. Ask the person to turn them on.'];
+        if (!agentToolsEnabled()) return ['FileGrix agent tools are turned off in the setting ultimateViewer.agentTools.enabled. Ask the person to turn them on.'];
         const controller = new AbortController();
         const sub = token?.onCancellationRequested(() => controller.abort());
         try {

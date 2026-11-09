@@ -1,4 +1,4 @@
-# Ultimate Viewer: what it is and what it covers
+# FileGrix: what it is and what it covers
 
 Version 0.3.0 (unreleased). Publisher HaorGrix, https://haorgrix.com/. Written 2026-11-08 from the repository at branch `agent9/post-handoff-fixes`. Facts marked "verified" were run on that date. Anything not run is marked "not tested".
 

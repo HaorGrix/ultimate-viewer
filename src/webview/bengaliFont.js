@@ -1,6 +1,6 @@
 /* Bengali text font.
  *
- * Ultimate Viewer ships a subset of Noto Serif Bengali (libs/fonts/) so Bengali conjuncts and vowel signs render the same on
+ * FileGrix ships a subset of Noto Serif Bengali (libs/fonts/) so Bengali conjuncts and vowel signs render the same on
  * every machine, including machines with no Bengali font. bengaliFont.css declares it as "UV Noto Serif Bengali" with a
  * unicode-range, so the browser uses it for Bengali characters only. This module covers what CSS alone cannot:
  *

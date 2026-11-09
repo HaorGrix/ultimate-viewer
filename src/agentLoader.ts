@@ -6,7 +6,7 @@ import type { Logger } from './logger';
 export function loadAgentTools(context: vscode.ExtensionContext, logger: Logger): AgentToolsHandle | undefined {
     const unavailable = (message: string) => (): void => { void vscode.window.showInformationMessage(message); };
     const webOnly = unavailable(vscode.l10n.t('Agent tools need the desktop editor. They are not available in the browser.'));
-    const failed = unavailable(vscode.l10n.t('Agent tools could not be loaded. Open the Ultimate Viewer log for the reason.'));
+    const failed = unavailable(vscode.l10n.t('Agent tools could not be loaded. Open the FileGrix log for the reason.'));
     if (vscode.env.uiKind !== vscode.UIKind.Desktop) {
         context.subscriptions.push(
             vscode.commands.registerCommand('ultimateViewer.copyMcpConfig', webOnly),

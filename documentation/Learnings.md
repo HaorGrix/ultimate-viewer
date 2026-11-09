@@ -1,4 +1,4 @@
-# What we learned building Ultimate Viewer 0.3.0
+# What we learned building FileGrix 0.3.0
 
 Written 2026-11-08 for the owner and for anyone who picks this project up. Each lesson says what happened, why, and what we do now. Facts were checked in this repository on that date unless marked "not verified".
 

@@ -1,11 +1,11 @@
-// Main webview script for Ultimate Document Viewer: the shell.
+// Main webview script for FileGrix Document Viewer: the shell.
 // It receives the file from the host (one message or in chunks), works out what the file really is, hands it to
 // the viewer registered for that kind (see registry.js) and routes saves, undo and the global toolbar to it.
 // Each format lives in its own file and registers itself with UVRegistry.
 (function() {
     const vscode = acquireVsCodeApi();
 
-    // Forward warnings and errors from the page to the host's "Ultimate Viewer" log: webview consoles are
+    // Forward warnings and errors from the page to the host's "FileGrix" log: webview consoles are
     // otherwise hidden, which makes field problems hard to diagnose.
     ['warn', 'error'].forEach((level) => {
         const original = console[level].bind(console);
@@ -575,7 +575,7 @@
         const reason = options && options.reasonText
             ? options.reasonText
             : locked
-            ? t('This file is password-protected. Ultimate Viewer cannot open it. Open it with the app that made it, or save an unprotected copy to view it here.')
+            ? t('This file is password-protected. FileGrix cannot open it. Open it with the app that made it, or save an unprotected copy to view it here.')
             : err
             ? t(bytes ? "This file could not be opened as {type}: {reason} Here is a preview instead." : "This file could not be opened as {type}: {reason}", { type: t(info.label), reason: String(err.message || err).replace(/\s*$/, '.').replace(/\.\.$/, '.') })
             : null;

@@ -1,4 +1,4 @@
-# Ultimate Viewer: market research
+# FileGrix: market research
 
 Written 2026-11-08 for the owner. Numbers come from the VS Code Marketplace and Open VSX public APIs and the GitHub API on that date. Anything not checked is marked "not verified". Install counts change daily: re-check before using one in marketing.
 

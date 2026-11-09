@@ -187,7 +187,7 @@
             push('\nendstream\nendobj\n');
         });
         begin(info);
-        push('<< /Producer (Ultimate Viewer) ' + (meta && meta.title ? '/Title ' + pdfHexString(meta.title) + ' ' : '') + '>>\nendobj\n');
+        push('<< /Producer (FileGrix) ' + (meta && meta.title ? '/Title ' + pdfHexString(meta.title) + ' ' : '') + '>>\nendobj\n');
         const xref = length;
         push('xref\n0 ' + (info + 1) + '\n0000000000 65535 f \n');
         for (let n = 1; n <= info; n++) push(String(offsets[n]).padStart(10, '0') + ' 00000 n \n');

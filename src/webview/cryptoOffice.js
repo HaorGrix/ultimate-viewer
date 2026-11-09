@@ -165,7 +165,7 @@
         const encryptedKey = attributesOf(xml, 'encryptedKey');
         const integrity = attributesOf(xml, 'dataIntegrity');
         if (!keyData || !encryptedKey) throw damaged();
-        const unsupported = () => new CryptoError('unsupported', 'This file uses an encryption method that Ultimate Viewer cannot open. Open it with the app that made it.');
+        const unsupported = () => new CryptoError('unsupported', 'This file uses an encryption method that FileGrix cannot open. Open it with the app that made it.');
         for (const set of [keyData, encryptedKey]) {
             if (set.cipherAlgorithm !== 'AES' || set.cipherChaining !== 'ChainingModeCBC' || !Core.hashName(set.hashAlgorithm)) throw unsupported();
         }
@@ -210,7 +210,7 @@
         const hashAlgorithm = view.getUint32(12 + 12, true);
         const keySize = view.getUint32(12 + 16, true);
         if ((flags & 0x20) === 0 || (flags & 0x10) !== 0 || ![0x660e, 0x660f, 0x6610].includes(algorithm) || hashAlgorithm !== 0x8004) {
-            throw new CryptoError('unsupported', 'This file uses an encryption method that Ultimate Viewer cannot open. Open it with the app that made it.');
+            throw new CryptoError('unsupported', 'This file uses an encryption method that FileGrix cannot open. Open it with the app that made it.');
         }
         if (keySize !== { 0x660e: 128, 0x660f: 192, 0x6610: 256 }[algorithm]) throw damaged();
         const at = 12 + headerSize;
@@ -234,7 +234,7 @@
         const minor = info[2] | (info[3] << 8);
         if (major === 4 && minor === 4) return parseAgile(info);
         if (minor === 2 && major >= 2 && major <= 4) return parseStandard(info);
-        throw new CryptoError('unsupported', 'This file uses an encryption method that Ultimate Viewer cannot open. Open it with the app that made it.');
+        throw new CryptoError('unsupported', 'This file uses an encryption method that FileGrix cannot open. Open it with the app that made it.');
     }
 
     // ------------------------------------------------------------------ Agile

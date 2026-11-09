@@ -367,7 +367,7 @@
             const backdrop = make('div', 'uv-ai-backdrop');
             const box = make('div', 'uv-ai-dialog', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'uv-ai-dialog-title', 'aria-describedby': 'uv-ai-dialog-note' });
             const title = make('h2', 'uv-ai-dialog-title', { id: 'uv-ai-dialog-title', text: t('Send to {target}?', { target: target.label }) });
-            const note = make('p', 'uv-ai-dialog-note', { id: 'uv-ai-dialog-note', text: target.transport === 'clipboard' && target.id !== 'copy' ? t('This exact text will be copied to the clipboard. Nothing is sent over the network by Ultimate Viewer.') : t('This exact text will be handed to the target. Ultimate Viewer makes no network call; the target does the sending.') });
+            const note = make('p', 'uv-ai-dialog-note', { id: 'uv-ai-dialog-note', text: target.transport === 'clipboard' && target.id !== 'copy' ? t('This exact text will be copied to the clipboard. Nothing is sent over the network by FileGrix.') : t('This exact text will be handed to the target. FileGrix makes no network call; the target does the sending.') });
             const pre = make('pre', 'uv-ai-dialog-text', { tabindex: '0', 'aria-label': t('Text that will be sent') });
             pre.textContent = prompt;
             const actions = make('div', 'uv-ai-dialog-actions');

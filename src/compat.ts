@@ -16,7 +16,7 @@ export async function notifyIfEditorIsOld(context: vscode.ExtensionContext): Pro
     const dismiss = vscode.l10n.t("Don't show again");
     const choice = await vscode.window.showInformationMessage(
         vscode.l10n.t(
-            'Ultimate Viewer works best on editor version {0} or newer. You are on {1}. Updating your editor gives you the latest fixes.',
+            'FileGrix works best on editor version {0} or newer. You are on {1}. Updating your editor gives you the latest fixes.',
             RECOMMENDED_VERSION,
             vscode.version,
         ),

@@ -1,4 +1,4 @@
-# Ultimate Viewer: publishing plan and open work
+# FileGrix: publishing plan and open work
 
 Written 2026-11-08 for the owner. Nothing here has been done: no account created, nothing pushed or published. Every step below needs the owner's explicit yes. Facts about registries come from vendor documentation fetched on 2026-11-08; items marked "not verified" were not confirmed.
 

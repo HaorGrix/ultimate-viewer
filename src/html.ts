@@ -50,7 +50,7 @@ export async function buildWebviewHtml(
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy" content="${csp}">
-    <title>Ultimate Document Viewer</title>
+    <title>FileGrix Document Viewer</title>
     ${styles.map((href) => `<link rel="stylesheet" href="${versioned(href)}">`).join('\n    ')}
 
     <script nonce="${nonce}">

@@ -33,7 +33,7 @@
         const lines = [];
         lines.push('# Hidden content report: ' + escape(result.fileName || 'document'));
         lines.push('');
-        lines.push('Made on ' + when + ' by ' + (o.product || 'Ultimate Viewer') + ' on this computer. Nothing was uploaded.');
+        lines.push('Made on ' + when + ' by ' + (o.product || 'FileGrix') + ' on this computer. Nothing was uploaded.');
         lines.push('');
         lines.push('File type: ' + escape(result.label || result.family) + '. Size: ' + result.bytes + ' bytes. Scan time: ' + result.durationMs + ' ms.');
         lines.push('');

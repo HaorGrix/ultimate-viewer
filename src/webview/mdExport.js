@@ -290,7 +290,7 @@
         return '<!DOCTYPE html>\n<html lang="' + escapeHtml(options.lang || 'en') + '">\n<head>\n<meta charset="UTF-8">\n' +
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
             '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n' +
-            '<meta name="color-scheme" content="light dark">\n<meta name="generator" content="Ultimate Viewer">\n' +
+            '<meta name="color-scheme" content="light dark">\n<meta name="generator" content="FileGrix">\n' +
             (options.author ? '<meta name="author" content="' + escapeHtml(options.author) + '">\n' : '') +
             '<title>' + escapeHtml(options.title) + '</title>\n<style>\n' + (options.fontFace ? options.fontFace + '\n' : '') + exportCss('.uv-export') + '\n</style>\n</head>\n' +
             '<body class="uv-export">\n<main>\n' + host.innerHTML + '\n</main>\n</body>\n</html>\n';
@@ -777,7 +777,7 @@
         if (!children.length) children.push(new D.Paragraph({ children: [] }));
 
         const document = new D.Document({
-            creator: opts.author || 'Ultimate Viewer',
+            creator: opts.author || 'FileGrix',
             title: opts.title || 'Document',
             styles: { default: { document: { run: { font: 'Calibri', size: 22 } } } },
             numbering: { config: numbering },

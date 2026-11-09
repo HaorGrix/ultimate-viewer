@@ -59,16 +59,16 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
             await provider.openAsHex(uri);
         }),
         vscode.commands.registerCommand('ultimateViewer.print', async () => {
-            if (!(await provider.requestPrint())) void vscode.window.showInformationMessage(vscode.l10n.t('Open a file in Ultimate Viewer first.'));
+            if (!(await provider.requestPrint())) void vscode.window.showInformationMessage(vscode.l10n.t('Open a file in FileGrix first.'));
         }),
         vscode.commands.registerCommand('ultimateViewer.refresh', async () => {
-            if (!(await provider.requestRefresh())) void vscode.window.showInformationMessage(vscode.l10n.t('Open a file in Ultimate Viewer first.'));
+            if (!(await provider.requestRefresh())) void vscode.window.showInformationMessage(vscode.l10n.t('Open a file in FileGrix first.'));
         }),
         vscode.workspace.onDidChangeConfiguration((event) => {
             if (event.affectsConfiguration('ultimateViewer.bengaliFont')) void provider.broadcastBengaliFont();
         }),
         vscode.commands.registerCommand('ultimateViewer.askAi', async () => {
-            if (!(await provider.requestAskAi())) void vscode.window.showInformationMessage(vscode.l10n.t('Open a file in Ultimate Viewer first.'));
+            if (!(await provider.requestAskAi())) void vscode.window.showInformationMessage(vscode.l10n.t('Open a file in FileGrix first.'));
         }),
         vscode.commands.registerCommand('ultimateViewer.showAiTargets', () => provider.ai.showTargets()),
         vscode.commands.registerCommand('ultimateViewer.showLog', () => logger.show()),
@@ -76,7 +76,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
     );
     void showFirstRun(context);
     const agentTools = loadAgentTools(context, logger);
-    logger.info(`Ultimate Viewer activated on editor ${vscode.version}.`);
+    logger.info(`FileGrix activated on editor ${vscode.version}.`);
     void notifyIfEditorIsOld(context);
     return { onDidRender: provider.onDidRender, ...(typeof process !== 'undefined' && process.env.ULTIMATE_VIEWER_TESTING === '1' ? { testing: { ...provider.testing, ai: provider.ai, citations: citations.testing, agentTools: agentTools?.tools } } : {}) };
 }

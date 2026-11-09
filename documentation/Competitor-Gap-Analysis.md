@@ -1,4 +1,4 @@
-# Ultimate Viewer: competitor gap analysis
+# FileGrix: competitor gap analysis
 
 Written 2026-11-08. Scope: Ultimate Viewer 0.3.0 (unreleased) against 27 other VS Code extensions. Every statement about a competitor comes from its inventory file in `documentation/competitors/` and is cited as "file section N". Statements about Ultimate Viewer (UV) come from `Overview.md` and `package.json` in this repo. Nothing was run. No competitor was installed or tested by us: the inventories are static reads of each package and its repository, so anything about runtime behaviour is inferred unless the inventory says it was found in code.
 

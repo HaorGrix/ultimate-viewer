@@ -139,7 +139,7 @@ export class McpServer {
         this.result(id, {
             protocolVersion: version,
             capabilities: { tools: { listChanged: false } },
-            serverInfo: { name: 'ultimate-viewer', title: 'Ultimate Viewer document reader', version: this.options.version },
+            serverInfo: { name: 'ultimate-viewer', title: 'FileGrix document reader', version: this.options.version },
             instructions: INSTRUCTIONS,
         });
     }

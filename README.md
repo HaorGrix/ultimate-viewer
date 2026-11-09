@@ -1,4 +1,4 @@
-# Ultimate Viewer
+# FileGrix
 
 By [HaorGrix](https://haorgrix.com/), developed by Musfiqur Tuhin.
 
@@ -11,8 +11,8 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 - **Opens anything.** The viewer picks a viewer from the file's content. If a file cannot be shown, you get a preview and ways to open it elsewhere, never an error page. It also takes over when a chat panel or AI agent opens a file as plain text.
 - **PDF:** continuous scrolling, selectable text, search with highlights (Ctrl/Cmd+F), outline, page thumbnails, zoom, fit to width, rotate. Scroll and spread modes, hand tool, presentation mode, document properties, underline and strikethrough, and page tools (delete, rotate, extract, merge, reorder) that save a new PDF.
 - **Review changes:** after an AI agent rewrites an open file, a Changes button shows what changed against the previous version, the Git version or the last saved version: lines, JSON keys, spreadsheet cells, document paragraphs, slides, PDF pages, archive entries, SQLite schema, byte ranges or a pixel difference for pictures. Accept it or revert the file after a confirmation, with Undo revert. Everything stays in memory on your machine. See `documentation/Review-Changes.md`.
-- **Ask AI:** select text in any viewer and a small bar offers Explain, Improve, Summarize, Translate and Ask, sending the selection with its file and place (PDF page, sheet and cell range, Markdown line, byte range and more) to Claude Code, GitHub Copilot Chat, Kilo Code or the clipboard. Nothing is sent until you click, and Ultimate Viewer makes no network call. See `documentation/Overview.md` section 4.2.
-- **Print:** PDF, Markdown, Word and other documents, the visible sheet of a spreadsheet, images and text, from the Print button, `Ctrl+P` / `Cmd+P` or **Ultimate Viewer: Print**. The editor blocks the system print dialog inside a webview, so Print makes a PDF and opens it in your PDF app to print from there (in the browser build it asks where to save it).
+- **Ask AI:** select text in any viewer and a small bar offers Explain, Improve, Summarize, Translate and Ask, sending the selection with its file and place (PDF page, sheet and cell range, Markdown line, byte range and more) to Claude Code, GitHub Copilot Chat, Kilo Code or the clipboard. Nothing is sent until you click, and FileGrix makes no network call. See `documentation/Overview.md` section 4.2.
+- **Print:** PDF, Markdown, Word and other documents, the visible sheet of a spreadsheet, images and text, from the Print button, `Ctrl+P` / `Cmd+P` or **FileGrix: Print**. The editor blocks the system print dialog inside a webview, so Print makes a PDF and opens it in your PDF app to print from there (in the browser build it asks where to save it).
 - **Spreadsheets** (`.xlsx`, `.xls`, `.ods`, `.csv`, `.tsv`): formatting, formula bar, sheet tabs, sort, filter, freeze the header row, search with match navigation, selection summary (count, sum, average, minimum, maximum), find and replace, auto-fit column width, insert and delete rows and columns, and Save a copy as CSV, TSV, XLSX or JSON with a warning about what the new format loses. Sheets of any size are windowed: only the visible rows and columns are drawn, so a 1,000,000-row CSV opens in about two seconds and stays smooth.
 - **Word** (`.docx`), **PowerPoint** (`.pptx`), **OpenDocument** (`.odt`, `.odp`), **RTF**, **EPUB**, **email** (`.eml`).
 - **Password-protected files:** PDF, Word, Excel and PowerPoint (Office 2007 and later, Standard and Agile encryption), OpenDocument (ODF 1.2 AES) and zip (ZipCrypto and WinZip AES) ask for the password and open read-only, so saving can never remove the protection. The password stays in memory and is never stored. 7-Zip and RAR passwords are not supported.
@@ -92,14 +92,14 @@ Saving a Word or Excel file rebuilds it from what the viewer shows. Features it 
 
 ## Commands
 
-**Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Refresh** (`Ctrl+Alt+R` / `Cmd+Alt+R`, the title bar button or the toolbar), **Ask AI About Selection** (`Alt+Shift+A`), **Show AI Targets**, **Show Log**.
+**Open With FileGrix** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Refresh** (`Ctrl+Alt+R` / `Cmd+Alt+R`, the title bar button or the toolbar), **Ask AI About Selection** (`Alt+Shift+A`), **Show AI Targets**, **Show Log**.
 
 | `ultimateViewer.links.enabled` | true | Act on links to a place in a file (fragments, the open link, text and terminal links). |
 | `ultimateViewer.links.copyFormat` | path | What Copy Link to This Place copies: `path`, `uri` or `both`. |
 
 ## Commands
 
-**Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Refresh** (`Ctrl+Alt+R` / `Cmd+Alt+R`, the title bar button or the toolbar), **Open File at a Place...**, **Copy Link to This Place** (`Ctrl+Alt+L` / `Cmd+Alt+L`), **Show Log**.
+**Open With FileGrix** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Refresh** (`Ctrl+Alt+R` / `Cmd+Alt+R`, the title bar button or the toolbar), **Open File at a Place...**, **Copy Link to This Place** (`Ctrl+Alt+L` / `Cmd+Alt+L`), **Show Log**.
 
 ## Themes
 

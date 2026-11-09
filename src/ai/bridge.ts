@@ -196,7 +196,7 @@ export class AiBridge implements vscode.Disposable {
         }
     }
 
-    /** Writes every target, whether it is available and why, to the Ultimate Viewer log and shows it. */
+    /** Writes every target, whether it is available and why, to the FileGrix log and shows it. */
     async showTargets(): Promise<void> {
         try {
             const settings = readAiSettings();

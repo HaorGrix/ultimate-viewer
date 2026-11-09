@@ -1,4 +1,4 @@
-# Ultimate Viewer: roadmap decisions
+# FileGrix: roadmap decisions
 
 Written 2026-11-08 for the owner. This records one decision for every one of the 165 feature gaps in section 3 of [Competitor-Gap-Analysis.md](Competitor-Gap-Analysis.md) and for each of the 15 recommendations in its section 6. Terms are defined in [Glossary.md](Glossary.md). Competitor codes (CWJ, MA, RCSV and so on) are the aliases in the key at the top of the gap analysis. Nothing here was run or installed: the evidence is the one in the gap analysis, which is static reading of competitor packages and repositories, so demand figures are indicative.
 

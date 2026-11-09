@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 
 export class Logger implements vscode.Disposable {
-    private readonly channel = vscode.window.createOutputChannel('Ultimate Viewer');
+    private readonly channel = vscode.window.createOutputChannel('FileGrix');
 
     info(message: string): void {
         this.write('INFO', message);

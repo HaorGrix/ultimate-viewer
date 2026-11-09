@@ -59,7 +59,7 @@
         if (end < 0) throw damaged();
         const count = view.getUint16(end + 10, true);
         let at = view.getUint32(end + 16, true);
-        if (count === 0xffff || at === 0xffffffff) throw new CryptoError('unsupported', 'This archive uses the zip64 format with a password, which Ultimate Viewer cannot open yet.');
+        if (count === 0xffff || at === 0xffffffff) throw new CryptoError('unsupported', 'This archive uses the zip64 format with a password, which FileGrix cannot open yet.');
         if (count > LIMITS.maxEntries) throw new CryptoError('too-large', 'This archive has too many files to open with a password here.');
         const entries = [];
         let total = 0;
@@ -84,7 +84,7 @@
                 extra: bytes.subarray(at + 46 + nameLength, at + 46 + nameLength + extraLength),
             };
             if (entry.csize === 0xffffffff || entry.usize === 0xffffffff || entry.offset === 0xffffffff) {
-                throw new CryptoError('unsupported', 'This archive uses the zip64 format with a password, which Ultimate Viewer cannot open yet.');
+                throw new CryptoError('unsupported', 'This archive uses the zip64 format with a password, which FileGrix cannot open yet.');
             }
             total += entry.usize;
             if (total > LIMITS.maxTotalBytes) throw new CryptoError('too-large', 'This archive is too large to open with a password here.');
@@ -238,7 +238,7 @@
         const locked = entries.filter((e) => e.flags & FLAG_ENCRYPTED);
         if (locked.length === 0) throw damaged();
         for (const e of locked) {
-            if (e.flags & FLAG_STRONG) throw new CryptoError('unsupported', 'This archive uses a strong-encryption method that Ultimate Viewer cannot open. Extract it with the app that made it.');
+            if (e.flags & FLAG_STRONG) throw new CryptoError('unsupported', 'This archive uses a strong-encryption method that FileGrix cannot open. Extract it with the app that made it.');
             if (e.method === METHOD_AES && !aesField(e)) throw damaged();
         }
         const order = locked.slice().sort((a, b) => a.csize - b.csize);

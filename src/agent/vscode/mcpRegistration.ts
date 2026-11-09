@@ -25,7 +25,7 @@ export function registerMcpProvider(support: LmSupport, serverPath: string): Mcp
         provideMcpServerDefinitions: async (): Promise<unknown[]> => {
             const roots = workspaceRoots();
             if (!mcpAutoRegisterEnabled() || roots.length === 0) return [];
-            return [define('Ultimate Viewer document reader', process.execPath, serverArgs({ serverPath, roots }), { ELECTRON_RUN_AS_NODE: '1' })];
+            return [define('FileGrix document reader', process.execPath, serverArgs({ serverPath, roots }), { ELECTRON_RUN_AS_NODE: '1' })];
         },
     };
     const registration = support.registerMcpProvider(MCP_PROVIDER_ID, provider);

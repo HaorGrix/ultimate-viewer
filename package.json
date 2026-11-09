@@ -12,27 +12,36 @@
     "Other"
   ],
   "keywords": [
-    "accessible",
-    "bengali",
-    "csv viewer",
-    "custom editor",
-    "document viewer",
-    "docx viewer",
-    "file preview",
-    "markdown viewer",
-    "media viewer",
-    "office viewer",
-    "pdf search",
     "pdf viewer",
-    "sort and filter",
-    "sqlite viewer",
-    "spreadsheet editor",
-    "universal viewer",
+    "pdf reader",
+    "pdf annotate",
+    "docx viewer",
+    "word editor",
+    "excel viewer",
     "xlsx viewer",
+    "csv viewer",
+    "csv editor",
+    "markdown viewer",
+    "markdown to pdf",
+    "markdown to word",
+    "markdown to html",
+    "pptx viewer",
+    "epub reader",
     "zip viewer",
-    "arrow viewer",
-    "avro viewer",
-    "parquet viewer"
+    "sqlite viewer",
+    "parquet viewer",
+    "jupyter",
+    "mcp",
+    "ai agent",
+    "converter",
+    "document viewer",
+    "document editor",
+    "office viewer",
+    "file preview",
+    "file converter",
+    "custom editor",
+    "bengali",
+    "accessible"
   ],
   "icon": "icon.png",
   "galleryBanner": {
@@ -56,7 +65,7 @@
     "customEditors": [
       {
         "viewType": "ultimateViewer.preview",
-        "displayName": "Ultimate Document Viewer",
+        "displayName": "FileGrix Document Viewer",
         "selector": [
           {
             "filenamePattern": "*.pdf"
@@ -321,7 +330,7 @@
       },
       {
         "viewType": "ultimateViewer.any",
-        "displayName": "Ultimate Viewer (any file)",
+        "displayName": "FileGrix (any file)",
         "selector": [
           {
             "filenamePattern": "*"
@@ -331,7 +340,7 @@
       },
       {
         "viewType": "ultimateViewer.preview",
-        "displayName": "Ultimate Document Viewer",
+        "displayName": "FileGrix Document Viewer",
         "selector": [
           {
             "filenamePattern": "*.pdf"

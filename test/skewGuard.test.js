@@ -7,7 +7,7 @@ import { JSDOM } from 'jsdom';
 const require = createRequire(import.meta.url);
 const web = join(import.meta.dirname, '..', 'src', 'webview');
 const load = (window, ...files) => files.forEach((file) => window.eval(readFileSync(join(web, file), 'utf8')));
-const SENTENCE = 'Ultimate Viewer was updated and this window still has the old version. Reload the window and try again.';
+const SENTENCE = 'FileGrix was updated and this window still has the old version. Reload the window and try again.';
 
 describe('a window that lacks a script another script needs', () => {
     it('shows one plain sentence and a Reload button on Print, not a TypeError', async () => {

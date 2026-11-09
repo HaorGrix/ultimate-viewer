@@ -1,4 +1,4 @@
-# Ultimate Viewer and AI agents: design notes
+# FileGrix and AI agents: design notes
 
 Written 2026-11-08 for the owner. Section 10 says what is now built; the rest is the design it follows. Facts marked "verified" were read in extension code installed in the owner's Antigravity on that date; everything else is "not verified".
 

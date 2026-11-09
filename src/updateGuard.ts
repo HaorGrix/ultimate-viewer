@@ -49,7 +49,7 @@ export class UpdateGuard {
 
     private async notify(): Promise<void> {
         const reload = vscode.l10n.t('Reload Window');
-        const choice = await vscode.window.showInformationMessage(vscode.l10n.t('Ultimate Viewer was updated on disk. Reload the window to finish updating.'), reload);
+        const choice = await vscode.window.showInformationMessage(vscode.l10n.t('FileGrix was updated on disk. Reload the window to finish updating.'), reload);
         if (choice === reload) await vscode.commands.executeCommand('workbench.action.reloadWindow');
     }
 }

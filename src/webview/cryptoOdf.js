@@ -86,13 +86,13 @@
             const algorithmName = String(pick(algorithm, 'algorithm-name') || '');
             const derivationName = String(pick(derivation, 'key-derivation-name') || '');
             if (/gcm/i.test(algorithmName) || /argon/i.test(derivationName)) {
-                throw unsupported('This OpenDocument file uses the newer ODF 1.4 encryption (Argon2) that Ultimate Viewer cannot open yet. Open it with LibreOffice, or save it as ODF 1.2 with a password.');
+                throw unsupported('This OpenDocument file uses the newer ODF 1.4 encryption (Argon2) that FileGrix cannot open yet. Open it with LibreOffice, or save it as ODF 1.2 with a password.');
             }
             if (/blowfish/i.test(algorithmName)) {
-                throw unsupported('This OpenDocument file uses the old Blowfish encryption of ODF 1.0 and 1.1 that Ultimate Viewer cannot open. Open it with LibreOffice, or save it again as ODF 1.2 with a password.');
+                throw unsupported('This OpenDocument file uses the old Blowfish encryption of ODF 1.0 and 1.1 that FileGrix cannot open. Open it with LibreOffice, or save it again as ODF 1.2 with a password.');
             }
             const aes = /aes(128|192|256)-cbc/i.exec(algorithmName);
-            if (!aes || !/^pbkdf2$/i.test(derivationName)) throw unsupported('This OpenDocument file uses an encryption method that Ultimate Viewer cannot open. Open it with LibreOffice or another app.');
+            if (!aes || !/^pbkdf2$/i.test(derivationName)) throw unsupported('This OpenDocument file uses an encryption method that FileGrix cannot open. Open it with LibreOffice or another app.');
             const keyBytes = Number(aes[1]) / 8;
             const declared = pick(derivation, 'key-size');
             if (declared !== undefined && Number(declared) !== keyBytes) throw damaged();

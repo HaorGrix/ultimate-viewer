@@ -17,8 +17,8 @@
 })(typeof self !== 'undefined' ? self : this, function (root) {
     'use strict';
 
-    const MESSAGE = 'Ultimate Viewer was updated and this window still has the old version. Reload the window and try again.';
-    const BANNER = 'Ultimate Viewer was updated on disk. Reload the window to finish updating.';
+    const MESSAGE = 'FileGrix was updated and this window still has the old version. Reload the window and try again.';
+    const BANNER = 'FileGrix was updated on disk. Reload the window to finish updating.';
 
     class SkewError extends Error {
         /** @param {string[]} missing  names of the globals that are not there */

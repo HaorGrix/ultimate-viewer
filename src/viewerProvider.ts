@@ -819,7 +819,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         const settings = readSettings();
 
         if (!isEditable(extension, settings)) {
-            throw new Error(vscode.l10n.t('Saving {0} files is not enabled. Check the Ultimate Viewer settings.', extension || '?'));
+            throw new Error(vscode.l10n.t('Saving {0} files is not enabled. Check the FileGrix settings.', extension || '?'));
         }
         if (inPlace && settings.confirmLossySave && LOSSY_EXTENSIONS.has(extension)) {
             // A deliberate cancel or "Save As Copy" is not a failure: no error toast.

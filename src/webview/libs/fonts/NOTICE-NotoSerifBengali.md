@@ -1,6 +1,6 @@
 # Noto Serif Bengali (subset)
 
-Ultimate Viewer ships a subset of Noto Serif Bengali so that Bengali text renders the same on every machine, including machines that have no Bengali font installed.
+FileGrix ships a subset of Noto Serif Bengali so that Bengali text renders the same on every machine, including machines that have no Bengali font installed.
 
 - Licence: SIL Open Font License 1.1. The full text is in `OFL-NotoSerifBengali.txt` (copyright 2022 The Noto Project Authors). The licence declares no Reserved Font Name, so a subset may be redistributed under a different file name.
 - Upstream project: https://github.com/notofonts/bengali (font version 3.000)

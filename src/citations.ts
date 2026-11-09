@@ -58,7 +58,7 @@ export class CitationService implements vscode.Disposable {
     private async askToOpen(uri: vscode.Uri): Promise<boolean> {
         const open = vscode.l10n.t('Open');
         const shown = uri.scheme === 'file' ? uri.fsPath : uri.toString(true);
-        const answer = await vscode.window.showInformationMessage(vscode.l10n.t('A link asks Ultimate Viewer to open {0}, which is outside your workspace. Open it?', shown), open);
+        const answer = await vscode.window.showInformationMessage(vscode.l10n.t('A link asks FileGrix to open {0}, which is outside your workspace. Open it?', shown), open);
         return answer === open;
     }
 
@@ -134,7 +134,7 @@ export class CitationService implements vscode.Disposable {
         } else if (uri instanceof vscode.Uri || typeof uri === 'string') {
             const parsed = uri instanceof vscode.Uri ? uri : parseUriStrict(uri);
             if (!parsed || !allowedScheme(parsed.scheme)) {
-                this.warn(vscode.l10n.t('Ultimate Viewer only opens files on this computer or in your workspace.'));
+                this.warn(vscode.l10n.t('FileGrix only opens files on this computer or in your workspace.'));
                 return false;
             }
             requested = parsed.scheme === 'file' ? parsed.fsPath : parsed.path;
@@ -183,13 +183,13 @@ export class CitationService implements vscode.Disposable {
             return false;
         }
         if (uri.path !== OPEN_PATH) {
-            this.warn(vscode.l10n.t('That Ultimate Viewer link is not recognised.'));
+            this.warn(vscode.l10n.t('That FileGrix link is not recognised.'));
             return false;
         }
         const request = parseOpenQuery(uri.query);
         if (!request.ok) {
             this.logger.warn(`Refused an open link: ${request.error}`);
-            this.warn(vscode.l10n.t('That Ultimate Viewer link could not be read.'));
+            this.warn(vscode.l10n.t('That FileGrix link could not be read.'));
             return false;
         }
         const found = await findTarget(request.file);
@@ -243,7 +243,7 @@ export class CitationService implements vscode.Disposable {
                         if (!text.includes('.')) continue;
                         for (const found of await this.linksIn(text, base)) {
                             const link = new vscode.DocumentLink(new vscode.Range(line, found.start, line, found.start + found.length), this.commandUri(found.target, found.location));
-                            link.tooltip = vscode.l10n.t('Open in Ultimate Viewer at this place');
+                            link.tooltip = vscode.l10n.t('Open in FileGrix at this place');
                             links.push(link);
                         }
                     }
@@ -257,14 +257,14 @@ export class CitationService implements vscode.Disposable {
                     return found.map((item) => ({
                         startIndex: item.start,
                         length: item.length,
-                        tooltip: vscode.l10n.t('Open in Ultimate Viewer at this place'),
+                        tooltip: vscode.l10n.t('Open in FileGrix at this place'),
                         data: { uri: item.target.uri.toString(), location: item.location },
                     }));
                 },
                 handleTerminalLink: (link) => { void this.openAt((link as vscode.TerminalLink & { data: unknown }).data); },
             }),
             vscode.commands.registerCommand('ultimateViewer.copyLink', async () => {
-                if (!(await this.provider.requestCopyLink())) void vscode.window.showInformationMessage(vscode.l10n.t('Open a file in Ultimate Viewer first.'));
+                if (!(await this.provider.requestCopyLink())) void vscode.window.showInformationMessage(vscode.l10n.t('Open a file in FileGrix first.'));
             })
         );
     }
