@@ -801,7 +801,9 @@
         }
 
         function onDblClick(e) {
-            if (!(e.target instanceof Element) || hooks.readOnly()) return;
+            if (!(e.target instanceof Element)) return;
+            if (e.target.dataset.resizeCol && hooks.autoFit) { hooks.autoFit(Number(e.target.dataset.resizeCol)); return; }
+            if (hooks.readOnly()) return;
             const cell = e.target.closest('.sg-cell');
             if (cell) hooks.startEdit(cell, Number(cell.dataset.row), Number(cell.dataset.col));
         }
@@ -829,6 +831,20 @@
                 L.measure.colWidths[c] = width;
                 relayout();
             }, () => { if (L.source.persistsSizes) hooks.markDirty(); });
+        }
+
+        /** Sets the widths of several columns at once, `{ column: pixels }`. The widths are kept in the file when the format stores them. */
+        function setColumnWidths(widths) {
+            if (!L) return;
+            for (const key of Object.keys(widths)) {
+                const c = Number(key);
+                const width = Math.max(40, Math.round(widths[key]));
+                L.colAxis.setSize(c, width);
+                L.source.setColWidth(c, width);
+                L.measure.colWidths[c] = width;
+            }
+            relayout();
+            if (L.source.persistsSizes && !hooks.readOnly()) hooks.markDirty();
         }
 
         function startRowResize(e, d) {
@@ -1169,7 +1185,7 @@
         return {
             renderGrid, refresh, applyViewState, setupViewTools, renderSheetTabs, loadSheet, updateGridHighlights,
             paintCellColors, reveal, moveTo, moveBy, handleNavKey, resetView, srcRow, cellEl, setEditingRow, destroy,
-            runSearch, stepMatch, showProgress,
+            runSearch, stepMatch, showProgress, setColumnWidths,
             displayRowCount: () => (L ? displayRows() : 0),
             colCount: () => (L ? L.measure.cols : 0),
             dataExtent: () => (L ? { rows: L.measure.dataRows, cols: L.measure.dataCols } : { rows: 0, cols: 0 }),

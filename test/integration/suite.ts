@@ -7,6 +7,7 @@ import Mocha from 'mocha';
 import { registerAgentToolsSuite } from './agentTools';
 import { registerAskAiSuite, type AiApi, type Tdd } from './askAi';
 import { registerCitationTests } from './citations';
+import { registerSheetToolsSuite } from './sheetTools';
 
 const VIEW_TYPE = 'ultimateViewer.preview';
 const SAMPLES = path.resolve(__dirname, '..', '..', 'test', 'e2e', 'samples');
@@ -426,6 +427,13 @@ export async function run(): Promise<void> {
         // cause is not found yet and is tracked in documentation/Learnings.md, so nothing may be opened after it.
         registerAskAiSuite(g as unknown as Tdd, {
             activateApi: async () => (await activateApi()) as unknown as AiApi,
+            openWithViewer: (name) => openWithViewer(name),
+            closeAll,
+            uri: (name) => vscode.Uri.file(path.join(SAMPLES, name)),
+        });
+
+        registerSheetToolsSuite(g as unknown as Tdd, {
+            activateApi: async () => (await activateApi()) as unknown as Parameters<typeof registerSheetToolsSuite>[1] extends { activateApi: () => Promise<infer A> } ? A : never,
             openWithViewer: (name) => openWithViewer(name),
             closeAll,
             uri: (name) => vscode.Uri.file(path.join(SAMPLES, name)),

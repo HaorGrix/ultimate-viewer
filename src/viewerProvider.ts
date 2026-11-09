@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { chunkedInitMessages, fitsSingleInit } from './chunking';
 import { toBase64 } from './encoding';
-import { saveExport } from './exportFile';
+import { saveExport, type ExportPicker } from './exportFile';
 import { statStamp, watchDocument } from './documentWatcher';
 import { buildWebviewHtml } from './html';
 import { LOSSY_EXTENSIONS, MAX_PDF_EDIT_BYTES, STREAMED_EXTENSIONS, canStream, extensionOf, isEditable } from './formats';
@@ -206,6 +206,8 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         reloads: (uri: vscode.Uri): { size: number; count: number } | undefined => this.reloads.get(documentKey(uri)),
         /** Fires when a viewer answered a request to go to a place: whether it got there and the place it reports it is at. */
         onDidNavigate: this.navigateEvents.event,
+        /** Replaces the Save dialog of exports (undefined puts the real dialog back), so a test can pick the target file. */
+        setExportPicker: (picker: ExportPicker | undefined): void => { this.exportPicker = picker; },
         /** How many documents the host currently has a viewer panel for, whatever the fragments of the URIs that opened them. */
         openPanels: (): number => this.panels.size,
         /** The last review state posted to the page of this file, the event that fires with each one, and the kept versions. */
@@ -216,6 +218,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             kept: (uri: vscode.Uri, slot: 'previous' | 'saved' | 'current' | 'undo'): Uint8Array | undefined => this.review.baselineBytes(uri, slot),
         },
     };
+    private exportPicker: ExportPicker | undefined;
     private bengaliSent = 0;
     private bengaliLast: string | undefined;
     private readonly documents = new Map<string, ViewerDocument>();
@@ -361,7 +364,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                     break;
                 case 'exportFile':
                     try {
-                        await panel.webview.postMessage(await saveExport(document.uri, message.name, message.format, message.data));
+                        await panel.webview.postMessage(await saveExport(document.uri, message.name, message.format, message.data, this.exportPicker));
                     } catch (error) {
                         const reason = error instanceof Error ? error.message : String(error);
                         this.logger.error(`${fileName}: export failed: ${reason}`);

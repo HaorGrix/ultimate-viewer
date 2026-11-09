@@ -143,3 +143,7 @@ These words carry the wrong promise and should not appear in our documents, inte
 **Brand config.** `brand.config.json`, the one file that holds the product name, licence, copyright holder and contacts. `scripts/apply-brand.mjs` copies it into the tree.
 
 **Protected environment.** A GitHub setting that makes a workflow job wait for a named person to approve it. Both publish jobs use one.
+
+**Save a copy as.** The spreadsheet menu that writes the sheet in another format (CSV, TSV, XLSX or JSON) to a new file you choose. The original stays as it is.
+
+**Auto-fit.** Setting a column's width so its longest text fits.

@@ -6,10 +6,18 @@ const FILTER_LABELS: Record<ExportFormat, string> = {
     pdf: 'PDF document',
     docx: 'Word document',
     csv: 'CSV file',
+    tsv: 'TSV file',
+    xlsx: 'Excel workbook',
     svg: 'SVG image',
     json: 'JSON file',
     md: 'Markdown file',
 };
+
+/** Chooses where an export goes. The editor's Save dialog by default; the real-editor tests replace it because they cannot click a dialog. */
+export type ExportPicker = (suggested: vscode.Uri, format: ExportFormat) => PromiseLike<vscode.Uri | undefined>;
+
+const showSaveDialogFor: ExportPicker = (suggested, format) =>
+    vscode.window.showSaveDialog({ defaultUri: suggested, filters: { [FILTER_LABELS[format]]: [format] }, saveLabel: 'Export' });
 
 export type ExportOutcome = { type: 'exportSaved'; name: string } | { type: 'exportCancelled' };
 
@@ -17,12 +25,8 @@ export type ExportOutcome = { type: 'exportSaved'; name: string } | { type: 'exp
  * Asks the user where to put an exported file and writes it. The webview cannot download files itself, so every
  * export (Markdown to HTML, PDF or Word) comes through here. The suggested location is next to the source file.
  */
-export async function saveExport(source: vscode.Uri, name: string, format: ExportFormat, data: Uint8Array): Promise<ExportOutcome> {
-    const target = await vscode.window.showSaveDialog({
-        defaultUri: vscode.Uri.joinPath(source, '..', name),
-        filters: { [FILTER_LABELS[format]]: [format] },
-        saveLabel: 'Export',
-    });
+export async function saveExport(source: vscode.Uri, name: string, format: ExportFormat, data: Uint8Array, pick: ExportPicker = showSaveDialogFor): Promise<ExportOutcome> {
+    const target = await pick(vscode.Uri.joinPath(source, '..', name), format);
     if (!target) return { type: 'exportCancelled' };
     await vscode.workspace.fs.writeFile(target, data);
     const saved = target.path.split('/').pop() ?? name;

@@ -5,14 +5,14 @@
  * Loaded as a classic script (window.UVSpreadsheet). */
 (function (root, factory) {
     if (typeof module === 'object' && module.exports) {
-        module.exports = factory(require('./cellModel.js'), require('./sheetIO.js'), require('./sheetHistory.js'), require('./sheetGrid.js'), require('./sheetText.js'));
+        module.exports = factory(require('./cellModel.js'), require('./sheetIO.js'), require('./sheetHistory.js'), require('./sheetGrid.js'), require('./sheetText.js'), require('./sheetToolsUi.js'));
     } else {
-        root.UVSpreadsheet = factory(root.UVCells, root.UVSheetIO, root.UVSheetHistory, root.UVSheetGrid, root.UVSheetText);
+        root.UVSpreadsheet = factory(root.UVCells, root.UVSheetIO, root.UVSheetHistory, root.UVSheetGrid, root.UVSheetText, root.UVSheetToolsUi);
         if (root.UVRegistry) {
             root.UVSpreadsheet.registerWith(root.UVRegistry, () => ({ ExcelJS: root.ExcelJS, XLSX: root.XLSX, JSZip: root.JSZip, UVFormats: root.UVFormats }));
         }
     }
-})(typeof self !== 'undefined' ? self : this, function (Cells, SheetIO, SheetHistory, SheetGrid, SheetText) {
+})(typeof self !== 'undefined' ? self : this, function (Cells, SheetIO, SheetHistory, SheetGrid, SheetText, SheetToolsUi) {
     'use strict';
 
     const FORMATS = ['xlsx', 'xls', 'ods', 'csv', 'tsv'];
@@ -36,7 +36,7 @@
         let tbUndo, tbRedo, tbFontFamily, tbFontSize, tbBold, tbItalic, tbUnderline, tbStrike;
         let tbTextColorBtn, tbTextColor, tbTextColorIndicator, tbFillColorBtn, tbFillColor, tbFillColorIndicator;
         let tbAlignLeft, tbAlignCenter, tbAlignRight, tbWrap, tbMerge;
-        let tbAddRow, tbDelRow, tbAddCol, tbDelCol;
+        let tbAddRow, tbDelRow, tbAddCol, tbDelCol, tbAddRowAbove, tbAddColLeft;
         let formulaCellIndicator, formulaInput;
         let statusSelectionInfo, statusStatCount, statusStatSum, statusStatAvg, statusStatMin, statusStatMax, statusViewInfo;
         let textSource = null;
@@ -55,7 +55,7 @@
         const srcRow = (d) => grid.srcRow(d);
         const say = (message) => { if (statusViewInfo) statusViewInfo.textContent = message; };
         const FORMAT_BUTTONS = ['tb-bold', 'tb-italic', 'tb-underline', 'tb-strike', 'tb-font-family', 'tb-font-size', 'tb-text-color-btn', 'tb-fill-color-btn',
-            'tb-align-left', 'tb-align-center', 'tb-align-right', 'tb-wrap', 'tb-merge', 'tb-add-row', 'tb-del-row', 'tb-add-col', 'tb-del-col'];
+            'tb-align-left', 'tb-align-center', 'tb-align-right', 'tb-wrap', 'tb-merge', 'tb-add-row', 'tb-add-row-above', 'tb-del-row', 'tb-add-col', 'tb-add-col-left', 'tb-del-col'];
         const bounds = () => Cells.selectionBounds({ startRow: S.startSelectionRow, endRow: S.endSelectionRow, startCol: S.startSelectionCol, endCol: S.endSelectionCol });
         let revision = 0;
         let savedCache = null;
@@ -73,6 +73,7 @@
             tbAlignLeft = $('tb-align-left'); tbAlignCenter = $('tb-align-center'); tbAlignRight = $('tb-align-right');
             tbWrap = $('tb-wrap'); tbMerge = $('tb-merge');
             tbAddRow = $('tb-add-row'); tbDelRow = $('tb-del-row'); tbAddCol = $('tb-add-col'); tbDelCol = $('tb-del-col');
+            tbAddRowAbove = $('tb-add-row-above'); tbAddColLeft = $('tb-add-col-left');
             formulaCellIndicator = $('formula-cell-indicator'); formulaInput = $('formula-input');
             statusSelectionInfo = $('status-selection-info'); statusStatCount = $('status-stat-count');
             statusStatSum = $('status-stat-sum'); statusStatAvg = $('status-stat-avg');
@@ -156,8 +157,11 @@
                     entry.changes.forEach((change) => S.table.set(change.row, change.col, change[direction]));
                     return;
                 }
-                const ws = S.currentWorkbook.worksheets[entry.sheet];
-                entry.changes.forEach((change) => SheetHistory.restoreCell(ws.getRow(change.row).getCell(change.col), change[direction]));
+                // A change may name its own sheet (a replace across all sheets is one undo step).
+                entry.changes.forEach((change) => {
+                    const ws = S.currentWorkbook.worksheets[change.sheet !== undefined ? change.sheet : entry.sheet];
+                    SheetHistory.restoreCell(ws.getRow(change.row).getCell(change.col), change[direction]);
+                });
             },
             snapshot: () => S.currentWorkbook.xlsx.writeBuffer(),
             restore: (buffer) => S.currentWorkbook.xlsx.load(buffer),
@@ -205,6 +209,30 @@
         // ---- toolbar ----------------------------------------------------------------------------
 
         let listenersInitialized = false;
+
+        /** Deletes every selected row, last first. ExcelJS shifts rows wrongly when asked to remove several at once, so they go one by one. */
+        function deleteSelectedRows() {
+            if (!S.currentWorkbook) return;
+            const b = bounds();
+            const rows = [];
+            for (let d = b.minRow; d <= b.maxRow; d++) rows.push(srcRow(d));
+            const first = Math.min(...rows);
+            void structuralEdit((ws) => {
+                rows.sort((x, y) => y - x).forEach((row) => ws.spliceRows(row, 1));
+                S.activeRow = Math.max(1, first - 1);
+                S.startSelectionRow = S.activeRow; S.endSelectionRow = S.activeRow;
+            });
+        }
+
+        function deleteSelectedColumns() {
+            if (!S.currentWorkbook) return;
+            const b = bounds();
+            void structuralEdit((ws) => {
+                ws.spliceColumns(b.minCol, b.maxCol - b.minCol + 1);
+                S.activeCol = Math.max(1, b.minCol - 1);
+                S.startSelectionCol = S.activeCol; S.endSelectionCol = S.activeCol;
+            });
+        }
 
         /** Flips a font flag for the selection, judged by the active cell. `off` is the value that means "not set". */
         function toggleFont(prop, isOn, off) {
@@ -264,23 +292,11 @@
             if (tbMerge) tbMerge.onclick = () => mergeSelectedRange();
 
             if (tbAddRow) tbAddRow.onclick = () => { const at = srcRow(S.activeRow); void structuralEdit((ws) => { S.activeRow = at; ws.spliceRows(at + 1, 0, []); }); };
-            if (tbDelRow) tbDelRow.onclick = () => {
-                const at = srcRow(S.activeRow);
-                void structuralEdit((ws) => {
-                    S.activeRow = at;
-                    ws.spliceRows(S.activeRow, 1);
-                    S.activeRow = Math.max(1, S.activeRow - 1);
-                    S.startSelectionRow = S.activeRow; S.endSelectionRow = S.activeRow;
-                });
-            };
+            if (tbAddRowAbove) tbAddRowAbove.onclick = () => { const at = srcRow(S.activeRow); void structuralEdit((ws) => { S.activeRow = at; ws.spliceRows(at, 0, []); }); };
+            if (tbDelRow) tbDelRow.onclick = () => deleteSelectedRows();
             if (tbAddCol) tbAddCol.onclick = () => { void structuralEdit((ws) => ws.spliceColumns(S.activeCol + 1, 0, [])); };
-            if (tbDelCol) tbDelCol.onclick = () => {
-                void structuralEdit((ws) => {
-                    ws.spliceColumns(S.activeCol, 1);
-                    S.activeCol = Math.max(1, S.activeCol - 1);
-                    S.startSelectionCol = S.activeCol; S.endSelectionCol = S.activeCol;
-                });
-            };
+            if (tbAddColLeft) tbAddColLeft.onclick = () => { void structuralEdit((ws) => ws.spliceColumns(S.activeCol, 0, [])); };
+            if (tbDelCol) tbDelCol.onclick = () => deleteSelectedColumns();
 
             if (formulaInput) formulaInput.onkeydown = (e) => {
                 if (e.key !== 'Enter' || isReadOnly()) return;
@@ -301,6 +317,7 @@
             const isSearchFocused = document.activeElement === $('sheet-search-input');
             const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
 
+            if (!isEditing && tools.onKeyDown(e)) return;
             if (isEditing || isFormulaBarFocused || isSearchFocused || typing) {
                 if (e.key === 'Escape') {
                     if (isEditing) cancelCellEdit($(`cell-${S.activeRow}-${S.activeCol}`));
@@ -552,6 +569,63 @@
             selectionChanged: onSelectionChanged,
             afterRender: updateFormulaBar,
             status: say,
+            autoFit: (column) => tools.autoFit([column]),
+        });
+
+        // ---- spreadsheet tools: save a copy as, find and replace, auto-fit, Edit in VS Code -----------
+
+        /** Selects a cell given by sheet index and source row, switching sheet first. */
+        function showCell(sheetIndex, row, col) {
+            if (sheetIndex !== S.currentSheetIndex) {
+                grid.loadSheet(sheetIndex);
+                grid.renderSheetTabs();
+            }
+            grid.moveTo(row, col, false);
+            grid.updateGridHighlights();
+            calculateRangeStats().catch((error) => report(error, 'Selection summary'));
+        }
+
+        /**
+         * Writes replaced text into cells as one undo step. `changes` hold sheet index, source row, column and the new text.
+         * Text goes through the same typing rules as the cell editor (plain numbers become numbers).
+         */
+        function applyReplacements(changes) {
+            if (isText()) return editText(changes.map((change) => ({ row: change.row, col: change.col, text: change.after })));
+            return history.exec(() => {
+                const recorded = changes.map((change) => {
+                    const cell = S.currentWorkbook.worksheets[change.sheet].getRow(change.row).getCell(change.col);
+                    const before = SheetHistory.captureCell(cell);
+                    // A text cell stays text (a replace must not turn "=cat" into a formula); other cells follow the typing rules.
+                    cell.value = typeof cell.value === 'string' ? change.after : Cells.parseCellInput(change.after, cell.value);
+                    return { sheet: change.sheet, row: change.row, col: change.col, before, after: SheetHistory.captureCell(cell) };
+                });
+                history.recordChanges(S.currentSheetIndex, recorded);
+                grid.refresh();
+                afterDataChange();
+            }).catch((error) => report(error, 'Replace'));
+        }
+
+        const tools = SheetToolsUi.createToolsUi(ctx, {
+            fileData,
+            state: S,
+            grid,
+            slicer,
+            maxChanges: MAX_COMMAND_CELLS,
+            libs: () => libs(),
+            say,
+            t: ctx.t,
+            hasDocument,
+            isReadOnly,
+            isDirty: () => revision > 0,
+            table: () => S.table,
+            workbook: () => S.currentWorkbook,
+            sheet,
+            sheetNames,
+            currentSource,
+            srcRow,
+            bounds,
+            showCell,
+            applyReplacements,
         });
 
         // ---- load and save --------------------------------------------------------------------
@@ -584,6 +658,7 @@
             registerToolbarListeners();
             if (!fileData.bytes) throw new Error('No file content loaded');
 
+            revision = 0;
             S.table = null;
             S.truncated = false;
             textSource = null;
@@ -602,6 +677,7 @@
             grid.renderSheetTabs();
             grid.loadSheet(0);
             grid.setupViewTools();
+            tools.bind();
             ctx.showPane('spreadsheet-viewer');
             onSelectionChanged();
         }
@@ -755,6 +831,7 @@
         function destroy() {
             if (statsTimer) clearTimeout(statsTimer);
             statsToken += 1;
+            tools.destroy();
             grid.destroy();
         }
 
