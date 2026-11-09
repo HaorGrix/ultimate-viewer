@@ -8,6 +8,8 @@ Terms: a **VSIX** is the extension package file. A **namespace** (Open VSX) or *
 
 ## 1. Decisions, with recommended values
 
+**Decided by the owner on 2026-11-09:** licence MIT; copyright holder "HaorGrix" (the owner gave this as the exact legal name); product name "Ultimate Viewer" kept after the name check below (no exact-name clash on Open VSX or the Marketplace; no trademark search was done). Still open: security mailbox, conduct mailbox, codeowner team, pre-release or stable.
+
 | Decision | Recommended value | Reason |
 |---|---|---|
 | Product name | Keep "Ultimate Viewer" unless the owner chooses another on the morning | The name must be unique on both registries (section 2, step 1 below). Changing it later costs users: the extension id is permanent. |
