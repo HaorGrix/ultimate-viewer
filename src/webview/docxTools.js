@@ -101,7 +101,7 @@
         const count = el('span', { id: 'docx-search-count', role: 'status', 'aria-live': 'polite' });
         const out = button('docx-zoom-out', t('Zoom out'));
         const level = button('docx-zoom-level', '100%');
-        level.setAttribute('aria-label', t('Reset zoom'));
+        level.setAttribute('aria-label', '100%, ' + t('Reset zoom'));
         const zin = button('docx-zoom-in', t('Zoom in'));
         const commentsBox = el('input', { id: 'docx-show-comments', type: 'checkbox' });
         const commentsLabel = el('label', { for: 'docx-show-comments', text: t('Show comments') });
@@ -189,6 +189,7 @@
             zoom = z;
             container.style.zoom = String(zoom);
             level.textContent = Math.round(zoom * 100) + '%';
+            level.setAttribute('aria-label', level.textContent + ', ' + t('Reset zoom'));
         }
 
         outlineBtn.addEventListener('click', () => {

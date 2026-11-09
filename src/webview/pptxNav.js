@@ -55,7 +55,7 @@
         const jump = el('input', { id: 'uv-pptx-jump', class: 'tb-input', type: 'number', min: '1', max: String(count), value: '1', 'aria-describedby': 'uv-pptx-total' });
         const total = el('span', { id: 'uv-pptx-total', text: t('of {total}', { total: count }) });
         const out = el('button', { type: 'button', class: 'tb-btn', text: t('Zoom out') });
-        const reset = el('button', { type: 'button', class: 'tb-btn', id: 'uv-pptx-zoom-level', 'aria-label': t('Reset zoom'), text: '100%' });
+        const reset = el('button', { type: 'button', class: 'tb-btn', id: 'uv-pptx-zoom-level', 'aria-label': '100%, ' + t('Reset zoom'), text: '100%' });
         const zin = el('button', { type: 'button', class: 'tb-btn', text: t('Zoom in') });
         bar.append(prev, next, label, jump, total, out, reset, zin);
         rootEl.parentElement.insertBefore(bar, rootEl);
@@ -66,6 +66,7 @@
             zoom = z;
             rootEl.querySelectorAll('.uv-pptx-item').forEach((item) => { item.style.maxWidth = Math.round(BASE_WIDTH_PX * zoom) + 'px'; });
             reset.textContent = Math.round(zoom * 100) + '%';
+            reset.setAttribute('aria-label', reset.textContent + ', ' + t('Reset zoom'));
         };
         prev.addEventListener('click', () => step(-1));
         next.addEventListener('click', () => step(1));
