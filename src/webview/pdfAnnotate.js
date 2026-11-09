@@ -4,13 +4,14 @@
  *
  * What it adds to a page: the annotation layer (links and form fields), a draw layer for highlights, and the
  * annotation editor layer (highlight, text, drawing, image). Edits live in pdf.js's annotation storage;
- * `save()` asks pdf.js for an incremental update, so the original bytes stay untouched.
+ * `save()` asks pdf.js for an incremental update, so the original bytes stay untouched. Underline and strikethrough
+ * (pdfMarkup.js) are added to that update afterwards by pdfMarkupCore.js, which needs pdf-lib.
  *
  * Scripting stays off everywhere: no JavaScript from a PDF can run (see pdfView.js getDocument options). */
 (function (root, factory) {
-    if (typeof module === 'object' && module.exports) module.exports = factory(require('./pdfAnnotateCore.js'));
-    else root.UVPdfAnnotate = factory(root.UVPdfAnnotateCore);
-})(typeof self !== 'undefined' ? self : this, function (core) {
+    if (typeof module === 'object' && module.exports) module.exports = factory(require('./pdfAnnotateCore.js'), null, null, null);
+    else root.UVPdfAnnotate = factory(root.UVPdfAnnotateCore, root.UVPdfMarkup, root.UVPdfMarkupCore, root);
+})(typeof self !== 'undefined' ? self : this, function (core, markupUi, markupCore, scope) {
     'use strict';
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -103,6 +104,7 @@
      * @param {Function} o.relayout   re-renders every page
      * @param {Function} o.goToDestination
      * @param {Function} o.goToPage
+     * @param {(num: number) => object | undefined} o.entry the page record of pdfView (wrap, viewport)
      */
     function create(o) {
         const { pdfjs, pdf, host, pagesEl, t } = o;
@@ -125,6 +127,13 @@
         let fileInput = null;
         const buttons = {};
         const swatches = [];
+        let markup = null;
+        let actionSeq = 0;
+        let lastUiSeq = 0;
+        let lastStates = { hasSomethingToUndo: false, hasSomethingToRedo: false, hasSelectedEditor: false };
+        /** Which kind of action was undone last, newest at the end, so redo can put them back in order. */
+        const undoneKinds = [];
+        const nextSeq = () => ++actionSeq;
 
         // ---- text for pdf.js widgets ------------------------------------
 
@@ -256,7 +265,7 @@
             div.querySelectorAll('a:not([aria-label])').forEach((a) => { if (!(a.textContent || '').trim()) a.setAttribute('aria-label', a.getAttribute('title') || t('Link')); });
         }
 
-        async function attachPage(entry, page, viewport, textLayerDiv) {
+        async function attachLayers(entry, page, viewport, textLayerDiv) {
             const generation = entry.annotGeneration = (entry.annotGeneration || 0) + 1;
             const stale = () => entry.annotGeneration !== generation || abort.signal.aborted;
             const wrap = entry.wrap;
@@ -492,6 +501,7 @@
             bar.setAttribute('aria-label', t('Annotate'));
             bar.append(
                 makeButton('highlight', 'Highlight text', onHighlight, TYPE.HIGHLIGHT),
+                ...markup.buttons,
                 makeButton('text', 'Add text', (e) => setMode(TYPE.FREETEXT, e.detail === 0), TYPE.FREETEXT),
                 makeButton('draw', 'Draw', (e) => setMode(TYPE.INK, e.detail === 0), TYPE.INK),
                 makeButton('image', 'Add image', pickImage),
@@ -531,21 +541,36 @@
             controls.after(bar);
         }
 
-        function onStates(event) {
-            const d = event.details;
-            buttons.undo.disabled = !d.hasSomethingToUndo;
-            buttons.redo.disabled = !d.hasSomethingToRedo;
-            buttons.remove.disabled = !d.hasSelectedEditor;
+        function syncUndoButtons() {
+            buttons.undo.disabled = !(lastStates.hasSomethingToUndo || markup.canUndo());
+            buttons.redo.disabled = !(lastStates.hasSomethingToRedo || markup.canRedo());
+            buttons.remove.disabled = !lastStates.hasSelectedEditor;
         }
 
+        function onStates(event) {
+            lastStates = event.details;
+            syncUndoButtons();
+        }
+
+        // Underline and strikethrough have their own list, so undo takes back whichever of the two lists changed last.
         function undo() {
             if (!uiManager) return;
-            uiManager.undo();
+            if (markup.canUndo() && (!lastStates.hasSomethingToUndo || markup.latestSeq() > lastUiSeq)) {
+                markup.undo();
+                undoneKinds.push('markup');
+            } else {
+                uiManager.undo();
+                undoneKinds.push('ui');
+            }
+            syncUndoButtons();
         }
 
         function redo() {
             if (!uiManager) return;
-            uiManager.redo();
+            const kind = undoneKinds.pop();
+            if (kind === 'markup' && markup.canRedo()) markup.redo();
+            else uiManager.redo();
+            syncUndoButtons();
         }
 
         // In VS Code, Ctrl+Z reaches the editor twice: pdf.js handles the key, and the host calls back with an
@@ -578,6 +603,11 @@
             alertEl.className = 'uv-visually-hidden';
             alertEl.setAttribute('role', 'status');
             host.appendChild(alertEl);
+            scope.UVSkew.need(scope, ['UVPdfMarkup', 'UVPdfMarkupCore', 'PDFLib']);
+            markup = markupUi.create({
+                entry: o.entry, pageCount: pdf.numPages, t, say, nextSeq, signal: abort.signal,
+                onChange: () => { undoneKinds.length = 0; syncUndoButtons(); o.post({ type: 'contentChanged' }); },
+            });
             buildToolbar();
             watchL10n(host);
 
@@ -587,7 +617,7 @@
                 core.highlightColorString(), false, false, false, null, null, false, false,
             );
             const addCommands = uiManager.addCommands.bind(uiManager);
-            uiManager.addCommands = (params) => { addCommands(params); o.post({ type: 'contentChanged' }); };
+            uiManager.addCommands = (params) => { lastUiSeq = nextSeq(); undoneKinds.length = 0; addCommands(params); o.post({ type: 'contentChanged' }); };
             pdf.annotationStorage.onSetModified = () => o.post({ type: 'contentChanged' });
 
             eventBus.on('editingstateschanged', onStates);
@@ -620,7 +650,15 @@
             const saved = await pdf.saveDocument();
             const check = await core.verifyIncrementalSave(original, saved, () => new Promise((resolve) => setTimeout(resolve, 0)));
             if (!check.ok) throw new Error(t('The saved PDF did not keep the original file intact, so nothing was written.'));
-            return saved;
+            const marks = markup.list();
+            if (!marks.length) return saved;
+            try {
+                return await markupCore.appendMarkups(scope.PDFLib, saved, marks);
+            } catch (error) {
+                console.error('[UltimateViewer] Writing underline and strikethrough failed:', error);
+                if (error && error.code === 'encrypted') throw new Error(t('Underline and strikethrough cannot be saved into a password-protected PDF, so nothing was written.'));
+                throw new Error(t('Underline and strikethrough could not be written, so nothing was written.'));
+            }
         }
 
         function destroy() {
@@ -636,8 +674,17 @@
             editable,
             blockedReason: decision.reason,
             renderOptions,
-            attachPage,
-            detachPage,
+            async attachPage(entry, page, viewport, textLayerDiv) {
+                try {
+                    await attachLayers(entry, page, viewport, textLayerDiv);
+                } finally {
+                    if (markup) markup.attachPage(entry);
+                }
+            },
+            detachPage(entry) {
+                if (markup) markup.detachPage(entry);
+                detachPage(entry);
+            },
             setScale(scale) {
                 if (uiManager) eventBus.dispatch('scalechanging', { scale: scale / pdfjs.PixelsPerInch.PDF_TO_CSS_UNITS });
             },

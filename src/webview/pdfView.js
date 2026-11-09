@@ -143,6 +143,7 @@
                 const page = await pdf.getPage(entry.num);
                 const viewport = page.getViewport({ scale, rotation: (page.rotate + rotation) % 360 });
                 entry.baseViewport = page.getViewport({ scale: 1, rotation: page.rotate });
+                entry.viewport = viewport;
                 entry.wrap.style.width = Math.floor(viewport.width) + 'px';
                 entry.wrap.style.height = Math.floor(viewport.height) + 'px';
 
@@ -488,7 +489,7 @@
                 annotate = annotateApi.create({
                     pdfjs: pdfjsLib, pdf, host: $('pdf-viewer'), pagesEl, t,
                     requested: Boolean(deps.editing), size: deps.size === undefined ? null : deps.size, editBlocked: deps.editBlocked || null, editLimitMb: deps.editLimitMb || null,
-                    post: deps.post || (() => {}), relayout: layout, goToDestination, goToPage: (n) => goTo(n, true),
+                    post: deps.post || (() => {}), relayout: layout, goToDestination, goToPage: (n) => goTo(n, true), entry: (n) => pages[n - 1],
                 });
             }
             const first = await pdf.getPage(1);

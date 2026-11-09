@@ -27,7 +27,8 @@
     "libs/xlsx.full.min.js",
     "libs/docx-preview.min.js",
     "libs/marked.min.js",
-    "libs/purify.min.js"
+    "libs/purify.min.js",
+    "libs/pdf-lib.min.js"
   ],
   "markdown": {
     "libs": [
@@ -68,6 +69,8 @@
     "a11y.js",
     "registry.js",
     "pdfAnnotateCore.js",
+    "pdfMarkupCore.js",
+    "pdfMarkup.js",
     "pdfAnnotate.js",
     "passwordPrompt.js",
     "pdfView.js",
