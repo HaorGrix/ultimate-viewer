@@ -14,14 +14,13 @@ It also has a fallback for everything else. A file that no viewer recognises ope
 
 | | |
 |---|---|
-| File extensions registered | 86 (section 3) |
-| File extensions registered | 95 (section 3) |
-| Extra: open any file | yes, an optional "Ultimate Viewer (any file)" editor, plus content-based detection |
+| File extensions registered | 107 (section 3) |
+| Extra: open any file | yes, an optional "FileGrix (any file)" editor, plus content-based detection |
 | Editors verified in a real run | VS Code 1.145.2, VS Code 1.75.0, VS Code in the browser (section 5) |
 | Minimum editor version | VS Code 1.75 (`engines.vscode ^1.75.0`) |
 | Themes tested | 27 colour palettes, 26 in the accessibility audit (section 6) |
 | Interface languages | English and Bengali |
-| Settings | 25 (see package.json and the settings tables below) |
+| Settings | 29 (see package.json and the settings tables below) |
 | Commands | 13 (see the commands list below) |
 | Runtime npm dependencies | 0 (browser libraries are vendored, section 9) |
 | Package size | 7.9 MB `.vsix`, 351 files (2026-11-08) |

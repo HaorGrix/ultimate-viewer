@@ -52,15 +52,14 @@ The family pages:
 
 ## 2. Every registered file pattern
 
-The 86 patterns of the main editor, in the order of package.json (see package.json, `contributes.customEditors`), grouped by family. The columns are:
-The 95 patterns of the main editor, in the order of package.json (see package.json, `contributes.customEditors`), grouped by family. The columns are:
+The 107 patterns of the main editor, in the order of package.json (see package.json, `contributes.customEditors`), grouped by family. The columns are:
+The 107 patterns of the main editor, in the order of package.json (see package.json, `contributes.customEditors`), grouped by family. The columns are:
 
 - **Viewer**: the viewer id and its family page.
 - **View/edit**: whether the viewer can save the file, in the default settings.
 - **What you see**: one line.
 - **Size limit**: the limit that applies first. "Host cap" means `ultimateViewer.maxFileSizeMB` (default 100 MB). "Streamed" means files that stream are not limited by that setting. "Per type" limits are given as well.
 - **Features**: the number of feature rows (table rows of controls, keys and features) documented for the viewer on its family page, counted by script (see section 6).
-- **Tested**: test files that name this extension or its kind, plus `matrix.test.ts`, which tests the host rules (editing, streaming, takeover, script permissions) for every one of the 86 patterns. A path starting with `e2e/` is a browser test; others are unit tests (see test/). Files under `extract/`, `hidden/` and `review/` test the headless reader, the hidden-content scan and the change comparison for that type, not the viewer itself. `e2e/audit-all.mjs` is the accessibility audit, which opens every file of a sample folder that is not in the repository. A kind-level hit is marked "by its kind".
 - **Tested**: test files that name this extension or its kind, plus `matrix.test.ts`, which tests the host rules (editing, streaming, takeover, script permissions) for every one of the 95 patterns. A path starting with `e2e/` is a browser test; others are unit tests (see test/). Files under `extract/`, `hidden/` and `review/` test the headless reader, the hidden-content scan and the change comparison for that type, not the viewer itself. `e2e/audit-all.mjs` is the accessibility audit, which opens every file of a sample folder that is not in the repository. A kind-level hit is marked "by its kind".
 
 | Pattern | Viewer | View / edit | What you see | Size limit | Features | Tested |
@@ -400,14 +399,12 @@ Two small throwaway scripts, kept outside the repository, read `package.json` an
 
 | What | Result |
 |---|---|
-| Patterns in the main editor (`customEditors[0].selector`) | 86 |
+| Patterns in the main editor (`customEditors[0].selector`) | 107 |
 | Patterns in the any-file editor | 1 (`*`) |
-| Rows in the summary table of section 2 | 86 |
-| Patterns in the main editor (`customEditors[0].selector`) | 95 |
+| Rows in the summary table of section 2 | 107 |
 | Patterns in the any-file editor | 1 (`*`) |
-| Rows in the summary table of section 2 | 95 |
 | Table rows that are not in package.json, package.json patterns that are not in the table, duplicates, order differences | 0, 0, 0, 0 (same set, same order) |
-| Commands, keyboard shortcuts, settings, language model tools in package.json | 12, 4, 25, 3 |
+| Commands, keyboard shortcuts, settings, language model tools in package.json | 13, 4, 29, 3 |
 | Bengali strings in `src/webview/i18n.js` | 946 |
 | Links between these pages that were checked (file exists, heading exists) | 136, with two false alarms: the Markdown example `[selection](url)`, which is written as code text in file-types/markdown-text-code.md and quoted again in this section |
 | Em dashes and emoji in these pages | 0 and 0 |
@@ -434,7 +431,6 @@ Two small throwaway scripts, kept outside the repository, read `package.json` an
 
 (The per-extension "Features" column in section 2 gives the rows of the viewer's own section, plus the shared grid or pane where the viewer is shared, so the same number repeats across extensions of one viewer.)
 
-**Tests named in the table.** For every extension a script checked that each cited test file exists and contains the extension as a `.ext` literal or as a quoted `'ext'` token. An extension whose only hit is the file name of the kind it belongs to is written "by its kind (not this exact extension)". Nine extensions are in that group: `.txz`, `.tbz2`, `.tbz`, `.tzst` (their kind is covered, the extension is not named), and `.jar`, `.war`, `.apk`, `.nupkg`, `.xpi` (ordinary zip files; the zip tests do not name them). No extension is without any hit. `test/matrix.test.ts` is run against every one of the 86 patterns for editing, streaming, takeover and script permissions, so each has at least that test. I did not run the tests: this document is about what the code says; the unit and browser suites were run separately by the driver.
 **Tests named in the table.** For every extension a script checked that each cited test file exists and contains the extension as a `.ext` literal or as a quoted `'ext'` token. An extension whose only hit is the file name of the kind it belongs to is written "by its kind (not this exact extension)". Nine extensions are in that group: `.txz`, `.tbz2`, `.tbz`, `.tzst` (their kind is covered, the extension is not named), and `.jar`, `.war`, `.apk`, `.nupkg`, `.xpi` (ordinary zip files; the zip tests do not name them). No extension is without any hit. `test/matrix.test.ts` is run against every one of the 95 patterns for editing, streaming, takeover and script permissions, so each has at least that test. I did not run the tests: this document is about what the code says; the unit and browser suites were run separately by the driver.
 
 ### 6.2 Read in code and also run
@@ -456,10 +452,10 @@ Everything else in this document was read in the source and not executed, includ
 5. **Animated GIF and WebP, the control set of the audio and video player, codec support** (including `.mov` and `.m4a`): decided by the editor's web engine.
 6. **Task-list check boxes in Markdown** are removed because `input` is in the forbidden tag list (derived from the list; the render was not run).
 7. **Row and column resize:** for workbooks the new size is written to the workbook and marks the file as changed (`persistsSizes`); whether it is stored for a small CSV is not verified.
-8. **Files opened with the Explorer command "Open With Ultimate Viewer" when their extension is not one of the 86:** the command asks for the main editor type; VS Code accepting this was not run.
-9. **Behaviour of files outside the 86 patterns reached by Open With** (`.xlsm`, `.dotx`, `.xlsb`, Pages and Numbers files, `.mkv`, `.m4a`): derived from the detection code only.
-8. **Files opened with the Explorer command "Open With Ultimate Viewer" when their extension is not one of the 95:** the command asks for the main editor type; VS Code accepting this was not run.
-9. **Behaviour of files outside the 95 patterns reached by Open With** (`.xlsb`, Pages and Numbers files, `.mkv`; `.xlsm`, `.dotx` and `.m4a` are now registered): derived from the detection code only.
+8. **Files opened with the Explorer command "Open With Ultimate Viewer" when their extension is not one of the 107:** the command asks for the main editor type; VS Code accepting this was not run.
+9. **Behaviour of files outside the 107 patterns reached by Open With** (`.xlsm`, `.dotx`, `.xlsb`, Pages and Numbers files, `.mkv`, `.m4a`): derived from the detection code only.
+8. **Files opened with the Explorer command "Open With Ultimate Viewer" when their extension is not one of the 107:** the command asks for the main editor type; VS Code accepting this was not run.
+9. **Behaviour of files outside the 107 patterns reached by Open With** (`.xlsb`, Pages and Numbers files, `.mkv`; `.xlsm`, `.dotx` and `.m4a` are now registered): derived from the detection code only.
 10. **Results of the accessibility audit, the browser tests and the real-editor tests:** not run for this document. Numbers such as "1,144 pages audited" in Overview.md are quoted from there, not repeated here.
 
 ### 6.4 Differences found while writing
