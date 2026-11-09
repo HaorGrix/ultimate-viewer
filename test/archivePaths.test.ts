@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EXTRACT_LIMITS, checkEntryPath, planExtraction, safeFolderName } from '../src/extractPaths';
+import { EXTRACT_LIMITS, checkEntryPath, planExtraction, safeFolderName } from '../src/archivePaths';
 import { parseWebviewMessage } from '../src/messages';
 
 const bytes = (n: number): Uint8Array => new Uint8Array(n);

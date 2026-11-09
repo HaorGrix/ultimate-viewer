@@ -5,7 +5,16 @@
 const MIB = 1024 * 1024;
 
 /** Every extraction limit in one place. The tests and the documentation quote these. */
-export const EXTRACT_LIMITS = Object.freeze({
+export interface ExtractLimits {
+    maxEntries: number;
+    maxEntryBytes: number;
+    maxTotalBytes: number;
+    maxPathChars: number;
+    maxPartChars: number;
+    maxDepth: number;
+}
+
+export const EXTRACT_LIMITS: Readonly<ExtractLimits> = Object.freeze({
     /** Entries written by one request. */
     maxEntries: 5000,
     /** One entry. Larger entries are skipped and reported. */
@@ -37,7 +46,7 @@ const WINDOWS_FORBIDDEN = /[<>:"|?*]/;
  * forbids, reserved device names, names that end in a dot or space, and names over the length and depth limits.
  * A "." part and repeated slashes are dropped.
  */
-export function checkEntryPath(raw: string, limits: typeof EXTRACT_LIMITS = EXTRACT_LIMITS): PathCheck {
+export function checkEntryPath(raw: string, limits: Readonly<ExtractLimits> = EXTRACT_LIMITS): PathCheck {
     if (typeof raw !== 'string' || raw.length === 0) return { ok: false, reason: 'the name is empty' };
     if (raw.length > limits.maxPathChars) return { ok: false, reason: 'the name is too long' };
     if (CONTROL.test(raw)) return { ok: false, reason: 'the name has control characters' };
@@ -97,7 +106,7 @@ export interface ExtractPlan {
  * over the size limits, it repeats a name already planned (names are compared without regard to case, because some
  * file systems fold case), or it needs a folder where an earlier entry is a file. Nothing is written for a skipped entry.
  */
-export function planExtraction(entries: readonly ExtractEntry[], limits: typeof EXTRACT_LIMITS = EXTRACT_LIMITS): ExtractPlan {
+export function planExtraction(entries: readonly ExtractEntry[], limits: Readonly<ExtractLimits> = EXTRACT_LIMITS): ExtractPlan {
     const files: PlannedFile[] = [];
     const skipped: SkippedEntry[] = [];
     const fileKeys = new Set<string>();

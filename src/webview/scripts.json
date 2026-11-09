@@ -88,6 +88,8 @@
     "sheetWindow.js",
     "sheetText.js",
     "sheetGrid.js",
+    "csvDialect.js",
+    "sheetToolsUi.js",
     "spreadsheetView.js",
     "textHistory.js",
     "markdownView.js",

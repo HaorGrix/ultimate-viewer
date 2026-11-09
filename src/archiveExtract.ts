@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { type ExtractEntry, type PlannedFile, type SkippedEntry, planExtraction, safeFolderName } from './extractPaths';
+import { type ExtractEntry, type PlannedFile, type SkippedEntry, planExtraction, safeFolderName } from './archivePaths';
 
 /** How an existing target folder is treated by "extract all". Merge keeps other files and overwrites same-named ones; replace removes the old folder first. */
 export type ConflictChoice = 'merge' | 'replace';

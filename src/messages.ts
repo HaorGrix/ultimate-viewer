@@ -1,7 +1,7 @@
 import { type BaselineKind, isBaselineKind } from './review/types';
 import { ACTIONS, type AiAction, type AiContext, MAX_CUSTOM_PROMPT, MAX_MAX_CHARS, validateContext } from './webview/aiContext';
 import { type Location, validateLocation } from './location';
-import { EXTRACT_LIMITS, type ExtractEntry } from './extractPaths';
+import { EXTRACT_LIMITS, type ExtractEntry } from './archivePaths';
 
 /** Messages the webview may send to the extension host. Everything else is dropped. */
 export type WebviewMessage =

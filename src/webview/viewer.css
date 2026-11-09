@@ -1214,3 +1214,15 @@ input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 
 .dp-table th, .dp-table td { text-align: start; padding: 3px 6px; border-bottom: 1px solid var(--uv-border); overflow-wrap: anywhere; vertical-align: top; }
 .dp-table thead th { position: sticky; top: 0; background: var(--uv-surface); color: var(--uv-fg); }
 .dp-table tbody th { font-weight: 600; }
+
+/* Spreadsheet tools strip: Profile and Format (sheetToolsUi.js). */
+.st-strip { display: flex; flex-direction: column; border-bottom: 1px solid var(--uv-border); font-size: 0.8rem; }
+.st-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px; }
+.st-buttons .hidden, .st-panel.hidden { display: none; }
+.st-panel { padding: 6px 8px; max-height: 40vh; overflow: auto; background: var(--uv-surface); color: var(--uv-fg); display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.st-panel#sheet-profile { display: block; }
+.st-panel#sheet-profile.hidden { display: none; }
+.st-field { display: flex; flex-direction: column; gap: 2px; }
+.st-select, .st-input { min-height: 28px; background: var(--uv-input-bg); color: var(--uv-input-fg); border: 1px solid var(--uv-border); border-radius: 3px; font: inherit; }
+.st-input { width: 3em; }
+.st-live { font-size: 0.8rem; color: var(--uv-fg-muted); }
