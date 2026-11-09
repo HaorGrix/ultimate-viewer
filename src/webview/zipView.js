@@ -66,6 +66,14 @@
         let selectedPath = null;
 
         const core = () => win.UVArchiveCore;
+        /** Search box, checkboxes and extraction; absent when the extraction scripts are not loaded (older cached pages). */
+        const extractUi = win.UVArchiveExtractUi && win.UVArchiveExtract ? win.UVArchiveExtractUi.createExtractUi(ctx, win, {
+            files: () => current.files,
+            readEntry: (path, maxBytes) => readEntryBytes(win.UVFormats, current.files[path], maxBytes),
+            archiveName: () => (levels.length ? levels[levels.length - 1].label : fileData.name),
+            picked: () => selectedPath,
+            rows: () => rows,
+        }) : null;
 
         function releasePreview() {
             if (previewUrl) win.URL.revokeObjectURL(previewUrl);
@@ -154,14 +162,13 @@
                 const entry = current.files[name];
                 const li = doc.createElement('li');
                 const shown = display(name);
+                // A real button, so the keyboard and screen readers can reach every file and folder.
+                const button = doc.createElement('button');
+                button.type = 'button';
+                button.className = 'tree-item';
                 if (entry.dir) {
-                    li.append('📁 ', Object.assign(doc.createElement('span'), { className: 'tree-folder', textContent: shown }));
-                    rows.set(name, { li, button: null });
+                    button.append('📁 ', Object.assign(doc.createElement('span'), { className: 'tree-folder', textContent: shown }));
                 } else {
-                    // A real button, so the keyboard and screen readers can reach every file.
-                    const button = doc.createElement('button');
-                    button.type = 'button';
-                    button.className = 'tree-item';
                     button.append('📄 ', Object.assign(doc.createElement('span'), { textContent: display(name.split('/').pop() || name) }));
                     if (entry.symlink) button.append(' ', badge('symlink'));
                     if (entry.unsafe) button.append(' ', badge('unsafe path'));
@@ -170,18 +177,26 @@
                     if (meta) button.append(' ', Object.assign(doc.createElement('span'), { className: 'tree-meta', textContent: meta }));
                     button.title = shown;
                     li.style.paddingLeft = indentFor(name) + 'px';
-                    li.appendChild(button);
-                    rows.set(name, { li, button });
-                    button.addEventListener('click', () => {
-                        selectedPath = name;
-                        doc.querySelectorAll('#zip-tree li').forEach((node) => { node.classList.remove('active'); node.firstElementChild?.removeAttribute('aria-current'); });
-                        li.classList.add('active');
-                        button.setAttribute('aria-current', 'true');
-                        void preview(name);
-                    });
                 }
+                if (extractUi) li.appendChild(extractUi.checkbox(name, shown));
+                li.appendChild(button);
+                rows.set(name, { li, button });
+                button.addEventListener('click', () => {
+                    selectedPath = name;
+                    doc.querySelectorAll('#zip-tree li').forEach((node) => { node.classList.remove('active'); node.querySelector('.tree-item')?.removeAttribute('aria-current'); });
+                    li.classList.add('active');
+                    button.setAttribute('aria-current', 'true');
+                    if (extractUi) extractUi.updateButtons();
+                    if (entry.dir) {
+                        hidePreviewPanes();
+                        $('zip-preview-empty').classList.remove('hidden');
+                    } else {
+                        void preview(name);
+                    }
+                });
                 list.appendChild(li);
             });
+            if (extractUi) { extractUi.reset(); extractUi.bind(); }
         }
 
         function renderCrumbs() {
@@ -385,7 +400,7 @@
         };
         return registry.register({
             id: 'archive',
-            extensions: ['zip', 'tar', 'gz', 'tgz', '7z', 'rar', 'cab', 'xz', 'txz', 'bz2', 'tbz2', 'tbz', 'zst', 'tzst', 'jar', 'war', 'apk', 'vsix', 'whl', 'nupkg', 'xpi'],
+            extensions: ['zip', 'tar', 'gz', 'tgz', '7z', 'rar', 'cab', 'xz', 'txz', 'bz2', 'tbz2', 'tbz', 'zst', 'tzst', 'jar', 'war', 'apk', 'vsix', 'whl', 'nupkg', 'xpi', 'ear', 'aar', 'crx', 'cbz', 'kmz', 'ipa', 'appx', 'msix'],
             kinds: ['zip', 'tar', 'gzip', '7z', 'rar', 'cab', 'xz', 'bzip2', 'zstd'],
             paneId: 'zip-viewer',
             extensionFor: (kind) => ({ gzip: 'gz', bzip2: 'bz2', zstd: 'zst' }[kind] || kind),

@@ -70,7 +70,7 @@
     }
 
     /** The format an extension asks for. Used so a file with the wrong content still gets a clear message in the data viewer. */
-    const FORMAT_BY_EXTENSION = { parquet: 'parquet', arrow: 'arrow', feather: 'arrow', arrows: 'arrow', avro: 'avro' };
+    const FORMAT_BY_EXTENSION = { parquet: 'parquet', parq: 'parquet', pq: 'parquet', arrow: 'arrow', feather: 'arrow', arrows: 'arrow', avro: 'avro' };
 
     // ------------------------------------------------------------------ Parquet footer and metadata checks
 

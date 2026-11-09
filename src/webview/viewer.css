@@ -1196,3 +1196,13 @@ input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 
 @media (forced-colors: active) {
     .uv-cite-flash, .uv-cite-rect { forced-color-adjust: none; outline-color: Highlight; border-color: Highlight; }
 }
+
+/* Archive tools: search, extraction buttons and their status line. Colours are the shared tokens only. */
+.zip-tools { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--uv-border); }
+.zip-search { width: 100%; box-sizing: border-box; min-height: 28px; padding: 2px 6px; background: var(--uv-input-bg); color: var(--uv-input-fg); border: 1px solid var(--uv-border); border-radius: 3px; font: inherit; }
+.zip-tool-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.zip-extract-status { margin: 0; font-size: 0.8rem; overflow-wrap: anywhere; }
+.zip-extract-status.hidden, .tree-view li.hidden, .zip-tool-buttons .hidden { display: none; }
+.tree-check { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: var(--uv-accent); cursor: pointer; }
+.tree-view li:focus-within { outline: 2px solid var(--uv-focus); outline-offset: -2px; }
+@media (max-width: 480px) { #zip-sidebar { width: 100%; } .zip-layout { flex-direction: column; } }

@@ -203,6 +203,30 @@
             "filenamePattern": "*.xpi"
           },
           {
+            "filenamePattern": "*.ear"
+          },
+          {
+            "filenamePattern": "*.aar"
+          },
+          {
+            "filenamePattern": "*.crx"
+          },
+          {
+            "filenamePattern": "*.cbz"
+          },
+          {
+            "filenamePattern": "*.kmz"
+          },
+          {
+            "filenamePattern": "*.ipa"
+          },
+          {
+            "filenamePattern": "*.appx"
+          },
+          {
+            "filenamePattern": "*.msix"
+          },
+          {
             "filenamePattern": "*.ico"
           },
           {
@@ -266,6 +290,12 @@
             "filenamePattern": "*.parquet"
           },
           {
+            "filenamePattern": "*.parq"
+          },
+          {
+            "filenamePattern": "*.pq"
+          },
+          {
             "filenamePattern": "*.arrow"
           },
           {
@@ -279,6 +309,12 @@
           },
           {
             "filenamePattern": "*.ipynb"
+          },
+          {
+            "filenamePattern": "*.jsonl"
+          },
+          {
+            "filenamePattern": "*.ndjson"
           }
         ],
         "priority": "default"

@@ -43,6 +43,7 @@
     const ARCHIVE_EXTENSIONS = Object.freeze([
         'zip', 'tar', 'gz', 'tgz', '7z', 'rar', 'cab', 'xz', 'txz', 'bz2', 'tbz2', 'tbz', 'zst', 'tzst',
         'jar', 'war', 'apk', 'vsix', 'whl', 'nupkg', 'xpi',
+        'ear', 'aar', 'crx', 'cbz', 'kmz', 'ipa', 'appx', 'msix',
     ]);
 
     /** Content kinds (from UVFormats.sniff) the archive viewer opens. */

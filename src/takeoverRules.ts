@@ -3,16 +3,16 @@
 /** Formats a text editor cannot show at all. Always handed to the viewer. */
 export const BINARY_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'pdf', 'xlsx', 'xls', 'docx', 'pptx', 'odt', 'ods', 'odp', 'epub', 'zip', 'tar', 'gz', 'tgz',
-    '7z', 'rar', 'cab', 'xz', 'txz', 'bz2', 'tbz2', 'tbz', 'zst', 'tzst', 'jar', 'war', 'apk', 'vsix', 'whl', 'nupkg', 'xpi',
+    '7z', 'rar', 'cab', 'xz', 'txz', 'bz2', 'tbz2', 'tbz', 'zst', 'tzst', 'jar', 'war', 'apk', 'vsix', 'whl', 'nupkg', 'xpi', 'ear', 'aar', 'crx', 'cbz', 'kmz', 'ipa', 'appx', 'msix',
     'mp3', 'wav', 'mp4', 'mov', 'webm', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'ico', 'avif',
     'db', 'sqlite', 'sqlite3', 'db3', 's3db', 'sl3',
     'tif', 'tiff', 'psd', 'icns', 'ttf', 'otf', 'woff', 'woff2', 'ttc',
-    'parquet', 'arrow', 'feather', 'arrows', 'avro',
+    'parquet', 'parq', 'pq', 'arrow', 'feather', 'arrows', 'avro',
 ]);
 
 /** Text formats the viewer renders nicely. Handed over only when the setting allows it. */
 export const TEXT_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
-    'md', 'markdown', 'csv', 'tsv', 'svg', 'rtf', 'eml', 'drawio', 'dio', 'drawio.xml',
+    'md', 'markdown', 'csv', 'tsv', 'jsonl', 'ndjson', 'svg', 'rtf', 'eml', 'drawio', 'dio', 'drawio.xml',
     'md', 'markdown', 'csv', 'tsv', 'svg', 'rtf', 'eml', 'ipynb',
 ]);
 

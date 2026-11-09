@@ -18,6 +18,7 @@
     const FETCH_BLOCK = 256;
     const LONG_TEXT_SHOWN = 2000;
     const LONG_TEXT_MAX = 1 << 20;
+    const JSONL_EXTENSIONS = ['jsonl', 'ndjson'];
     const CODE_SUMMARY = {
         magic: 'The file does not start with the marker this format requires.',
         truncated: 'The file is cut short or damaged.',
@@ -149,6 +150,9 @@
             const notes = [];
             if (source.columns.length > LIMITS.DEFAULT_COLUMNS) notes.push(t('Showing the first {n} of {m} columns. Use Columns to choose others.', { n: LIMITS.DEFAULT_COLUMNS, m: source.columns.length }));
             if (source.warnings.includes('truncated')) notes.push(t('This file is cut short. Only the complete blocks are shown.'));
+            if (source.warnings.includes('rowlimit')) notes.push(t('Only the first {n} rows are shown.', { n: source.numRows.toLocaleString('en-US') }));
+            if (source.warnings.includes('badlines')) notes.push(t('Some lines are not valid JSON and were skipped. The Schema panel lists the first ones.'));
+            if (source.warnings.includes('columnlimit')) notes.push(t('Some columns were left out because the file has more keys than the viewer shows.'));
             if (notes.length) ui.notice.textContent += ' ' + notes.join(' ');
 
             ui.schema = buildSchemaPanel();
@@ -755,8 +759,8 @@
         };
         return registry.register({
             id: 'data',
-            extensions: ['parquet', 'arrow', 'feather', 'arrows', 'avro'],
-            kinds: ['parquet', 'arrow', 'avro'],
+            extensions: ['parquet', 'parq', 'pq', 'arrow', 'feather', 'arrows', 'avro', 'jsonl', 'ndjson'],
+            kinds: ['parquet', 'arrow', 'avro', 'jsonl'],
             paneId: 'data-viewer',
             detect: (ctx) => {
                 const data = ctx.fileData;
@@ -765,6 +769,8 @@
                 const sniffed = Fmt.sniffData(data.bytes, ext);
                 return sniffed || Fmt.FORMAT_BY_EXTENSION[ext] || null;
             },
+            // JSON Lines is plain text, so the shell asks the viewers about text files it cannot place by content.
+            detectText: (ctx) => (JSONL_EXTENSIONS.includes(String(ctx.fileData.ext || '').toLowerCase()) ? 'jsonl' : null),
             render: (ctx) => get(ctx).render(),
             destroy: () => view && view.destroy(),
             captureState: () => (view ? view.captureState() : null),

@@ -7,10 +7,10 @@ const EXT: Record<string, ExtractKind> = {
     pptx: 'pptx', pptm: 'pptx', potx: 'pptx', ppsx: 'pptx', odp: 'odp',
     md: 'markdown', markdown: 'markdown', mdx: 'markdown', txt: 'text', log: 'text', text: 'text',
     json: 'json', jsonc: 'json', jsonl: 'json', ndjson: 'json', yaml: 'yaml', yml: 'yaml', xml: 'xml', svg: 'xml', html: 'html', htm: 'html', xhtml: 'html',
-    zip: 'zip', jar: 'zip', apk: 'zip', vsix: 'zip', tar: 'tar', tgz: 'gz', gz: 'gz', '7z': '7z',
+    zip: 'zip', jar: 'zip', apk: 'zip', vsix: 'zip', ear: 'zip', aar: 'zip', crx: 'zip', cbz: 'zip', kmz: 'zip', ipa: 'zip', appx: 'zip', msix: 'zip', tar: 'tar', tgz: 'gz', gz: 'gz', '7z': '7z',
     sqlite: 'sqlite', sqlite3: 'sqlite', db: 'sqlite', db3: 'sqlite',
     png: 'image', jpg: 'image', jpeg: 'image', gif: 'image', webp: 'image', bmp: 'image', tif: 'image', tiff: 'image', ico: 'image', avif: 'image', heic: 'image',
-    parquet: 'parquet', arrow: 'arrow', arrows: 'arrow', feather: 'arrow', ipc: 'arrow', avro: 'avro', ipynb: 'ipynb', drawio: 'drawio', dio: 'drawio',
+    parquet: 'parquet', parq: 'parquet', pq: 'parquet', arrow: 'arrow', arrows: 'arrow', feather: 'arrow', ipc: 'arrow', avro: 'avro', ipynb: 'ipynb', drawio: 'drawio', dio: 'drawio',
     ttf: 'font', otf: 'font', woff: 'font', woff2: 'font', ttc: 'font',
 };
 
