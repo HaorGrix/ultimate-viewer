@@ -253,6 +253,7 @@
 
     /** A save-dialog file name next to the source: "report.pdf" and "merged" give "report-merged.pdf". Safe for the host's name check. */
     function suggestName(sourceName, label) {
+        // eslint-disable-next-line no-control-regex
         const stem = String(sourceName || 'document').replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+/, '').slice(0, 120) || 'document';
         return stem + '-' + label + '.pdf';
     }

@@ -656,8 +656,8 @@
                 return await markupCore.appendMarkups(scope.PDFLib, saved, marks);
             } catch (error) {
                 console.error('[UltimateViewer] Writing underline and strikethrough failed:', error);
-                if (error && error.code === 'encrypted') throw new Error(t('Underline and strikethrough cannot be saved into a password-protected PDF, so nothing was written.'));
-                throw new Error(t('Underline and strikethrough could not be written, so nothing was written.'));
+                if (error && error.code === 'encrypted') throw new Error(t('Underline and strikethrough cannot be saved into a password-protected PDF, so nothing was written.'), { cause: error });
+                throw new Error(t('Underline and strikethrough could not be written, so nothing was written.'), { cause: error });
             }
         }
 

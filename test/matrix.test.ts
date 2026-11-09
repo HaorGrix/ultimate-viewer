@@ -121,6 +121,10 @@ describe('settings defaults in package.json', () => {
         expect(p['ultimateViewer.hiddenContent.autoScan'].default).toBe('badge');
         expect(p['ultimateViewer.agentTools.enabled'].default).toBe(true);
         expect(p['ultimateViewer.agentTools.mcpAutoRegister'].default).toBe(false);
-        expect(Object.keys(p)).toHaveLength(25);
+        expect(p['ultimateViewer.pdf.defaultZoom'].default).toBe('actual');
+        expect(p['ultimateViewer.pdf.defaultSidebar'].default).toBe('none');
+        expect(p['ultimateViewer.pdf.scrollMode'].default).toBe('vertical');
+        expect(p['ultimateViewer.pdf.spreadMode'].default).toBe('none');
+        expect(Object.keys(p)).toHaveLength(29);
     });
 });

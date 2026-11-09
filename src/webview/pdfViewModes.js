@@ -134,7 +134,7 @@
         let drag = null;
         const NO_PAN = 'a, input, select, textarea, button, .annotationEditorLayer:not(.nonEditing)';
         pagesEl.addEventListener('pointerdown', (event) => {
-            if (tool !== 'hand' || event.button !== 0 || (event.target instanceof Element && event.target.closest(NO_PAN))) return;
+            if (tool !== 'hand' || event.button !== 0 || (event.target.closest && event.target.closest(NO_PAN))) return;
             event.preventDefault();
             drag = { x: event.clientX, y: event.clientY, left: pagesEl.scrollLeft, top: pagesEl.scrollTop, id: event.pointerId };
             pagesEl.setPointerCapture(event.pointerId);

@@ -62,7 +62,7 @@
             const target = keyTarget(event.key, event.shiftKey, hooks.current(), hooks.pageCount(), hooks.step);
             if (target === null) return;
             // A focused button keeps its own Enter and Space.
-            if ((event.key === 'Enter' || event.key === ' ') && event.target instanceof Element && event.target.closest('button')) return;
+            if ((event.key === 'Enter' || event.key === ' ') && event.target.closest && event.target.closest('button')) return;
             event.preventDefault();
             event.stopPropagation();
             move(target);
