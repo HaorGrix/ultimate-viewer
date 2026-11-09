@@ -260,3 +260,30 @@ test('Bengali labels', async () => {
   assert.equal((await page.textContent('#hex-goto-btn')).trim(), 'যান');
   assert.equal(await page.getAttribute('#hex-toolbar', 'aria-label'), 'হেক্স ভিউয়ের নিয়ন্ত্রণ');
 });
+
+test('the extra copy formats and the wider inspector work in the browser', async () => {
+  const { page } = await openHex('ramp.bin');
+  await page.click('#hex-grid .hex-b[data-o="0"]');
+  await page.keyboard.press('Shift+ArrowRight');
+  await page.keyboard.press('Shift+ArrowRight');
+  await page.evaluate(() => { window.__copied = []; navigator.clipboard.writeText = async (text) => { window.__copied.push(text); }; });
+  for (const id of ['base64', 'go', 'java', 'json', 'literal', 'intelhex']) {
+    await page.selectOption('#hex-copy-as', id);
+    await page.click('#hex-copy-more');
+  }
+  await page.waitForFunction(() => window.__copied.length === 6);
+  const copied = await page.evaluate(() => window.__copied);
+  assert.equal(copied[0], 'AAEC\n');
+  assert.match(copied[1], /^\[\]byte\{\n\t0x00, 0x01, 0x02,\n\}/);
+  assert.match(copied[2], /^byte\[\] data = \{\n {4}0x00, 0x01, 0x02\n\};/);
+  assert.equal(copied[3], '[0,1,2]\n');
+  assert.equal(copied[4], '"\\x00\\x01\\x02"\n');
+  assert.equal(copied[5], ':020000040000FA\n:03000000000102FA\n:00000001FF\n');
+  assert.match(await status(page), /Copied 3 bytes as Intel HEX\./);
+  const row = (label) => page.locator('#hex-inspector-table tbody tr', { has: page.locator(`th:text-is("${label}")`) }).locator('td').allTextContents();
+  assert.deepEqual(await row('uint24'), [String(0x040302), String(0x020304)]);
+  assert.deepEqual(await row('Octal'), ['0o002']);
+  assert.match((await row('GUID'))[0], /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+  const width = await page.evaluate(() => document.getElementById('hex-inspector').getBoundingClientRect().width);
+  assert.ok(width >= 370, `the inspector is wide enough for the new rows (${width}px)`);
+});

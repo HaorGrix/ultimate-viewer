@@ -139,6 +139,42 @@ describe('the hex view', () => {
         expect(doc().getElementById('hex-status').textContent).toBe('Copied 3 bytes as a C array.');
     });
 
+    it('copies the selection in the extra formats and says which one', async () => {
+        await openBinary('data.bin');
+        const written = [];
+        current.window.navigator.clipboard = { writeText: async (text) => { written.push(text); } };
+        doc().getElementById('fb-open-hex').click();
+        await settle(100);
+        const grid = doc().getElementById('hex-grid');
+        grid.dispatchEvent(new current.window.KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true, bubbles: true }));
+        grid.dispatchEvent(new current.window.KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true, bubbles: true }));
+        const select = doc().getElementById('hex-copy-as');
+        for (const id of ['base64', 'go', 'java', 'json', 'literal', 'intelhex']) {
+            select.value = id;
+            doc().getElementById('hex-copy-more').click();
+            await settle(30);
+        }
+        expect(written[0]).toBe('AAcO\n');
+        expect(written[1]).toContain('[]byte{\n\t0x00, 0x07, 0x0e,\n}');
+        expect(written[2]).toContain('byte[] data = {\n    0x00, 0x07, 0x0e\n};');
+        expect(written[3]).toBe('[0,7,14]\n');
+        expect(written[4]).toBe('"\\x00\\x07\\x0e"\n');
+        expect(written[5]).toBe(':020000040000FA\n:0300000000070EE8\n:00000001FF\n');
+        expect(doc().getElementById('hex-status').textContent).toBe('Copied 3 bytes as Intel HEX.');
+    });
+
+    it('shows the wider data inspector rows for the cursor', async () => {
+        await openBinary('data.bin');
+        doc().getElementById('fb-open-hex').click();
+        await settle(100);
+        const labels = [...doc().querySelectorAll('#hex-inspector-table tbody th')].map((th) => th.textContent);
+        for (const wanted of ['uint24', 'int24', 'float16', 'bfloat16', 'ULEB128', 'SLEB128', 'GUID', 'ASCII', 'Octal', 'UTF-16 character', 'GB18030 character', 'Big5 character', 'Shift-JIS character', 'ISO-2022-KR character']) {
+            expect(labels, wanted).toContain(wanted);
+        }
+        const row = (name) => [...doc().querySelectorAll('#hex-inspector-table tbody tr')].find((tr) => tr.querySelector('th').textContent === name);
+        expect(row('Octal').querySelector('td').textContent).toBe('0o000');
+    });
+
     it('opens straight into the hex view when the host says so, and goes back to the normal view', async () => {
         await openBinary('page.txt', { viewer: 'hex' });
         expect(pane()).toEqual(['hex-viewer']);

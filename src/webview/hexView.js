@@ -290,6 +290,17 @@
             both('float32', 'float32', num);
             both('float64', 'float64', num);
             both(t('Unix time (UTC)'), 'unix');
+            win.UVSkew.need(win, ['UVHexExtra']);
+            for (const row of win.UVHexExtra.inspectExtra(bytes, cursor)) {
+                if (row.kind === 'single') {
+                    single(t(row.label), row.value);
+                } else {
+                    const tr = add(body, 'tr', '');
+                    add(tr, 'th', t(row.label), { scope: 'row' });
+                    add(tr, 'td', row.le);
+                    add(tr, 'td', row.be);
+                }
+            }
         }
 
         // ---- navigation and keyboard ----
@@ -506,6 +517,31 @@
             grid.focus({ preventScroll: true });
         }
 
+        /** Copies the selection in one of the extra formats (Base64, Go, Java, JSON, string literal, Intel HEX). */
+        async function copyExtra(id) {
+            if (bytes.length === 0) return;
+            win.UVSkew.need(win, ['UVHexExtra']);
+            const start = selStart();
+            const selected = bytes.subarray(start, selEnd() + 1);
+            if (selected.length > core.MAX_COPY_BYTES) {
+                statusEl.textContent = t('The selection is larger than {mb} MB. Select less to copy it.', { mb: core.MAX_COPY_BYTES / (1024 * 1024) });
+                return;
+            }
+            const format = win.UVHexExtra.COPY_FORMATS.find((f) => f.id === id);
+            let text;
+            try {
+                text = format ? win.UVHexExtra.copyAs(id, selected, start) : null;
+            } catch (error) {
+                console.warn('Could not format the selection:', error);
+                statusEl.textContent = t('This selection cannot be written in that format.');
+                return;
+            }
+            if (text === null) return;
+            const ok = await writeClipboard(text);
+            statusEl.textContent = ok ? t('Copied {count} bytes as {format}.', { count: fmt(selected.length), format: t(format.label) }) : t('Copying was blocked by the editor.');
+            grid.focus({ preventScroll: true });
+        }
+
         // ---- bytes per row ----
 
         function changeRowSize(size) {
@@ -564,6 +600,7 @@
             listen($('hex-copy-hex'), 'click', () => { void copy('hex'); });
             listen($('hex-copy-text'), 'click', () => { void copy('text'); });
             listen($('hex-copy-c'), 'click', () => { void copy('c'); });
+            listen($('hex-copy-more'), 'click', () => { void copyExtra($('hex-copy-as').value); });
             listen($('hex-normal'), 'click', async () => {
                 ctx.postMessage({ type: 'viewMode', mode: 'auto' });
                 await ctx.renderAs(await ctx.detectKind());

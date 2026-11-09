@@ -114,6 +114,7 @@
     "dataSources.js",
     "dataView.js",
     "hexCore.js",
+    "hexExtra.js",
     "hexView.js",
     "notebookCore.js",
     "notebookView.js",
