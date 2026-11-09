@@ -357,6 +357,33 @@
         "priority": "option"
       }
     ],
+    "walkthroughs": [
+      {
+        "id": "ultimateViewer.welcome",
+        "title": "%walkthrough.title%",
+        "description": "%walkthrough.description%",
+        "steps": [
+          {
+            "id": "ultimateViewer.welcome.opens",
+            "title": "%walkthrough.opens.title%",
+            "description": "%walkthrough.opens.description%",
+            "media": { "markdown": "walkthrough/what-it-opens.md" }
+          },
+          {
+            "id": "ultimateViewer.welcome.text",
+            "title": "%walkthrough.text.title%",
+            "description": "%walkthrough.text.description%",
+            "media": { "markdown": "walkthrough/open-as-text.md" }
+          },
+          {
+            "id": "ultimateViewer.welcome.types",
+            "title": "%walkthrough.types.title%",
+            "description": "%walkthrough.types.description%\n[%ultimateViewer.chooseFileTypes.title%](command:ultimateViewer.chooseFileTypes)",
+            "media": { "markdown": "walkthrough/choose-types.md" }
+          }
+        ]
+      }
+    ],
     "commands": [
       {
         "command": "ultimateViewer.openWith",
@@ -400,6 +427,11 @@
       {
         "command": "ultimateViewer.showLog",
         "title": "%ultimateViewer.showLog.title%",
+        "category": "%category%"
+      },
+      {
+        "command": "ultimateViewer.chooseFileTypes",
+        "title": "%ultimateViewer.chooseFileTypes.title%",
         "category": "%category%"
       },
       {

@@ -5,6 +5,7 @@ import { CitationService } from './citations';
 import type { AgentToolsHandle } from './agent/vscode/entry';
 import { Logger } from './logger';
 import { TabTakeover } from './takeover';
+import { chooseFileTypes, showFirstRun } from './typeOptOutCommand';
 import { RenderResult, UltimateViewerProvider, VIEW_TYPE, VIEW_TYPES } from './viewerProvider';
 
 export interface ExtensionApi {
@@ -70,8 +71,10 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
             if (!(await provider.requestAskAi())) void vscode.window.showInformationMessage(vscode.l10n.t('Open a file in Ultimate Viewer first.'));
         }),
         vscode.commands.registerCommand('ultimateViewer.showAiTargets', () => provider.ai.showTargets()),
-        vscode.commands.registerCommand('ultimateViewer.showLog', () => logger.show())
+        vscode.commands.registerCommand('ultimateViewer.showLog', () => logger.show()),
+        vscode.commands.registerCommand('ultimateViewer.chooseFileTypes', () => chooseFileTypes())
     );
+    void showFirstRun(context);
     const agentTools = loadAgentTools(context, logger);
     logger.info(`Ultimate Viewer activated on editor ${vscode.version}.`);
     void notifyIfEditorIsOld(context);
