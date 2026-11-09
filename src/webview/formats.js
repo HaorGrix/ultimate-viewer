@@ -517,6 +517,7 @@
         const brand = latin1(bytes, 8, 12);
         if (brand === 'avif' || brand === 'avis') return 'avif';
         if (brand === 'qt  ') return 'mov';
+        if (brand === 'M4A ' || brand === 'M4B ' || brand === 'M4P ') return 'm4a';
         if (/^(heic|heix|hevc|hevx|heim|heis|mif1|msf1)$/.test(brand)) return 'binary';
         return 'mp4';
     }

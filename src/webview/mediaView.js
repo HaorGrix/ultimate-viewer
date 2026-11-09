@@ -12,10 +12,35 @@
     'use strict';
 
     const VIDEO_EXTENSIONS = ['mp4', 'mov', 'webm'];
-    const AUDIO_EXTENSIONS = ['mp3', 'wav'];
-    const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'ico', 'avif', 'svg'];
-    const MEDIA_MIME = { mp3: 'audio/mp3', wav: 'audio/wav', mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' };
-    const IMAGE_MIME = { svg: 'image/svg+xml', png: 'image/png', gif: 'image/gif', webp: 'image/webp' };
+    const AUDIO_EXTENSIONS = ['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac', 'aiff', 'amr'];
+    const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'ico', 'avif', 'svg', 'cur', 'apng'];
+    const MEDIA_MIME = {
+        mp3: 'audio/mp3', wav: 'audio/wav', mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm',
+        ogg: 'audio/ogg', flac: 'audio/flac', m4a: 'audio/mp4', aac: 'audio/aac', aiff: 'audio/aiff', amr: 'audio/amr',
+    };
+    const IMAGE_MIME = { svg: 'image/svg+xml', png: 'image/png', apng: 'image/apng', gif: 'image/gif', webp: 'image/webp', cur: 'image/x-icon', ico: 'image/x-icon' };
+
+    const ascii = (bytes, from, to) => String.fromCharCode.apply(null, Array.from(bytes.subarray(from, to)));
+
+    /**
+     * Names the audio kind of a file whose type UVFormats.sniff does not know, from its first bytes. AAC streams (ADTS)
+     * have only a weak signature, so they also need the file name to say so.
+     */
+    function detectAudio(bytes, ext) {
+        if (!bytes || bytes.length < 12) return null;
+        if (ascii(bytes, 0, 4) === 'OggS') return 'ogg';
+        if (ascii(bytes, 0, 4) === 'fLaC') return 'flac';
+        if (ascii(bytes, 0, 4) === 'FORM' && /^AIF[FC]$/.test(ascii(bytes, 8, 12))) return 'aiff';
+        if (ascii(bytes, 0, 5) === '#!AMR') return 'amr';
+        if (ext === 'aac' && bytes[0] === 0xff && (bytes[1] & 0xf6) === 0xf0) return 'aac';
+        return null;
+    }
+
+    /** Names a Windows cursor (.cur): an icon directory whose type field is 2. The name must say cur because the signature is shared with other binary files. */
+    function detectCursor(bytes, ext) {
+        if (ext !== 'cur' || !bytes || bytes.length < 6) return null;
+        return bytes[0] === 0 && bytes[1] === 0 && bytes[2] === 2 && bytes[3] === 0 && (bytes[4] > 0 || bytes[5] > 0) ? 'cur' : null;
+    }
 
     const mediaMimeType = (ext) => MEDIA_MIME[ext] || 'application/octet-stream';
     const imageMimeType = (ext) => IMAGE_MIME[ext] || 'image/jpeg';
@@ -183,6 +208,7 @@
             id: 'media',
             extensions: [...AUDIO_EXTENSIONS, ...VIDEO_EXTENSIONS],
             kinds: [...AUDIO_EXTENSIONS, ...VIDEO_EXTENSIONS],
+            detect: (ctx) => detectAudio(ctx.fileData.bytes, ctx.fileData.ext),
             paneId: 'media-viewer',
             render: (ctx) => get(ctx).renderMedia(),
             destroy: () => view && view.destroy(),
@@ -191,6 +217,7 @@
             id: 'image',
             extensions: IMAGE_EXTENSIONS,
             kinds: IMAGE_EXTENSIONS.filter((e) => e !== 'jpeg'),
+            detect: (ctx) => detectCursor(ctx.fileData.bytes, ctx.fileData.ext),
             paneId: 'image-viewer',
             /** A picture has no places to go to: a link to one simply opens it. */
             locations: getWin().UVLocation.KINDS,
@@ -202,5 +229,5 @@
         });
     }
 
-    return { createMediaView, registerWith, mediaMimeType, imageMimeType, isVideo };
+    return { createMediaView, registerWith, mediaMimeType, imageMimeType, isVideo, detectAudio, detectCursor };
 });

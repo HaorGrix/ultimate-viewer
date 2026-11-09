@@ -15,19 +15,21 @@ It also has a fallback for everything else. A file that no viewer recognises ope
 | | |
 |---|---|
 | File extensions registered | 86 (section 3) |
+| File extensions registered | 95 (section 3) |
 | Extra: open any file | yes, an optional "Ultimate Viewer (any file)" editor, plus content-based detection |
 | Editors verified in a real run | VS Code 1.145.2, VS Code 1.75.0, VS Code in the browser (section 5) |
 | Minimum editor version | VS Code 1.75 (`engines.vscode ^1.75.0`) |
 | Themes tested | 27 colour palettes, 26 in the accessibility audit (section 6) |
 | Interface languages | English and Bengali |
 | Settings | 25 (see package.json and the settings tables below) |
-| Commands | 12 (see the commands list below) |
+| Commands | 13 (see the commands list below) |
 | Runtime npm dependencies | 0 (browser libraries are vendored, section 9) |
 | Package size | 7.9 MB `.vsix`, 351 files (2026-11-08) |
 
 ## 3. File types
 
 The 86 registered extensions (plus the optional "any file" editor), grouped. "Edit" means the viewer can write the file back.
+The 95 registered extensions (plus the optional "any file" editor), grouped. "Edit" means the viewer can write the file back.
 
 ### Documents
 
@@ -35,22 +37,28 @@ The 86 registered extensions (plus the optional "any file" editor), grouped. "Ed
 |---|---|---|
 | `.pdf` | Continuous scrolling, selectable text, search with highlights, outline, page thumbnails, zoom, fit to width, rotate. Scroll modes (vertical, horizontal, wrapped, single page), spread modes, hand and text selection tools, presentation mode, document properties, page tools (delete, rotate, extract, merge, reorder; saved as a new PDF). Annotate (highlight, underline, strikethrough, text box, drawing, image, delete, undo and redo) and fill AcroForm fields, saved into the PDF as an incremental update. PDFs that cannot be edited (over 100 MB, or editing off) are read straight from disk. | yes (not lossy: original bytes kept) |
 | `.docx` | Word document with formatting and tables | opt-in (`editWordDocuments`): text, paragraphs and basic formatting, written into the original file |
+| `.pdf` | Continuous scrolling, selectable text, search with highlights, outline, page thumbnails, zoom, fit to width, rotate. Annotate (highlight, text box, drawing, image, delete, undo and redo) and fill AcroForm fields, saved into the PDF as an incremental update. PDFs that cannot be edited (over 100 MB, or editing off) are read straight from disk. | yes (not lossy: original bytes kept) |
+| `.docx`, `.dotx`, `.dotm`, `.docm` | Word document with formatting and tables. Reading tools: outline of the headings, search with match navigation, zoom (50% to 300%), and switches that show comments and tracked changes. Templates and macro-enabled files open as data only; no macro is ever run | `.docx` only, opt-in (`editWordDocuments`): text, paragraphs and basic formatting, written into the original file |
 | `.odt` | OpenDocument text | no |
 | `.rtf` | Rich text | no |
 | `.epub` | E-book chapters | no |
 | `.eml` | Email headers and body | no |
 | `.ipynb` | Jupyter notebook, drawn and never run. nbformat 3 and 4. Markdown cells (sanitised, KaTeX), highlighted code, execution counts, outputs: stdout and stderr streams, text, HTML (sanitised, no scripts, no remote loads), Markdown, LaTeX, PNG, JPEG, GIF, SVG (sanitised), JSON as a tree, errors with coloured tracebacks. JavaScript and widget output is not run and says so. Outline sidebar, collapse and expand outputs, long output cut with an expand control. | no |
+| `.mmd`, `.mermaid` | A standalone Mermaid diagram, drawn by the Markdown viewer as if the file held one `mermaid` code block. Read-only. | no |
 | `.md`, `.markdown` | Rendered Markdown: highlighted code, maths (KaTeX), diagrams (Mermaid and Graphviz DOT), contents sidebar, working `#heading` links, edit mode, slide mode, Export menu (HTML, PDF, Word). PlantUML blocks show a notice. | yes |
 
 ### Spreadsheets and slides
 
 | Extension | What you get | Edit |
 |---|---|---|
+| `.xlsm`, `.xltx`, `.xltm` | Same grid as `.xlsx`; macros are never run | no |
 | `.xlsx` | Cell formatting, formula bar, sheet tabs, sort, filter, freeze header row, windowed rows and columns (only the visible ones are drawn), search with match navigation, selection summary | yes, lossy |
 | `.xls` | Legacy Excel | no |
 | `.ods` | OpenDocument spreadsheet | no |
 | `.csv`, `.tsv` | Same grid as spreadsheets. Files over 1 MiB open as a large text table (see Large sheets). The **Format** button sets the encoding (automatic, UTF-8, UTF-16, Windows-1250/1251/1252, ISO-8859-2/15, KOI8-R, GBK, GB18030, Big5, Shift_JIS, EUC-JP, EUC-KR), the separator (automatic, comma, semicolon, tab, pipe or one other character), the quote character (double, single, none) and whether the first row is a header. Any choice other than the defaults re-reads the file and shows it **read-only**: the file is never rewritten in another encoding or separator. The choice is remembered for the file while the viewer stays open (it is kept in the viewer state). A legacy-encoded CSV that is not valid UTF-8 opens as a table (the name and the absence of NUL bytes decide). Not built: skip lines, comment prefix, quote and line-ending control on save. | yes (default choices only) |
 | `.pptx` | Slides with text, tables and shapes | no |
+| `.csv`, `.tsv` | Same grid as spreadsheets. Files over 1 MiB open as a large text table (see Large sheets) | yes |
+| `.pptx`, `.pptm`, `.ppsx`, `.potx` | Slides with text, tables and shapes. A slide bar with previous and next, a jump box, PageUp, PageDown, Home and End keys, and zoom (50% to 200%). Macro-enabled files open as data only | no |
 | `.odp` | OpenDocument presentation | no |
 
 **Spreadsheet tools (all five spreadsheet types).**
@@ -96,11 +104,13 @@ A file that is locked asks for its password instead of showing nothing. The dial
 
 | Extension | What you get |
 |---|---|
-| `.db`, `.sqlite`, `.sqlite3`, `.db3`, `.s3db`, `.sl3` | Read-only SQLite viewer. A file of any name opens here when it starts with the 16-byte header `SQLite format 3`. |
+| `.db`, `.sqlite`, `.sqlite3`, `.db3`, `.s3db`, `.sl3`, `.gpkg`, `.sdb` | Read-only SQLite viewer. A file of any name opens here when it starts with the 16-byte header `SQLite format 3`. |
 
 The viewer has a sidebar of tables, views and indexes (row counts are computed one table at a time in the background and stop at 1,000,000, shown as `1,000,000+`); a Data tab with paging (50, 100 or 250 rows per page, offset paging), click-to-sort headers and a filter box; a Schema tab (the `CREATE` statement, columns with types, keys and defaults, foreign keys, indexes); and a SQL tab for one `SELECT`, `WITH`, `VALUES`, `EXPLAIN` or read-only `PRAGMA` statement. NULL is shown in italics, long text is cut in the grid and shown in full (up to 20,000 characters) in a detail panel, BLOBs show their size and a hex preview, and PNG, JPEG, GIF, WebP and BMP BLOBs up to 1 MB are drawn. Cells can be copied (`Ctrl+C` cell, `Ctrl+Shift+C` row), and the current table view or last query result exports to CSV through the host's Save dialog (up to 100,000 rows; text that starts with `=`, `+`, `-` or `@` gets a leading apostrophe so a spreadsheet does not run it as a formula; BLOBs are written as `[BLOB n bytes]`).
 
 How it stays safe and responsive: the database is opened by sql.js (SQLite 3.54 compiled to WebAssembly) inside a Web Worker, from the bytes in memory, with `PRAGMA query_only=ON`, `trusted_schema=OFF` and `cell_size_check=ON`. The SQL box also refuses anything but one read statement (no `ATTACH`, no writes, no `load_extension`, no setting of pragmas), in the page and again in the worker. A query that runs past the time limit (2, 10, 30 or 60 seconds; 10 by default, also applied to page loads) or is cancelled ends the worker, which starts again on the next request, so `WITH RECURSIVE` loops cannot freeze the tab. At most 10,000 result rows are kept and the grid draws only the rows in view. The filter text, page size and offset are bound parameters; table and column names are quoted and checked against the database's own column list. Text from the database is always inserted as text.
+
+The **Info** tab reads the read-only pragmas page size, page count, unused pages, text encoding, user version, application ID (the GeoPackage ids are named), schema version and journal mode, and has a **Run integrity check** button (PRAGMA integrity_check, at most 20 problems listed). In the cell detail panel, a text cell that holds a complete JSON object or array is shown formatted, with a button to switch to the raw text; cells cut short by the size limit are never formatted.
 
 Known limits: the whole file is held in memory (once in the page, once in the worker, once inside SQLite), so databases above 200 MB are refused with a message (the setting `maxFileSizeMB` applies first, so the effective cap is the lower of the two). Damaged files are refused with a message and the preview page when SQLite cannot read the first page; when only later pages are damaged the viewer opens and reports the error when a table is read. Integers beyond plus or minus 2^53 are shown exactly as text. A database with a write-ahead log that has not been checkpointed shows only what is in the main file, because the `-wal` file is not read.
 
@@ -121,7 +131,7 @@ All of them are read only. Sorting and filtering exist only for files of at most
 
 | Extension | What you get |
 |---|---|
-| `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.bmp`, `.ico`, `.avif`, `.svg` | Zoom, pan, fit, photo details. Images above 32 MiB stream, so large images do not fill memory. SVG scripts and event handlers do not run. |
+| `.png`, `.apng`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.bmp`, `.ico`, `.cur`, `.avif`, `.svg` | Zoom, pan, fit, photo details. Images above 32 MiB stream, so large images do not fill memory. SVG scripts and event handlers do not run. |
 | `.tif`, `.tiff` | Page switcher for multi-page files, zoom, pan, details with the TIFF tags. Uncompressed, LZW, PackBits, Deflate, JPEG and CCITT pages; 8 and 16 bit; grey, RGB, RGBA, palette and CMYK. Other compressions (for example JPEG 2000, LZMA, Zstandard) and BigTIFF show a clear message. Decoded in a Worker so the page stays responsive. |
 | `.psd` | The merged (composite) image, size and colour mode, and a read-only layer list with name, visibility, blend mode and opacity. No layers are rendered and no effects are drawn. A file saved without a composite image says so. |
 | `.icns` | The largest decodable icon and a size picker. PNG, raw RGB with mask and ARGB icons are drawn; JPEG 2000 icons are listed and explained, because the browser engine cannot draw them. Own parser (no library). |
@@ -142,7 +152,7 @@ All of them are read only. Sorting and filtering exist only for files of at most
 
 | Extension | What you get |
 |---|---|
-| `.mp3`, `.wav` | Player, streamed |
+| `.mp3`, `.wav`, `.ogg`, `.flac`, `.m4a`, `.aac`, `.aiff`, `.amr` | Player, streamed. Whether a format plays depends on the editor's built-in browser engine, as for video. |
 | `.mp4`, `.mov`, `.webm` | Player, streamed. Whether a codec plays depends on the editor's built-in browser engine. |
 
 ### Everything else
@@ -153,7 +163,7 @@ All of them are read only. Sorting and filtering exist only for files of at most
   - *Disabled with a reason:* bullet and numbered lists and highlight colour, because they cannot be written without changing the document's numbering or styles. Formatting needs selected text.
   - *Limits:* `word/document.xml` up to 50 MB, 100,000 paragraphs, nesting depth 200, 5,000 entries. A file that is zip64, split, encrypted (a password-protected document opens read-only after the password, see Password-protected files), not UTF-8, not transitional WordprocessingML, or has a DOCTYPE or an unknown entity opens read-only with the reason. A paragraph whose drawn text does not match its XML text (for example a list number drawn as text) is read-only. Pasting keeps the text only. Formatting set through styles is not shown as "on" by the toolbar (it reads direct run properties).
 - **Open any file.** A second editor, "Ultimate Viewer (any file)", is available through "Reopen Editor With" for any extension. It is not the default, so it never takes over your normal files.
-- **Hex view.** A read-only hex viewer for any file: windowed rows (16 bytes per row, or 8 or 32), offset, hex and text columns, scaled scrolling for files up to 200 MB, go to offset (decimal, `0x1F`, `1Fh`), search for hex bytes or text (UTF-8, ASCII, UTF-16 LE and BE, optional case), next and previous match with a count that is computed in 50 ms slices with progress, a data inspector (int8 to int64 in both byte orders, float32 and float64, UTF-8 character, Unix date, bits), selection by mouse and keyboard, and copy as hex, text or a C array. Reach it with the **Open in hex view** button on the preview page (binary and unknown files), or the command **Open as Hex** for any file, including one already open in another viewer. It is never chosen by extension.
+- **Hex view.** A read-only hex viewer for any file: windowed rows (16 bytes per row, or 8 or 32), offset, hex and text columns, scaled scrolling for files up to 200 MB, go to offset (decimal, `0x1F`, `1Fh`), search for hex bytes or text (UTF-8, ASCII, UTF-16 LE and BE, optional case), next and previous match with a count that is computed in 50 ms slices with progress, a data inspector (int8 to int64 in both byte orders, float32 and float64, UTF-8 character, Unix date, bits), selection by mouse and keyboard, and copy as hex, text, a C array, Base64, a Go byte slice, a Java byte array, a JSON array, a string literal or Intel HEX. The data inspector also reads uint24 and int24, float16 and bfloat16, ULEB128 and SLEB128, GUID, ASCII, octal, 16-bit binary, UTF-16, GB18030, Big5, Shift-JIS and ISO-2022-KR characters (the last one in its double-byte state, because the web text decoder has no ISO-2022-KR). Reach it with the **Open in hex view** button on the preview page (binary and unknown files), or the command **Open as Hex** for any file, including one already open in another viewer. It is never chosen by extension.
 - **Content detection.** The viewer sniffs file content, not only the name. A spreadsheet saved as `.dat` or a PDF saved as `.txt` opens in the right viewer (verified with both).
 - **Universal fallback.** Unknown, empty, damaged or binary files show a text, JSON or hex preview plus open-as-text, open-externally and reveal buttons. Verified with damaged PDF, Word and PNG files, a truncated `.xlsx`, empty files, random bytes and a text file named `.xlsx`.
 - **Chats and agents.** When an AI chat panel or agent opens a supported file as plain text, the viewer takes it over (setting `openFromChatsAndAgents`, on by default). Your own `workbench.editorAssociations` always win, and "Open as Text" exempts a file.
@@ -242,7 +252,7 @@ All of them are read only. Sorting and filtering exist only for files of at most
 | `ultimateViewer.ai.customTargets` | empty list | Your own targets: `{ id, label, command, args }` (section 4.2) |
 | `ultimateViewer.hiddenContent.autoScan` | badge | The hidden-content check after a file opens: `badge` (count on the Hidden button), `banner` (also a banner for suspicious findings) or `off` (see Hidden content inspector) |
 
-Commands: **Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Print** (also `Ctrl+P` / `Cmd+P` while a viewer tab is active), **Refresh** (also `Ctrl+Alt+R` / `Cmd+Alt+R` while a viewer tab is active, a button in the editor title bar and a Refresh button in the viewer toolbar), **Ask AI About Selection** (`Alt+Shift+A` while a viewer tab is active), **Show AI Targets**, **Show Log**.
+**Choose File Types** (`ultimateViewer.chooseFileTypes`) lists the 13 families of file the viewer opens by default. You tick the ones that should open in the normal VS Code editor; the command then shows the exact change to `workbench.editorAssociations` in your user settings and writes it only after you confirm. It never overwrites a pattern you sent to another editor, and running it again with a family unticked removes only the entries it wrote. A one-time message on first start explains this and opens a short walkthrough ("Get started with Ultimate Viewer"). Commands: **Open With Ultimate Viewer** (also in the Explorer menu), **Open as Text**, **Open as Hex** (also in the Explorer menu), **Print** (also `Ctrl+P` / `Cmd+P` while a viewer tab is active), **Refresh** (also `Ctrl+Alt+R` / `Cmd+Alt+R` while a viewer tab is active, a button in the editor title bar and a Refresh button in the viewer toolbar), **Ask AI About Selection** (`Alt+Shift+A` while a viewer tab is active), **Show AI Targets**, **Show Log**.
 
 | `ultimateViewer.links.enabled` | true | Act on links to a place in a file: fragments, the open link, and file references in text and terminals (section 4.2) |
 | `ultimateViewer.links.copyFormat` | path | What Copy Link to This Place copies: `path`, `uri` or `both` (section 4.2) |

@@ -437,6 +437,15 @@
                         <button id="hex-copy-hex" class="tb-btn" type="button">Copy as hex</button>
                         <button id="hex-copy-text" class="tb-btn" type="button">Copy as text</button>
                         <button id="hex-copy-c" class="tb-btn" type="button">Copy as C array</button>
+                        <select id="hex-copy-as" class="tb-select" aria-label="Other copy format">
+                            <option value="base64">Base64</option>
+                            <option value="go">Go byte slice</option>
+                            <option value="java">Java byte array</option>
+                            <option value="json">JSON array</option>
+                            <option value="literal">String literal</option>
+                            <option value="intelhex">Intel HEX</option>
+                        </select>
+                        <button id="hex-copy-more" class="tb-btn" type="button">Copy in this format</button>
                         <button id="hex-normal" class="tb-btn" type="button">Normal view</button>
                     </div>
                 </div>
@@ -446,7 +455,7 @@
                             <div id="hex-grid" role="grid" tabindex="0" aria-label="File bytes" aria-readonly="true" aria-multiselectable="true"></div>
                         </div>
                     </div>
-                    <aside id="hex-inspector" aria-label="Data inspector">
+                    <aside id="hex-inspector" aria-label="Data inspector" tabindex="0">
                         <h2 class="hex-inspector-title">Data inspector</h2>
                         <table id="hex-inspector-table"></table>
                     </aside>

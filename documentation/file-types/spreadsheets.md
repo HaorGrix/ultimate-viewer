@@ -188,3 +188,7 @@ JSON is a list of objects whose keys are the first row (a blank header becomes "
 The tools strip under the toolbar (src/webview/sheetToolsUi.js) has Profile and, for CSV and TSV, Format. Format sets encoding, separator, quote and header row (src/webview/csvDialect.js). Automatic detection of the separator looks at the first 30 lines (outside quotes) among comma, semicolon, tab and pipe. Any non-default choice converts the text to plain comma text in memory and shows it read-only with a note; the save path does nothing in that state, so the file on disk keeps its bytes. Reset to automatic returns to the normal editable view. The choice is part of the remembered view state. Rows are cut at 1,048,576 and cells at 20 million. Bytes that are invalid in the chosen encoding show as the replacement character and a note says so.
 
 Profile reads the first 100,000 rows of the open sheet as text (numbers, booleans and ISO dates are recognised from the text) and uses the first row as names when the header is on or the first row looks like titles.
+## `.xlsm`, `.xltx`, `.xltm` (added 2026-11-10)
+
+These macro-enabled and template workbooks are registered and open in the same grid as `.xlsx`. They are read-only (editing and saving are limited to `.xlsx`, `.csv` and `.tsv`), and the macro part (`vbaProject.bin`) is never read or run. They are allowed the same script permission as `.xlsx` because the spreadsheet library needs it (see `needsEval` in src/formats.ts).
+

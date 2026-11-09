@@ -134,3 +134,8 @@ This is the page every file without a registered viewer lands on, and the page e
 **Review diff kinds.** Lines for text, code, YAML, XML, HTML, Markdown, draw.io and notebooks; key paths plus lines for JSON.
 
 **Headless extraction.** Text, JSON, YAML, XML, HTML and 44 code extensions and names (including Makefile and Dockerfile) read as text; HTML gives visible text (scripts, styles and hidden elements not covered) (see src/extract/detect.ts, extractors/text.ts).
+
+## `.mmd` and `.mermaid` (added 2026-11-10)
+
+A standalone Mermaid file is drawn by the Markdown viewer: the text is wrapped in one `mermaid` code block (the fence is made longer than any run of backticks in the file) and shown read-only. Mermaid errors are shown the way they are for a Markdown block. The page loads the same libraries as a Markdown page (see `pageKindOf` in src/scriptManifest.ts).
+

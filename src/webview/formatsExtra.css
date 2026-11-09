@@ -74,3 +74,76 @@
 .drawio-notes { padding: 6px 12px; border-top: 1px solid var(--uv-border); background: var(--uv-surface); color: var(--uv-fg); }
 .drawio-notes.hidden { display: none; }
 @media (prefers-reduced-motion: reduce) { .drawio-canvas { transition: none; } }
+
+/* Word reading tools: toolbar, outline panel and search marks. Chrome uses --uv-* tokens; the marks sit on the white page. */
+.docx-reading-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    color: var(--uv-fg);
+    background: var(--uv-surface);
+    border-bottom: 1px solid var(--uv-border);
+}
+
+.docx-reading-bar .tb-btn,
+.docx-reading-bar .tb-input {
+    min-height: 24px;
+    min-width: 24px;
+}
+
+.docx-reading-bar .tb-input {
+    width: 14em;
+    max-width: 100%;
+}
+
+.docx-outline {
+    max-height: 40%;
+    overflow: auto;
+    padding: 4px 8px;
+    color: var(--uv-fg);
+    background: var(--uv-surface);
+    border-bottom: 1px solid var(--uv-border);
+}
+
+.docx-outline.hidden {
+    display: none;
+}
+
+.docx-outline ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.docx-outline-item {
+    display: block;
+    width: 100%;
+    min-height: 24px;
+    text-align: start;
+    color: var(--uv-fg);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+}
+
+.docx-outline-item:hover {
+    background: var(--uv-hover, var(--uv-border));
+}
+
+.docx-outline-item:focus-visible {
+    outline: 2px solid var(--uv-focus);
+    outline-offset: -2px;
+}
+
+::highlight(uv-docx-match) {
+    background-color: #ffe08a;
+    color: #000000;
+}
+
+::highlight(uv-docx-match-current) {
+    background-color: #ff9632;
+    color: #000000;
+}

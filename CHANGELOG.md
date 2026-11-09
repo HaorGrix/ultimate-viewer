@@ -24,6 +24,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Insert row above and column left, and Delete now removes every selected row or column.
 - An "Edit in VS Code" button for CSV and TSV that opens the text editor.
 - Host: `tsv` and `xlsx` are accepted export formats (`src/messages.ts`, `src/exportFile.ts`); a test seam replaces the Save dialog when `ULTIMATE_VIEWER_TESTING=1`.
+## [Unreleased] - 2026-11-10 (gap package c: Office, hex, SQLite, formats, first run)
+
+### Added
+- Word viewer reading tools: outline of headings, search with next and previous match, zoom (50 to 300 percent), and switches that show comments and tracked changes (`docxTools.js`). Editing is refused while comments or changes are shown.
+- PowerPoint slide bar: previous and next, jump to a slide number, PageUp, PageDown, Home, End, and zoom (`pptxNav.js`).
+- 21 registered patterns, 95 in all: `.dotx`, `.dotm`, `.docm`, `.xlsm`, `.xltx`, `.xltm`, `.pptm`, `.ppsx`, `.potx` (read-only, macros never run), `.mmd`, `.mermaid` (drawn by the Markdown viewer), `.cur`, `.apng`, `.ogg`, `.flac`, `.m4a`, `.aac`, `.aiff`, `.amr`, `.gpkg`, `.sdb`.
+- Hex view: copy as Base64, Go byte slice, Java byte array, JSON array, string literal and Intel HEX; a wider data inspector with uint24, int24, float16, bfloat16, ULEB128, SLEB128, GUID, ASCII, octal, 16-bit binary, UTF-16, GB18030, Big5, Shift-JIS and ISO-2022-KR rows (`hexExtra.js`).
+- SQLite: an Info tab (page size, encoding, versions, journal mode, integrity check) and formatted JSON in the cell detail panel (`sqliteInfo.js`).
+- Command `ultimateViewer.chooseFileTypes` (Choose File Types): per-family opt-out written to `workbench.editorAssociations` only after a confirmation that lists the exact change. A one-time first-run message and a three-step walkthrough.
+
+### Changed
+- The hex data inspector is 380 px wide and is a focusable scroll region.
+- `.xlsm`, `.xltx` and `.xltm` get the same script permission as `.xlsx` (`needsEval`).
+- Audio kinds `m4a`, `ogg`, `flac`, `aiff`, `amr` and `aac` are detected from their first bytes when the file is not streamed.
 
 ## [Unreleased] - 2026-11-09 (editor compatibility)
 ## [Unreleased] - 2026-11-10 (PDF view modes, markup and page tools)

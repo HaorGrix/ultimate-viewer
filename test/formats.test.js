@@ -64,6 +64,7 @@ describe('sniff: magic bytes', () => {
         ['avif', bytesOf([0, 0, 0, 24], Array.from(enc('ftypavif')), new Array(12).fill(0))],
         ['mp4', bytesOf([0, 0, 0, 24], Array.from(enc('ftypisom')), new Array(12).fill(0))],
         ['mov', bytesOf([0, 0, 0, 20], Array.from(enc('ftypqt  ')), new Array(12).fill(0))],
+        ['m4a', bytesOf([0, 0, 0, 24], Array.from(enc('ftypM4A ')), new Array(12).fill(0))],
         ['webm', bytesOf([0x1a, 0x45, 0xdf, 0xa3], new Array(20).fill(0x81))],
         ['mp3', enc('ID3\x03\x00\x00\x00\x00\x00\x00')],
         ['mp3', bytesOf([0xff, 0xfb, 0x90, 0x00], new Array(20).fill(1))],

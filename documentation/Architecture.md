@@ -62,6 +62,17 @@ A new format needs:
 
 Rules for `render(ctx)`: show the pane with `ctx.showPane(paneId)`; throw to fall back to the preview page; keep object URLs, observers, listeners and workers so `destroy()` can release them (the shell calls it before every render, on re-init and when a render fails). Post `{ type: 'contentChanged' }` on every edit and produce bytes only in `save(ctx)`. `save` must be cheap and safe to call repeatedly, because the host asks again for hot exit and Save As; the spreadsheet answers an unchanged document from the bytes it produced last time. Optional `captureState()` and `restoreState(state)` remember zoom, page or selection across a hidden tab; scroll positions of elements with an `id` are remembered by the shell.
 
+## Word reading tools, slide bar, hex extras and SQLite info
+
+Each is a new classic script with a pure part that Node tests load, and a small DOM part. They are listed in `scripts.json` and used through a skew guard (`UVSkew.need`).
+
+- `docxTools.js` (`UVDocxTools`): outline, search, zoom and the comment and change switches. `docxEditView.js` creates it after the first draw, passes `paragraphElements`, a `setReview` function that redraws with docx-preview's `renderComments` and `renderChanges`, and a `canReview` check, and calls `refresh()` after every draw. Search marks use `CSS.highlights`, so no element is added to the text the edit model maps.
+- `pptxNav.js` (`UVPptxNav`): the slide bar. `builtinViewers.js` attaches it after the slides are drawn and destroys it with the viewer.
+- `hexExtra.js` (`UVHexExtra`): copy formats and extra inspector rows. `hexView.js` calls `inspectExtra` and `copyAs`.
+- `sqliteInfo.js` (`UVSqliteInfo`): the pragma list, info rows, integrity summary and JSON formatting. The Info tab runs read-only pragmas through the existing `sql` worker call.
+- `diagramFile.js` (`UVDiagramFile`): `.mmd` and `.mermaid` become one Mermaid block for the Markdown viewer; `pageKindOf` gives them the Markdown page libraries.
+- `src/typeOptOut.ts` (pure: families and the associations plan) and `src/typeOptOutCommand.ts` (picker, confirmation, write, first-run message). `typeOptOut.test.ts` checks the families cover package.json exactly once.
+
 ## Archives behind a backend
 
 `archiveCore.js` holds the limits, name cleaning, entry normalisation, the zip-like adapter the tree consumes and the backend contract (`open`, `read`, `close`). `archiveBackend.js` implements it on libarchive.js: it fetches the vendored worker text, puts `pdfPolyfills.js` in front (for `Promise.withResolvers` on Chromium below 119), rewrites the wasm location to the extension file, starts a module worker from a blob URL and talks to the worker's raw client. Every call goes through `withDeadline`, which terminates the worker on timeout. libarchive.js has had no release since January 2024; to replace it, write another backend with the same three methods and change `createLibarchiveBackend` in `zipView.js`. zstd is decompressed with fzstd on the page thread in 16 KB slices that yield between slices and stop at 64 MiB of output.

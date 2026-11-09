@@ -236,11 +236,11 @@ describe('view helpers', () => {
         });
     });
 
-    it('registers one viewer for the six extensions and detects a renamed database by its header', () => {
+    it('registers one viewer for the eight extensions and detects a renamed database by its header', () => {
         const registry = require('../src/webview/registry.js').createRegistry();
         view.registerWith(registry, () => ({}));
         const entry = registry.get('sqlite');
-        expect(entry.extensions).toEqual(['db', 'sqlite', 'sqlite3', 'db3', 's3db', 'sl3']);
+        expect(entry.extensions).toEqual(['db', 'sqlite', 'sqlite3', 'db3', 's3db', 'sl3', 'gpkg', 'sdb']);
         const header = new Uint8Array(200);
         header.set(Array.from('SQLite format 3', (c) => c.charCodeAt(0)), 0);
         expect(entry.detect({ fileData: { bytes: header } })).toBe('sqlite');

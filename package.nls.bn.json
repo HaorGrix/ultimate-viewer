@@ -79,5 +79,14 @@
   "config.pdfSpread": "পৃষ্ঠা পাশাপাশি থাকবে কি না।",
   "config.pdfSpread.none": "এক পৃষ্ঠা চওড়া।",
   "config.pdfSpread.odd": "দুই পৃষ্ঠা চওড়া, ১ নম্বর বাঁ দিকে।",
-  "config.pdfSpread.even": "দুই পৃষ্ঠা চওড়া, ১ নম্বর একা, বইয়ের মতো।"
+  "config.pdfSpread.even": "দুই পৃষ্ঠা চওড়া, ১ নম্বর একা, বইয়ের মতো।",
+  "ultimateViewer.chooseFileTypes.title": "ফাইলের ধরন বাছুন",
+  "walkthrough.title": "Ultimate Viewer দিয়ে শুরু করুন",
+  "walkthrough.description": "ভিউয়ার কী কী খোলে এবং যেকোনো ফাইলের জন্য সাধারণ এডিটর কীভাবে রাখবেন তা দেখুন।",
+  "walkthrough.opens.title": "এটি কী খোলে",
+  "walkthrough.opens.description": "PDF, অফিস, ছবি, অডিও, আর্কাইভ, ডেটাবেস ও আরও অনেক কিছু, স্থানীয়ভাবে পড়া হয়। কোথাও কিছু পাঠানো হয় না।",
+  "walkthrough.text.title": "ফাইল টেক্সট হিসেবে খুলুন",
+  "walkthrough.text.description": "যেকোনো ফাইলে Open as Text বা Open as Hex ব্যবহার করুন।",
+  "walkthrough.types.title": "কোন ধরনের ফাইল খুলবে তা বাছুন",
+  "walkthrough.types.description": "আপনার পছন্দের ধরনের ফাইলের জন্য সাধারণ এডিটর রাখুন।"
 }

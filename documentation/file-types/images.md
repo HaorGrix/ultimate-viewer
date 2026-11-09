@@ -117,3 +117,8 @@ The zoom is remembered when the tab is hidden and comes back.
 |---|---|
 | File size | 64 MB ("This ICNS file is N MB. The viewer opens files up to 64.0 MB.") |
 | Chunks | 256 |
+
+## `.cur` and `.apng` (added 2026-11-10)
+
+Both are registered on the image viewer and drawn by the editor's browser engine. `.apng` is a PNG and is found by its PNG signature (an animation plays if the engine supports APNG). `.cur` is a Windows cursor: its signature is shared with other binary files, so it is accepted only when the name ends in `.cur` and the header says type 2 with at least one image. If the engine cannot draw the file the preview page is shown.
+

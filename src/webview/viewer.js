@@ -404,7 +404,8 @@
         const sniffed = (await UVFormats.sniff(fileData.bytes, fileData.name, JSZip)).kind;
         const kind = KIND_EXTENSION[sniffed] || sniffed;
         if (TEXT_KINDS.has(kind) || kind === 'svg') {
-            if (['md', 'markdown'].includes(ext)) return 'md';
+            UVSkew.need(window, ['UVDiagramFile']);
+            if (['md', 'markdown'].includes(ext) || UVDiagramFile.isDiagramExtension(ext)) return 'md';
             if (ext === 'ipynb') return 'ipynb';
             if (ext === 'csv' || ext === 'tsv') return ext;
             if (ext === 'svg') return 'svg';

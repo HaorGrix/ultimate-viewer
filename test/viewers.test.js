@@ -92,6 +92,44 @@ describe('media helpers', () => {
         expect(Media.isVideo('webm')).toBe(true);
         expect(Media.isVideo('mp3')).toBe(false);
     });
+
+    it('maps the added audio and image types', () => {
+        expect(['ogg', 'flac', 'm4a', 'aac', 'aiff', 'amr'].map(Media.mediaMimeType)).toEqual(['audio/ogg', 'audio/flac', 'audio/mp4', 'audio/aac', 'audio/aiff', 'audio/amr']);
+        for (const ext of ['ogg', 'flac', 'm4a', 'aac', 'aiff', 'amr']) expect(Media.isVideo(ext)).toBe(false);
+        expect([Media.imageMimeType('cur'), Media.imageMimeType('apng')]).toEqual(['image/x-icon', 'image/apng']);
+    });
+
+    const bytes = (...parts) => Uint8Array.from(parts.flat());
+    const ascii = (s) => Array.from(s, (c) => c.charCodeAt(0));
+    const pad = new Array(16).fill(0);
+
+    it('recognises audio files by their first bytes', () => {
+        expect(Media.detectAudio(bytes(ascii('OggS'), pad), 'ogg')).toBe('ogg');
+        expect(Media.detectAudio(bytes(ascii('fLaC'), pad), 'flac')).toBe('flac');
+        expect(Media.detectAudio(bytes(ascii('FORM'), [0, 0, 0, 0], ascii('AIFF'), pad), 'aiff')).toBe('aiff');
+        expect(Media.detectAudio(bytes(ascii('FORM'), [0, 0, 0, 0], ascii('AIFC'), pad), 'aif')).toBe('aiff');
+        expect(Media.detectAudio(bytes(ascii('#!AMR'), pad), 'amr')).toBe('amr');
+    });
+
+    it('treats an AAC stream as audio only when the name says aac', () => {
+        const adts = bytes([0xff, 0xf1, 0x50, 0x80], pad);
+        expect(Media.detectAudio(adts, 'aac')).toBe('aac');
+        expect(Media.detectAudio(adts, 'bin')).toBeNull();
+    });
+
+    it('does not call other binary data audio', () => {
+        expect(Media.detectAudio(bytes(new Array(32).fill(7)), 'ogg')).toBeNull();
+        expect(Media.detectAudio(bytes(ascii('OggS')), 'ogg')).toBeNull();
+        expect(Media.detectAudio(null, 'ogg')).toBeNull();
+    });
+
+    it('recognises a Windows cursor only by a cursor header and the name cur', () => {
+        const cur = bytes([0, 0, 2, 0, 1, 0], pad);
+        expect(Media.detectCursor(cur, 'cur')).toBe('cur');
+        expect(Media.detectCursor(cur, 'bin')).toBeNull();
+        expect(Media.detectCursor(bytes([0, 0, 1, 0, 1, 0], pad), 'cur')).toBeNull();
+        expect(Media.detectCursor(bytes([0, 0, 2, 0, 0, 0], pad), 'cur')).toBeNull();
+    });
 });
 
 /** A jsdom page with the media view created directly, blob URLs counted and the image library replaced by a recorder. */

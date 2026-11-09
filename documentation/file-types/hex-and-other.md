@@ -107,3 +107,8 @@ A table "Type / Little endian / Big endian" for the byte at the cursor: int8, ui
 - **Headless extraction.** Not applicable. Unknown binary files return metadata and a hex preview of the first 256 bytes (see src/extract/extractors/binary.ts).
 - **Languages.** English and Bengali for every label.
 - **Known limits.** Read only; no editing of bytes; no structure templates; no diff of two files.
+
+## Hex view: more copy formats and a wider inspector (added 2026-11-10)
+
+Next to Copy as hex, text and C array there is a format list and a Copy in this format button: Base64, Go byte slice, Java byte array (a cast for values above 0x7F), JSON array, String literal (printable ASCII kept, other bytes as `\xNN`) and Intel HEX (16 bytes per record placed at the selection's file offset, extended address records above 64 KiB, error above 4 GiB). The same 4 MB copy limit applies. The inspector is wider (380 px) and gains uint24, int24, float16, bfloat16, ULEB128, SLEB128, GUID (Windows byte order), ASCII, octal, 16-bit binary, UTF-16, GB18030, Big5, Shift-JIS and ISO-2022-KR rows. The inspector is a focusable scroll region.
+

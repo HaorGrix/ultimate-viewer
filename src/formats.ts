@@ -1,13 +1,13 @@
 /** Extensions rendered by streaming a webview resource URI (no base64 in memory). */
 export const STREAMED_EXTENSIONS: ReadonlySet<string> = new Set([
-    'mp3', 'wav', 'mp4', 'mov', 'webm',
-    'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg', 'ico', 'avif',
+    'mp3', 'wav', 'mp4', 'mov', 'webm', 'ogg', 'flac', 'm4a', 'aac', 'aiff', 'amr',
+    'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg', 'ico', 'avif', 'cur', 'apng',
     // pdf.js reads the file itself from this URL, so big PDFs are never copied through the extension host.
     'pdf',
 ]);
 
 /** Media always streams: players need range requests and the files are large. */
-export const ALWAYS_STREAMED_EXTENSIONS: ReadonlySet<string> = new Set(['mp3', 'wav', 'mp4', 'mov', 'webm']);
+export const ALWAYS_STREAMED_EXTENSIONS: ReadonlySet<string> = new Set(['mp3', 'wav', 'mp4', 'mov', 'webm', 'ogg', 'flac', 'm4a', 'aac', 'aiff', 'amr']);
 
 /**
  * Other streamable formats (PDF, images) are sent as bytes up to this size, so the
@@ -45,7 +45,7 @@ export const MAX_PDF_EDIT_BYTES = 100 * 1024 * 1024;
 export const LOSSY_EXTENSIONS: ReadonlySet<string> = new Set(['xlsx']);
 
 /** Formats whose rendering libraries need 'unsafe-eval' (ExcelJS). pdf.js runs with isEvalSupported off (CVE-2024-4367). */
-const EVAL_EXTENSIONS: ReadonlySet<string> = new Set(['xlsx', 'xls', 'ods', 'csv', 'tsv']);
+const EVAL_EXTENSIONS: ReadonlySet<string> = new Set(['xlsx', 'xlsm', 'xltx', 'xltm', 'xls', 'ods', 'csv', 'tsv']);
 
 /** Extensions that may be edited and saved for the given settings. */
 export function isEditable(extension: string, settings: { allowEditing: boolean; editWordDocuments: boolean }): boolean {

@@ -43,6 +43,7 @@ Open PDF, spreadsheet, Word, PowerPoint, Markdown, archive, audio, video and ima
 | `.docx` | yes | opt-in (`ultimateViewer.editWordDocuments`): text, paragraphs and basic formatting are written into the original file; headers, footers, comments, tracked changes, fields and footnotes are kept and not editable |
 | `.md`, `.markdown` | yes | yes |
 | `.ipynb` | yes, drawn and never run (nbformat 3 and 4) | no |
+| Word reading tools, slide bar, Mermaid files, extra audio and Office types, SQLite info tab | yes: see the file type pages | no |
 | Any file, as bytes | yes: hex view (button on the preview page, or **Open as Hex**) | no |
 | `.pdf` | yes | yes: highlight, text, drawing, images, form fields (saved as an incremental update) |
 | `.zip` | yes | no |

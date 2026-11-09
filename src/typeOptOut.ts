@@ -1,0 +1,77 @@
+/** Pure rules for the "Choose File Types" command: which extensions belong to which family, and what the editor associations must become. */
+
+export interface TypeFamily {
+    id: string;
+    /** English name shown in the picker (translated through vscode.l10n). */
+    label: string;
+    extensions: readonly string[];
+}
+
+/** Every extension the main editor registers, grouped. A unit test checks the groups cover package.json exactly once. */
+export const TYPE_FAMILIES: readonly TypeFamily[] = [
+    { id: 'pdf', label: 'PDF', extensions: ['pdf'] },
+    { id: 'word', label: 'Word and OpenDocument text', extensions: ['docx', 'dotx', 'dotm', 'docm', 'odt', 'rtf'] },
+    { id: 'spreadsheet', label: 'Spreadsheets and CSV', extensions: ['xlsx', 'xlsm', 'xltx', 'xltm', 'xls', 'ods', 'csv', 'tsv'] },
+    { id: 'presentation', label: 'Presentations', extensions: ['pptx', 'pptm', 'ppsx', 'potx', 'odp'] },
+    { id: 'markdown', label: 'Markdown and Mermaid', extensions: ['md', 'markdown', 'mmd', 'mermaid'] },
+    { id: 'ebook-email', label: 'E-books and email', extensions: ['epub', 'eml'] },
+    { id: 'images', label: 'Images', extensions: ['png', 'apng', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg', 'ico', 'cur', 'avif', 'tif', 'tiff', 'psd', 'icns'] },
+    { id: 'audio-video', label: 'Audio and video', extensions: ['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac', 'aiff', 'amr', 'mp4', 'mov', 'webm'] },
+    {
+        id: 'archives',
+        label: 'Archives',
+        extensions: ['zip', 'tar', 'gz', 'tgz', '7z', 'rar', 'cab', 'xz', 'txz', 'bz2', 'tbz2', 'tbz', 'zst', 'tzst', 'jar', 'war', 'apk', 'vsix', 'whl', 'nupkg', 'xpi'],
+    },
+    { id: 'databases', label: 'SQLite databases', extensions: ['db', 'sqlite', 'sqlite3', 'db3', 's3db', 'sl3', 'gpkg', 'sdb'] },
+    { id: 'columnar', label: 'Columnar data (Parquet, Arrow, Avro)', extensions: ['parquet', 'arrow', 'feather', 'arrows', 'avro'] },
+    { id: 'fonts', label: 'Fonts', extensions: ['ttf', 'otf', 'woff', 'woff2', 'ttc'] },
+    { id: 'diagrams-notebooks', label: 'Diagrams and notebooks', extensions: ['drawio', 'dio', 'drawio.xml', 'ipynb'] },
+];
+
+/** The editor id VS Code uses for its own text editor. */
+export const TEXT_EDITOR_ID = 'default';
+
+export type Associations = Readonly<Record<string, string>>;
+
+const patternOf = (extension: string): string => `*.${extension}`;
+
+/** The families whose every extension is currently sent to the text editor by `workbench.editorAssociations`. */
+export function optedOutFamilies(associations: Associations): string[] {
+    return TYPE_FAMILIES.filter((f) => f.extensions.every((e) => associations[patternOf(e)] === TEXT_EDITOR_ID)).map((f) => f.id);
+}
+
+export interface OptOutPlan {
+    /** The full associations object to write. Entries that are not ours are kept untouched. */
+    next: Record<string, string>;
+    /** Patterns that will be set to the text editor. */
+    added: string[];
+    /** Patterns whose text-editor entry will be removed. */
+    removed: string[];
+}
+
+/**
+ * What `workbench.editorAssociations` must become so that exactly the families in `wanted` use the text editor.
+ * Only entries whose value is the text editor are ever removed, and only for extensions we register, so a choice the
+ * person made for another editor is never overwritten.
+ */
+export function planOptOut(current: Associations, wanted: readonly string[]): OptOutPlan {
+    const next: Record<string, string> = { ...current };
+    const added: string[] = [];
+    const removed: string[] = [];
+    for (const family of TYPE_FAMILIES) {
+        const out = wanted.includes(family.id);
+        for (const extension of family.extensions) {
+            const pattern = patternOf(extension);
+            if (out) {
+                // A pattern the person already sent to another editor is theirs; it is left alone.
+                if (next[pattern] !== undefined) continue;
+                next[pattern] = TEXT_EDITOR_ID;
+                added.push(pattern);
+            } else if (!out && next[pattern] === TEXT_EDITOR_ID) {
+                delete next[pattern];
+                removed.push(pattern);
+            }
+        }
+    }
+    return { next, added, removed };
+}

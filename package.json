@@ -328,6 +328,298 @@
           }
         ],
         "priority": "option"
+      },
+      {
+        "viewType": "ultimateViewer.preview",
+        "displayName": "Ultimate Document Viewer",
+        "selector": [
+          {
+            "filenamePattern": "*.pdf"
+          },
+          {
+            "filenamePattern": "*.xlsx"
+          },
+          {
+            "filenamePattern": "*.xls"
+          },
+          {
+            "filenamePattern": "*.csv"
+          },
+          {
+            "filenamePattern": "*.tsv"
+          },
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          },
+          {
+            "filenamePattern": "*.docx"
+          },
+          {
+            "filenamePattern": "*.zip"
+          },
+          {
+            "filenamePattern": "*.mp3"
+          },
+          {
+            "filenamePattern": "*.wav"
+          },
+          {
+            "filenamePattern": "*.mp4"
+          },
+          {
+            "filenamePattern": "*.mov"
+          },
+          {
+            "filenamePattern": "*.webm"
+          },
+          {
+            "filenamePattern": "*.png"
+          },
+          {
+            "filenamePattern": "*.jpg"
+          },
+          {
+            "filenamePattern": "*.jpeg"
+          },
+          {
+            "filenamePattern": "*.gif"
+          },
+          {
+            "filenamePattern": "*.webp"
+          },
+          {
+            "filenamePattern": "*.bmp"
+          },
+          {
+            "filenamePattern": "*.svg"
+          },
+          {
+            "filenamePattern": "*.pptx"
+          },
+          {
+            "filenamePattern": "*.odt"
+          },
+          {
+            "filenamePattern": "*.ods"
+          },
+          {
+            "filenamePattern": "*.odp"
+          },
+          {
+            "filenamePattern": "*.rtf"
+          },
+          {
+            "filenamePattern": "*.epub"
+          },
+          {
+            "filenamePattern": "*.eml"
+          },
+          {
+            "filenamePattern": "*.tar"
+          },
+          {
+            "filenamePattern": "*.gz"
+          },
+          {
+            "filenamePattern": "*.tgz"
+          },
+          {
+            "filenamePattern": "*.7z"
+          },
+          {
+            "filenamePattern": "*.rar"
+          },
+          {
+            "filenamePattern": "*.cab"
+          },
+          {
+            "filenamePattern": "*.xz"
+          },
+          {
+            "filenamePattern": "*.txz"
+          },
+          {
+            "filenamePattern": "*.bz2"
+          },
+          {
+            "filenamePattern": "*.tbz2"
+          },
+          {
+            "filenamePattern": "*.tbz"
+          },
+          {
+            "filenamePattern": "*.zst"
+          },
+          {
+            "filenamePattern": "*.tzst"
+          },
+          {
+            "filenamePattern": "*.jar"
+          },
+          {
+            "filenamePattern": "*.war"
+          },
+          {
+            "filenamePattern": "*.apk"
+          },
+          {
+            "filenamePattern": "*.vsix"
+          },
+          {
+            "filenamePattern": "*.whl"
+          },
+          {
+            "filenamePattern": "*.nupkg"
+          },
+          {
+            "filenamePattern": "*.xpi"
+          },
+          {
+            "filenamePattern": "*.ico"
+          },
+          {
+            "filenamePattern": "*.avif"
+          },
+          {
+            "filenamePattern": "*.db"
+          },
+          {
+            "filenamePattern": "*.sqlite"
+          },
+          {
+            "filenamePattern": "*.sqlite3"
+          },
+          {
+            "filenamePattern": "*.db3"
+          },
+          {
+            "filenamePattern": "*.s3db"
+          },
+          {
+            "filenamePattern": "*.sl3"
+          },
+          {
+            "filenamePattern": "*.tif"
+          },
+          {
+            "filenamePattern": "*.tiff"
+          },
+          {
+            "filenamePattern": "*.psd"
+          },
+          {
+            "filenamePattern": "*.icns"
+          },
+          {
+            "filenamePattern": "*.ttf"
+          },
+          {
+            "filenamePattern": "*.otf"
+          },
+          {
+            "filenamePattern": "*.woff"
+          },
+          {
+            "filenamePattern": "*.woff2"
+          },
+          {
+            "filenamePattern": "*.ttc"
+          },
+          {
+            "filenamePattern": "*.drawio"
+          },
+          {
+            "filenamePattern": "*.dio"
+          },
+          {
+            "filenamePattern": "*.drawio.xml"
+          },
+          {
+            "filenamePattern": "*.parquet"
+          },
+          {
+            "filenamePattern": "*.arrow"
+          },
+          {
+            "filenamePattern": "*.feather"
+          },
+          {
+            "filenamePattern": "*.arrows"
+          },
+          {
+            "filenamePattern": "*.avro"
+          },
+          {
+            "filenamePattern": "*.ipynb"
+          },
+          {
+            "filenamePattern": "*.dotx"
+          },
+          {
+            "filenamePattern": "*.dotm"
+          },
+          {
+            "filenamePattern": "*.docm"
+          },
+          {
+            "filenamePattern": "*.xlsm"
+          },
+          {
+            "filenamePattern": "*.xltx"
+          },
+          {
+            "filenamePattern": "*.xltm"
+          },
+          {
+            "filenamePattern": "*.pptm"
+          },
+          {
+            "filenamePattern": "*.ppsx"
+          },
+          {
+            "filenamePattern": "*.potx"
+          },
+          {
+            "filenamePattern": "*.mmd"
+          },
+          {
+            "filenamePattern": "*.mermaid"
+          },
+          {
+            "filenamePattern": "*.cur"
+          },
+          {
+            "filenamePattern": "*.apng"
+          },
+          {
+            "filenamePattern": "*.ogg"
+          },
+          {
+            "filenamePattern": "*.flac"
+          },
+          {
+            "filenamePattern": "*.m4a"
+          },
+          {
+            "filenamePattern": "*.aac"
+          },
+          {
+            "filenamePattern": "*.aiff"
+          },
+          {
+            "filenamePattern": "*.amr"
+          },
+          {
+            "filenamePattern": "*.gpkg"
+          },
+          {
+            "filenamePattern": "*.sdb"
+          }
+        ],
+        "priority": "default"
       }
     ],
     "commands": [
@@ -373,6 +665,11 @@
       {
         "command": "ultimateViewer.showLog",
         "title": "%ultimateViewer.showLog.title%",
+        "category": "%category%"
+      },
+      {
+        "command": "ultimateViewer.chooseFileTypes",
+        "title": "%ultimateViewer.chooseFileTypes.title%",
         "category": "%category%"
       },
       {
@@ -882,6 +1179,39 @@
         "id": "ultimateViewer.documentReader",
         "label": "%mcp.provider.label%"
       }
+    ],
+    "walkthroughs": [
+      {
+        "id": "ultimateViewer.welcome",
+        "title": "%walkthrough.title%",
+        "description": "%walkthrough.description%",
+        "steps": [
+          {
+            "id": "ultimateViewer.welcome.opens",
+            "title": "%walkthrough.opens.title%",
+            "description": "%walkthrough.opens.description%",
+            "media": {
+              "markdown": "walkthrough/what-it-opens.md"
+            }
+          },
+          {
+            "id": "ultimateViewer.welcome.text",
+            "title": "%walkthrough.text.title%",
+            "description": "%walkthrough.text.description%",
+            "media": {
+              "markdown": "walkthrough/open-as-text.md"
+            }
+          },
+          {
+            "id": "ultimateViewer.welcome.types",
+            "title": "%walkthrough.types.title%",
+            "description": "%walkthrough.types.description%\n[%ultimateViewer.chooseFileTypes.title%](command:ultimateViewer.chooseFileTypes)",
+            "media": {
+              "markdown": "walkthrough/choose-types.md"
+            }
+          }
+        ]
+      }
     ]
   },
   "scripts": {
@@ -895,7 +1225,7 @@
     "libs:update": "node scripts/verify-libs.mjs --write",
     "package": "vsce package --no-dependencies",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run libs:verify && pnpm run compile",
-    "e2e": "node --test test/e2e/viewer.e2e.mjs test/e2e/themes.e2e.mjs test/e2e/formats.e2e.mjs test/e2e/pptx.e2e.mjs test/e2e/mdrich.e2e.mjs test/e2e/md-export.e2e.mjs test/e2e/edit.e2e.mjs test/e2e/session.e2e.mjs test/e2e/pdf-annotate.e2e.mjs test/e2e/pdf-annotate-existing.e2e.mjs test/e2e/sqlite.e2e.mjs test/e2e/archives.e2e.mjs test/e2e/images-fonts.e2e.mjs test/e2e/drawio.e2e.mjs test/e2e/word-edit.e2e.mjs test/e2e/data.e2e.mjs test/e2e/sheet-virtual.e2e.mjs test/e2e/hex.e2e.mjs test/e2e/notebook.e2e.mjs test/e2e/edge-cases.e2e.mjs test/e2e/print.e2e.mjs test/e2e/passwords.e2e.mjs test/e2e/md-long-pdf.e2e.mjs test/e2e/raster.e2e.mjs test/e2e/refresh.e2e.mjs test/e2e/bengali-font.e2e.mjs test/e2e/ask-ai.e2e.mjs test/e2e/citations.e2e.mjs test/e2e/hidden.e2e.mjs test/e2e/review.e2e.mjs test/e2e/gap-a.e2e.mjs test/e2e/sheet-tools.e2e.mjs test/e2e/pdf-markup.e2e.mjs test/e2e/pdf-view.e2e.mjs",
+    "e2e": "node --test test/e2e/viewer.e2e.mjs test/e2e/themes.e2e.mjs test/e2e/formats.e2e.mjs test/e2e/pptx.e2e.mjs test/e2e/mdrich.e2e.mjs test/e2e/md-export.e2e.mjs test/e2e/edit.e2e.mjs test/e2e/session.e2e.mjs test/e2e/pdf-annotate.e2e.mjs test/e2e/pdf-annotate-existing.e2e.mjs test/e2e/sqlite.e2e.mjs test/e2e/archives.e2e.mjs test/e2e/images-fonts.e2e.mjs test/e2e/drawio.e2e.mjs test/e2e/word-edit.e2e.mjs test/e2e/data.e2e.mjs test/e2e/sheet-virtual.e2e.mjs test/e2e/hex.e2e.mjs test/e2e/notebook.e2e.mjs test/e2e/edge-cases.e2e.mjs test/e2e/print.e2e.mjs test/e2e/passwords.e2e.mjs test/e2e/md-long-pdf.e2e.mjs test/e2e/raster.e2e.mjs test/e2e/refresh.e2e.mjs test/e2e/bengali-font.e2e.mjs test/e2e/ask-ai.e2e.mjs test/e2e/citations.e2e.mjs test/e2e/hidden.e2e.mjs test/e2e/review.e2e.mjs test/e2e/gap-a.e2e.mjs test/e2e/sheet-tools.e2e.mjs test/e2e/pdf-markup.e2e.mjs test/e2e/pdf-view.e2e.mjs test/e2e/sqlite-info.e2e.mjs test/e2e/word-view.e2e.mjs",
     "test:integration": "tsc -p tsconfig.integration.json && node dist-test/integration/runTest.js",
     "test:integration:old": "ULTIMATE_VIEWER_TEST_VSCODE=1.75.0 pnpm run test:integration",
     "test:web": "node -e \"require('esbuild').buildSync({entryPoints:['test/web/suite.ts'],bundle:true,outfile:'dist-test/web/suite.js',platform:'browser',format:'cjs',external:['vscode'],target:'es2020'})\" && vscode-test-web --browser=chromium --headless --quality=stable --extensionDevelopmentPath=. --extensionTestsPath=dist-test/web/suite.js test/e2e/samples",

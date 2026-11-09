@@ -79,5 +79,14 @@
   "config.pdfSpread": "Whether pages sit side by side.",
   "config.pdfSpread.none": "One page across.",
   "config.pdfSpread.odd": "Two pages across, starting with page 1 on the left.",
-  "config.pdfSpread.even": "Two pages across with page 1 alone, like a book."
+  "config.pdfSpread.even": "Two pages across with page 1 alone, like a book.",
+  "ultimateViewer.chooseFileTypes.title": "Choose File Types",
+  "walkthrough.title": "Get started with Ultimate Viewer",
+  "walkthrough.description": "See what the viewer opens and how to keep the normal editor for any file.",
+  "walkthrough.opens.title": "What it opens",
+  "walkthrough.opens.description": "PDF, Office, images, audio, archives, databases and more, read locally. Nothing is sent anywhere.",
+  "walkthrough.text.title": "Open a file as text",
+  "walkthrough.text.description": "Use Open as Text or Open as Hex on any file.",
+  "walkthrough.types.title": "Choose which file types it opens",
+  "walkthrough.types.description": "Keep the normal editor for the kinds of file you prefer."
 }

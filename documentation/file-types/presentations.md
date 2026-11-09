@@ -49,3 +49,10 @@ All file text is inserted as text, never as HTML (see the file header of src/web
 **What you see.** In the document pane (id doc-viewer, label "Document"): one card per slide, each a group labelled "Slide N of total", with the slide title as a heading (or "Slide N") and the slide's paragraphs. Only text is shown: no shapes, pictures, tables as tables, backgrounds or speaker notes (notes are skipped on purpose). At most 5,000 slides are read.
 
 **Read only.** Print works (flowing document). Ask AI works (paragraph number and heading path). Go to a place is not available (the ODP viewer has no locations, unlike PPTX). The hidden-content scan checks only the entry names in the package. Review diff: by slide. Headless extraction: slide text, speaker notes, tables, comments (when on); not images and charts (see src/extract/extractors/odf.ts).
+
+## Slide navigation and extra types (added 2026-11-10)
+
+A slide bar (src/webview/pptxNav.js) sits above the slides: Previous slide, Next slide, a Slide number box (Enter jumps; a number past the end stops at the last slide), and zoom out, reset and zoom in (50 to 200 percent of the 960 px base width). With the viewer focused, PageDown and PageUp move one slide, Home and End go to the first and last, and Ctrl or Cmd with plus, minus or 0 change the zoom.
+
+`.pptm`, `.ppsx` and `.potx` use the same viewer, read-only; macros are never run.
+

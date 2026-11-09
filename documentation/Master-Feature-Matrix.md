@@ -40,7 +40,7 @@ Written 2026-11-09 from [File-Types-Reference.md](File-Types-Reference.md), [Ext
 | Notebooks | `*.ipynb` | View (cells never run) | n/a | None | No | None | yes | Not listed | Lines | Markdown and code cells, text outputs | None | Tab | Yes |
 | Any file (second editor) | `*` | View: shown by content, else preview page with text or hex | n/a | `#offset=0x1F40` in hex | Text preview only | None | Yes | Text, JSON, XML, HTML scanned | Lines or bytes | Text as is; unknown binary: size, hex preview | Hex search (bytes, UTF-8, ASCII, UTF-16), Ctrl+F | Ctrl+F in hex | Yes |
 
-## 3. Pattern index (all 74)
+## 3. Pattern index (all 95)
 
 | # | Pattern | Viewer row |
 |---|---|---|
@@ -118,6 +118,27 @@ Written 2026-11-09 from [File-Types-Reference.md](File-Types-Reference.md), [Ext
 | 72 | `*.arrows` | Columnar data |
 | 73 | `*.avro` | Columnar data |
 | 74 | `*.ipynb` | Notebooks |
+| 75 | `*.dotx` | Documents |
+| 76 | `*.dotm` | Documents |
+| 77 | `*.docm` | Documents |
+| 78 | `*.xlsm` | Spreadsheets |
+| 79 | `*.xltx` | Spreadsheets |
+| 80 | `*.xltm` | Spreadsheets |
+| 81 | `*.pptm` | Presentations |
+| 82 | `*.ppsx` | Presentations |
+| 83 | `*.potx` | Presentations |
+| 84 | `*.mmd` | Markdown, text and code |
+| 85 | `*.mermaid` | Markdown, text and code |
+| 86 | `*.cur` | Images |
+| 87 | `*.apng` | Images |
+| 88 | `*.ogg` | Audio and video |
+| 89 | `*.flac` | Audio and video |
+| 90 | `*.m4a` | Audio and video |
+| 91 | `*.aac` | Audio and video |
+| 92 | `*.aiff` | Audio and video |
+| 93 | `*.amr` | Audio and video |
+| 94 | `*.gpkg` | Databases |
+| 95 | `*.sdb` | Databases |
 
 ## 4. Known gaps behind the table
 
