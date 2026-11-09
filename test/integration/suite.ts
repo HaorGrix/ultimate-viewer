@@ -110,12 +110,20 @@ export async function run(): Promise<void> {
             assert.ok(ext, 'extension is loaded');
             await ext.activate();
             const commands = await vscode.commands.getCommands(true);
-            for (const id of ['ultimateViewer.openWith', 'ultimateViewer.openAsText', 'ultimateViewer.showLog']) {
+            for (const id of ['ultimateViewer.openWith', 'ultimateViewer.openAsText', 'ultimateViewer.showLog', 'ultimateViewer.chooseFileTypes']) {
                 assert.ok(commands.includes(id), `${id} registered`);
             }
         });
 
-        for (const file of ['sales.xlsx', 'guide.md', 'project.zip', 'report.pdf', 'deck.pptx', 'photo.jpg', 'picture.png']) {
+        g.test('contributes the welcome walkthrough and 95 file patterns', () => {
+            const ext = vscode.extensions.all.find((e) => e.id.endsWith('.ultimate-viewer'));
+            assert.ok(ext, 'extension is loaded');
+            const contributes = (ext.packageJSON as { contributes: { walkthroughs: { id: string }[]; customEditors: { viewType: string; selector: unknown[] }[] } }).contributes;
+            assert.ok(contributes.walkthroughs.some((w) => w.id === 'ultimateViewer.welcome'));
+            assert.strictEqual(contributes.customEditors.find((e) => e.viewType === 'ultimateViewer.preview')?.selector.length, 95);
+        });
+
+        for (const file of ['sales.xlsx', 'guide.md', 'project.zip', 'report.pdf', 'deck.pptx', 'photo.jpg', 'picture.png', 'flow.mmd']) {
             g.test(`opens ${file} in the custom editor`, async () => {
                 const tab = await openWithViewer(file);
                 assert.ok(tab, `${file} opened as a custom editor tab`);
