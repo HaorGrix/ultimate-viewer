@@ -1,3 +1,4 @@
+/* global CSS */
 // Word reading tools in the browser: outline, search, zoom, comments and tracked changes.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
