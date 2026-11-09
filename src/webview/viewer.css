@@ -1206,3 +1206,11 @@ input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 
 .tree-check { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: var(--uv-accent); cursor: pointer; }
 .tree-view li:focus-within { outline: 2px solid var(--uv-focus); outline-offset: -2px; }
 @media (max-width: 480px) { #zip-sidebar { width: 100%; } .zip-layout { flex-direction: column; } }
+
+/* Data profile table (dataProfile.js, profileView.js), shared by the data viewer and the spreadsheet viewer. */
+.dp-note { margin: 4px 0 8px; font-size: 0.8rem; color: var(--uv-fg-muted); }
+.dp-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.dp-table caption { text-align: start; font-weight: 600; padding: 2px 0 6px; }
+.dp-table th, .dp-table td { text-align: start; padding: 3px 6px; border-bottom: 1px solid var(--uv-border); overflow-wrap: anywhere; vertical-align: top; }
+.dp-table thead th { position: sticky; top: 0; background: var(--uv-surface); color: var(--uv-fg); }
+.dp-table tbody th { font-weight: 600; }

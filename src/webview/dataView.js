@@ -128,6 +128,7 @@
             const toolbar = el('div', { class: 'dv-toolbar', role: 'toolbar', 'aria-label': t('Data table toolbar') });
             ui.summary = el('span', { class: 'dv-summary', text: summaryText() });
             ui.schemaBtn = button(t('Schema'), () => togglePanel('schema'), { 'aria-expanded': 'false', 'aria-controls': 'dv-schema' });
+            ui.profileBtn = button(t('Profile'), () => togglePanel('profile'), { 'aria-expanded': 'false', 'aria-controls': 'dv-profile' });
             ui.columnsBtn = button(t('Columns'), toggleColumnsMenu, { 'aria-expanded': 'false', 'aria-controls': 'dv-columns-menu', 'aria-haspopup': 'true' });
             ui.gotoInput = el('input', { class: 'dv-input', type: 'number', min: 1, max: Math.max(1, source.numRows), 'aria-label': t('Go to row'), placeholder: t('Go to row') });
             on(ui.gotoInput, 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); goTo(); } });
@@ -136,7 +137,7 @@
             ui.csvBtn = button(t('Export CSV'), () => exportRows('csv'));
             ui.jsonBtn = button(t('Export JSON'), () => exportRows('json'));
             ui.copyRowBtn = button(t('Copy row'), copyActiveRow);
-            toolbar.append(ui.summary, ui.schemaBtn, ui.columnsBtn, el('label', { class: 'dv-field' }, ui.gotoInput), ui.gotoBtn, el('span', { class: 'toolbar-separator' }), ui.exportRange, ui.csvBtn, ui.jsonBtn, ui.copyRowBtn);
+            toolbar.append(ui.summary, ui.schemaBtn, ui.profileBtn, ui.columnsBtn, el('label', { class: 'dv-field' }, ui.gotoInput), ui.gotoBtn, el('span', { class: 'toolbar-separator' }), ui.exportRange, ui.csvBtn, ui.jsonBtn, ui.copyRowBtn);
             if (sortable) {
                 ui.filter = el('input', { class: 'dv-input', type: 'search', 'aria-label': t('Filter all {n} rows', { n: source.numRows.toLocaleString('en-US') }), placeholder: t('Filter all rows') });
                 on(ui.filter, 'input', () => { void applyFilter(ui.filter.value); });
@@ -156,6 +157,7 @@
             if (notes.length) ui.notice.textContent += ' ' + notes.join(' ');
 
             ui.schema = buildSchemaPanel();
+            ui.profile = el('aside', { id: 'dv-profile', class: 'dv-side dv-schema dv-profile hidden', tabindex: '0', 'aria-label': t('Data profile') });
             ui.detail = el('aside', { id: 'dv-detail', class: 'dv-side dv-detail hidden', 'aria-label': t('Row details') });
             scroller = el('div', { class: 'dv-scroller', role: 'grid', tabindex: 0, 'aria-label': t('Data table'), 'aria-readonly': 'true' });
             spacer = el('div', { class: 'dv-spacer' });
@@ -163,7 +165,7 @@
             rowsLayer = el('div', { class: 'dv-rows' });
             scroller.append(spacer, headerRow, rowsLayer);
             ui.status = el('div', { class: 'dv-status' });
-            const main = el('div', { class: 'dv-main' }, ui.schema, el('div', { class: 'dv-gridwrap' }, scroller), ui.detail);
+            const main = el('div', { class: 'dv-main' }, ui.schema, ui.profile, el('div', { class: 'dv-gridwrap' }, scroller), ui.detail);
             host.append(toolbar, ui.menu, ui.notice, main, ui.status, ui.live);
             buildColumns();
             on(scroller, 'scroll', scheduleRender, { passive: true });
@@ -228,6 +230,9 @@
 
         function setVisible(next, keepMenu) {
             visible = next;
+            profileDone = false;
+            profileToken++;
+            if (ui && ui.profile && !ui.profile.classList.contains('hidden')) void runProfile();
             cache.clear();
             loaded.clear();
             state.activeCol = Math.min(state.activeCol, visible.length - 1);
@@ -270,7 +275,57 @@
             return panel;
         }
 
+        // ---------------------------------------------------------------- data profile
+
+        let profileToken = 0;
+        let profileDone = false;
+
+        /** One value as the profile reads it: dates and timestamps become their text, everything else stays as it is. */
+        function profileValue(value, hints) {
+            if (value === null || value === undefined || typeof value !== 'object' || value instanceof Uint8Array || Array.isArray(value)) return value;
+            const f = Fmt.formatScalar(value, hints);
+            return f.kind === 'date' ? { iso: f.text } : value;
+        }
+
+        /** Reads the first rows of the shown columns, in blocks, and fills the profile panel. Runs once per file and column choice. */
+        async function runProfile() {
+            const Profile = win.UVDataProfile;
+            const View = win.UVProfileView;
+            const token = ++profileToken;
+            ui.profile.replaceChildren(el('h2', { text: t('Data profile') }), el('p', { class: 'dv-hint', role: 'status', text: t('Reading rows...') }));
+            if (!Profile || !View) {
+                ui.profile.replaceChildren(el('p', { class: 'dv-hint', role: 'alert', text: t('The profile is not available. Reload the window.') }));
+                return;
+            }
+            const columns = visible.map((c) => source.columns[c]);
+            try {
+                const result = await Profile.profileSource(columns.map((c) => c.name), {
+                    total: rowCount,
+                    read: async (from, to) => (await source.read(from, to, visible)).map((row) => row.map((v, i) => profileValue(v, columns[i].hints))),
+                    isCancelled: () => token !== profileToken || !source,
+                    onProgress: (done, total) => { const note = ui && ui.profile.querySelector('[role=status]'); if (note) note.textContent = t('Reading rows... {done} of {total}', { done: done.toLocaleString('en-US'), total: total.toLocaleString('en-US') }); },
+                });
+                if (result.cancelled || token !== profileToken || !ui) return;
+                const holder = el('div', { class: 'dv-profile-body' });
+                ui.profile.replaceChildren(el('h2', { text: t('Data profile') }), holder);
+                View.render(doc, holder, result, (key, vars) => t(key, vars));
+                if (visible.length < source.columns.length) holder.prepend(el('p', { class: 'dv-hint', text: t('Only the {n} shown columns are profiled. Use Columns to choose others.', { n: visible.length }) }));
+                profileDone = true;
+                announce(t('Data profile ready'));
+            } catch (error) {
+                if (token !== profileToken || !ui) return;
+                ui.profile.replaceChildren(el('h2', { text: t('Data profile') }), el('p', { class: 'dv-hint', role: 'alert', text: String((error && error.message) || error) }));
+            }
+        }
+
         function togglePanel(which) {
+            if (which === 'profile') {
+                const open = ui.profile.classList.toggle('hidden') === false;
+                ui.profileBtn.setAttribute('aria-expanded', String(open));
+                if (open && !profileDone) void runProfile();
+                scheduleRender();
+                return;
+            }
             if (which === 'schema') {
                 const open = ui.schema.classList.toggle('hidden') === false;
                 ui.schemaBtn.setAttribute('aria-expanded', String(open));
@@ -723,6 +778,8 @@
 
         function destroy() {
             fetchToken++;
+            profileToken++;
+            profileDone = false;
             wantedRange = null;
             listeners.forEach(([target, type, handler, options]) => target.removeEventListener(type, handler, options));
             listeners = [];

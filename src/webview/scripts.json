@@ -113,6 +113,8 @@
     "dataFormat.js",
     "avroReader.js",
     "jsonlSource.js",
+    "dataProfile.js",
+    "profileView.js",
     "dataSources.js",
     "dataView.js",
     "hexCore.js",

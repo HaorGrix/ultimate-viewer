@@ -391,6 +391,12 @@
         return { render, goTo, currentLocation: () => (selectedPath === null ? null : { entry: selectedPath }), destroy() { releasePreview(); destroyLevels(); } };
     }
 
+    /** True for a Chrome extension package: the .crx name and the "Cr24" marker at the start. */
+    function isCrx(data) {
+        const bytes = data.bytes;
+        return String(data.ext).toLowerCase() === 'crx' && Boolean(bytes) && bytes.length > 4 && bytes[0] === 0x43 && bytes[1] === 0x72 && bytes[2] === 0x32 && bytes[3] === 0x34;
+    }
+
     /** Registers archives with a registry. `getWin` returns the page's global object, looked up when first needed. */
     function registerWith(registry, getWin) {
         let view = null;
@@ -404,6 +410,8 @@
             kinds: ['zip', 'tar', 'gzip', '7z', 'rar', 'cab', 'xz', 'bzip2', 'zstd'],
             paneId: 'zip-viewer',
             extensionFor: (kind) => ({ gzip: 'gz', bzip2: 'bz2', zstd: 'zst' }[kind] || kind),
+            // A Chrome extension (.crx) is a short "Cr24" header followed by a zip, so the content does not look like a zip to the sniffer.
+            detect: (ctx) => (isCrx(ctx.fileData) ? 'zip' : null),
             locations: ['entry'],
             goTo: (ctx, location) => (view ? view.goTo(location) : false),
             currentLocation: () => (view ? view.currentLocation() : null),
@@ -413,7 +421,7 @@
     }
 
     return {
-        createArchiveView, registerWith, previewText, readEntryPrefix, readEntryBytes,
+        createArchiveView, registerWith, isCrx, previewText, readEntryPrefix, readEntryBytes,
         isPreviewImage, imageMimeType, sortedNames, indentFor, IMAGE_PREVIEW_LIMIT, TEXT_PREVIEW_BYTES, TEXT_PREVIEW_CHARS,
     };
 });
