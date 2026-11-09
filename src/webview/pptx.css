@@ -94,3 +94,27 @@
 .uv-pptx-notes p {
     margin: 8px 0 0;
 }
+
+.uv-pptx-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    color: var(--uv-fg);
+    background: var(--uv-surface);
+    border-bottom: 1px solid var(--uv-border);
+}
+
+.uv-pptx-nav .tb-btn,
+.uv-pptx-nav .tb-input {
+    min-height: 24px;
+    min-width: 24px;
+}
+
+.uv-pptx-nav .tb-input {
+    width: 5em;
+}

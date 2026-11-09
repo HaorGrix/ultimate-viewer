@@ -82,6 +82,7 @@
     "docView.js",
     "fallbackView.js",
     "pptxView.js",
+    "pptxNav.js",
     "cellModel.js",
     "sheetIO.js",
     "sheetHistory.js",

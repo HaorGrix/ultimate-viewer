@@ -37,3 +37,36 @@ for (const name of NAMES) {
     await page.close();
   });
 }
+
+test('slide navigation: buttons, jump box, keys and zoom work in the full viewer', async () => {
+  const { page, errors } = await env.open('file=deck.pptx');
+  await page.waitForSelector('.uv-pptx-nav');
+  assert.equal(await page.getAttribute('.uv-pptx-nav', 'role'), 'toolbar');
+  const current = () => page.evaluate(() => Number(document.getElementById('uv-pptx-jump').value));
+  await page.click('.uv-pptx-nav button:text-is("Next slide")');
+  assert.equal(await current(), 2);
+  await page.fill('#uv-pptx-jump', '4');
+  await page.press('#uv-pptx-jump', 'Enter');
+  assert.equal(await current(), 4);
+  await page.fill('#uv-pptx-jump', '99');
+  await page.press('#uv-pptx-jump', 'Enter');
+  assert.equal(await current(), 4, 'a number past the end stops at the last slide');
+  await page.focus('#pptx-viewer');
+  await page.keyboard.press('Home');
+  assert.equal(await current(), 1);
+  await page.keyboard.press('End');
+  assert.equal(await current(), 4);
+  await page.click('.uv-pptx-nav button:text-is("Zoom in")');
+  assert.equal(await page.textContent('#uv-pptx-zoom-level'), '125%');
+  assert.equal(await page.$eval('.uv-pptx-item', (el) => el.style.maxWidth), '1200px');
+  await page.click('#uv-pptx-zoom-level');
+  assert.equal(await page.textContent('#uv-pptx-zoom-level'), '100%');
+  await page.addScriptTag({ url: `${env.base}/axe.js` });
+  const violations = await page.evaluate(async () => {
+    const r = await window.axe.run(document.getElementById('pptx-viewer'), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] } });
+    return r.violations.map((v) => v.id);
+  });
+  assert.deepEqual(violations, []);
+  assert.deepEqual(errors, []);
+  await page.close();
+});

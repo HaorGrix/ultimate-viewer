@@ -23,6 +23,7 @@
     function registerWith(registry, getWin) {
         let pdfHandle = null;
         let pptxHandle = null;
+        let pptxNav = null;
 
         registry.register({
             id: 'pdf',
@@ -95,11 +96,17 @@
                 const win = getWin();
                 if (!ctx.fileData.bytes) throw new Error('No file content loaded');
                 const rootEl = win.document.getElementById('pptx-root');
+                if (pptxNav) pptxNav.destroy();
                 if (pptxHandle) pptxHandle.destroy();
                 pptxHandle = null;
+                pptxNav = null;
                 rootEl.textContent = '';
                 ctx.showPane('pptx-viewer');
                 pptxHandle = await win.UVPptx.render(win.JSZip, ctx.fileData.bytes, rootEl, { t: ctx.t });
+                win.UVSkew.need(win, ['UVPptxNav']);
+                if (pptxHandle.slideCount > 0) {
+                    pptxNav = win.UVPptxNav.attach({ doc: win.document, pane: win.document.getElementById('pptx-viewer'), rootEl, handle: pptxHandle, t: ctx.t });
+                }
             },
             locations: ['slide'],
             goTo(ctx, location) {
@@ -110,7 +117,9 @@
             },
             currentLocation: () => (pptxHandle && pptxHandle.currentSlide() > 0 ? { slide: pptxHandle.currentSlide() } : null),
             destroy() {
+                if (pptxNav) pptxNav.destroy();
                 if (pptxHandle) pptxHandle.destroy();
+                pptxNav = null;
                 pptxHandle = null;
             },
         });
