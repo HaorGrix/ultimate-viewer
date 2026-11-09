@@ -20,7 +20,7 @@ export async function chooseFileTypes(): Promise<void> {
     const picked = await vscode.window.showQuickPick(items, {
         canPickMany: true,
         title: vscode.l10n.t('Choose File Types'),
-        placeHolder: vscode.l10n.t('Tick the kinds of file that should open in the normal VS Code editor instead of Ultimate Viewer'),
+        placeHolder: vscode.l10n.t('Tick the kinds of file that should open in the normal VS Code editor instead of FileGrix'),
     });
     if (!picked) return;
     const plan = planOptOut(current, picked.map((p) => p.id));
@@ -30,7 +30,7 @@ export async function chooseFileTypes(): Promise<void> {
     }
     const detail = [
         plan.added.length ? vscode.l10n.t('Open in the normal editor: {0}', plan.added.join(' ')) : '',
-        plan.removed.length ? vscode.l10n.t('Open in Ultimate Viewer again: {0}', plan.removed.join(' ')) : '',
+        plan.removed.length ? vscode.l10n.t('Open in FileGrix again: {0}', plan.removed.join(' ')) : '',
     ].filter(Boolean).join('\n');
     const confirm = vscode.l10n.t('Change Settings');
     const answer = await vscode.window.showInformationMessage(vscode.l10n.t('This changes workbench.editorAssociations in your user settings.'), { modal: true, detail }, confirm);
@@ -51,7 +51,7 @@ export async function showFirstRun(context: vscode.ExtensionContext): Promise<vo
     const choose = vscode.l10n.t('Choose File Types');
     const guide = vscode.l10n.t('Open the Guide');
     const answer = await vscode.window.showInformationMessage(
-        vscode.l10n.t('Ultimate Viewer now opens PDF, Office, image, audio, archive, database and many other files. You can keep the normal editor for any kind of file.'),
+        vscode.l10n.t('FileGrix now opens PDF, Office, image, audio, archive, database and many other files. You can keep the normal editor for any kind of file.'),
         choose, guide);
     if (answer === choose) await chooseFileTypes();
     else if (answer === guide) await vscode.commands.executeCommand('workbench.action.openWalkthrough', 'haorgrix.ultimate-viewer#ultimateViewer.welcome', false);

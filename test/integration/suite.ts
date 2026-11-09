@@ -107,7 +107,7 @@ export async function run(): Promise<void> {
     mocha.suite.emit('pre-require', global, 'suite', mocha);
     const g = global as unknown as { suite: Mocha.SuiteFunction; test: Mocha.TestFunction; suiteSetup: Mocha.HookFunction; teardown: Mocha.HookFunction };
 
-    g.suite('Ultimate Viewer in VS Code', () => {
+    g.suite('FileGrix in VS Code', () => {
         g.test('activates and registers its commands', async () => {
             const ext = vscode.extensions.all.find((e) => e.id.endsWith('.ultimate-viewer'));
             assert.ok(ext, 'extension is loaded');

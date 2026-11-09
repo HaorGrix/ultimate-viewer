@@ -393,7 +393,7 @@
       },
       {
         "viewType": "ultimateViewer.any",
-        "displayName": "Ultimate Viewer (any file)",
+        "displayName": "FileGrix (any file)",
         "selector": [
           {
             "filenamePattern": "*"

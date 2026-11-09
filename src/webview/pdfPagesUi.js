@@ -58,7 +58,7 @@
 
         function open() {
             if (!o.available) { o.say(t('Page tools need the whole file in memory, so they are off for very large PDFs.')); return; }
-            if (!scope.PDFLib || !scope.UVPdfPagesCore || !scope.UVPdfDialog) { o.say(t('Ultimate Viewer was updated and this window still has the old version. Reload the window and try again.')); return; }
+            if (!scope.PDFLib || !scope.UVPdfPagesCore || !scope.UVPdfDialog) { o.say(t('FileGrix was updated and this window still has the old version. Reload the window and try again.')); return; }
             const core = scope.UVPdfPagesCore;
             const total = o.pdf.numPages;
             const dialog = scope.UVPdfDialog.open({ doc, host: o.host, t, title: 'Page tools', idPrefix: 'uv-pt', wide: true, onClose: () => doc.defaultView.removeEventListener('message', onHost) });
