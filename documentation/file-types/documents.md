@@ -33,6 +33,17 @@ How a document reaches the screen is described once, in the main reference: the 
 
 Zoom steps are 50%, 75%, 100%, 125%, 150%, 200%, 300% and 400% requested; the real limits are 20% and 320% (scale 0.25 to 4), so the top step lands on 320% (see src/webview/pdfView.js). The same page controls are repeated in the global header: Copy link, Refresh, Theme, Print, Hidden, Changes (see the main reference, section 3).
 
+### View modes, tools and page tools
+
+A second toolbar (View and page tools) holds the scroll mode and page layout selects, the text selection and hand tools, presentation mode, document properties and page tools. The defaults come from the `ultimateViewer.pdf.*` settings; the layout is kept when the tab is hidden and shown again.
+
+- **Scroll modes.** Vertical, horizontal, wrapped (pages fill a row, then wrap) and single page (Previous and Next, or the page box, change the page). **Spreads.** Odd pairs 1-2, 3-4; even leaves page 1 alone and pairs 2-3, 4-5. Previous and Next step by spread.
+- **Hand tool.** Drag to scroll. It switches text selection off, so use the text selection tool before underlining. Annotation editing modes take the pointer first, so the hand tool does not pan over an active editing layer.
+- **Presentation mode.** One page fitted to the window, a small control bar, arrow keys, Page Up and Page Down, Space, Home, End, Escape to leave. It asks for browser full screen and works inside the window when the editor refuses it (verified in the browser test harness only, not in a real editor).
+- **Document properties.** Title, author, subject, keywords, creator, producer, dates, PDF version, page count, page size (with paper name), file size and features. All text comes from the file and is shown as plain text, control characters removed, 500 characters at most.
+- **Underline and strikethrough.** Select text, then use the Underline or Strike through button. Each is a real annotation (Underline or StrikeOut with an appearance stream) appended to the file; undo and redo cover them. They are not selectable or editable after saving, only through other PDF tools.
+- **Page tools.** Delete, rotate, extract (page list such as `1-3, 5, 8-`), merge (this document plus up to 19 chosen PDFs in an order you set) and reorder (thumbnails; arrow keys move focus, Alt plus an arrow key moves the page; no drag and drop). The result goes to the Save dialog as a new file named after the source. Unsaved annotations in the open document are included. Delete, extract and merge copy only the kept pages and leave out form fields, links to other pages, non-web actions and bookmarks; the dialog reports the counts. Password-protected PDFs and PDFs over 100 MB or streamed from disk are refused with a message. Parsing a very large or hostile file runs on the page thread, so it can pause the viewer briefly; there is no time limit, only the size and page limits.
+
 ### Annotation toolbar
 
 Shown only when the PDF is editable. It is a toolbar named "Annotate" (id pdf-annotate-bar) with these buttons (see src/webview/pdfAnnotate.js):

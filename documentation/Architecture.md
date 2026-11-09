@@ -8,6 +8,7 @@ The extension registers one Custom Editor (`ultimateViewer.preview`) for the sup
 - `viewerProvider.ts`: the editor provider. Opens documents, sends file bytes to the webview, handles save, Save As, revert and backup.
 - `html.ts`: builds the webview page. The markup is `src/webview/body.html`. The Content Security Policy is built per file type.
 - `messages.ts`: validates every message coming from the webview, including `exportFile`.
+- `pdfSettings.ts`: reads and validates the `ultimateViewer.pdf.*` view settings for the folder that holds the file; they travel in the `init` message as `pdfView`.
 - `exportFile.ts`: Save dialog and write for exported Markdown files (HTML, PDF, Word).
 - `saveCoordinator.ts`: asks the webview for the document bytes. Requests for one document run one at a time and time out after 15 seconds.
 - `chunking.ts`: splits large files into 4 MiB init chunks, each encoded to base64 on its own.
@@ -305,3 +306,10 @@ See `SECURITY.md`.
 ## Release pipeline
 
 `brand.config.json` is the source of identity. `apply-brand.mjs` rewrites an explicit allow-list of files (`scripts/data/brand-files.json`); `verify-brand.mjs` gates the build; `build-release.mjs` runs one minified compile, stages the files `vsce ls` lists, overrides the publisher (and README image URLs for the Marketplace) and runs `vsce package` twice into `release-out/` with `SHA256SUMS` and a manifest; `make-sbom.mjs` adds a CycloneDX SBOM. `release.yml` repeats the checks on a `v*` tag, drafts a GitHub Release, and publishes to Open VSX (`ovsx`) and the Marketplace (`vsce publish --oidc`) only after manual approval of the `openvsx` and `marketplace` environments. Steps for the owner: `Release-Runbook.md`.
+
+## PDF view, markup and page tools (2026-11-10)
+
+- `pdfViewModes.js` (settings parsing, spread grouping, scroll and spread layout by moving the existing page elements into `.pdf-spread` containers, hand tool), `pdfPresent.js`, `pdfDocInfo.js`, `pdfDialog.js` (shared modal) and `pdfTools.css`. `pdfView.js` builds the view bar and keeps the render, search and zoom logic; it asks `pdfViewModes` where to scroll and which page is under the eye.
+- `pdfMarkupCore.js` (pure): writes Underline and StrikeOut annotations as a PDF incremental update. pdf-lib only reads the structure; the new objects, the changed page or annotation list and a new cross-reference table (or stream, when the file uses one) are appended after the original bytes. `pdfMarkup.js` turns the text selection into quads, draws the pending markup and keeps its undo list; `pdfAnnotate.js` appends the markups to pdf.js's own save and still checks that the original bytes are intact.
+- `pdfPagesCore.js` (pure, pdf-lib injected) and `pdfPagesUi.js`: the page tools. Delete, extract and merge copy pages into a new document after cutting references to other pages (`detachPages`); rotate and reorder change the loaded document. The result is sent with the existing `exportFile` message (format `pdf`), so the host's Save dialog decides where it goes and asks before replacing.
+- pdf-lib is loaded for every file type (it is in the shared `libs` list in `scripts.json`), 525 KB.

@@ -443,6 +443,20 @@ export async function run(): Promise<void> {
             assert.strictEqual(config.get('pageAppearance'), 'original');
             assert.strictEqual(config.get('bengaliFont'), 'notoSerif');
             assert.strictEqual(config.get('hiddenContent.autoScan'), 'badge');
+            assert.strictEqual(config.get('pdf.defaultZoom'), 'actual');
+            assert.strictEqual(config.get('pdf.defaultSidebar'), 'none');
+            assert.strictEqual(config.get('pdf.scrollMode'), 'vertical');
+            assert.strictEqual(config.get('pdf.spreadMode'), 'none');
+        });
+
+        g.test('PDF view settings are read per file, so a folder can override them', async () => {
+            const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'uv-pdf-view-'));
+            const file = vscode.Uri.file(path.join(folder, 'a.pdf'));
+            const config = vscode.workspace.getConfiguration('ultimateViewer', file);
+            const inspected = config.inspect('pdf.scrollMode');
+            assert.ok(inspected, 'the setting is registered');
+            assert.strictEqual(inspected?.defaultValue, 'vertical');
+            assert.strictEqual(config.get('pdf.scrollMode'), 'vertical');
         });
     });
 

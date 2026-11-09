@@ -127,3 +127,9 @@ We run an axe audit over 26 themes and every sample file with their interactive 
 - **What would settle it.** Log the panel state when `openAt` finds an existing panel, and run the suite ten times.
 - **More data (2026-11-09, 02:10).** Three repeated full runs gave 66 of 66, 66 of 66 and, for the first of the three (run right after a fresh build), 40 passing and 11 failing. In the failing run every viewer opened after "Files opened by chat panels and agents" (the takeover tests) waited the full 30 seconds: the host logged `Could not hand guide.md to the viewer: Tab close: Invalid tab not found!` once, then no new viewer page ever reported ready, until the window closed. Across the ten full runs of the night, 3 failed this way and 7 passed; the browser suite (566 of 566) and each suite alone never failed. This looks like the test window's webview service getting stuck (an occluded or unfocused Electron window pauses webviews) rather than a viewer fault, but it is not proven. Before a public release, run the real-editor suite on a machine that stays awake and focused, and log the panel state when a page does not report ready.
 
+
+## pdf-lib (2026-11-10)
+
+- pdf-lib is compiled to ES5, so `error instanceof EncryptedPDFError` is false; test the message ("is encrypted") as well.
+- pdf-lib writes every object in its context, including those of removed pages, so `removePage` leaves the page's content in the file. Delete by copying the kept pages into a new document instead, after cutting references that lead to other pages (annotation `/P`, `/Dest`, GoTo actions, form-field trees, article beads), or `copyPages` pulls those pages back in.
+- `context.lookup(undefined, Type)` throws; use `lookupMaybe` for optional entries.

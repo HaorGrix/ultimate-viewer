@@ -20,6 +20,7 @@ Last full review: 2026-11-08. Run `pnpm audit --audit-level high` (npm tree) and
 | utif2 | 4.1.0 | MIT. Added 2026-11-08 for TIFF. See the review below. |
 | ag-psd | 34.1.0 | MIT. Added 2026-11-08 for PSD. See the review below. |
 | opentype.js | 2.0.0 | MIT. Added 2026-11-08 for font details. See the review below. |
+| pdf-lib | 1.17.1 | MIT. Added 2026-11-10 for PDF page tools and reading file structure for underline and strikethrough. `dist/pdf-lib.min.js` from the npm package (bundles pako, tslib, @pdf-lib/standard-fonts and upng). No eval, new Function, fetch, XMLHttpRequest, WebSocket or sendBeacon in the file. Upstream has not released since 2021 (unmaintained); watch OSV with `pnpm run libs:audit`. |
 | fflate | 0.8.3 | MIT. Added 2026-11-08 for compressed draw.io pages. See the review below. |
 | Noto Serif Bengali (subset, `libs/fonts/`) | 3.000 | SIL OFL 1.1. Added 2026-11-08 so Bengali renders correctly on machines with no Bengali font. See the review below. |
 | jszip, docx-preview, marked, DOMPurify, highlight.js, KaTeX, Mermaid | see MANIFEST.json | No open advisories in OSV. |

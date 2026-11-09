@@ -470,7 +470,8 @@
             info.id = 'pdf-properties';
             info.title = t('Document properties');
             info.setAttribute('aria-label', t('Document properties'));
-            info.textContent = t('Info');
+            // The icon markup is constant, never file content.
+            info.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>';
             info.addEventListener('click', () => { void win.UVPdfDocInfo.show({ pdf, doc: document, host: $('pdf-viewer'), t, size: deps.size === undefined ? null : deps.size, locale: document.documentElement.lang }); });
             const pageTools = win.UVPdfPagesUi.create({
                 doc: document, host: $('pdf-viewer'), t, say, pdf, fileName: deps.fileName,

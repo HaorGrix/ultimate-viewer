@@ -5,7 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] - 2026-11-09 (editor compatibility)
+## [Unreleased] - 2026-11-10 (PDF view modes, markup and page tools)
+
+### Added
+- PDF underline and strikethrough: select text and choose Underline or Strike through in the annotate bar. They show at once, can be undone and redone, and are written into the file as real Underline and StrikeOut annotations in the same incremental update as the other edits (the original bytes stay at the start of the file). They cannot be saved into a password-protected PDF.
+- PDF scroll modes (vertical, horizontal, wrapped, single page) and spread modes (none, odd, even), a hand tool and a text selection tool, a presentation mode (one page at a time, arrow keys, Escape to leave), and a document properties dialog (title, author, producer, dates, page size, file size, features).
+- Settings `ultimateViewer.pdf.defaultZoom`, `pdf.defaultSidebar`, `pdf.scrollMode` and `pdf.spreadMode`, which can be set per folder.
+- PDF page tools: delete, rotate, extract and merge pages, and reorder pages from a thumbnail grid (keyboard: arrow keys to move focus, Alt plus an arrow key to move a page). The result is a new PDF handed to the Save dialog, so the open file is never changed and replacing a file is always asked. Delete, extract and merge copy only the kept pages, so deleted pages are not in the file; form fields, links to other pages, other actions and bookmarks are left out and the dialog says how many. Password-protected PDFs are refused. Limits: 100 MB per PDF, 200 MB for a merge, 5,000 pages, 20 documents, 300 pages for reorder.
+- pdf-lib 1.17.1 (MIT) in `src/webview/libs`, pinned in `MANIFEST.json` and listed in the third-party notices.
+
+
 
 ### Added
 - `documentation/Editor-Compatibility.md`: 30 editors and environments with a status each (3 verified, 12 expected, 7 partial, 5 unknown, 3 not supported), the API features needed, local versus remote execution, Antigravity facts read from the installed app, platform notes, and a 10-step checklist for testing a new editor.

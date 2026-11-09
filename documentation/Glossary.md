@@ -143,3 +143,9 @@ These words carry the wrong promise and should not appear in our documents, inte
 **Brand config.** `brand.config.json`, the one file that holds the product name, licence, copyright holder and contacts. `scripts/apply-brand.mjs` copies it into the tree.
 
 **Protected environment.** A GitHub setting that makes a workflow job wait for a named person to approve it. Both publish jobs use one.
+
+**Incremental update.** A way to change a PDF by adding new objects and a new cross-reference section at the end, leaving every original byte in place.
+
+**Spread.** Two PDF pages shown side by side, like an open book.
+
+**Quad points.** The four corners (as eight numbers) of each box a highlight, underline or strikethrough annotation covers.
