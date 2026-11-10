@@ -24,7 +24,8 @@
     "engines/views/views.css",
     "engines/crypto/cryptoView.css",
     "engines/ml/mlView.css",
-    "engines/statdb/statView.css"
+    "engines/statdb/statView.css",
+    "engines/misc/miscView.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -277,7 +278,14 @@
     "engines/statdb/rReader.js",
     "engines/statdb/dbReaders.js",
     "engines/statdb/statParse.js",
-    "engines/statdb/statView.js"
+    "engines/statdb/statView.js",
+    "engines/misc/miscBytes.js",
+    "engines/misc/miscStore.js",
+    "engines/misc/miscFont.js",
+    "engines/misc/miscMedia.js",
+    "engines/misc/miscDocs.js",
+    "engines/misc/miscText.js",
+    "engines/misc/miscView.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"

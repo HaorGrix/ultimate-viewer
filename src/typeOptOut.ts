@@ -15,7 +15,7 @@ export const TYPE_FAMILIES: readonly TypeFamily[] = [
     { id: 'presentation', label: 'Presentations', extensions: ['pptx', 'pptm', 'ppsx', 'potx', 'odp'] },
     { id: 'markdown', label: 'Markdown and Mermaid', extensions: ['md', 'markdown', 'mmd', 'mermaid'] },
     { id: 'ebook-email', label: 'E-books and email', extensions: ['epub', 'eml'] },
-    { id: 'images', label: 'Images', extensions: ['png', 'apng', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg', 'ico', 'cur', 'avif', 'tif', 'tiff', 'psd', 'icns'] },
+    { id: 'images', label: 'Images', extensions: ['png', 'apng', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg', 'ico', 'cur', 'avif', 'tif', 'tiff', 'psd', 'icns', 'jfif'] },
     { id: 'audio-video', label: 'Audio and video', extensions: ['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac', 'aiff', 'amr', 'mp4', 'mov', 'webm'] },
     {
         id: 'archives',
@@ -48,6 +48,9 @@ export const TYPE_FAMILIES: readonly TypeFamily[] = [
     },
     {
     { id: 'machine-learning', label: 'Machine-learning files (NumPy, ONNX, GGUF, safetensors, pickle, PyTorch)', extensions: ['npy', 'npz', 'safetensors', 'gguf', 'onnx', 'tflite', 'mlmodel', 'pkl', 'pickle', 'joblib', 'pth', 'pt', 'ckpt'] },
+    },
+    {
+    { id: 'small-formats', label: 'Small formats (fonts, profiles, logs, shortcuts, feeds)', extensions: ['sst', 'db-wal', 'db-shm', 'pfb', 'afm', 'eot', 'icc', 'bcmap', 'dia', 'ani', 'tiktoken', 'gcode', 'torrent', 'lnk', 'url', 'atom', 'rss'] },
     { id: 'diagrams-notebooks', label: 'Diagrams and notebooks', extensions: ['drawio', 'dio', 'drawio.xml', 'ipynb'] },
 ];
 

@@ -9,10 +9,12 @@
     'use strict';
 
     const EXTENSIONS = [
-        'adoc', 'applescript', 'arff', 'asciidoc', 'ass', 'atom', 'avsc', 'b64', 'bak', 'bat', 'bazel', 'bib', 'bnf', 'bpmn', 'bsd', 'bzl', 'c',
+        'adoc', 'applescript', 'arff', 'asciidoc', 'ass', 'avsc', 'b64', 'bak', 'bat', 'bazel', 'bib', 'bnf', 'bpmn', 'bsd', 'bzl', 'c',
         'cc', 'cfg', 'cjs', 'cmake', 'coffee', 'conf', 'cpp', 'crontab', 'csh', 'css', 'cts', 'cu', 'cuh', 'def', 'diff', 'dockerfile', 'doctest',
         'dot', 'edgelist', 'ejs', 'entitlements', 'env', 'erb', 'err', 'excalidraw', 'f90', 'fish', 'g4', 'gcode', 'gdb', 'gemspec', 'geojson',
         'gitignore', 'go', 'gql', 'graphql', 'gv', 'gyp', 'h', 'har', 'hbs', 'hpp', 'html', 'http', 'iml', 'ini', 'interp', 'java', 'jinja',
+        'dot', 'edgelist', 'ejs', 'entitlements', 'env', 'erb', 'err', 'excalidraw', 'f90', 'fish', 'g4', 'gdb', 'gemspec', 'geojson',
+        'gitignore', 'go', 'gql', 'graphql', 'gv', 'gyp', 'h', 'har', 'hbs', 'hpp', 'html', 'http', 'ics', 'iml', 'ini', 'interp', 'java', 'jinja',
         'js', 'jsdoc', 'json', 'json5', 'jsonc', 'jst', 'jsx', 'kt', 'kts', 'lark', 'ld', 'lgpl', 'license', 'lock', 'log', 'lrc', 'lua', 'mako',
         'map', 'mdc', 'mdown', 'mdx', 'mf', 'mjs', 'mobileconfig', 'mod', 'modulemap', 'mplstyle', 'mts', 'n3', 'njs', 'notice', 'nu',
         'openapi', 'opml', 'org', 'orig', 'owl', 'patch', 'pbxproj', 'pdl', 'php', 'pid', 'pl', 'plantuml', 'plist', 'po', 'pot', 'prisma',
@@ -31,22 +33,25 @@
         'resx', 'rockspec', 'rs', 'rss', 'rst', 'scss', 'sh', 'sha256', 'smali', 'sql', 'strings', 'svelte', 'swagger',
         'swift', 'tex', 'textile', 'thrift', 'tmlanguage', 'tmpl', 'toml', 'topojson', 'tpl', 'ts', 'tsx', 'ttl', 'ttx', 'txt', 'url',
         'vcf', 'webmanifest', 'wsdl', 'xcconfig', 'xcscheme', 'xib', 'xliff', 'xml', 'xrc', 'xsd', 'xsh', 'xsl', 'xslt', 'yaml', 'yml', 'zsh',
+        'rest', 'resx', 'rockspec', 'rs', 'rst', 'scss', 'sh', 'sha256', 'smali', 'sql', 'srt', 'strings', 'sub', 'svelte', 'swagger',
+        'swift', 'tex', 'textile', 'thrift', 'tmlanguage', 'tmpl', 'toml', 'topojson', 'tpl', 'trace', 'ts', 'tsx', 'ttl', 'ttx', 'txt',
+        'vcf', 'vtt', 'webmanifest', 'wsdl', 'xcconfig', 'xcscheme', 'xib', 'xliff', 'xml', 'xrc', 'xsd', 'xsh', 'xsl', 'xslt', 'yaml', 'yml', 'zsh',
     ];
 
     /** highlight.js language per group of extensions. Anything not listed is drawn as plain text. */
     const LANGUAGE_GROUPS = {
         json: 'json json5 jsonc geojson topojson har avsc webmanifest excalidraw',
         yaml: 'yaml yml',
-        ini: 'toml ini cfg conf gitignore url',
+        ini: 'toml ini cfg conf gitignore',
         properties: 'properties env mf xcconfig',
         xml: 'xml xsd xsl xslt rdf owl xliff resx opml plist wsdl rss atom bpmn svelte xib xrc xcscheme rels ps1xml mobileconfig entitlements ttx iml tmlanguage',
+        xml: 'xml xsd xsl xslt rdf owl xliff resx opml plist wsdl bpmn svelte html xib xrc xcscheme rels ps1xml mobileconfig entitlements ttx iml tmlanguage',
         graphql: 'graphql gql',
         protobuf: 'proto',
         thrift: 'thrift',
         markdown: 'mdx mdc mdown',
         asciidoc: 'adoc asciidoc',
         latex: 'tex bib',
-        gcode: 'gcode',
         smali: 'smali',
         typescript: 'ts tsx cts mts',
         javascript: 'js jsx mjs cjs njs jsdoc',
@@ -85,7 +90,7 @@
         jsonc: 'jsonc',
         yaml: 'yaml yml',
         toml: 'toml',
-        xml: 'xml xsd xsl xslt rdf owl xliff resx opml plist wsdl rss atom bpmn xib xrc xcscheme rels ps1xml mobileconfig entitlements ttx iml',
+        xml: 'xml xsd xsl xslt rdf owl xliff resx opml plist wsdl bpmn xib xrc xcscheme rels ps1xml mobileconfig entitlements ttx iml',
         ini: 'ini cfg',
     };
 

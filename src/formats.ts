@@ -3,7 +3,7 @@ import { TEXT_ENGINE_EXTENSIONS } from './takeoverRules';
 /** Extensions rendered by streaming a webview resource URI (no base64 in memory). */
 export const STREAMED_EXTENSIONS: ReadonlySet<string> = new Set([
     'mp3', 'wav', 'mp4', 'mov', 'webm', 'ogg', 'flac', 'm4a', 'aac', 'aiff', 'amr',
-    'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg', 'ico', 'avif', 'cur', 'apng',
+    'png', 'jpg', 'jpeg', 'jfif', 'gif', 'webp', 'bmp', 'svg', 'ico', 'avif', 'cur', 'apng',
     // pdf.js reads the file itself from this URL, so big PDFs are never copied through the extension host.
     'pdf',
 ]);
