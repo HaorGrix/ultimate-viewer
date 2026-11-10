@@ -367,6 +367,7 @@
             ui.panel = el('section', { id: 'tge-panel', class: 'tge hidden', role: 'region', 'aria-label': t('Editor') }, [
                 el('div', { class: 'tge-bar' }, [ui.title, ui.undo, ui.reset, ui.diff, ui.formatBox, ui.save, ui.close]), ui.status, ui.content]);
             (doc.getElementById('app-container') || doc.body).append(ui.panel);
+            ui.toggle.setAttribute('aria-controls', 'tge-panel');
         }
 
         function toggle(force) {
@@ -377,7 +378,7 @@
             if (open) { render(); ui.close.focus(); } else ui.toggle.focus();
         }
 
-        ui.toggle = el('button', { id: 'tge-toggle', type: 'button', class: 'tb-btn', 'aria-pressed': 'false', 'aria-controls': 'tge-panel', text: t('Edit') });
+        ui.toggle = el('button', { id: 'tge-toggle', type: 'button', class: 'tb-btn', 'aria-pressed': 'false', text: t('Edit') });
         on(ui.toggle, 'click', () => toggle());
         const bar = doc.getElementById('toolbar-actions');
         if (bar) bar.insertBefore(ui.toggle, bar.firstChild);
