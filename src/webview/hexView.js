@@ -36,6 +36,15 @@
         const statusEl = $('hex-status');
         const searchStatus = $('hex-search-status');
 
+        // A page needs one level-one heading; this one is hidden so the layout does not change.
+        const host = $('hex-viewer');
+        if (!host.querySelector('h1')) {
+            const heading = doc.createElement('h1');
+            heading.className = 'uv-visually-hidden';
+            heading.textContent = t('Hex view');
+            host.insertBefore(heading, host.firstChild);
+        }
+
         let bytes = new Uint8Array(0);
         let perRow = 16;
         let lay = null;
