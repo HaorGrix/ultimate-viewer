@@ -28,3 +28,15 @@ describe('fallback preview', () => {
         expect(preview.textContent).toBe('hello');
     });
 });
+
+describe('plain reasons for program errors', () => {
+    const UVFallback = require('../src/webview/fallbackView.js');
+    const t = (key) => key;
+
+    it('hides the wording of a program error and keeps a sentence the viewer wrote', () => {
+        expect(UVFallback.plainReason("Cannot read properties of undefined (reading 'parents')", t)).toMatch(/not what this type of file should hold/);
+        expect(UVFallback.plainReason('Unexpected token < in JSON at position 0', t)).toMatch(/not what this type of file should hold/);
+        expect(UVFallback.plainReason('The file has no sheets.', t)).toBe('The file has no sheets.');
+        expect(UVFallback.plainReason('', t)).toBe('The file could not be read.');
+    });
+});

@@ -159,5 +159,18 @@
         return Math.floor(preview.scrollTop / previewLineHeight(doc, preview)) + 1;
     }
 
-    return { show, formatSize, decodeText, prettyJson, goToLine, topLine };
+    /**
+     * The reason to show for an error from a viewer. Messages the viewer wrote itself are kept; the wording of a program
+     * error ("Cannot read properties of undefined", "Unexpected token", "is not a function") means nothing to a reader,
+     * so it becomes one plain sentence and the detail stays in the console.
+     */
+    function plainReason(message, t) {
+        const text = String(message == null ? '' : message).trim();
+        const internal = /^(TypeError|RangeError|ReferenceError|SyntaxError|URIError)\b|Cannot read propert|Cannot set propert|is not a function|is not defined|is not iterable|undefined|Unexpected (token|end)|Invalid (array|string) length|out of memory|Maximum call stack|NaN\b|\[object /i.test(text);
+        if (!text) return t('The file could not be read.');
+        if (internal) return t('The contents are not what this type of file should hold, or are damaged. Check that the file is complete.');
+        return text;
+    }
+
+    return { show, formatSize, plainReason, decodeText, prettyJson, goToLine, topLine };
 });

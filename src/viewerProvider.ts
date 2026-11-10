@@ -25,6 +25,7 @@ import { SaveCoordinator } from './saveCoordinator';
 import { readSettings } from './settings';
 import { AiBridge } from './ai/bridge';
 import { SNIFF_BYTES, sensitivePathReason, startsPrivateKeyBlock } from './agent/sensitiveFiles';
+import { describeReadError } from './readError';
 import { WorkerExtractPort } from './review/extractBridge';
 import { ReviewController, type ReviewHost } from './review/reviewController';
 
@@ -994,7 +995,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             ...(document.state ? { state: document.state } : {}),
         };
         const fail = async (message: string): Promise<false> => {
-            await panel.webview.postMessage({ type: reload ? 'reloadFailed' : 'loadError', message });
+            await panel.webview.postMessage({ type: reload ? 'reloadFailed' : 'loadError', message, fileName });
             return false;
         };
 
@@ -1042,9 +1043,16 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                 bytes = await vscode.workspace.fs.readFile(source);
             }
         } catch (error) {
-            const message = error instanceof Error ? error.message : String(error);
             this.logger.error(`Failed to read ${fileName}:`, error);
-            return await fail(message);
+            return await fail(describeReadError(error, fileName, {
+                missing: (n) => vscode.l10n.t('{0} is not there any more. It was moved, renamed or deleted. Close this tab and open the file from its new place.', n),
+                denied: (n) => vscode.l10n.t('The editor is not allowed to read {0}. Check the file\'s permissions, then open it again.', n),
+                folder: (n) => vscode.l10n.t('{0} is a folder, not a file. Open one of the files inside it.', n),
+                busy: (n) => vscode.l10n.t('{0} is in use by another program. Close that program, then open the file again.', n),
+                offline: (n) => vscode.l10n.t('{0} could not be reached. If it is on a network drive or a remote machine, check the connection and try again.', n),
+                tooBig: (n) => vscode.l10n.t('{0} is too big to load into memory. Open it with another app.', n),
+                other: (n) => vscode.l10n.t('{0} could not be read. Close this tab and open it again. If it keeps happening, the log has the technical detail.', n),
+            }));
         }
         if (!header.sensitiveFile && startsPrivateKeyBlock(new TextDecoder('latin1').decode(bytes.subarray(0, SNIFF_BYTES)))) header.sensitiveFile = true;
         if (fromDisk && stampBefore) {

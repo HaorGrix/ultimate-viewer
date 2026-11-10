@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-11-11] — plain error messages
+A file that cannot be read now says why in plain words (moved or deleted, no permission, a folder, in use, unreachable, too big) under its own name, instead of the system text. Program errors inside a viewer show one plain sentence and keep the detail in the console. Heavy-pass fixes: the Convert menu scrolls, the hex view has a heading, the MSI viewer opens real MSI files.
 ## [2026-11-10] — diagram export
 Mermaid, draw.io and Excalidraw files convert to SVG or PNG (1x, 2x, 3x) from the Convert menu; see documentation/engines/convert-diagrams.md.
 ## [2026-11-10] — office converters

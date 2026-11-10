@@ -379,7 +379,9 @@
                 convertUi.onHostMessage(message);
                 break;
             case 'loadError':
-                showError(new Error(message.message || 'Failed to load file'));
+                // The host already wrote a plain sentence. Show it as it is, under the file's name, not as "could not be opened as Binary file: ...".
+                if (message.fileName) { fileData.name = message.fileName; fileNameTitle.textContent = message.fileName; }
+                void showFallback(null, 'binary', { preview: false, reasonText: message.message || UVI18n.t('Failed to load file') });
                 break;
             case 'bengaliFont':
                 // The setting changed in the editor: apply it to the open page at once.
@@ -641,7 +643,7 @@
             : locked
             ? t('This file is password-protected. FileGrix cannot open it. Open it with the app that made it, or save an unprotected copy to view it here.')
             : err
-            ? t(bytes ? "This file could not be opened as {type}: {reason} Here is a preview instead." : "This file could not be opened as {type}: {reason}", { type: t(info.label), reason: String(err.message || err).replace(/\s*$/, '.').replace(/\.\.$/, '.') })
+            ? t(bytes ? "This file could not be opened as {type}: {reason} Here is a preview instead." : "This file could not be opened as {type}: {reason}", { type: t(info.label), reason: UVFallback.plainReason(err.message || err, t).replace(/\s*$/, '.').replace(/\.\.$/, '.') })
             : null;
         UVFallback.show(document, {
             title: fileData.name,
