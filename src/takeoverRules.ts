@@ -19,7 +19,7 @@ export const TEXT_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Text, code and configuration files the text engine opens on request ("FileGrix Text and Code", priority "option").
+ * Text, code and configuration files the text engine opens on request ("Text and Code", priority "option").
  * The editor keeps these by default: they are never handed to the viewer by the takeover rules below. The same list is the
  * selector of the `ultimateViewer.text` custom editor in package.json and the extension list of the code viewer
  * (src/webview/engines/text/textTypes.js); test/textEngine.test.ts keeps the three identical.

@@ -188,7 +188,7 @@ describe('the hex view', () => {
         current = bootViewer();
         current.init('notes.txt', new TextEncoder().encode('plain text file\n'));
         await settle(150);
-        expect(pane()).toEqual(['fallback-viewer']);
+        expect(pane()).toEqual(['code-viewer']);
         current.post({ type: 'setViewer', viewer: 'hex' });
         await settle(100);
         expect(pane()).toEqual(['hex-viewer']);
