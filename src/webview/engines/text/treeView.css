@@ -19,7 +19,7 @@
 .tree-hint { flex: 0 0 auto; font-style: italic; }
 .tree-path, .tree-note { margin: 0; padding: 4px 12px; background: var(--uv-surface); color: var(--uv-fg); border-top: 1px solid var(--uv-border); overflow-wrap: anywhere; }
 .tree-path { font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); min-height: 1.4em; }
-.tree-edit-bar { border-bottom: 1px solid var(--uv-border); }
+.tree-edit-bar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 6px 12px; background: var(--uv-surface); color: var(--uv-fg); border-bottom: 1px solid var(--uv-border); }
 .tree-edit-panel:not(:empty) { padding: 6px 12px; background: var(--uv-surface); color: var(--uv-fg); border-bottom: 1px solid var(--uv-border); }
 .tree-edit-form, .tree-edit-review { display: flex; flex-direction: column; gap: 6px; }
 .tree-edit-field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }

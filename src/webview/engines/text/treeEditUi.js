@@ -182,7 +182,7 @@
             const add = button(t('Add'), addEntry, { title: t('Add a key or an item inside the selected object or array') });
             const del = button(t('Delete'), deleteEntry, { title: t('Delete the selected row') });
             buttons = [edit, add, del];
-            bar = el('div', { class: 'tree-bar tree-edit-bar', role: 'toolbar', 'aria-label': t('Edit tools') }, el('div', { class: 'code-group' }, edit, add, del));
+            bar = el('div', { class: 'tree-edit-bar', role: 'toolbar', 'aria-label': t('Edit tools') }, el('div', { class: 'code-group' }, edit, add, del));
             container.insertBefore(panel, container.firstChild);
             container.insertBefore(bar, container.firstChild);
         }
