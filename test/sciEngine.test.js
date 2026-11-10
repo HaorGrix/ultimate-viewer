@@ -39,8 +39,8 @@ describe('byte helpers', () => {
         expect(B.addr(u8([5, 0, 0, 0]), 0, 4)).toBe(5);
     });
     it('cleans control characters and caps length', () => {
-        expect(B.cleanText('a\u0000b‮c')).toBe('a·b‮c');
-        expect(B.cleanText('x'.repeat(500), 10)).toBe('x'.repeat(10) + '…');
+        expect(B.cleanText(String.fromCharCode(97, 0, 98, 0x202e, 99))).toBe('a\u00b7b\u00b7c');
+        expect(B.cleanText('x'.repeat(500), 10)).toBe('x'.repeat(10) + '\u2026');
     });
     it('decodes numbers, including exact 64-bit integers and half floats', () => {
         const buf = Buffer.alloc(8);

@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-10 (scientific arrays)
+
+- Scientific array engine: `.hdf5`, `.h5`, `.hdf`, `.nc`, `.netcdf`, `.mat` and `.fits` open in a structure tree with types, dimensions, attributes and a short value preview. HDF5 (also NetCDF-4 and MATLAB 7.3), NetCDF classic, MATLAB Level 4 and 5 and FITS are read by small bounded parsers; what is not decoded is named in the viewer. See documentation/engines/sci-arrays.md.
+
 ## [Unreleased] - 2026-11-10 (switch rule)
 
 ### Added

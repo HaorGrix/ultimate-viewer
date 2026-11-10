@@ -171,6 +171,7 @@
             if (my !== epoch) return;
             const state = pendingState;
             pendingState = null;
+            ctx.showPane('sci-viewer');
             renderModel(m, state);
         }
 
