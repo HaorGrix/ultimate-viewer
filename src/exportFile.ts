@@ -56,6 +56,12 @@ const FILTER_LABELS: Record<ExportFormat, string> = {
     ini: 'INI file',
     csr: 'Certificate request',
     hex: 'Intel HEX file',
+    mp3: 'MP3 audio',
+    flac: 'FLAC audio',
+    m4a: 'M4A audio',
+    ogg: 'Ogg audio',
+    opus: 'Opus audio',
+    aiff: 'AIFF audio',
 };
 
 /** Chooses where an export goes. The editor's Save dialog by default; the real-editor tests replace it because they cannot click a dialog. */

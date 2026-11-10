@@ -106,6 +106,7 @@
         if (!data || data.length < 1) return null;
         const text = decodeText(data.subarray(1), data[0]);
         if (text === null) return null;
+        // eslint-disable-next-line no-control-regex
         return text.split('\u0000').filter((part, i, all) => part !== '' || all.length === 1).join(' / ').replace(/\u0000/g, '');
     }
     function commentOf(frame, version) {

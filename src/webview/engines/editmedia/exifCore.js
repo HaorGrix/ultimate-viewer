@@ -170,6 +170,7 @@
             default: break;
             }
         }
+        // eslint-disable-next-line no-control-regex
         if (e.type === 2) return B.stripNul(B.utf8OrLatin1(e.raw)).replace(/[\u0000-\u0008\u000b-\u001f]/g, '');
         if (e.type === 7) {
             if (e.tag === 0x9000 || e.tag === 0xa000) return B.latin1(e.raw);
@@ -345,6 +346,7 @@
     }
 
     function saveName(name, ext) {
+        // eslint-disable-next-line no-control-regex
         const base = String(name || 'picture').replace(/\.[^.]*$/, '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+/, '') || 'picture';
         return base.slice(0, 180) + '-clean.' + ext;
     }

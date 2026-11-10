@@ -116,7 +116,7 @@
         const out = { format: 'flac', container: 'FLAC', version: 'Vorbis comments', tags: tagsOf([]), picture: null, notes: [], editable: true };
         const vc = blocks.find((b) => b.type === 4);
         if (vc) out.tags = tagsOf(parseComments(vc.data).entries);
-        const pics = blocks.filter((b) => b.type === 6).map((b) => { try { return parsePicture(b.data); } catch (error) { out.notes.push('A picture block is damaged and was not read.'); return null; } }).filter(Boolean);
+        const pics = blocks.filter((b) => b.type === 6).map((b) => { try { return parsePicture(b.data); } catch { out.notes.push('A picture block is damaged and was not read.'); return null; } }).filter(Boolean);
         out.picture = pics.find((p) => p.type === 3) || pics[0] || null;
         return out;
     }
@@ -129,7 +129,7 @@
         const kept = blocks.filter((b) => b.type !== 4 && b.type !== 1);
         let pictures = kept.filter((b) => b.type === 6);
         if (edits.picture !== undefined) {
-            const decoded = pictures.map((b) => { try { return { b, p: parsePicture(b.data) }; } catch (error) { return { b, p: null }; } });
+            const decoded = pictures.map((b) => { try { return { b, p: parsePicture(b.data) }; } catch { return { b, p: null }; } });
             const chosen = decoded.find((x) => x.p && x.p.type === 3) || decoded.find((x) => x.p) || null;
             const dropIt = chosen ? chosen.b : null;
             const replacement = edits.picture === null ? null : { type: 6, data: buildPicture(edits.picture) };

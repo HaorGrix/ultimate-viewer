@@ -75,7 +75,7 @@
         return { keyword, text: B.utf8(body), compressed: false, lang, translated };
     }
 
-    /** Lists the text entries and other metadata chunks. */
+    /** Lists the text entries and other metadata chunks. `inflate(bytes, max, chunkIndex)` may be omitted. */
     function read(bytes, inflate) {
         const { list, ended } = chunks(bytes);
         const entries = [];
@@ -84,7 +84,7 @@
         list.forEach((c, index) => {
             if (!c.crcOk) notes.push('The ' + c.type + ' chunk has a wrong checksum.');
             if (TEXT_TYPES.includes(c.type)) {
-                try { entries.push(Object.assign({ index, chunk: c.type }, decode(bytes.subarray(c.dataStart, c.dataEnd), c.type, inflate))); } catch (error) {
+                try { entries.push(Object.assign({ index, chunk: c.type }, decode(bytes.subarray(c.dataStart, c.dataEnd), c.type, inflate && ((b, max) => inflate(b, max, index))))); } catch (error) {
                     if (!(error instanceof B.TagError) && !(error instanceof Error)) throw error;
                     entries.push({ index, chunk: c.type, keyword: '', text: null, compressed: false, lang: '', translated: '', note: error.message });
                 }
@@ -145,6 +145,7 @@
     }
 
     function saveName(name) {
+        // eslint-disable-next-line no-control-regex
         const base = String(name || 'picture').replace(/\.[^.]*$/, '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+/, '') || 'picture';
         return base.slice(0, 180) + '-clean.png';
     }

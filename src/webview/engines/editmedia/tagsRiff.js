@@ -88,7 +88,6 @@
         const current = read(bytes, kind).tags;
         const setTags = edits.tags || {};
         const changed = (f) => Object.prototype.hasOwnProperty.call(setTags, f) && String(setTags[f]) !== current[f];
-        const little = l.little;
         if (kind === 'wav') {
             const lists = infoLists(bytes, l);
             const entries = [];

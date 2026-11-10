@@ -63,6 +63,7 @@
 
     /** Name for the saved copy: "song.mp3" becomes "song-tagged.mp3". */
     function saveName(name, ext) {
+        // eslint-disable-next-line no-control-regex
         const base = String(name || 'audio').replace(/\.[^.]*$/, '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+/, '') || 'audio';
         return base.slice(0, 180) + '-tagged.' + ext;
     }

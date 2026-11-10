@@ -48,6 +48,7 @@
         for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
         return s;
     }
+    // eslint-disable-next-line no-control-regex
     const fitsLatin1 = (s) => /^[\u0000-ÿ]*$/.test(s);
     const latin1Bytes = (s) => Uint8Array.from(s, (c) => c.charCodeAt(0) & 0xff);
     const utf8Bytes = (s) => new TextEncoder().encode(s);
@@ -56,7 +57,7 @@
     }
     /** UTF-8 when the bytes are valid UTF-8, otherwise Latin-1 (what RIFF and Vorbis files in the wild contain). */
     function utf8OrLatin1(bytes) {
-        try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch (error) { return latin1(bytes); }
+        try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return latin1(bytes); }
     }
     function utf16(bytes, little) {
         let s = '';
@@ -72,6 +73,7 @@
         }
         return out;
     }
+    // eslint-disable-next-line no-control-regex
     const stripNul = (s) => s.replace(/\u0000+$/, '');
     function equalBytes(a, b) {
         if (a.length !== b.length) return false;

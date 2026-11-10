@@ -75,6 +75,7 @@
     }
 
     function saveName(name) {
+        // eslint-disable-next-line no-control-regex
         const base = String(name || 'picture').replace(/\.[^.]*$/, '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+/, '') || 'picture';
         return base.slice(0, 180) + '-clean.webp';
     }
