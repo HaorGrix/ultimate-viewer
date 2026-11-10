@@ -20,6 +20,9 @@ The "Text and Code" editor now has priority default, so its 204 types open in Fi
 
 ## [Unreleased] - 2026-11-10 (Office copy editors)
 Spreadsheet cells (xlsm, xltx, xltm, xls, xlsb, ods), Word-family text (dotx, dotm, docm, odt, rtf, doc, wps, epub) and slide text (pptx, pptm, ppsx, potx) can be edited and saved as a new .xlsx, .docx or .pptx through the Save dialog, with a confirmation that lists the changes and what is lost. Off unless allowEditing is on; the opened file is never written. See documentation/engines/editors-office.md.
+## [Unreleased] - 2026-11-10 (tree editing for more formats)
+
+- The Tree value editor now also edits YAML, TOML, XML (and the XML based types), property lists, INI, .env and .properties files, with the same diff preview and confirmation. Changes are text splices, so comments, order and the rest of the file stay; what a change cannot keep is listed before it is applied. Added trees for .env, .properties and the xsd, xsl, xslt, rdf, owl, xliff, resx, opml, wsdl, bpmn and har types (see documentation/engines/trees.md).
 
 ## [Unreleased] - 2026-11-10 (binary streams)
 

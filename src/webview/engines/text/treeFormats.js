@@ -712,5 +712,5 @@
         return skipped ? new SyntaxFail(skipped + ' line(s) were not understood, the first is line ' + firstBad, 0) : null;
     }
 
-    return { readYaml, readToml, readXml, readPlist, readIni, readXmlElements, decodeEntities };
+    return { readYaml, readToml, readXml, readPlist, readIni, readXmlElements, decodeEntities, yamlText: { stripComment, keyColon, unquote, splitMarkers }, tomlText: { TOML_NUM, TOML_DATE } };
 });
