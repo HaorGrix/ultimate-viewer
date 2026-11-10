@@ -121,13 +121,12 @@
         fallback: UVFallback,
     });
     btnCopyLink.addEventListener('click', () => navigation.requestCopy());
-<<<<<<< HEAD
     // The switch to the normal editor. The host settles unsaved edits first. The context menu (right click, Shift+F10 or the menu key) offers to remember the choice.
     btnTextEditor.addEventListener('click', () => vscode.postMessage({ type: 'openInTextEditor' }));
     btnTextEditor.addEventListener('contextmenu', (event) => {
         event.preventDefault();
         vscode.postMessage({ type: 'rememberTextEditor' });
-=======
+    });
     // Convert: the menu of conversions this file offers (convert.js, convertUi.js). The extension host writes every result through the Save dialog.
     UVSkew.need(window, ['UVConvert', 'UVConvertUi']);
     const convertUi = UVConvertUi.create({
@@ -137,7 +136,6 @@
         post: (message, transfer) => ctx.postMessage(message, transfer),
         t: (key, vars) => UVI18n.t(key, vars),
         say: (message) => navigation.say(message, false),
->>>>>>> agent9/w4-convert
     });
 
     function releaseActive() {
