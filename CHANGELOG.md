@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Edit cells, rows and columns of parquet, arrow, avro, JSON Lines, Stata, SPSS, R and ORC tables (first 100,000 rows) and save a CSV or JSON Lines copy after a confirmation; see documentation/engines/editors-data.md.
 ## [2026-11-10] — media converters
 The Convert menu now turns audio into WAV or AIFF (mono, sample rate and trim options), pictures into ICO, GIF, BMP, TIFF and PDF, subtitles between SRT, VTT, LRC, ASS and MicroDVD, and 3D models between glTF, GLB, OBJ, STL and PLY. See documentation/engines/convert-media.md.
+## [Unreleased] - 2026-11-10 (code converters)
+Convert menu: code and config files to a highlighted HTML page, Markdown with one code block and other text encodings; JSON5 and JSONC to strict JSON; JSON formatted or minified; OpenAPI between JSON and YAML; OPML, RSS, Atom, XLIFF, RESX, XSD, PO, POT, Apple strings, properties and BibTeX records to CSV, JSON or Markdown lists. See documentation/engines/convert-code.md.
 ## [Unreleased] - 2026-11-10 (pack converters)
 New Convert menu items: archive repack (zip, jar, 7z, rar, cab, tar, tgz and more to zip, tar or tgz) and single-file decompress, text encoding and line endings, Base64, hex dump, Intel HEX and S-record, OpenSSH key to PEM and back, certificate bundle split, JWT decode, and log, HAR and pcap to CSV. See documentation/engines/convert-pack.md.
 ## [Unreleased] - 2026-11-10 (table converters)
