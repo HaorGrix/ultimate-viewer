@@ -607,6 +607,7 @@
                 const isTable = isMap(x);
                 const isTables = Array.isArray(x) && x.length > 0 && x.every(isMap);
                 if (isTable || isTables) { tables.push([k, x, isTables]); continue; }
+                if (tables.length) notes.add('TOML writes plain values before tables, so the order of some keys changes.');
                 if (x === null) { notes.add('Keys with null are left out, because TOML has no null.'); continue; }
                 out.push(tomlKey(k) + ' = ' + tomlValue(x, notes, path.concat(k).join('.')));
                 wrote = true;
@@ -627,7 +628,7 @@
 
     const XML_NAME = /^[A-Za-z_][A-Za-z0-9_.-]*$/;
 
-    function parseXml(text, limits, notes) {
+    function parseXml(text, limits, notes, asTree) {
         const g = guard(limits);
         let i = text.charCodeAt(0) === 0xfeff ? 1 : 0;
         const err = (m) => fail(m + ' (line ' + lineOf(text, i) + ')', 'syntax');
@@ -710,7 +711,52 @@
         const rootEl = element(0);
         skipMisc();
         if (i < text.length) err('Unexpected text after the root element.');
-        return new Map([[rootEl.name, toValue(rootEl)]]);
+        return asTree ? rootEl : new Map([[rootEl.name, toValue(rootEl)]]);
+    }
+
+    // ================================================================ property lists (read only)
+
+    const PLIST_NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+
+    /** An XML property list (Apple plist) as a value tree. Binary property lists are refused by the caller's UTF-8 check. */
+    function parsePlist(text, limits, notes) {
+        const root = parseXml(text, limits, notes, true);
+        if (root.name !== 'plist') fail('This XML is not a property list: the root element is <' + root.name.slice(0, 40) + '>, not <plist>.', 'syntax');
+        const g = guard(limits);
+        const textOf = (el) => el.texts.join('').trim();
+        function value(el, depth) {
+            g.depth(depth); g.node();
+            switch (el.name) {
+                case 'dict': {
+                    const m = new Map();
+                    if (el.children.length % 2 !== 0) fail('A <dict> has a key without a value.', 'syntax');
+                    for (let k = 0; k < el.children.length; k += 2) {
+                        const key = el.children[k];
+                        if (key.name !== 'key') fail('A <dict> must alternate <key> and a value, but found <' + key.name.slice(0, 40) + '> where a key belongs.', 'syntax');
+                        const name = textOf(key);
+                        if (m.has(name)) notes.add('Duplicate key "' + name + '": the last value is kept.');
+                        m.set(name, value(el.children[k + 1], depth + 1));
+                    }
+                    return m;
+                }
+                case 'array': return el.children.map((c) => value(c, depth + 1));
+                case 'string': return el.texts.join('');
+                case 'integer': case 'real': {
+                    const t = textOf(el);
+                    if (el.name === 'real' && /^(nan|inf|-inf|\+inf)$/i.test(t)) fail('A <real> holds ' + t + ', which has no JSON or TOML form.', 'shape');
+                    if (!PLIST_NUMBER.test(t)) fail('A <' + el.name + '> holds "' + t.slice(0, 40) + '", which is not a number.', 'syntax');
+                    return new Num(t.replace(/^\+/, ''));
+                }
+                case 'true': return true;
+                case 'false': return false;
+                case 'date': notes.add('Dates become text in ISO form.'); return textOf(el);
+                case 'data': notes.add('Binary data stays as base64 text.'); return textOf(el).replace(/\s+/g, '');
+                default: return fail('The property list element <' + el.name.slice(0, 40) + '> is not known.', 'syntax');
+            }
+        }
+        if (root.children.length !== 1) fail('A <plist> must hold exactly one value.', 'syntax');
+        notes.add('Property list types (date, data, integer versus real) are not kept; dates and data become text.');
+        return value(root.children[0], 0);
     }
 
     const xmlText = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -767,12 +813,14 @@
         tsv: { label: 'TSV', ext: 'tsv' },
     });
     const ALIASES = Object.freeze({ yml: 'yaml', ndjson: 'jsonl' });
+    /** Formats that can be read but not written. */
+    const SOURCE_ONLY = Object.freeze({ plist: { label: 'Property list', ext: 'plist' } });
     const canonical = (ext) => { const e = String(ext || '').toLowerCase(); return ALIASES[e] || e; };
 
     /** The formats the given file extension can be converted into, as [{ format, label, ext }]. Empty for other extensions. */
     function targetsFor(ext) {
         const from = canonical(ext);
-        if (!FORMATS[from]) return [];
+        if (!FORMATS[from] && !SOURCE_ONLY[from]) return [];
         return Object.keys(FORMATS).filter((f) => f !== from).map((f) => ({ format: f, label: FORMATS[f].label, ext: FORMATS[f].ext }));
     }
 
@@ -783,6 +831,7 @@
             case 'yaml': return parseYaml(text, limits, notes);
             case 'toml': return parseToml(text, limits, notes);
             case 'xml': return parseXml(text, limits, notes);
+            case 'plist': return parsePlist(text, limits, notes);
             case 'csv': return rowsToRecords(parseDelimited(text, ',', limits), 'CSV');
             case 'tsv': return rowsToRecords(parseDelimited(text, '\t', limits), 'TSV');
             default: return fail('Unknown source format.', 'unsupported');
@@ -812,7 +861,7 @@
         try {
             const from = canonical(ext);
             const to = canonical(target);
-            if (!FORMATS[from]) fail('Files of this type cannot be converted here.', 'unsupported');
+            if (!FORMATS[from] && !SOURCE_ONLY[from]) fail('Files of this type cannot be converted here.', 'unsupported');
             if (!FORMATS[to] || to === from) fail('Choose a different target format.', 'unsupported');
             if (typeof text !== 'string') fail('The file has no text to convert.', 'invalid');
             if (text.length > limits.MAX_CHARS) fail('The file is larger than the ' + Math.round(limits.MAX_CHARS / 1048576) + ' MB conversion limit.', 'too-large');
