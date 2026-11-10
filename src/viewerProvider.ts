@@ -978,6 +978,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             fileExtension: extension,
             readOnly: !isEditable(extension, settings) || plan.editBlocked !== null,
             copyEditing: canEditAsCopy(extension, settings),
+            hexEditing: settings.allowEditing,
             editBlocked: plan.editBlocked,
             editLimitMb: plan.editLimitMb,
             language: vscode.env.language,

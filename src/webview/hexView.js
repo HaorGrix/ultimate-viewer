@@ -1,4 +1,4 @@
-/* Hex view: a read-only, windowed hex dump of any file. Only the visible rows are in the page, and scrolling is
+/* Hex view: a windowed hex dump of any file (read-only unless the opt-in editor in engines/editors2/hexEditUi.js is on). Only the visible rows are in the page, and scrolling is
  * scaled so files of hundreds of megabytes stay reachable. It has go to offset, search with progress, a data
  * inspector, selection by mouse and keyboard, and copy as hex, text or a C array. The logic lives in hexCore.js.
  * The viewer id is 'hex' and it is never chosen by extension or content: the fallback page, the "Open as Hex"
@@ -55,6 +55,7 @@
         let currentMatch = null;
         let searchKey = '';
         let rowsEl = null;
+        let editUi = null;
         const cleanups = [];
 
         const listen = (target, name, handler, options) => {
@@ -106,6 +107,7 @@
         function select(newAnchor, newCursor, options) {
             anchor = clampOffset(newAnchor);
             cursor = clampOffset(newCursor);
+            if (editUi) editUi.moved();
             if (!options || options.reveal !== false) reveal(cursor);
             render();
             updateInspector();
@@ -307,6 +309,7 @@
 
         function onKey(event) {
             if (bytes.length === 0) return;
+            if (editUi && editUi.onKey(event)) return;
             const ctrl = event.ctrlKey || event.metaKey;
             const full = Math.max(1, Math.floor(lay.viewport / ROW_HEIGHT));
             let target = null;
@@ -342,6 +345,7 @@
             grid.focus({ preventScroll: true });
             const at = Number(target.dataset.o);
             currentMatch = null;
+            if (editUi) editUi.noteColumn(target.classList.contains('hex-c') ? 'text' : 'hex');
             select(event.shiftKey ? anchor : at, at, { reveal: false });
             dragging = true;
         }
@@ -555,6 +559,35 @@
             render();
         }
 
+        // ---- editing (hexEditUi.js) ----
+
+        /** What the edit controls may do to the view: read the bytes and selection, show new bytes, and talk to the status line. */
+        const editApi = {
+            bytes: () => bytes,
+            selection: () => ({ start: selStart(), end: selEnd(), cursor }),
+            replace(next, newAnchor, newCursor) {
+                const resized = next.length !== bytes.length;
+                bytes = next;
+                resetSearch(true);
+                if (resized) {
+                    width = core.offsetWidth(bytes.length);
+                    measure();
+                    buildGrid();
+                }
+                select(newAnchor, newCursor);
+            },
+            say: (text) => { statusEl.textContent = text; },
+            focusGrid: () => grid.focus({ preventScroll: true }),
+            setEditing: (on) => { grid.setAttribute('aria-readonly', on ? 'false' : 'true'); },
+        };
+
+        function onPaste(event) {
+            if (!editUi || !editUi.active()) return;
+            const text = event.clipboardData ? event.clipboardData.getData('text/plain') : '';
+            event.preventDefault();
+            editUi.onPaste(text);
+        }
+
         // ---- lifecycle ----
 
         async function open() {
@@ -577,6 +610,10 @@
             }
             announce();
             wire();
+            if (win.UVHexEditUi && win.UVHexEditCore) {
+                if (!editUi) editUi = win.UVHexEditUi.create(ctx, win, editApi);
+                editUi.sync(bytes);
+            }
         }
 
         let wired = false;
@@ -585,6 +622,7 @@
             wired = true;
             listen(scroller, 'scroll', onScroll);
             listen(grid, 'keydown', onKey);
+            listen(grid, 'paste', onPaste);
             listen(grid, 'mousedown', onPointerDown);
             listen(doc, 'mousemove', onPointerMove);
             listen(doc, 'mouseup', onPointerUp);
@@ -618,6 +656,8 @@
             if (observer) observer.disconnect();
             observer = null;
             cleanups.splice(0).forEach((fn) => fn());
+            if (editUi) editUi.destroy();
+            editUi = null;
             wired = false;
             dragging = false;
             search = null;
