@@ -8,6 +8,7 @@
     'use strict';
 
     const core = self.UVSqliteCore;
+    const edit = self.UVSqliteEdit;
     const MASTER_TYPES = "type IN ('table', 'view', 'index')";
     const MAX_SQL_TEXT = 100000;
     let db = null;
@@ -63,6 +64,35 @@
         return rows('SELECT name, type, "notnull" AS not_null, dflt_value, pk, hidden FROM pragma_table_xinfo(:n)', { ':n': String(name) }).filter((c) => c.hidden !== 1);
     }
 
+    /** Puts the database back in its read-only state. Needed after opening and after export, which reopens the database. */
+    function lockDown() {
+        db.exec('PRAGMA query_only = ON');
+        db.exec('PRAGMA trusted_schema = OFF');
+        db.exec('PRAGMA cell_size_check = ON');
+        const check = db.exec('PRAGMA query_only');
+        if (!check.length || Number(check[0].values[0][0]) !== 1) {
+            db = null;
+            throw new Error('The database could not be opened read-only');
+        }
+    }
+
+    /** What the row editor may do with a table: see UVSqliteEdit.describeTable. Read from the database, never from the page. */
+    function planOf(name) {
+        const meta = rows('SELECT type, sql FROM sqlite_master WHERE name = :n AND type IN (\'table\', \'view\')', { ':n': String(name) });
+        if (meta.length === 0) throw new Error('There is no table or view named ' + String(name));
+        const columns = rows('SELECT name, type, "notnull" AS not_null, dflt_value, pk, hidden FROM pragma_table_xinfo(:n)', { ':n': String(name) });
+        let hasRowid = false;
+        if (meta[0].type === 'table') {
+            try {
+                rows('SELECT rowid FROM ' + core.quoteIdent(name) + ' LIMIT 0');
+                hasRowid = true;
+            } catch (error) {
+                hasRowid = false;
+            }
+        }
+        return edit.describeTable({ type: meta[0].type, sql: meta[0].sql === null ? null : String(meta[0].sql), columns, hasRowid });
+    }
+
     const handlers = {
         async open(payload) {
             const SQL = await self.initSqlJs({ wasmBinary: payload.wasm });
@@ -73,14 +103,7 @@
                 db = null;
                 throw new Error('This file is not a readable SQLite database: ' + messageOf(error), { cause: error });
             }
-            db.exec('PRAGMA query_only = ON');
-            db.exec('PRAGMA trusted_schema = OFF');
-            db.exec('PRAGMA cell_size_check = ON');
-            const check = db.exec('PRAGMA query_only');
-            if (!check.length || Number(check[0].values[0][0]) !== 1) {
-                db = null;
-                throw new Error('The database could not be opened read-only');
-            }
+            lockDown();
             return { ok: true };
         },
 
@@ -118,9 +141,15 @@
         async page(payload) {
             const columns = columnsOf(payload.table);
             const names = columns.map((c) => c.name);
-            const query = core.buildBrowse({ table: payload.table, columns: names, sort: payload.sort || null, filter: payload.filter || '', limit: payload.limit, offset: payload.offset });
+            const withRowid = payload.withRowid === true && planOf(payload.table).by === 'rowid';
+            const query = core.buildBrowse({ table: payload.table, columns: names, sort: payload.sort || null, filter: payload.filter || '', limit: payload.limit, offset: payload.offset, rowid: withRowid });
             const started = Date.now();
             const result = collect(query.sql, query.params, payload.limit);
+            if (withRowid) {
+                result.rowids = result.rows.map((r) => r[0]);
+                result.rows = result.rows.map((r) => r.slice(1));
+                result.columns = result.columns.slice(1);
+            }
             result.types = columns.slice(0, result.columns.length).map((c) => c.type || '');
             result.elapsedMs = Date.now() - started;
             return result;
@@ -131,6 +160,49 @@
             const query = core.buildCount({ table: payload.table, columns: names, filter: payload.filter || '' });
             const result = collect(query.sql, query.params, 1);
             return core.boundedCount(result.rows[0] && result.rows[0][0]);
+        },
+
+        /** Whether the database is in its read-only state (it is, except inside applyEdits). */
+        async lockState() {
+            const check = requireDb().exec('PRAGMA query_only');
+            return { queryOnly: check.length > 0 && Number(check[0].values[0][0]) === 1 };
+        },
+
+        async editPlan(payload) {
+            return planOf(payload.table);
+        },
+
+        /** Applies the page's list of changes in one transaction: all of them, or none. Statements are built here from the database's own plan. */
+        async applyEdits(payload) {
+            const plan = planOf(payload.table);
+            const statements = edit.buildStatements(String(payload.table), plan, payload.ops);
+            requireDb();
+            db.exec('PRAGMA query_only = OFF');
+            try {
+                db.exec('PRAGMA foreign_keys = ON');
+                db.exec('BEGIN');
+                try {
+                    for (let i = 0; i < statements.length; i++) {
+                        db.run(statements[i].sql, statements[i].params);
+                        if (db.getRowsModified() !== statements[i].expect) throw new Error('Change ' + (i + 1) + ' did not change exactly one row (the row may have been changed already). Nothing was applied.');
+                    }
+                    db.exec('COMMIT');
+                } catch (error) {
+                    db.exec('ROLLBACK');
+                    throw error;
+                }
+            } finally {
+                db.exec('PRAGMA foreign_keys = OFF');
+                lockDown();
+            }
+            return { applied: statements.length };
+        },
+
+        /** The database file as it is now. Exporting reopens the database inside sql.js, so it is locked down again. */
+        async exportDb() {
+            const bytes = requireDb().export();
+            lockDown();
+            return { bytes };
         },
 
         async sql(payload) {

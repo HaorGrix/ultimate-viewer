@@ -135,6 +135,7 @@
     "sqliteCore.js",
     "sqliteInfo.js",
     "sqliteGrid.js",
+    "sqliteEdit.js",
     "sqliteView.js",
     "mediaView.js",
     "builtinViewers.js",

@@ -33,6 +33,7 @@
             lib: base + 'libs/sql-wasm-browser.js',
             wasm: base + 'libs/sqljs/sql-wasm-browser.wasm',
             core: base + 'sqliteCore.js',
+            edit: base + 'sqliteEdit.js',
             worker: base + 'sqliteWorker.js',
         };
     }
@@ -40,7 +41,7 @@
     /**
      * Talks to the database worker. Requests run one at a time. A request that runs past its time limit, or is cancelled,
      * ends the worker; the next request starts a new one and opens the database again from the page's copy of the bytes.
-     * @param {{ win: object, bytes: Uint8Array, urls: { lib: string, wasm: string, core: string, worker: string } }} deps
+     * @param {{ win: object, bytes: Uint8Array, urls: { lib: string, wasm: string, core: string, edit: string, worker: string } }} deps
      */
     function createClient(deps) {
         const { win, bytes, urls } = deps;
@@ -65,9 +66,10 @@
                 assets = Promise.all([
                     fetchChecked(urls.lib).then((r) => r.text()),
                     fetchChecked(urls.core).then((r) => r.text()),
+                    fetchChecked(urls.edit).then((r) => r.text()),
                     fetchChecked(urls.worker).then((r) => r.text()),
                     fetchChecked(urls.wasm).then((r) => r.arrayBuffer()),
-                ]).then(([lib, coreText, workerText, wasm]) => ({ source: [lib, coreText, workerText].join('\n;\n'), wasm }));
+                ]).then(([lib, coreText, editText, workerText, wasm]) => ({ source: [lib, coreText, editText, workerText].join('\n;\n'), wasm }));
                 assets.catch(() => { assets = null; });
             }
             return assets;
