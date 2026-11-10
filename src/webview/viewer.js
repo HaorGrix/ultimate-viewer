@@ -135,6 +135,7 @@
         t: (key, vars) => UVI18n.t(key, vars),
         say: (message) => navigation.say(message, false),
     });
+    UVSkew.need(window, ['UVConvert', 'UVConvertUi', 'UVConvertExtras']);
     const convertUi = UVConvertUi.create({
         extraItems: (ext) => convertMedia.items(ext),
         button: btnConvert,
@@ -143,6 +144,7 @@
         post: (message, transfer) => ctx.postMessage(message, transfer),
         t: (key, vars) => UVI18n.t(key, vars),
         say: (message) => navigation.say(message, false),
+        extraItems: (ext, api) => UVConvertExtras.items(ext, api, (key, vars) => UVI18n.t(key, vars)),
     });
 
     function releaseActive() {

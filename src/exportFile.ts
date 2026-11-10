@@ -25,6 +25,14 @@ const FILTER_LABELS: Record<ExportFormat, string> = {
     woff: 'WOFF font',
     ttf: 'TrueType font',
     otf: 'OpenType font',
+    stl: 'STL mesh',
+    obj: 'OBJ mesh',
+    ply: 'PLY mesh',
+    kml: 'KML map file',
+    gpx: 'GPX track file',
+    geojson: 'GeoJSON file',
+    pem: 'PEM file',
+    der: 'DER file',
 };
 
 /** Chooses where an export goes. The editor's Save dialog by default; the real-editor tests replace it because they cannot click a dialog. */

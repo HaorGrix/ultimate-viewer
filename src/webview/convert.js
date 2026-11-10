@@ -21,7 +21,7 @@
         : []);
 
     /** Files whose viewer offers "Convert to..." for structured data. The text viewer calls options() and run() for the others. */
-    const DATA_MENU_EXTENSIONS = Object.freeze(['csv', 'tsv', 'jsonl', 'ndjson']);
+    const DATA_MENU_EXTENSIONS = Object.freeze(['csv', 'tsv', 'jsonl', 'ndjson', 'json', 'yaml', 'yml', 'toml', 'xml', 'plist']);
 
     const options = (ext) => Struct.targetsFor(String(ext).toLowerCase());
     const run = (ext, target, text) => Struct.convert(String(ext).toLowerCase(), target, text);

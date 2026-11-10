@@ -10,7 +10,7 @@
      * @param {HTMLElement} o.button   the header button
      * @param {() => string} o.getExt  extension of the open file, lower case
      * @param {() => {name: string, bytes: Uint8Array | null}} o.getFile  the open file's name and bytes
-     * @param {(extra?: object) => Array<{label: string, run: () => void}>} [o.extraItems]  conversions other scripts add for the open file
+     * @param {(ext: string, api: {deliver: Function, say: Function, getFile: Function}) => Array<{label: string, run: () => void}>} [o.extraItems]  conversions other scripts add for the open file; api.deliver(result) shows the loss dialog and hands the bytes to the Save dialog
      * @param {(message: object, transfer?: Transferable[]) => void} o.post
      * @param {(key: string, vars?: object) => string} o.t
      * @param {(message: string) => void} o.say  calm status line under the header
@@ -89,6 +89,15 @@
             }
             const result = root.UVConvert.run(ext, option.format, text);
             if (!result.ok) { o.say(t('The conversion failed: {reason}', { reason: result.error.message })); return; }
+            await deliver({ label: option.label, warnings: result.warnings, ext: result.ext, data: new TextEncoder().encode(result.text) });
+        }
+
+        /**
+         * The last step of every converter: shows what is lost (when anything is), then sends the bytes to the Save dialog.
+         * @param {{label: string, warnings: string[], ext: string, data: Uint8Array}} result
+         */
+        async function deliver(result) {
+            const file = o.getFile();
             const notes = result.warnings.map((w) => t(w));
             if (notes.length && !(await confirm(t('Convert to {format}? Some things change.', { format: option.label }), notes, t('Save...')))) { o.say(t('The conversion was cancelled.')); return; }
             exportBytes(baseName(file.name) + '.' + result.ext, result.ext, new TextEncoder().encode(result.text));
@@ -97,6 +106,8 @@
         /** Sends converted bytes to the host's Save dialog; the status line reports the answer. Other scripts (convertMedia.js) use this. */
         function exportBytes(name, format, bytes) {
             const data = bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength ? bytes : bytes.slice();
+            if (notes.length && !(await confirm(t('Convert to {format}? Some things change.', { format: result.label }), notes, t('Save...')))) { o.say(t('The conversion was cancelled.')); return; }
+            const data = new Uint8Array(result.data);
             exporting = true;
             o.post({ type: 'exportFile', name, format, data: data.buffer }, [data.buffer]);
         }
@@ -110,7 +121,7 @@
             if (root.UVConvert.DATA_MENU_EXTENSIONS.includes(ext)) {
                 for (const option of root.UVConvert.options(ext)) items.push({ label: t('Convert to {format}...', { format: option.label }), run: () => { void runData(ext, option); } });
             }
-            return items.concat(o.extraItems ? o.extraItems(ext) : []);
+            return items.concat(o.extraItems ? o.extraItems(ext, { deliver, say: o.say, getFile: o.getFile }) : []);
         }
 
         /** Shows or hides the button for the open file and rebuilds the menu. */

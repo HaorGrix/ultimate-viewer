@@ -220,3 +220,53 @@ describe('the facade the text viewer calls', () => {
         expect(C.run('json', 'yaml', 5).ok).toBe(false);
     });
 });
+
+describe('property lists and the wider Convert menu', () => {
+    const PLIST = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict><key>Name</key><string>App &amp; Co</string><key>Count</key><integer>12345678901234567890</integer><key>Ratio</key><real>1.50</real><key>On</key><true/><key>When</key><date>2024-01-02T03:04:05Z</date><key>Items</key><array><string>a</string><string>b</string></array><key>Zed</key><dict><key>k</key><false/></dict><key>After</key><string>x</string></dict></plist>';
+
+    it('plist converts to JSON with exact numbers and states the type loss', () => {
+        const r = S.convert('plist', 'json', PLIST);
+        expect(r.ok).toBe(true);
+        expect(r.text).toContain('"Count": 12345678901234567890');
+        expect(r.text).toContain('"Ratio": 1.50');
+        expect(r.text).toContain('"Name": "App & Co"');
+        expect(r.warnings.join(' ')).toMatch(/dates and data become text/);
+        expect(JSON.parse(S.convert('plist', 'json', PLIST).text.replace('12345678901234567890', '1')).Items).toEqual(['a', 'b']);
+    });
+
+    it('plist has targets but is never a target', () => {
+        expect(S.targetsFor('plist').map((t) => t.format)).toContain('yaml');
+        expect(S.targetsFor('json').map((t) => t.format)).not.toContain('plist');
+    });
+
+    it('rejects broken, hostile and non-plist input', () => {
+        expect(S.convert('plist', 'json', '<plist><dict><key>a</key></dict></plist>').ok).toBe(false);
+        expect(S.convert('plist', 'json', '<plist><dict><string>a</string><string>b</string></dict></plist>').ok).toBe(false);
+        expect(S.convert('plist', 'json', '<plist><integer>abc</integer></plist>').error.message).toMatch(/not a number/);
+        expect(S.convert('plist', 'json', '<plist><real>nan</real></plist>').ok).toBe(false);
+        expect(S.convert('plist', 'json', '<html><body/></html>').error.message).toMatch(/not a property list/);
+        expect(S.convert('plist', 'json', '<!DOCTYPE plist [<!ENTITY x "y">]><plist><string>&x;</string></plist>').ok).toBe(false);
+        expect(S.convert('plist', 'json', '<plist>' + '<array>'.repeat(150) + '</array>'.repeat(150) + '</plist>').ok).toBe(false);
+        expect(S.convert('plist', 'json', '').ok).toBe(false);
+    });
+
+    it('json to yaml to toml to json round trips an object and says what TOML reorders', () => {
+        const src = '{"title":"t","server":{"host":"h","port":80},"debug":true}';
+        const yaml = S.convert('json', 'yaml', src);
+        expect(yaml.ok).toBe(true);
+        const toml = S.convert('yaml', 'toml', yaml.text);
+        expect(toml.ok).toBe(true);
+        expect(toml.warnings.join(' ')).toMatch(/order of some keys changes/);
+        const back = S.convert('toml', 'json', toml.text);
+        expect(JSON.parse(back.text)).toEqual(JSON.parse(src));
+    });
+
+    it('states comment loss for YAML and TOML', () => {
+        expect(S.convert('yaml', 'json', '# top\na: 1 # side\n').warnings).toContain('Comments are not kept.');
+        expect(S.convert('toml', 'json', '# top\na = 1\n').warnings).toContain('Comments are not kept.');
+    });
+
+    it('the menu offers conversion for the tree and text types', () => {
+        for (const ext of ['json', 'yaml', 'yml', 'toml', 'xml', 'plist']) expect(C.DATA_MENU_EXTENSIONS).toContain(ext);
+    });
+});
