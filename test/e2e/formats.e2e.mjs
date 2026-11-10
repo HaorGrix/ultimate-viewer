@@ -21,7 +21,7 @@ before(async () => {
   await writeFile(join(dir, 'broken.docx'), Buffer.concat([Buffer.from('PK\x03\x04'), bytes(200, 0x00)]));
   await writeFile(join(dir, 'broken.png'), Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), bytes(100, 0x01)]));
   await writeFile(join(dir, 'empty.pdf'), Buffer.alloc(0));
-  await writeFile(join(dir, 'mystery.bin'), Buffer.from(Array.from({ length: 600 }, (_, i) => (i * 7) % 256)));
+  await writeFile(join(dir, 'mystery.xyz'), Buffer.from(Array.from({ length: 600 }, (_, i) => (i * 7) % 256)));
   await writeFile(join(dir, 'config.json'), '{"name":"haorgrix","list":[1,2,3]}');
   await writeFile(join(dir, 'notes.txt'), 'just some text\n'.repeat(50));
   await writeFile(join(dir, 'note.rtf'), String.raw`{\rtf1\ansi Hello \b world\b0 \par Second paragraph}`);
@@ -66,7 +66,7 @@ async function open(file) {
 
 const visibleText = (page) => page.$eval('#viewer-body', (el) => el.innerText);
 
-for (const file of ['not-really.xlsx', 'broken.pdf', 'broken.docx', 'broken.png', 'empty.pdf', 'mystery.bin']) {
+for (const file of ['not-really.xlsx', 'broken.pdf', 'broken.docx', 'broken.png', 'empty.pdf', 'mystery.xyz']) {
   test(`${file}: shows a preview, never an error`, async () => {
     const { page, errors } = await open(file);
     const text = await visibleText(page);
@@ -95,7 +95,7 @@ test('text and JSON show the content in the code viewer, binary shows a hex dump
   let { page } = await open('config.json');
   assert.match(await page.textContent('#code-viewer'), /"name":\s*"haorgrix"/);
   await page.close();
-  ({ page } = await open('mystery.bin'));
+  ({ page } = await open('mystery.xyz'));
   assert.match(await page.textContent('#fallback-preview'), /^00000000 {2}/);
   await page.close();
 });
@@ -127,7 +127,7 @@ test('RTF and email open as documents', async () => {
 });
 
 test('the fallback buttons ask the host to act', async () => {
-  const { page } = await open('mystery.bin');
+  const { page } = await open('mystery.xyz');
   await page.click('#fb-open-text');
   await page.click('#fb-reveal');
   await page.click('#fb-open-external');
