@@ -1,4 +1,4 @@
-/* global MessageEvent, getSelection */
+/* global MessageEvent */
 // Click-to-open places in the browser build: the page receives { type: 'goTo', location } the way the extension host sends it,
 // and each viewer moves there or says calmly why it could not. Also the "Copy link to this place" button.
 import { test, before, after } from 'node:test';

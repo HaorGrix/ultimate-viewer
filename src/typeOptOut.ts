@@ -25,8 +25,6 @@ export const TYPE_FAMILIES: readonly TypeFamily[] = [
     { id: 'databases', label: 'SQLite databases', extensions: ['db', 'sqlite', 'sqlite3', 'db3', 's3db', 'sl3', 'gpkg', 'sdb'] },
     { id: 'columnar', label: 'Columnar and line data (Parquet, Arrow, Avro, JSONL)', extensions: ['parquet', 'parq', 'pq', 'arrow', 'feather', 'arrows', 'avro', 'jsonl', 'ndjson'] },
     { id: 'packages', label: 'Packages and disk images', extensions: ['iso', 'img', 'dmg', 'snap', 'rpm', 'gem', 'msi', 'asar', 'pak', 'pkg', 'rdb', 'nib', 'scpt'] },
-    },
-    {
     { id: 'statistics-databases', label: 'Statistics and database files (Stata, SPSS, SAS, R, ORC, DuckDB, Access)', extensions: ['dta', 'sav', 'sas7bdat', 'xpt', 'rds', 'rdata', 'rda', 'orc', 'duckdb', 'accdb', 'mdb'] },
     { id: 'fonts', label: 'Fonts', extensions: ['ttf', 'otf', 'woff', 'woff2', 'ttc'] },
     {
@@ -39,24 +37,12 @@ export const TYPE_FAMILIES: readonly TypeFamily[] = [
         label: 'Executables, libraries and other binary files',
         extensions: ['exe', 'dll', 'so', 'elf', 'o', 'dylib', 'a', 'lib', 'pdb', 'class', 'dex', 'wasm', 'pyc', 'core', 'crdownload', 'crf', 'del', 'len', 'priors', 'stat', 'tab_i', 'nbc', 'nbi', 'keystream', 'ap_'],
     },
-    },
-    {
     { id: 'scientific', label: 'Scientific arrays (HDF5, NetCDF, MATLAB, FITS)', extensions: ['hdf5', 'h5', 'hdf', 'nc', 'netcdf', 'mat', 'fits'] },
-    },
-    {
     { id: 'certificates-keys', label: 'Certificates and keys', extensions: ['pem', 'crt', 'cer', 'csr', 'der', 'p12', 'pfx', 'jks', 'pub', 'gpg', 'pgp', 'asc', 'sops', 'age', 'jwt'] },
-    },
-    {
     { id: 'machine-learning', label: 'Machine-learning files (NumPy, ONNX, GGUF, safetensors, pickle, PyTorch)', extensions: ['npy', 'npz', 'safetensors', 'gguf', 'onnx', 'tflite', 'mlmodel', 'pkl', 'pickle', 'joblib', 'pth', 'pt', 'ckpt'] },
-    },
-    {
     { id: 'small-formats', label: 'Small formats (fonts, profiles, logs, shortcuts, feeds)', extensions: ['sst', 'db-wal', 'db-shm', 'pfb', 'afm', 'eot', 'icc', 'bcmap', 'dia', 'ani', 'tiktoken', 'gcode', 'torrent', 'lnk', 'url', 'atom', 'rss'] },
-    },
-    {
     { id: 'models-3d', label: '3D models, point clouds and CAD', extensions: ['stl', 'obj', 'ply', 'pcd', 'gltf', 'glb', '3mf', 'dae', 'fbx', 'usd', 'usda', 'usdz', 'las', 'dxf', 'step', 'stp', 'iges', 'igs', 'dwg', 'blend'] },
     { id: 'maps', label: 'Maps and GIS (KML, GPX, Shapefile, MBTiles)', extensions: ['kml', 'gpx', 'shp', 'dbf', 'mbtiles'] },
-    },
-    {
     { id: 'images-extra', label: 'More image formats (TGA, DDS, HDR, EXR, HEIC, camera RAW)', extensions: ['tga', 'dds', 'ppm', 'pgm', 'pnm', 'hdr', 'exr', 'heic', 'heif', 'jxl', 'jp2', 'xcf', 'dng', 'raw', 'cr2', 'nef', 'arw', 'svgz'] },
     { id: 'design-files', label: 'Design files (Sketch, Figma, XD, Illustrator, EPS)', extensions: ['sketch', 'fig', 'xd', 'ai', 'eps', 'ps'] },
     { id: 'media-containers', label: 'More audio and video containers', extensions: ['mkv', 'avi', 'flv', 'm4v', '3gp', 'wmv', 'wma', 'mpeg', 'mpg', 'opus', 'midi', 'mid'] },

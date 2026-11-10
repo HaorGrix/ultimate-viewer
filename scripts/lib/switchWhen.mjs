@@ -7,8 +7,7 @@ export function registeredExtensions(pkg) {
     const editor = pkg.contributes.customEditors.find((e) => e.viewType === MAIN_VIEW_TYPE);
     if (!editor) throw new Error(`${MAIN_VIEW_TYPE} is not registered in package.json`);
     return editor.selector.map((s) => {
-        const match = /^\*\.([A-Za-z0-9._]+)$/.exec(s.filenamePattern);
-        const match = /^\*\.([A-Za-z0-9.-]+)$/.exec(s.filenamePattern);
+        const match = /^\*\.([A-Za-z0-9._-]+)$/.exec(s.filenamePattern);
         if (!match) throw new Error(`Unsupported selector pattern: ${s.filenamePattern}`);
         return match[1].toLowerCase();
     });

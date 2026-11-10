@@ -432,17 +432,16 @@
     async function detectKind() {
         const ext = fileData.ext;
         if (!fileData.bytes) return KIND_EXTENSION[ext] || ext;
-        const claimed = await claimByViewers();
-        if (claimed) return claimed;
+        const named = await claimByViewers();
+        if (named) return named;
         const sniffed = (await UVFormats.sniff(fileData.bytes, fileData.name, JSZip)).kind;
         const kind = KIND_EXTENSION[sniffed] || sniffed;
-        const legacyKind = window.UVLegacyDetect ? UVLegacyDetect.kindFor(ext, kind) : null;
+        const legacyKind = window.UVLegacyDetect ? window.UVLegacyDetect.kindFor(ext, kind) : null;
         if (legacyKind) return legacyKind;
-        const claimed = UVRegistry.all().find((e) => e.claims && e.claims.extensions.includes(ext) && e.claims.overKinds.includes(kind));
-        const claimed = ['gzip', 'bzip2', 'xz'].includes(kind) ? UVRegistry.all().find((e) => e.containerExtensions && e.containerExtensions.includes(ext)) : null;
+        const container = ['gzip', 'bzip2', 'xz'].includes(kind);
+        const claimed = UVRegistry.all().find((e) => (e.claims && e.claims.extensions.includes(ext) && e.claims.overKinds.includes(kind))
+            || (container && e.containerExtensions && e.containerExtensions.includes(ext)));
         if (claimed) return claimed.kinds[0];
-        const claimed = await claimByViewers();
-        if (claimed) return claimed;
         if (TEXT_KINDS.has(kind) || kind === 'svg') {
             UVSkew.need(window, ['UVDiagramFile']);
             if (['md', 'markdown'].includes(ext) || UVDiagramFile.isDiagramExtension(ext)) return 'md';
@@ -456,8 +455,7 @@
         return kind;
     }
 
-    /** A viewer may claim a file by its extension before the content is sniffed (see registry.js): for formats stored inside a container that sniffing would name instead, such as a zip or a database. */
-    /** A viewer for a format whose name decides the kind (a Sketch file is a zip, a .wma is ASF) claims the file before the content kind is used (see registry.js). */
+    /** A viewer may claim a file before the content kind is used (see registry.js): for formats stored inside a container that sniffing would name instead, such as a zip, a database or a gzip stream. */
     async function claimByViewers() {
         for (const entry of UVRegistry.all()) {
             if (!entry.claim) continue;
