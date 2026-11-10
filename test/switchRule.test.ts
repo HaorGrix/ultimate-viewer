@@ -38,13 +38,15 @@ describe('the Open in FileGrix when clause', () => {
         const when = buildWhen(registeredExtensions(pkg)) as string;
         const re = new RegExp(/resourceFilename =~ \/(.*)\/i$/.exec(when)![1], 'i');
         for (const ext of registeredExtensions(pkg) as string[]) expect(re.test(`file.${ext}`), ext).toBe(true);
-        for (const name of ['a.ts', 'a.json', 'a.txt', 'pdf', 'a.pdfx', 'a.xlsxx']) expect(re.test(name), name).toBe(false);
+        for (const name of ['a.unknownext', 'pdf', 'a.pdfx', 'a.xlsxx', 'a.tsx2']) expect(re.test(name), name).toBe(false);
+        for (const name of ['a.ts', 'a.json', 'a.txt']) expect(re.test(name), name).toBe(true);
         expect(re.test('Report.PDF')).toBe(true);
     });
 
     it('changes when a selector is added', () => {
-        const more = { contributes: { customEditors: [{ viewType: 'ultimateViewer.preview', selector: [{ filenamePattern: '*.pdf' }, { filenamePattern: '*.zzz' }] }] } };
+        const more = { contributes: { customEditors: [{ viewType: 'ultimateViewer.preview', selector: [{ filenamePattern: '*.pdf' }, { filenamePattern: '*.zzz' }] }, { viewType: 'ultimateViewer.text', selector: [{ filenamePattern: '*.yyy' }] }] } };
         expect(expectedWhen(more)).toContain('zzz');
+        expect(expectedWhen(more)).toContain('yyy');
     });
 
     it('every switch command has a %key% title in package.nls.json', () => {

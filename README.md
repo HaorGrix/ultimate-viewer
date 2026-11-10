@@ -12,7 +12,7 @@ FileGrix was called Ultimate Viewer until version 0.3.0. The extension id inside
 
 Double-click a file in the Explorer and it opens in a FileGrix tab. The viewer is chosen from what is inside the file, not only its name. If a file cannot be shown, you get a preview with buttons to open it as text, as bytes (hex view), in another application or in its folder, not an error page.
 
-- 304 file patterns open by default and 203 more open on request (see "File types" below). A second editor, "any file", is offered under **Open With...** for every other file and is never picked automatically.
+- 323 file patterns open by default and 204 more text and code types open in FileGrix too, with a button to switch to the normal editor (see "File types" below). A second editor, "any file", is offered under **Open With...** for every other file and is never picked automatically.
 - Password-protected PDF, Word, Excel, PowerPoint, OpenDocument and zip files ask for the password and open read-only, so saving can never remove the protection. The password stays in memory. 7-Zip and RAR passwords are not supported.
 - Open a file at a place from a link such as `report.pdf#page=12`, `sales.xlsx#Sheet1!B7` or `guide.md:40`, or with **Open File at a Place...**. **Copy Link to This Place** makes one.
 - Not every extension should be taken over. **Choose File Types** lets you opt a family out, after showing the exact change to `workbench.editorAssociations`.
@@ -64,7 +64,7 @@ The extension asks for VS Code 1.75 or newer (`engines.vscode ^1.75.0`). Editors
 
 ## File types
 
-The 304 patterns FileGrix opens by default, by family:
+The 323 patterns FileGrix opens by default, by family:
 
 | Family | Patterns |
 |---|---|
@@ -97,7 +97,7 @@ The 304 patterns FileGrix opens by default, by family:
 | Medical images and 3D scenes (DICOM, NIfTI, tractography, Gaussian splats, Babylon.js, Blockbench) (8) | `.dcm` `.nii` `.nii.gz` `.tck` `.splat` `.gsplat` `.babylon` `.bbmodel` |
 | Diagrams and notebooks (4) | `.drawio` `.dio` `.drawio.xml` `.ipynb` |
 
-A second entry, "FileGrix Text and Code", opens 203 text, code and configuration types on request (the normal editor stays the default for them).
+A second entry, "FileGrix Text and Code", opens 204 text, code and configuration types by default; the switch button goes to the normal editor.
 
 Which formats can be edited and saved is in the sections above; everything not mentioned there is read-only. The per-type pages are in [documentation/file-types/](documentation/file-types/) and the full list is [documentation/File-Types-Reference.md](documentation/File-Types-Reference.md).
 

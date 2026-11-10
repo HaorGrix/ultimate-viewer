@@ -1,6 +1,6 @@
 # Text and code engine
 
-Opens 203 text, code and configuration file types, all under the editor entry "FileGrix Text and Code" (`ultimateViewer.text`, priority "option"): 185 in the code viewer with a light editor and 18 (HTML, diff, log, subtitles, HTTP files and profiles) in their own viewers, described in [views.md](views.md). The normal editor stays the default and FileGrix opens these files on request ("Reopen Editor With" or "Open With FileGrix"). The type list lives in three places that a unit test keeps identical: the selector in package.json, `TEXT_ENGINE_EXTENSIONS` in src/takeoverRules.ts, and `EXTENSIONS` in src/webview/engines/text/textTypes.js plus `ALL` in src/webview/engines/views/viewTypes.js.
+Opens 204 text, code and configuration file types, all under the editor entry "FileGrix Text and Code" (`ultimateViewer.text`, priority "default"): 185 in the code viewer with a light editor and 18 (HTML, diff, log, subtitles, HTTP files and profiles) in their own viewers, described in [views.md](views.md). FileGrix opens these files by default, and the switch button in the header (or "Reopen Editor With") goes to the normal editor. The type list lives in three places that a unit test keeps identical: the selector in package.json, `TEXT_ENGINE_EXTENSIONS` in src/takeoverRules.ts, and `EXTENSIONS` in src/webview/engines/text/textTypes.js plus `ALL` in src/webview/engines/views/viewTypes.js.
 
 ## What it does
 - Line numbers, syntax colours (highlight.js 11.12.0 plus `libs/highlight-extra.min.js` with 21 more languages), find with match count and next/previous (F3, Shift+F3, Ctrl+F), go to line (Ctrl+G), wrap, copy, and a "Hidden characters" toggle for spaces, tabs, line endings and control characters. A count of hidden and bidirectional control characters is always shown in the note line.
@@ -19,7 +19,7 @@ Opens 203 text, code and configuration file types, all under the editor entry "F
 `ultimateViewer.allowEditing` turns the editor off (the viewer stays).
 
 ## Project, animation and markup types (batch 6)
-These 22 types open in the same viewer on request: `sln`, `csproj`, `vcxproj`, `fsproj`, `vbproj`, `props`, `targets`, `xaml`, `axaml`, `vue`, `qmd`, `rmd`, `scad`, `hurl`, `tmx`, `asy`, `dtsx`, `sysml`, `kerml`, `sdf`, `lottie` and `babylon`.
+These 22 types open in the same viewer: `sln`, `csproj`, `vcxproj`, `fsproj`, `vbproj`, `props`, `targets`, `xaml`, `axaml`, `vue`, `qmd`, `rmd`, `scad`, `hurl`, `tmx`, `asy`, `dtsx`, `sysml`, `kerml`, `sdf`, `lottie` and `babylon`.
 - Colours: the XML-based types (MSBuild projects, XAML, TMX, SSIS packages, SDF and Vue) use the XML colours, `lottie` and `babylon` use JSON, `qmd` and `rmd` use Markdown, `hurl` uses HTTP, `sln` uses INI, `scad` and `asy` use C++ and `sysml` and `kerml` use Java. These are the closest highlight.js languages, not exact grammars.
 - Tree mode and problem checks: MSBuild projects, `xaml`, `axaml`, `tmx`, `dtsx` and `sdf` read as XML; `lottie` and `babylon` read as JSON. `vue` is not checked or shown as a tree because it mixes HTML, script and style.
 - Summary above the code (src/webview/engines/text/textInfo.js, read when the file opens, shown in Code mode only):

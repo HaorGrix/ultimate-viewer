@@ -5,10 +5,10 @@ FileGrix runs inside many editors (VS Code, VSCodium, Cursor, Windsurf, Kiro, An
 ## The rule
 
 1. By default FileGrix opens the types a text editor cannot show: PDF, Office, images, audio and video, archives, databases, fonts and other binary formats.
-2. Text and code types stay in the normal text editor and open in FileGrix on request.
+2. Text and code types (the "Text and Code" editor, `ultimateViewer.text`) also open in FileGrix by default. Every one has a button to switch to the normal text editor, and the title bar of a normal text tab has "Open in FileGrix" for them.
 3. A person can change either default for one file extension, and the choice is remembered in `workbench.editorAssociations` (see Glossary.md for the term).
 
-Where the registered list also contains text based types (Markdown, CSV, notebooks), FileGrix is their default viewer today. The family picker (**Choose File Types**) and the per-extension commands below move any of them to the text editor.
+Text based types (Markdown, CSV, notebooks, source code, configuration files) are covered the same way. The family picker (**Choose File Types**) and the per-extension commands below move any of them to the text editor.
 
 ## From a FileGrix viewer to the text editor
 
