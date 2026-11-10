@@ -155,6 +155,12 @@
             const props = {};
             const description = firstText(inner, 'description');
             if (description) props.description = description;
+            for (const tag of ['Data', 'SimpleData']) {
+                for (const d of blocks(inner, tag, LIMITS.maxProps)) {
+                    const key = attrOf(d.attrs, 'name');
+                    if (key && Object.keys(props).length < LIMITS.maxProps) props[clip(key)] = tag === 'Data' ? firstText(d.inner, 'value') : clip(decodeXml(d.inner).trim());
+                }
+            }
             features.push({ name: firstText(inner, 'name') || 'Placemark ' + (i + 1), props, parts: kmlParts(inner, b) });
         }
         return { features, truncated: b.truncated || marks.length > LIMITS.maxFeatures, format: 'KML' };
