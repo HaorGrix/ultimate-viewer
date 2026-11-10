@@ -27,11 +27,16 @@ async function open(file) {
   return { page, errors };
 }
 
-test('the Convert button shows for a PDF and a CSV but not for a font', async () => {
-  for (const [file, shown] of [['doc.pdf', true], ['rows.csv', true], ['font.woff2', false]]) {
+test('the Convert button shows for a PDF, a CSV and a font, whose menu holds only the generic text conversions', async () => {
+  for (const [file, shown] of [['doc.pdf', true], ['rows.csv', true], ['font.woff2', true]]) {
     const { page, errors } = await open(file);
     assert.equal(await page.isVisible('#global-tb-convert'), shown, file);
     assert.deepEqual(errors, [], file);
+    if (file === 'font.woff2') {
+      await page.click('#global-tb-convert');
+      const items = await page.$$eval('.uv-convert-menu [role="menuitem"]', (els) => els.map((e) => e.textContent));
+      assert.ok(items.length > 0 && items.every((l) => /Base64|Hex dump/.test(l)), items.join('|'));
+    }
     await page.close();
   }
 });
@@ -43,7 +48,7 @@ test('the menu opens by keyboard, each item posts the right request, and Escape 
   assert.equal(await page.getAttribute('#global-tb-convert', 'aria-expanded'), 'true');
   assert.equal(await page.evaluate(() => document.activeElement.getAttribute('role')), 'menuitem');
   const labels = await page.$$eval('.uv-convert-menu [role="menuitem"]', (els) => els.map((e) => e.textContent));
-  assert.equal(labels.length, 5);
+  assert.deepEqual(labels.slice(0, 5), ['Markdown file (.md)...', 'Plain text file (.txt)...', 'Open as new Markdown document', 'Save this page as a picture...', 'Save pages as pictures...']);
   await page.keyboard.press('Escape');
   assert.equal(await page.getAttribute('#global-tb-convert', 'aria-expanded'), 'false');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'global-tb-convert');
@@ -77,7 +82,7 @@ test('the answer from the host is shown', async () => {
 test('a CSV converts to JSON: warnings are shown first, then the Save dialog request carries the exact result', async () => {
   const { page } = await open('rows.csv');
   const labels = await page.evaluate(() => { document.getElementById('global-tb-convert').click(); return Array.from(document.querySelectorAll('.uv-convert-menu [role="menuitem"]')).map((e) => e.textContent); });
-  assert.deepEqual(labels.slice(3), ['Convert to JSON...', 'Convert to JSON Lines...', 'Convert to YAML...', 'Convert to TOML...', 'Convert to XML...', 'Convert to TSV...']);
+  assert.deepEqual(labels.slice(3, 9), ['Convert to JSON...', 'Convert to JSON Lines...', 'Convert to YAML...', 'Convert to TOML...', 'Convert to XML...', 'Convert to TSV...']);
   await page.evaluate(() => { window.__lastExport = null; });
   await page.click('.uv-convert-menu [role="menuitem"]:nth-child(4)');
   await page.waitForSelector('[role="dialog"].uv-cv-dialog');
