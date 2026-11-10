@@ -108,13 +108,17 @@
             box,
             paint,
             setCount(n) { count = n; paint(); },
-            scrollToIndex(i) {
+            /** Scrolls so that row i is in view: centred, or at the top edge when `atTop` is true. */
+            scrollToIndex(i, atTop) {
                 const k = scale();
                 const top = (i * rowHeight) / k;
                 const height = box.clientHeight || 400;
-                if (top < box.scrollTop || top + rowHeight > box.scrollTop + height) box.scrollTop = Math.max(0, top - height / 2);
+                if (atTop) box.scrollTop = Math.max(0, top);
+                else if (top < box.scrollTop || top + rowHeight > box.scrollTop + height) box.scrollTop = Math.max(0, top - height / 2);
                 paint();
             },
+            /** The first row that is in view. */
+            firstIndex() { return Math.min(Math.max(0, count - 1), Math.floor((box.scrollTop * scale()) / rowHeight)); },
         };
     }
 

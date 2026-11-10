@@ -153,11 +153,11 @@
         return out.subarray(0, n);
     }
 
-    /** Position in `visible` (line numbers, ascending) of the next line with `code` after position `from`, wrapping round; -1 when none. */
-    function nextWithLevel(visible, levels, code, from) {
+    /** Position in `visible` (line numbers, ascending) of the next line with `code` after position `from` going forward (direction 1) or back (-1), wrapping round; -1 when none. */
+    function nextWithLevel(visible, levels, code, from, direction) {
         const n = visible.length;
         for (let step = 1; step <= n; step++) {
-            const pos = (from + step) % n;
+            const pos = (((from + direction * step) % n) + n) % n;
             if (levels[visible[pos]] === code) return pos;
         }
         return -1;

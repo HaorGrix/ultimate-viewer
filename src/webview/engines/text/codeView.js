@@ -34,7 +34,7 @@
 
     const LANGUAGE_LABELS = {
         plaintext: 'Plain text', json: 'JSON', yaml: 'YAML', ini: 'INI', properties: 'Properties', xml: 'XML', graphql: 'GraphQL', protobuf: 'Protocol Buffers',
-        thrift: 'Thrift', markdown: 'Markdown', asciidoc: 'AsciiDoc', latex: 'LaTeX', gcode: 'G-code', smali: 'Smali', diff: 'Diff', http: 'HTTP',
+        thrift: 'Thrift', markdown: 'Markdown', asciidoc: 'AsciiDoc', latex: 'LaTeX', gcode: 'G-code', smali: 'Smali',
         typescript: 'TypeScript', javascript: 'JavaScript', css: 'CSS', scss: 'SCSS', java: 'Java', go: 'Go', php: 'PHP', cpp: 'C++', c: 'C', kotlin: 'Kotlin',
         lua: 'Lua', perl: 'Perl', powershell: 'PowerShell', bash: 'Shell', dos: 'Batch', sql: 'SQL', erb: 'ERB', handlebars: 'Handlebars', django: 'Jinja',
         cmake: 'CMake', dockerfile: 'Dockerfile', python: 'Python', ruby: 'Ruby', rust: 'Rust', swift: 'Swift', coffeescript: 'CoffeeScript', fortran: 'Fortran',
