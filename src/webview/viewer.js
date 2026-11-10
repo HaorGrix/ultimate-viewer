@@ -425,7 +425,7 @@
     // ---- choosing a viewer ------------------------------------------------------------------
     // The file's content decides, not its name, and a file that cannot be opened with its viewer is shown as a
     // preview instead. Nothing ends in an error page.
-    const KIND_EXTENSION = { jpeg: 'jpg', markdown: 'md' };
+    const KIND_EXTENSION = { jpeg: 'jpg', markdown: 'md', jfif: 'jpg' };
     const TEXT_KINDS = new Set(['text', 'json', 'html']);
 
     /** Works out what the file really is. Without bytes (streamed files) only the extension is known. */

@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-10 (small formats)
+
+- Viewers for 17 small formats: LevelDB tables (sst), SQLite write-ahead logs and shared-memory indexes (db-wal, db-shm), Type 1 fonts (pfb), font metrics (afm), embedded OpenType (eot, shown through the font viewer when stored uncompressed), ICC colour profiles, PDF binary CMaps (bcmap), clang serialized diagnostics (dia), animated cursors (ani), tiktoken rank tables, G-code, torrents, Windows and Internet shortcuts and RSS and Atom feeds; jfif opens in the image viewer. The plain-text types url, atom, rss and gcode moved from the text engine to these viewers. Nothing is fetched, opened or launched. See documentation/engines/misc-formats.md.
+
 ## [Unreleased] - 2026-11-10 (switch rule)
 
 ### Added

@@ -71,7 +71,7 @@
             const head = el('tr');
             table.columns.forEach((c) => head.append(el('th', { scope: 'col', text: t(c) })));
             const grid = el('table', { class: 'misc-table' }, el('thead', null, head), body);
-            const wrap = el('div', { class: 'misc-scroll', tabindex: '0', role: 'region', 'aria-label': t(table.title) }, grid);
+            const wrap = el('div', { class: 'misc-scroll', tabindex: '0', role: 'region', 'aria-label': t('{table} table', { table: t(table.title) }) }, grid);
             const lower = table.rows.map((r) => r.join('\u0001').toLowerCase());
             let shown = PAGE;
             const draw = () => {
