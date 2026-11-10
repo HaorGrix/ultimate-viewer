@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-10 (archive and image editors)
+
+### Added
+- Archive editor for zip, jar, war, apk, vsix, whl, nupkg, xpi, ear and aar (rename, delete, add a file, Reset, Save as new zip after a confirmation that lists the changes) and a basic image editor for png, jpg, jpeg, webp, bmp and gif (rotate, flip, crop, resize, brightness, contrast, 20-step undo, Reset, Save as a new file); both opt in under `allowEditing` and never overwrite the original. See documentation/engines/editors2.md.
+
 ## [Unreleased] - 2026-11-10 (tree views)
 
 ### Added
