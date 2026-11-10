@@ -188,7 +188,7 @@
       "version": "0.187.0 (npm package three; no eval, no network code in the bundle)",
       "license": "MIT",
       "source": "https://github.com/mrdoob/three.js",
-      "sha256": "46f93fb09b538cd003fbd0caf8e5a79eb6204d5b80c3e5905c6764e7a625d4b9"
+      "sha256": "189b6e40f59a6914cd35406f83391455115f45deff62f185bf8f985321a2e002"
     }
   },
   "assets": {

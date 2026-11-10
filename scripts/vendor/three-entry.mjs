@@ -3,7 +3,7 @@
 export {
     WebGLRenderer, Scene, PerspectiveCamera, Color, AmbientLight, DirectionalLight, HemisphereLight, GridHelper, Mesh, Points, Group, Object3D,
     BufferGeometry, BufferAttribute, Float32BufferAttribute, MeshStandardMaterial, MeshBasicMaterial, PointsMaterial, LineBasicMaterial,
-    Box3, Vector3, Sphere, DoubleSide, REVISION,
+    Box3, Vector3, Sphere, DoubleSide, LoadingManager, REVISION,
 } from 'three';
 export { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 export { STLLoader } from 'three/addons/loaders/STLLoader.js';
