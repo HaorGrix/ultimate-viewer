@@ -630,9 +630,6 @@
             "filenamePattern": "*.http"
           },
           {
-            "filenamePattern": "*.ics"
-          },
-          {
             "filenamePattern": "*.iml"
           },
           {
@@ -703,9 +700,6 @@
           },
           {
             "filenamePattern": "*.map"
-          },
-          {
-            "filenamePattern": "*.mbox"
           },
           {
             "filenamePattern": "*.mdc"
@@ -946,9 +940,6 @@
           },
           {
             "filenamePattern": "*.url"
-          },
-          {
-            "filenamePattern": "*.vcf"
           },
           {
             "filenamePattern": "*.vtt"

@@ -30,8 +30,8 @@ Shared core for doc, ppt and msg. It checks the signature and sector sizes, walk
 ## Keys and settings
 No new settings. Entries are native `details` elements (Enter or Space opens one). "Show raw text" on mbox, ics and vcf switches to the file text and back. Strings use `t()` with English keys; the Bengali pass is separate.
 
-## Overlap with the text engine
-`ics`, `vcf` and `mbox` are also in the text engine list. They are deliberately shared: all three are in the viewer's editor selector (so the cards viewer is offered and, as a default custom editor, opens them), while the takeover rules and the editing rules still treat them as text engine types (a tab opened as text is not taken over, and they stay editable in the text engine). "Reopen Editor With" switches between the two. `test/textEngine.test.ts` carries the explicit allow list.
+## Moved from the text engine
+`ics`, `vcf` and `mbox` used to belong to the text engine. They moved here so a calendar, a contact file and a mailbox open as cards (the text engine count is now 181). The raw text is one button away, and "Reopen Editor With" still reaches the normal editor.
 
 ## Tests
 `test/legacyDocs.test.js` (unit, hand-built compound files, MOBI, PowerPoint streams and Snappy blocks; small fixtures under `test/fixtures/legacy/`). Truncated, damaged, looping and over-deep inputs are covered.
