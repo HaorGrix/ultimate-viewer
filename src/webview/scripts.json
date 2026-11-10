@@ -407,7 +407,8 @@
     "engines/editmedia/svgEditCore.js",
     "engines/editmedia/svgEditView.js",
     "engines/convert/excalidrawSvg.js",
-    "engines/convert/diagramConvert.js"
+    "engines/convert/diagramConvert.js",
+    "engines/convert/rasterConvert.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"
