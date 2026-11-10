@@ -11,6 +11,8 @@ export interface InitHeader {
     readonly bengaliFont?: string;
     /** The hidden-content setting: 'off', 'badge' or 'banner'. */
     readonly hiddenAutoScan?: string;
+    /** True when the file looks like it holds secrets (see agent/sensitiveFiles.ts); Ask AI and the hidden-content summary warn. */
+    readonly sensitiveFile?: boolean;
     /** True when this replaces the content of a document the page already shows (a refresh), not a new document. */
     readonly reload?: boolean;
     /** False for a file that has no place on disk (untitled), so the page hides Refresh. */

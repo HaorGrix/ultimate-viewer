@@ -109,6 +109,7 @@ With `ultimateViewer.agentTools.mcpAutoRegister` on (default off), the extension
 |---|---|---|
 | `ultimateViewer.agentTools.enabled` | true | Editor language model tools on or off. |
 | `ultimateViewer.agentTools.mcpAutoRegister` | false | Offer the MCP server to the editor's own agent. |
+| `ultimateViewer.agentTools.allowSensitiveFiles` | false | Let agents read files that look like they hold secrets (see "Secret files are refused"). |
 | `ultimateViewer.extract.maxCharacters`, `timeoutSeconds`, `includeComments` | 400000, 30, true | Shared limits. |
 | `ultimateViewer.maxFileSizeMB` | 100 | Largest file the tools read. |
 
@@ -121,6 +122,25 @@ Commands: `Ultimate Viewer: Copy MCP Server Configuration`, `Ultimate Viewer: Sh
 - Access is bounded by roots and by a confirmation for anything else; links cannot smuggle a file in.
 - Errors are sentences with codes; stack traces and internal paths are not returned.
 - Wrapping text as untrusted reduces, but cannot eliminate, prompt injection from document content. A model may still follow hidden instructions. That is why the hidden-content scan below is planned.
+
+## Secret files are refused
+
+Every agent read (language model tools and the MCP server) goes through one rule in `src/agent/sensitiveFiles.ts` before any byte is read. These are refused by name or place:
+
+- `.env` and `.env.*` (for example `.env.local`), but not the templates `.env.example`, `.env.sample` and `.env.template`; also names ending in `.env`.
+- `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.jks`, `*.keystore`, `*.kdbx`.
+- SSH private key names (`id_rsa`, `id_dsa`, `id_ecdsa`, `id_ed25519`, with or without `_sk` or a suffix, but not `.pub`) and anything under a `.ssh` or `.gnupg` folder.
+- `.aws/credentials`, `.npmrc`, `.netrc`, `.pypirc`, `.git-credentials`.
+- `*.tfstate` (Terraform state).
+- Any file whose name starts with `secrets` or `credentials` (for example `secrets.json`).
+
+Files made by SOPS (`*.sops.*`, which are ciphertext) are allowed. A content check also refuses any file whose first 16 KiB starts a PEM block for a private key (`PRIVATE KEY`, `ENCRYPTED PRIVATE KEY`, `RSA PRIVATE KEY`, `OPENSSH PRIVATE KEY` and similar), whatever its name.
+
+Names are compared case-insensitively with trailing dots and spaces removed, and the rule is applied to the path as asked and again to the real path after every symbolic link is followed, so a harmless-looking link to a secret file is refused too. A refusal says which file and why, tells the agent not to look for the secret another way, and never contains file content.
+
+The setting `ultimateViewer.agentTools.allowSensitiveFiles` (default off) lifts the refusal. In the editor each read of such a file then still asks for confirmation, and the warning says that its content, including passwords, tokens and keys, goes to the AI model. The MCP server has no confirmation step, so it reads secret files only when started with `--allow-sensitive-files`; the editor adds that flag to its own registration (`mcpAutoRegister`) only while the setting is on, and the pasted client snippets never include it.
+
+The viewer also uses the rule. For a file the rule marks as sensitive, the first Ask AI send shows a warning on the Ask AI bar and needs a second press, and the hidden-content summary line adds "This file looks like it holds secrets." No values are read for either; the viewer checks the name and the start of the file only.
 
 ## Hidden-content extension point
 

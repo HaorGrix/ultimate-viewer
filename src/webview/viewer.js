@@ -56,6 +56,7 @@
     const fileData = {
         name: '',
         originalName: '',
+        sensitive: false,
         ext: '',
         originalExt: '',
         bytes: null,
@@ -250,6 +251,7 @@
         btnRefresh.classList.toggle('hidden', message.onDisk === false);
         fileData.name = message.fileName;
         fileData.originalName = message.fileName;
+        fileData.sensitive = message.sensitiveFile === true;
         fileData.ext = message.fileExtension;
         fileData.originalExt = String(message.fileExtension || '').toLowerCase();
         fileData.bytes = null;
@@ -635,6 +637,7 @@
             getEntry: () => active,
             getContext: () => ctx,
             getFileName: () => fileData.originalName,
+            isSensitive: () => fileData.sensitive,
             post: (message) => vscode.postMessage(message),
         });
     } catch (error) {

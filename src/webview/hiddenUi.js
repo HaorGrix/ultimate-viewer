@@ -225,7 +225,7 @@
             copyReport.disabled = state.status !== 'done';
             saveReport.disabled = state.status !== 'done';
             if (scanning) say(t('Scanning for hidden content...'));
-            else if (state.status === 'done') say(M.summaryText(t, state.result));
+            else if (state.status === 'done') say(M.summaryText(t, state.result, options.getFile().sensitive === true));
             else if (state.status === 'skipped') say(state.message);
             else say(state.message || t('This file has not been scanned yet.'));
             if (state.status !== 'done') { listEl.textContent = ''; coverageEl.classList.add('hidden'); if (state.result) { coverageEl.classList.remove('hidden'); renderCoverage(state.result); } }

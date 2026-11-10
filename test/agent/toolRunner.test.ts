@@ -18,6 +18,7 @@ beforeAll(() => {
     mkdirSync(outside);
     writeFileSync(join(ws, 'a.pdf'), 'x');
     writeFileSync(join(outside, 'b.pdf'), 'x');
+    writeFileSync(join(ws, '.env'), 'TOKEN=FAKE-NOT-A-REAL-SECRET\n');
     symlinkSync(join(outside, 'b.pdf'), join(ws, 'escape.pdf'));
 });
 
@@ -38,6 +39,7 @@ function context(outcome: ExtractOutcome | DescribeOutcome, extra: Partial<ToolC
         roots: () => [ws],
         limits: () => ({ maxCharacters: 1000, maxFileBytes: 1 << 20, timeoutMs: 5000 }),
         allowOutside: false,
+        allowSensitive: false,
         ...extra,
     };
     return { ctx, seen };
@@ -216,5 +218,26 @@ describe('hidden-content extension point', () => {
         expect(JSON.parse(out.info ?? '{}')).toMatchObject({ findings: 1 });
         const denied = await runTool('findHiddenContent', { path: join(outside, 'b.pdf') }, ctx);
         expect(denied.isError).toBe(true);
+    });
+});
+
+describe('runTool: sensitive files', () => {
+    it('refuses a secrets file with a clear message, never calls the extractor and echoes no content', async () => {
+        const { ctx, seen } = context(success());
+        for (const surface of ['lm', 'mcp'] as const) {
+            const out = await runTool('readDocument', { path: '.env' }, { ...ctx, surface });
+            expect(out.isError).toBe(true);
+            expect(out.log.code).toBe('sensitive');
+            expect(out.text).toContain('Refused to read .env');
+            expect(out.text).not.toContain('FAKE-NOT-A-REAL-SECRET');
+        }
+        expect(seen.path).toBeUndefined();
+    });
+
+    it('reads it when allowed', async () => {
+        const { ctx, seen } = context(success(), { allowSensitive: true });
+        const out = await runTool('readDocument', { path: '.env' }, ctx);
+        expect(out.isError).toBe(false);
+        expect(seen.path).toBe(join(ws, '.env'));
     });
 });

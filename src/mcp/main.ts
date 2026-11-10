@@ -41,7 +41,7 @@ async function main(): Promise<void> {
         log,
         send: (reply) => { if (!closing) process.stdout.write(`${JSON.stringify(reply)}\n`); },
         tools: () => offeredTools(undefined),
-        call: (id, args, signal) => runTool(id, args, { service, surface: 'mcp', roots: () => roots, limits: () => limits, allowOutside: false, signal }),
+        call: (id, args, signal) => runTool(id, args, { service, surface: 'mcp', roots: () => roots, limits: () => limits, allowOutside: false, allowSensitive: config.allowSensitiveFiles, signal }),
     });
     const shutdown = (code: number, reason: string): void => {
         if (closing) return;

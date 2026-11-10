@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import type { LmSupport } from './lmApi';
-import { mcpAutoRegisterEnabled, workspaceRoots } from './settings';
+import { allowSensitiveFilesEnabled, mcpAutoRegisterEnabled, workspaceRoots } from './settings';
 import { serverArgs } from '../mcpConfig';
 
 export const MCP_PROVIDER_ID = 'ultimateViewer.documentReader';
@@ -25,12 +25,12 @@ export function registerMcpProvider(support: LmSupport, serverPath: string): Mcp
         provideMcpServerDefinitions: async (): Promise<unknown[]> => {
             const roots = workspaceRoots();
             if (!mcpAutoRegisterEnabled() || roots.length === 0) return [];
-            return [define('FileGrix document reader', process.execPath, serverArgs({ serverPath, roots }), { ELECTRON_RUN_AS_NODE: '1' })];
+            return [define('FileGrix document reader', process.execPath, serverArgs({ serverPath, roots, allowSensitive: allowSensitiveFilesEnabled() }), { ELECTRON_RUN_AS_NODE: '1' })];
         },
     };
     const registration = support.registerMcpProvider(MCP_PROVIDER_ID, provider);
     const subs = [
-        vscode.workspace.onDidChangeConfiguration((e) => { if (e.affectsConfiguration('ultimateViewer.agentTools.mcpAutoRegister')) changed.fire(); }),
+        vscode.workspace.onDidChangeConfiguration((e) => { if (e.affectsConfiguration('ultimateViewer.agentTools.mcpAutoRegister') || e.affectsConfiguration('ultimateViewer.agentTools.allowSensitiveFiles')) changed.fire(); }),
         vscode.workspace.onDidChangeWorkspaceFolders(() => changed.fire()),
     ];
     return {

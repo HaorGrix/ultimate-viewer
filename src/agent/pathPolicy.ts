@@ -1,5 +1,6 @@
-import { realpath, stat } from 'node:fs/promises';
+import { open, realpath, stat } from 'node:fs/promises';
 import { basename, isAbsolute, relative, resolve, sep } from 'node:path';
+import { refusalMessage, sensitivePathReason, SNIFF_BYTES, startsPrivateKeyBlock, type SensitiveReason } from './sensitiveFiles';
 
 /**
  * One path policy for every way an agent can ask for a file (language model tools and the MCP server).
@@ -9,10 +10,10 @@ import { basename, isAbsolute, relative, resolve, sep } from 'node:path';
 
 export const MAX_PATH_CHARS = 4096;
 
-export type PathRefusal = 'invalid-path' | 'no-roots' | 'outside-roots' | 'not-found' | 'not-a-file';
+export type PathRefusal = 'invalid-path' | 'no-roots' | 'outside-roots' | 'not-found' | 'not-a-file' | 'sensitive';
 
 export type PathDecision =
-    | { ok: true; realPath: string; name: string; inside: boolean }
+    | { ok: true; realPath: string; name: string; inside: boolean; /** Set only when sensitive files are allowed and this one is: the caller must confirm first. */ sensitive?: SensitiveReason }
     | { ok: false; code: PathRefusal; message: string };
 
 export interface PathPolicyOptions {
@@ -20,6 +21,10 @@ export interface PathPolicyOptions {
     roots: readonly string[];
     /** True only after a person confirmed reading a path outside the roots. The MCP server never sets it. */
     allowOutside?: boolean;
+    /** True when the person turned on ultimateViewer.agentTools.allowSensitiveFiles (or started the MCP server with --allow-sensitive-files). Default: sensitive files are refused. */
+    allowSensitive?: boolean;
+    /** Which reader asked, for the wording of the refusal. */
+    surface?: 'lm' | 'mcp';
 }
 
 function refuse(code: PathRefusal, message: string): PathDecision {
@@ -43,6 +48,17 @@ export async function realRoots(roots: readonly string[]): Promise<string[]> {
 export function isInside(root: string, candidate: string): boolean {
     const rel = relative(root, candidate);
     return rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
+}
+
+async function headOf(path: string): Promise<string> {
+    const handle = await open(path, 'r');
+    try {
+        const buffer = Buffer.alloc(SNIFF_BYTES);
+        const { bytesRead } = await handle.read(buffer, 0, SNIFF_BYTES, 0);
+        return buffer.subarray(0, bytesRead).toString('latin1');
+    } finally {
+        await handle.close();
+    }
 }
 
 /** Where a path would be looked up before resolution: absolute as given, relative against each root in turn. */
@@ -70,6 +86,8 @@ export async function resolveDocumentPath(input: unknown, options: PathPolicyOpt
             sawOutside = true;
             continue;
         }
+        const named = sensitivePathReason(path);
+        if (named && !options.allowSensitive) return refuse('sensitive', refusalMessage(basename(path), named, options.surface ?? 'lm'));
         let real: string;
         try {
             real = await realpath(path);
@@ -90,7 +108,16 @@ export async function resolveDocumentPath(input: unknown, options: PathPolicyOpt
             return refuse('not-found', `The file cannot be read (${(e as NodeJS.ErrnoException).code ?? 'error'}).`);
         }
         if (!info.isFile()) return refuse('not-a-file', 'The path is not a regular file (it is a folder, a device, a pipe or a socket).');
-        return { ok: true, realPath: real, name: basename(real), inside };
+        let sensitive = sensitivePathReason(path) ?? sensitivePathReason(real);
+        if (!sensitive) {
+            try {
+                if (startsPrivateKeyBlock(await headOf(real))) sensitive = 'private key content';
+            } catch (e) {
+                return refuse('not-found', `The file cannot be read (${(e as NodeJS.ErrnoException).code ?? 'error'}).`);
+            }
+        }
+        if (sensitive && !options.allowSensitive) return refuse('sensitive', refusalMessage(basename(real), sensitive, options.surface ?? 'lm'));
+        return { ok: true, realPath: real, name: basename(real), inside, ...(sensitive ? { sensitive } : {}) };
     }
     if (sawOutside) return refuse('outside-roots', 'The path is outside the folders this reader may open.');
     return sawMissing ? refuse('not-found', `No such file: ${basename(input)}`) : refuse('not-found', 'The file was not found.');

@@ -19,6 +19,8 @@ export interface SnippetInput {
     /** Folders the server may read. Empty gives a placeholder the person must replace. */
     roots: readonly string[];
     platform?: NodeJS.Platform;
+    /** Adds --allow-sensitive-files. Only the editor's own registration sets it, from the person's setting. */
+    allowSensitive?: boolean;
 }
 
 export const SERVER_NAME = 'ultimate-viewer';
@@ -32,7 +34,7 @@ export function shellQuote(value: string, platform: NodeJS.Platform = process.pl
 
 export function serverArgs(input: SnippetInput): string[] {
     const roots = input.roots.length > 0 ? input.roots : [ROOT_PLACEHOLDER];
-    return [input.serverPath, ...roots.flatMap((r) => ['--root', r])];
+    return [input.serverPath, ...roots.flatMap((r) => ['--root', r]), ...(input.allowSensitive ? ['--allow-sensitive-files'] : [])];
 }
 
 function mcpServersJson(input: SnippetInput, extra: Record<string, unknown> = {}): string {

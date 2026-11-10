@@ -242,7 +242,11 @@ describe('LineSplitter', () => {
 describe('server arguments', () => {
     it('collects roots from flags and the environment', () => {
         const r = parseArgs(['--root', '/a', '--root', '/b', '--max-chars', '5000', '--timeout', '10', '--max-file-mb', '5', '--no-comments'], { ULTIMATE_VIEWER_MCP_ROOTS: '/c' });
-        expect(r).toEqual({ kind: 'run', config: { roots: ['/a', '/b', '/c'], maxCharacters: 5000, timeoutSeconds: 10, maxFileMegabytes: 5, includeComments: false } });
+        expect(r).toEqual({ kind: 'run', config: { roots: ['/a', '/b', '/c'], maxCharacters: 5000, timeoutSeconds: 10, maxFileMegabytes: 5, includeComments: false, allowSensitiveFiles: false } });
+    });
+
+    it('reads secrets only with the explicit flag', () => {
+        expect(parseArgs(['--root', '/a', '--allow-sensitive-files'], {})).toMatchObject({ kind: 'run', config: { allowSensitiveFiles: true } });
     });
 
     it('refuses to run with no roots, with the reason', () => {

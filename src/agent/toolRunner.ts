@@ -19,6 +19,8 @@ export interface ToolContext {
     limits(): Pick<ExtractLimits, 'maxCharacters' | 'maxFileBytes' | 'timeoutMs'>;
     /** True when a person has confirmed access outside the roots for this call. */
     allowOutside: boolean;
+    /** True when sensitive files are allowed by the setting or flag and, on the editor surface, a person confirmed this call. */
+    allowSensitive: boolean;
     signal?: AbortSignal;
     /** Extension point for the hidden-content scanners built elsewhere. Without it that tool is not offered. */
     hiddenScanner?: HiddenContentScanner;
@@ -62,6 +64,7 @@ export function extractFailure(tool: ToolId, error: ExtractError): ToolOutput {
 function pathFailure(tool: ToolId, decision: Extract<PathDecision, { ok: false }>, surface: Surface): ToolOutput {
     const suggestion = decision.code === 'outside-roots'
         ? surface === 'mcp' ? 'The server was started with a fixed list of folders (--root). Ask the person to add the folder that holds the file.' : 'Ask the person to open the folder that holds the file in the workspace, or to confirm reading this path.'
+        : decision.code === 'sensitive' ? 'Do not retry. Tell the person the file was refused and why.'
         : decision.code === 'not-found' ? SUGGESTIONS['not-found'] : 'Pass the path of one regular file.';
     return failure(tool, decision.code, decision.message, suggestion);
 }
@@ -136,7 +139,7 @@ export async function runTool(id: ToolId, rawInput: unknown, ctx: ToolContext): 
     const call = parsed.call;
     if (ctx.signal?.aborted) return failure(id, 'cancelled', 'The call was cancelled.', SUGGESTIONS.cancelled);
     try {
-        const decision = await resolveDocumentPath(call.path, { roots: ctx.roots(), allowOutside: ctx.allowOutside });
+        const decision = await resolveDocumentPath(call.path, { roots: ctx.roots(), allowOutside: ctx.allowOutside, allowSensitive: ctx.allowSensitive, surface: ctx.surface });
         if (!decision.ok) return pathFailure(id, decision, ctx.surface);
         const limits = ctx.limits();
         const cap = Math.min(call.maxCharacters ?? limits.maxCharacters, limits.maxCharacters);

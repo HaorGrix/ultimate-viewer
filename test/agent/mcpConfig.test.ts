@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSnippets, ROOT_PLACEHOLDER, shellQuote } from '../../src/agent/mcpConfig';
+import { buildSnippets, serverArgs, ROOT_PLACEHOLDER, shellQuote } from '../../src/agent/mcpConfig';
 
 const input = { serverPath: '/ext/dist/mcp/server.js', roots: ['/work/one', '/work/two words'], platform: 'darwin' as const };
 
@@ -49,5 +49,13 @@ describe('MCP client snippets', () => {
         expect(shellQuote("it's here", 'linux')).toBe("'it'\\''s here'");
         expect(shellQuote('C:\\Program Files\\x', 'win32')).toBe('"C:\\Program Files\\x"');
         expect(shellQuote('/plain/path', 'linux')).toBe('/plain/path');
+    });
+});
+
+describe('sensitive-file flag', () => {
+    it('is absent by default and added only when asked', () => {
+        expect(serverArgs({ serverPath: '/s.js', roots: ['/r'] })).not.toContain('--allow-sensitive-files');
+        expect(serverArgs({ serverPath: '/s.js', roots: ['/r'], allowSensitive: true })).toContain('--allow-sensitive-files');
+        for (const snippet of buildSnippets({ serverPath: '/s.js', roots: ['/r'] })) expect(snippet.text).not.toContain('allow-sensitive-files');
     });
 });

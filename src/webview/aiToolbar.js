@@ -33,15 +33,16 @@
      *   getEntry()     the viewer entry on screen (registry entry), or null
      *   getContext()   the shared viewer ctx (for ctx.settings.language and ctx.kind)
      *   getFileName()  the file name, used when the host has not sent a relative path
+     *   isSensitive()  true when the host judged the file to hold secrets (optional)
      *   post(message)  sends a message to the host
      */
     function create(options) {
-        const { win, doc, t, getEntry, getContext, getFileName, post } = options;
+        const { win, doc, t, getEntry, getContext, getFileName, isSensitive, post } = options;
         const Ai = win.UVAiContext;
         const Viewers = win.UVAiViewers;
 
         const cfg = { loaded: false, enabled: true, confirm: true, maxChars: Ai.DEFAULT_MAX_CHARS, targets: [], defaultId: 'copy', lastAction: '', relativePath: '', fetchedAt: 0 };
-        const state = { targetId: null, current: null, dismissed: '', confirmed: false, pending: false, askOpen: false, menuOpen: false, returnFocus: null, anchorRect: null };
+        const state = { targetId: null, current: null, dismissed: '', confirmed: false, warnedFor: null, pending: false, askOpen: false, menuOpen: false, returnFocus: null, anchorRect: null };
         let timer = 0;
         let frame = 0;
         let pendingTimer = 0;
@@ -337,6 +338,12 @@
             if (!target) { setStatus(t('No target is available.'), 'error'); return; }
             const fresh = focusInside() ? state.current : (readSelection(false) || state.current);
             if (!fresh) { say(t('Select some text first.')); return; }
+            // A file that looks like it holds secrets: the first send for this file only shows a warning, the next one proceeds.
+            if (isSensitive && isSensitive() && state.warnedFor !== getFileName()) {
+                state.warnedFor = getFileName();
+                setStatus(t('This file looks like it holds secrets. What you select will be sent to the AI target. Press the button again to send.'), 'error');
+                return;
+            }
             const context = Ai.buildContext(fresh, cfg.maxChars);
             const detail = action === 'ask' ? question : action === 'translate' ? translateLanguage() : null;
             const prompt = Ai.buildPrompt(context, Ai.taskFor(action, detail), cfg.relativePath || getFileName());

@@ -49,6 +49,7 @@
   "ultimateViewer.showAgentToolsStatus.title": "Show Agent Tools Status",
   "config.agentTools.enabled": "Let AI agents read PDF, Word, Excel, PowerPoint and other documents through language model tools (describe, read, read part). Files outside the open workspace need your confirmation. Everything an agent receives is marked as untrusted data.",
   "config.agentTools.mcpAutoRegister": "Offer the FileGrix document reader to the editor as an MCP server for the open workspace folders, so the editor agent can use it without any configuration. Off by default; nothing starts until you turn it on.",
+  "config.agentTools.allowSensitiveFiles": "Let AI agents read files that look like they hold secrets: .env files, private keys, certificate stores, credential files and Terraform state. Off by default and refused before any byte is read. When on, each read still needs your confirmation in the editor, and everything the agent reads, including passwords, tokens and keys, goes to the AI model. For the MCP server the editor adds --allow-sensitive-files to its own registration only while this is on.",
   "mcp.provider.label": "FileGrix document reader",
   "tool.describeDocument.displayName": "Describe a document",
   "tool.describeDocument.userDescription": "Show the structure of a document (pages, sheets, slides, files in an archive, tables) without reading its text.",

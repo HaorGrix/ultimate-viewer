@@ -13,6 +13,10 @@ export function mcpAutoRegisterEnabled(): boolean {
     return vscode.workspace.getConfiguration('ultimateViewer.agentTools').get<boolean>('mcpAutoRegister', false);
 }
 
+export function allowSensitiveFilesEnabled(): boolean {
+    return vscode.workspace.getConfiguration('ultimateViewer.agentTools').get<boolean>('allowSensitiveFiles', false);
+}
+
 /** The extract settings plus the file size cap from `ultimateViewer.maxFileSizeMB`. */
 export function readAgentSettings(): ExtractSettingsSnapshot {
     const base = readExtractSettings();

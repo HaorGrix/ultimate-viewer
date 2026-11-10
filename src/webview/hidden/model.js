@@ -74,11 +74,12 @@
     }
 
     /** The English line under the title: counts, time and whether the list was capped. */
-    function summaryText(t, result) {
+    function summaryText(t, result, sensitive) {
         const c = result.counts;
         const parts = [t('{suspicious} suspicious, {warning} warnings, {info} information', { suspicious: c.suspicious, warning: c.warning, info: c.info })];
         if (result.capped) parts.push(t('The list shows the first {max} findings. At least {dropped} more were not listed.', { max: result.maxFindings, dropped: result.dropped }));
         if (result.cancelled) parts.push(t('The scan was cancelled, so the list is incomplete.'));
+        if (sensitive) parts.push(t('This file looks like it holds secrets.'));
         return parts.join(' ');
     }
 

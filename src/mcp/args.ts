@@ -6,6 +6,7 @@ export interface ServerConfig {
     timeoutSeconds?: number;
     maxFileMegabytes?: number;
     includeComments: boolean;
+    allowSensitiveFiles: boolean;
 }
 
 export type ParsedArgs =
@@ -24,6 +25,7 @@ Options:
   --timeout <seconds>   Time limit of one extraction (1 to 300, default 30).
   --max-file-mb <n>     Largest file in MiB (1 to 1024, default 100).
   --no-comments         Leave out comments and tracked changes.
+  --allow-sensitive-files  Also read files that look like they hold secrets (.env files, private keys, credential stores). Off by default. Everything read goes to the model.
   --help, --version
 
 Exit codes: 0 normal end (stdin closed, SIGINT, SIGTERM, --help, --version); 1 internal failure; 2 bad arguments or no usable root.
@@ -37,13 +39,14 @@ function number(flag: string, value: string | undefined, min: number, max: numbe
 
 export function parseArgs(argv: readonly string[], env: Readonly<Record<string, string | undefined>>): ParsedArgs {
     const roots: string[] = [];
-    const config: ServerConfig = { roots, includeComments: true };
+    const config: ServerConfig = { roots, includeComments: true, allowSensitiveFiles: false };
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
         const value = argv[i + 1];
         if (arg === '--help' || arg === '-h') return { kind: 'help' };
         if (arg === '--version' || arg === '-v') return { kind: 'version' };
         if (arg === '--no-comments') { config.includeComments = false; continue; }
+        if (arg === '--allow-sensitive-files') { config.allowSensitiveFiles = true; continue; }
         if (arg === '--root') {
             if (value === undefined || value.length === 0 || value.includes('\0')) return { kind: 'error', message: '--root needs a folder path.' };
             roots.push(value);

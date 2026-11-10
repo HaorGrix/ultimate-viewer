@@ -21,6 +21,7 @@ import { PrintCopies } from './printTemp';
 import { SaveCoordinator } from './saveCoordinator';
 import { readSettings } from './settings';
 import { AiBridge } from './ai/bridge';
+import { SNIFF_BYTES, sensitivePathReason, startsPrivateKeyBlock } from './agent/sensitiveFiles';
 import { WorkerExtractPort } from './review/extractBridge';
 import { ReviewController, type ReviewHost } from './review/reviewController';
 
@@ -893,6 +894,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             pageAppearance: settings.pageAppearance,
             bengaliFont: settings.bengaliFont,
             hiddenAutoScan: settings.hiddenContentAutoScan,
+            sensitiveFile: sensitivePathReason(document.uri.path) !== undefined,
             ...(extension === 'pdf' ? { pdfView: readPdfViewSettings(document.uri) } : {}),
             onDisk: document.uri.scheme !== 'untitled',
             ...(reload ? { reload: true } : {}),
@@ -952,6 +954,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             this.logger.error(`Failed to read ${fileName}:`, error);
             return await fail(message);
         }
+        if (!header.sensitiveFile && startsPrivateKeyBlock(new TextDecoder('latin1').decode(bytes.subarray(0, SNIFF_BYTES)))) header.sensitiveFile = true;
         if (fromDisk && stampBefore) {
             document.diskStamp = stampBefore;
             document.notifiedStamp = undefined;

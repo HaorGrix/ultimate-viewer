@@ -57,6 +57,10 @@ Documents are treated as hostile input.
 - Messages from the webview are checked for shape and size before the extension acts on them.
 - The extension makes no network requests and collects no telemetry.
 
+## Secret files and AI agents
+
+The agent tools (language model tools and the MCP server) refuse files that usually hold secrets before reading them: `.env` files (not `.env.example`), private keys and certificate stores (`.pem`, `.key`, `.p12`, `.pfx`, `.jks`, `.keystore`, `.kdbx`, SSH keys, anything under `.ssh`), `.aws/credentials`, `.npmrc`, `.netrc`, `.pypirc`, `.git-credentials`, Terraform state, files named `secrets.*` or `credentials.*`, and any file that starts a private key block, under any name. Symbolic links are followed first, so a link cannot hide one. SOPS-encrypted files are allowed because they are ciphertext. The setting `ultimateViewer.agentTools.allowSensitiveFiles` is off by default; when you turn it on, each read still needs your confirmation in the editor and everything read goes to the AI model. The MCP server needs the explicit flag `--allow-sensitive-files`. Details: `documentation/Agent-Tools.md`.
+
 ## Third-party code
 
 Browser libraries are committed under `src/webview/libs`. `MANIFEST.json` there records each library's version, licence, source and SHA-256, and CI fails when a file changes without a matching entry (`pnpm run libs:verify`).

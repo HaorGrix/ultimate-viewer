@@ -598,6 +598,8 @@
             'That part is read-only, so the change was undone.': 'ওই অংশ শুধু পড়ার জন্য, তাই পরিবর্তনটি বাতিল করা হয়েছে।',
             'Not available for Word files yet: it could not be saved without changing the document.': 'Word ফাইলে এখনও পাওয়া যায় না: নথি বদলে না ফেলে এটি সংরক্ষণ করা যেত না।',
             'Select some text first.': 'আগে কিছু লেখা নির্বাচন করুন।',
+            'This file looks like it holds secrets. What you select will be sent to the AI target. Press the button again to send.': 'এই ফাইলে গোপন তথ্য থাকতে পারে। আপনি যা নির্বাচন করবেন তা AI গন্তব্যে পাঠানো হবে। পাঠাতে বোতামটি আবার চাপুন।',
+            'This file looks like it holds secrets.': 'এই ফাইলে গোপন তথ্য থাকতে পারে।',
             'This document cannot be edited here: {reason}': 'এই নথি এখানে সম্পাদনা করা যাবে না: {reason}',
             'The change could not be applied: {reason}': 'পরিবর্তনটি প্রয়োগ করা যায়নি: {reason}',
             'The edited document is not valid, so nothing was written.': 'সম্পাদিত নথি সঠিক নয়, তাই কিছু লেখা হয়নি।',
