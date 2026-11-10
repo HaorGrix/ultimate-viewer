@@ -58,7 +58,7 @@
         let calls = 0;
         let unresolved = 0;
         let stopped = false;
-        let error = '';
+        let error;
         let root = null;
 
         const halt = (message) => { throw new Halt(message); };
@@ -228,7 +228,7 @@
             else if (err instanceof B.MlParseError) error = 'the data ends in the middle of an opcode';
             else throw err;
         }
-        return { protocol, ops, endPos: c.pos, stopped, error, root, globals: Array.from(globals.values()), findings, calls, unresolved };
+        return { protocol, ops, endPos: c.pos, stopped, error: error || '', root, globals: Array.from(globals.values()), findings, calls, unresolved };
     }
 
     /** True when the first bytes look like the start of a pickle stream (not proof). */

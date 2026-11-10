@@ -152,7 +152,7 @@
                 model = await win.UVMlDetect.analyze(ctx.fileData.ext, bytes, makeInflate(win));
             } catch (error) {
                 const message = error && error.message ? error.message : String(error);
-                throw new Error(t('This file could not be read as a machine-learning file: {reason}', { reason: message.slice(0, 300) }));
+                throw new Error(t('This file could not be read as a machine-learning file: {reason}', { reason: message.slice(0, 300) }), { cause: error });
             }
             if (mine !== epoch) return;
             ctx.showPane('ml-viewer');
@@ -172,6 +172,7 @@
             id: 'ml',
             extensions: EXTENSIONS,
             kinds: ['ml'],
+            claims: { extensions: EXTENSIONS, overKinds: ['binary', 'text', 'json', 'zip', 'gzip', 'xz', 'bzip2', 'zstd'] },
             paneId: 'ml-viewer',
             extensionFor: (kind, current) => current,
             render: (ctx) => get(ctx).render(),

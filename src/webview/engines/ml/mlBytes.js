@@ -37,7 +37,12 @@
     /** Removes control characters and caps the length so file text is safe to show. */
     function clean(text, max) {
         const limit = max || LIMITS.textChars;
-        const s = String(text).replace(/[\u0000-\u001f\u007f-\u009f‪-‮⁦-⁩]/g, ' ');
+        let s = '';
+        for (const ch of String(text)) {
+            const code = ch.codePointAt(0);
+            const hidden = code < 0x20 || (code >= 0x7f && code <= 0x9f) || (code >= 0x202a && code <= 0x202e) || (code >= 0x2066 && code <= 0x2069);
+            s += hidden ? ' ' : ch;
+        }
         return s.length > limit ? s.slice(0, limit) + '...' : s;
     }
 
