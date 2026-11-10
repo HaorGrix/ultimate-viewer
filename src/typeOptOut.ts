@@ -25,6 +25,7 @@ export const TYPE_FAMILIES: readonly TypeFamily[] = [
     { id: 'databases', label: 'SQLite databases', extensions: ['db', 'sqlite', 'sqlite3', 'db3', 's3db', 'sl3', 'gpkg', 'sdb'] },
     { id: 'columnar', label: 'Columnar and line data (Parquet, Arrow, Avro, JSONL)', extensions: ['parquet', 'parq', 'pq', 'arrow', 'feather', 'arrows', 'avro', 'jsonl', 'ndjson'] },
     { id: 'fonts', label: 'Fonts', extensions: ['ttf', 'otf', 'woff', 'woff2', 'ttc'] },
+    { id: 'scientific', label: 'Scientific arrays (HDF5, NetCDF, MATLAB, FITS)', extensions: ['hdf5', 'h5', 'hdf', 'nc', 'netcdf', 'mat', 'fits'] },
     { id: 'diagrams-notebooks', label: 'Diagrams and notebooks', extensions: ['drawio', 'dio', 'drawio.xml', 'ipynb'] },
 ];
 

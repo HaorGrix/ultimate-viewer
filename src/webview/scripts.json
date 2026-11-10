@@ -15,7 +15,8 @@
     "aiToolbar.css",
     "convertUi.css",
     "reviewView.css",
-    "engines/text/codeView.css"
+    "engines/text/codeView.css",
+    "engines/sci/sciView.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -179,7 +180,14 @@
     "engines/text/textCodec.js",
     "engines/text/textLines.js",
     "engines/text/textValidate.js",
-    "engines/text/codeView.js"
+    "engines/text/codeView.js",
+    "engines/sci/sciBytes.js",
+    "engines/sci/sciHdf5.js",
+    "engines/sci/sciNetcdf.js",
+    "engines/sci/sciMat.js",
+    "engines/sci/sciFits.js",
+    "engines/sci/sciCore.js",
+    "engines/sci/sciView.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"

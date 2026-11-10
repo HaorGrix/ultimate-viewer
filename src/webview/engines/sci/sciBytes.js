@@ -90,7 +90,7 @@
         let out = '';
         for (const ch of String(text)) {
             const c = ch.codePointAt(0);
-            out += (c < 32 || c === 127 || (c >= 0x80 && c < 0xa0) || c === 0x2028 || c === 0x2029) ? '·' : ch;
+            out += (c < 32 || c === 127 || (c >= 0x80 && c < 0xa0) || c === 0x2028 || c === 0x2029 || (c >= 0x202a && c <= 0x202e) || (c >= 0x2066 && c <= 0x2069) || c === 0x200e || c === 0x200f) ? '·' : ch;
             if (out.length >= limit) return out + '…';
         }
         return out;
@@ -211,7 +211,7 @@
                     break;
                 }
             }
-        } catch (error) {
+        } catch {
             if (total === 0) throw new SciError('Compressed data in the file could not be unpacked.');
             complete = false;
         }
