@@ -12,7 +12,7 @@ FileGrix was called Ultimate Viewer until version 0.3.0. The extension id inside
 
 Double-click a file in the Explorer and it opens in a FileGrix tab. The viewer is chosen from what is inside the file, not only its name. If a file cannot be shown, you get a preview with buttons to open it as text, as bytes (hex view), in another application or in its folder, not an error page.
 
-- 107 file patterns are registered (see "File types" below). A second editor, "any file", is offered under **Open With...** for every other file and is never picked automatically.
+- 304 file patterns open by default and 203 more open on request (see "File types" below). A second editor, "any file", is offered under **Open With...** for every other file and is never picked automatically.
 - Password-protected PDF, Word, Excel, PowerPoint, OpenDocument and zip files ask for the password and open read-only, so saving can never remove the protection. The password stays in memory. 7-Zip and RAR passwords are not supported.
 - Open a file at a place from a link such as `report.pdf#page=12`, `sales.xlsx#Sheet1!B7` or `guide.md:40`, or with **Open File at a Place...**. **Copy Link to This Place** makes one.
 - Not every extension should be taken over. **Choose File Types** lets you opt a family out, after showing the exact change to `workbench.editorAssociations`.
@@ -64,23 +64,40 @@ The extension asks for VS Code 1.75 or newer (`engines.vscode ^1.75.0`). Editors
 
 ## File types
 
-The 107 registered patterns by family:
+The 304 patterns FileGrix opens by default, by family:
 
 | Family | Patterns |
 |---|---|
 | PDF (1) | `.pdf` |
-| Word and text documents (7) | `.docx` `.dotx` `.dotm` `.docm` `.odt` `.rtf` `.epub` |
-| Email (1) | `.eml` |
-| Spreadsheets and tables (10) | `.xlsx` `.xls` `.csv` `.tsv` `.ods` `.xlsm` `.xltx` `.xltm` `.jsonl` `.ndjson` |
-| Presentations (5) | `.pptx` `.odp` `.pptm` `.ppsx` `.potx` |
-| Markdown and diagrams (7) | `.md` `.markdown` `.mmd` `.mermaid` `.drawio` `.dio` `.drawio.xml` |
-| Notebooks (1) | `.ipynb` |
-| Archives (29) | `.zip` `.tar` `.gz` `.tgz` `.7z` `.rar` `.cab` `.xz` `.txz` `.bz2` `.tbz2` `.tbz` `.zst` `.tzst` `.jar` `.war` `.apk` `.vsix` `.whl` `.nupkg` `.xpi` `.ear` `.aar` `.crx` `.cbz` `.kmz` `.ipa` `.appx` `.msix` |
-| Images (15) | `.png` `.jpg` `.jpeg` `.gif` `.webp` `.bmp` `.svg` `.ico` `.avif` `.tif` `.tiff` `.psd` `.icns` `.cur` `.apng` |
-| Audio and video (11) | `.mp3` `.wav` `.mp4` `.mov` `.webm` `.ogg` `.flac` `.m4a` `.aac` `.aiff` `.amr` |
-| Databases (8) | `.db` `.sqlite` `.sqlite3` `.db3` `.s3db` `.sl3` `.gpkg` `.sdb` |
-| Columnar data (7) | `.parquet` `.parq` `.pq` `.arrow` `.feather` `.arrows` `.avro` |
+| Word and OpenDocument text (6) | `.docx` `.dotx` `.dotm` `.docm` `.odt` `.rtf` |
+| Spreadsheets and CSV (8) | `.xlsx` `.xlsm` `.xltx` `.xltm` `.xls` `.ods` `.csv` `.tsv` |
+| Presentations (5) | `.pptx` `.pptm` `.ppsx` `.potx` `.odp` |
+| Markdown and Mermaid (4) | `.md` `.markdown` `.mmd` `.mermaid` |
+| E-books and email (2) | `.epub` `.eml` |
+| Images (16) | `.png` `.apng` `.jpg` `.jpeg` `.gif` `.webp` `.bmp` `.svg` `.ico` `.cur` `.avif` `.tif` `.tiff` `.psd` `.icns` `.jfif` |
+| Audio and video (11) | `.mp3` `.wav` `.ogg` `.flac` `.m4a` `.aac` `.aiff` `.amr` `.mp4` `.mov` `.webm` |
+| Archives (31) | `.zip` `.tar` `.gz` `.tgz` `.7z` `.rar` `.cab` `.xz` `.txz` `.bz2` `.tbz2` `.tbz` `.zst` `.tzst` `.jar` `.war` `.apk` `.vsix` `.whl` `.nupkg` `.xpi` `.ear` `.aar` `.crx` `.cbz` `.kmz` `.ipa` `.appx` `.msix` `.aab` `.egg` |
+| SQLite databases (8) | `.db` `.sqlite` `.sqlite3` `.db3` `.s3db` `.sl3` `.gpkg` `.sdb` |
+| Columnar and line data (Parquet, Arrow, Avro, JSONL) (9) | `.parquet` `.parq` `.pq` `.arrow` `.feather` `.arrows` `.avro` `.jsonl` `.ndjson` |
+| Packages and disk images (13) | `.iso` `.img` `.dmg` `.snap` `.rpm` `.gem` `.msi` `.asar` `.pak` `.pkg` `.rdb` `.nib` `.scpt` |
+| Statistics and database files (Stata, SPSS, SAS, R, ORC, DuckDB, Access) (11) | `.dta` `.sav` `.sas7bdat` `.xpt` `.rds` `.rdata` `.rda` `.orc` `.duckdb` `.accdb` `.mdb` |
 | Fonts (5) | `.ttf` `.otf` `.woff` `.woff2` `.ttc` |
+| Legacy Office, e-books, Visio, iWork, mail, calendars and contacts (17) | `.doc` `.wps` `.ppt` `.pps` `.xlsb` `.ott` `.vsdx` `.pages` `.numbers` `.key` `.mobi` `.azw3` `.fb2` `.msg` `.ics` `.vcf` `.mbox` |
+| Executables, libraries and other binary files (25) | `.exe` `.dll` `.so` `.elf` `.o` `.dylib` `.a` `.lib` `.pdb` `.class` `.dex` `.wasm` `.pyc` `.core` `.crdownload` `.crf` `.del` `.len` `.priors` `.stat` `.tab_i` `.nbc` `.nbi` `.keystream` `.ap_` |
+| Scientific arrays (HDF5, NetCDF, MATLAB, FITS) (7) | `.hdf5` `.h5` `.hdf` `.nc` `.netcdf` `.mat` `.fits` |
+| Certificates and keys (15) | `.pem` `.crt` `.cer` `.csr` `.der` `.p12` `.pfx` `.jks` `.pub` `.gpg` `.pgp` `.asc` `.sops` `.age` `.jwt` |
+| Machine-learning files (NumPy, ONNX, GGUF, safetensors, pickle, PyTorch) (13) | `.npy` `.npz` `.safetensors` `.gguf` `.onnx` `.tflite` `.mlmodel` `.pkl` `.pickle` `.joblib` `.pth` `.pt` `.ckpt` |
+| Animation, build log, game and snapshot files (7) | `.riv` `.binlog` `.ytd` `.nex` `.sna` `.s7dcl` `.udt` |
+| Small formats (fonts, profiles, logs, shortcuts, feeds) (17) | `.sst` `.db-wal` `.db-shm` `.pfb` `.afm` `.eot` `.icc` `.bcmap` `.dia` `.ani` `.tiktoken` `.gcode` `.torrent` `.lnk` `.url` `.atom` `.rss` |
+| 3D models, point clouds and CAD (20) | `.stl` `.obj` `.ply` `.pcd` `.gltf` `.glb` `.3mf` `.dae` `.fbx` `.usd` `.usda` `.usdz` `.las` `.dxf` `.step` `.stp` `.iges` `.igs` `.dwg` `.blend` |
+| Maps and GIS (KML, GPX, Shapefile, MBTiles) (5) | `.kml` `.gpx` `.shp` `.dbf` `.mbtiles` |
+| More image formats (TGA, DDS, HDR, EXR, HEIC, camera RAW) (18) | `.tga` `.dds` `.ppm` `.pgm` `.pnm` `.hdr` `.exr` `.heic` `.heif` `.jxl` `.jp2` `.xcf` `.dng` `.raw` `.cr2` `.nef` `.arw` `.svgz` |
+| Design files (Sketch, Figma, XD, Illustrator, EPS) (6) | `.sketch` `.fig` `.xd` `.ai` `.eps` `.ps` |
+| More audio and video containers (12) | `.mkv` `.avi` `.flv` `.m4v` `.3gp` `.wmv` `.wma` `.mpeg` `.mpg` `.opus` `.midi` `.mid` |
+| Medical images and 3D scenes (DICOM, NIfTI, tractography, Gaussian splats, Babylon.js, Blockbench) (8) | `.dcm` `.nii` `.nii.gz` `.tck` `.splat` `.gsplat` `.babylon` `.bbmodel` |
+| Diagrams and notebooks (4) | `.drawio` `.dio` `.drawio.xml` `.ipynb` |
+
+A second entry, "FileGrix Text and Code", opens 203 text, code and configuration types on request (the normal editor stays the default for them).
 
 Which formats can be edited and saved is in the sections above; everything not mentioned there is read-only. The per-type pages are in [documentation/file-types/](documentation/file-types/) and the full list is [documentation/File-Types-Reference.md](documentation/File-Types-Reference.md).
 

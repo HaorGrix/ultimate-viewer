@@ -14,7 +14,7 @@ It also has a fallback for everything else. A file that no viewer recognises ope
 
 | | |
 |---|---|
-| File extensions registered | 107 (section 3) |
+| File extensions registered | 304 open by default, 203 on request (section 3) |
 | Extra: open any file | yes, an optional "FileGrix (any file)" editor, plus content-based detection |
 | Editors verified in a real run | VS Code 1.145.2, VS Code 1.75.0, VS Code in the browser (section 5) |
 | Minimum editor version | VS Code 1.75 (`engines.vscode ^1.75.0`) |
