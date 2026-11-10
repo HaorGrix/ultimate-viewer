@@ -73,7 +73,7 @@
         return cell;
     }
 
-    function apply(text, op) {
+    function apply(text, ext, op) {
         return guard(() => {
             const state = load(text);
             const { nb } = state;
