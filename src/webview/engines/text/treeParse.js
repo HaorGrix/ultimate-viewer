@@ -10,6 +10,8 @@
     const EXT_KIND = {
         json: 'json', jsonc: 'jsonc', json5: 'json5', jsonl: 'jsonl', yaml: 'yaml', yml: 'yaml', toml: 'toml', xml: 'xml', ini: 'ini', plist: 'plist',
         geojson: 'json', topojson: 'json', map: 'json', lock: null,
+        csproj: 'xml', vcxproj: 'xml', fsproj: 'xml', vbproj: 'xml', props: 'xml', targets: 'xml', xaml: 'xml', axaml: 'xml', tmx: 'xml', dtsx: 'xml', sdf: 'xml',
+        lottie: 'json', babylon: 'json',
     };
     const NPM_LOCKS = new Set(['package-lock.json', 'npm-shrinkwrap.json']);
 

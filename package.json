@@ -1486,6 +1486,72 @@
           },
           {
             "filenamePattern": "*.zsh"
+          },
+          {
+            "filenamePattern": "*.asy"
+          },
+          {
+            "filenamePattern": "*.axaml"
+          },
+          {
+            "filenamePattern": "*.babylon"
+          },
+          {
+            "filenamePattern": "*.csproj"
+          },
+          {
+            "filenamePattern": "*.dtsx"
+          },
+          {
+            "filenamePattern": "*.fsproj"
+          },
+          {
+            "filenamePattern": "*.hurl"
+          },
+          {
+            "filenamePattern": "*.kerml"
+          },
+          {
+            "filenamePattern": "*.lottie"
+          },
+          {
+            "filenamePattern": "*.props"
+          },
+          {
+            "filenamePattern": "*.qmd"
+          },
+          {
+            "filenamePattern": "*.rmd"
+          },
+          {
+            "filenamePattern": "*.scad"
+          },
+          {
+            "filenamePattern": "*.sdf"
+          },
+          {
+            "filenamePattern": "*.sln"
+          },
+          {
+            "filenamePattern": "*.sysml"
+          },
+          {
+            "filenamePattern": "*.targets"
+          },
+          {
+            "filenamePattern": "*.tmx"
+          },
+          {
+            "filenamePattern": "*.vbproj"
+          },
+          {
+            "filenamePattern": "*.vcxproj"
+          },
+          {
+            "filenamePattern": "*.vue"
+          },
+          {
+            "filenamePattern": "*.xaml"
           }
         ],
         "priority": "option"

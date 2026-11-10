@@ -52,6 +52,8 @@ export const TEXT_ENGINE_EXTENSIONS: ReadonlySet<string> = new Set([
     'strings', 'sub', 'svelte', 'swagger', 'swift', 'tex', 'textile', 'thrift', 'tmlanguage', 'tmpl', 'toml', 'topojson', 'tpl',
     'trace', 'ts', 'tsx', 'ttl', 'ttx', 'txt', 'vtt', 'webmanifest', 'wsdl', 'xcconfig', 'xcscheme', 'xib', 'xliff', 'xml',
     'xrc', 'xsd', 'xsh', 'xsl', 'xslt', 'yaml', 'yml', 'zsh',
+    'asy', 'axaml', 'babylon', 'csproj', 'dtsx', 'fsproj', 'hurl', 'kerml', 'lottie', 'props', 'qmd',
+    'rmd', 'scad', 'sdf', 'sln', 'sysml', 'targets', 'tmx', 'vbproj', 'vcxproj', 'vue', 'xaml',
 ]);
 
 const ALLOWED_SCHEMES: ReadonlySet<string> = new Set(['file', 'vscode-remote', 'vscode-vfs', 'vscode-test-web', 'vscode-userdata']);

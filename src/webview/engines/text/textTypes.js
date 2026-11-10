@@ -21,19 +21,24 @@
         'sql', 'strings', 'svelte', 'swagger', 'swift', 'tex', 'textile', 'thrift', 'tmlanguage', 'tmpl', 'toml', 'topojson',
         'tpl', 'ts', 'tsx', 'ttl', 'ttx', 'txt', 'webmanifest', 'wsdl', 'xcconfig', 'xcscheme', 'xib', 'xliff', 'xml', 'xrc',
         'xsd', 'xsh', 'xsl', 'xslt', 'yaml', 'yml', 'zsh',
+        'asy', 'axaml', 'babylon', 'csproj', 'dtsx', 'fsproj', 'hurl', 'kerml', 'lottie', 'props', 'qmd', 'rmd', 'scad', 'sdf',
+        'sln', 'sysml', 'targets', 'tmx', 'vbproj', 'vcxproj', 'vue', 'xaml',
     ];
 
     /** highlight.js language per group of extensions. Anything not listed is drawn as plain text. */
     const LANGUAGE_GROUPS = {
-        json: 'json json5 jsonc geojson topojson har avsc webmanifest excalidraw',
+        json: 'json json5 jsonc geojson topojson har avsc webmanifest excalidraw lottie babylon',
         yaml: 'yaml yml',
-        ini: 'toml ini cfg conf gitignore',
+        ini: 'toml ini cfg conf gitignore'
+            + ' sln',
         properties: 'properties env mf xcconfig',
-        xml: 'xml xsd xsl xslt rdf owl xliff resx opml plist wsdl bpmn svelte xib xrc xcscheme rels ps1xml mobileconfig entitlements ttx iml tmlanguage',
+        xml: 'xml xsd xsl xslt rdf owl xliff resx opml plist wsdl bpmn svelte xib xrc xcscheme rels ps1xml mobileconfig entitlements ttx iml tmlanguage'
+            + ' csproj vcxproj fsproj vbproj props targets xaml axaml vue tmx dtsx sdf',
         graphql: 'graphql gql',
         protobuf: 'proto',
         thrift: 'thrift',
-        markdown: 'mdx mdc mdown',
+        markdown: 'mdx mdc mdown qmd rmd',
+        http: 'hurl',
         asciidoc: 'adoc asciidoc',
         latex: 'tex bib',
         smali: 'smali',
@@ -41,10 +46,12 @@
         javascript: 'js jsx mjs cjs njs jsdoc',
         css: 'css',
         scss: 'scss',
-        java: 'java',
+        java: 'java'
+            + ' sysml kerml',
         go: 'go mod',
         php: 'php',
-        cpp: 'cpp cc h hpp cu cuh ptx',
+        cpp: 'cpp cc h hpp cu cuh ptx'
+            + ' scad asy',
         c: 'c',
         kotlin: 'kt kts',
         lua: 'lua rockspec',
@@ -70,11 +77,12 @@
 
     /** The checker per group of extensions: 'json', 'jsonc' (comments and trailing commas allowed), 'yaml', 'toml', 'xml' or 'ini'. */
     const VALIDATOR_GROUPS = {
-        json: 'json geojson topojson har avsc webmanifest excalidraw',
+        json: 'json geojson topojson har avsc webmanifest excalidraw lottie babylon',
         jsonc: 'jsonc',
         yaml: 'yaml yml',
         toml: 'toml',
-        xml: 'xml xsd xsl xslt rdf owl xliff resx opml plist wsdl bpmn xib xrc xcscheme rels ps1xml mobileconfig entitlements ttx iml',
+        xml: 'xml xsd xsl xslt rdf owl xliff resx opml plist wsdl bpmn xib xrc xcscheme rels ps1xml mobileconfig entitlements ttx iml'
+            + ' csproj vcxproj fsproj vbproj props targets xaml axaml tmx dtsx sdf',
         ini: 'ini cfg',
     };
 
