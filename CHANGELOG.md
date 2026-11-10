@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-10 (tree views)
+
+### Added
+- Tree mode in the text and code viewer (Code | Tree toggle): a read-only, searchable, collapsible outline with type badges, expand and collapse all, path copy and windowed rows for JSON, JSONC, JSON5, JSON Lines, YAML, TOML, XML, INI, property lists, GeoJSON and TopoJSON, plus a source map summary and package lists for package-lock.json, pnpm-lock.yaml and yarn.lock. See documentation/engines/trees.md.
+
 ## [Unreleased] - 2026-11-10 (switch rule)
 
 ### Added
