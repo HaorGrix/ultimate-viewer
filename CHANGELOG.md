@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-10 (binary engine)
+
+### Added
+- Binary structure viewers (read only, nothing is run or disassembled) for exe, dll, so, elf, o, dylib, a, lib, pdb, class, dex, wasm, pyc and core files, plus a generic inspector (magic bytes, entropy chart, printable strings with search, hex preview) for crdownload, crf, del, len, priors, stat, tab_i, nbc, nbi, keystream and ap_. See documentation/engines/binaries.md.
+
 ## [Unreleased] - 2026-11-10 (switch rule)
 
 ### Added
