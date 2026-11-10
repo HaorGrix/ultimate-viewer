@@ -372,6 +372,7 @@
     "engines/convert/docOffice.js",
     "engines/convert/docData.js",
     "engines/convert/docConvert.js",
+    "engines/convert/officeConvert.js",
     "engines/editorsOffice/officeXml.js",
     "engines/editorsOffice/sheetCopyCore.js",
     "engines/editorsOffice/pptxEditCore.js",
