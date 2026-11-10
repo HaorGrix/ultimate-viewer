@@ -203,6 +203,7 @@
 
     function registerWith(registry, getWin) {
         let view = null;
+        const detectKind = (ctx) => (ctx.fileData.bytes && getWin().UVStatParse && getWin().UVStatParse.kindOf(ctx.fileData.bytes, ctx.fileData.ext) ? 'statdb' : null);
         const get = (ctx) => {
             if (!view) view = createStatView(ctx, getWin());
             return view;
@@ -212,6 +213,9 @@
             extensions: EXTENSIONS,
             kinds: ['statdb'],
             paneId: 'statdb-viewer',
+            containerExtensions: ['rds', 'rdata', 'rda'],
+            detect: (ctx) => detectKind(ctx),
+            detectText: (ctx) => (String(ctx.fileData.ext).toLowerCase() === 'xpt' ? detectKind(ctx) : null),
             extensionFor: (kind, current) => current,
             render: (ctx) => get(ctx).render(),
             destroy: () => view && view.destroy(),

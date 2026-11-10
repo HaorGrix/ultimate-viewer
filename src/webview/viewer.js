@@ -434,6 +434,8 @@
         if (!fileData.bytes) return KIND_EXTENSION[ext] || ext;
         const sniffed = (await UVFormats.sniff(fileData.bytes, fileData.name, JSZip)).kind;
         const kind = KIND_EXTENSION[sniffed] || sniffed;
+        const claimed = ['gzip', 'bzip2', 'xz'].includes(kind) ? UVRegistry.all().find((e) => e.containerExtensions && e.containerExtensions.includes(ext)) : null;
+        if (claimed) return claimed.kinds[0];
         if (TEXT_KINDS.has(kind) || kind === 'svg') {
             UVSkew.need(window, ['UVDiagramFile']);
             if (['md', 'markdown'].includes(ext) || UVDiagramFile.isDiagramExtension(ext)) return 'md';

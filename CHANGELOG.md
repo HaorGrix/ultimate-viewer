@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-10 (statistics and database files)
+
+### Added
+- Viewer for Stata (`.dta` 114 to 119), SPSS (`.sav`), SAS (`.sas7bdat`, `.xpt`), R (`.rds`, `.rdata`, `.rda`), Apache ORC, DuckDB, and Access (`.mdb`, `.accdb`) files: file details, a windowed table of the first 200 rows, variables with labels and types, and value labels. ORC, DuckDB and Access show structure only. See documentation/engines/stats-db.md.
+
 ## [Unreleased] - 2026-11-10 (switch rule)
 
 ### Added
