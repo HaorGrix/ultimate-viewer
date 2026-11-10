@@ -11,6 +11,7 @@
  *     save?(ctx):           produces the bytes and calls ctx.postSave(bytes); only for editable formats
  *     destroy?():           releases object URLs, observers, listeners and workers. Called before every render and on re-init
  *     reset?():             forgets edit history (called on every init, so a revert never undoes into old content)
+ *     claim?(ctx): returns one of its kinds when it opens this file by extension, before the content is sniffed (for formats stored in a zip or a database); null otherwise
  *     detect?(ctx): for a format that UVFormats.sniff does not recognise: returns one of its kinds for the file in ctx.fileData, or null. Only asked when the content is otherwise unknown
  *     claims?:    { extensions, overKinds }: files with one of these extensions are opened by this viewer even when the content is sniffed as one of those kinds (for example a .pth file is a zip, a .pkl in protocol 0 is plain text)
  *     containerExtensions?: extensions whose files are normally compressed (for example .rds is gzip), so the viewer is chosen over the archive viewer when the content is a gzip, bzip2 or xz container

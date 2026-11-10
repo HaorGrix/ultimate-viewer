@@ -19,6 +19,7 @@ export const BINARY_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'npy', 'npz', 'safetensors', 'gguf', 'onnx', 'tflite', 'mlmodel', 'pkl', 'pickle', 'joblib', 'pth', 'pt', 'ckpt',
     'dta', 'sav', 'sas7bdat', 'xpt', 'rds', 'rdata', 'rda', 'orc', 'duckdb', 'accdb', 'mdb',
     'sst', 'db-wal', 'db-shm', 'pfb', 'eot', 'icc', 'bcmap', 'dia', 'ani', 'torrent', 'lnk', 'jfif',
+    'stl', 'obj', 'ply', 'pcd', 'gltf', 'glb', '3mf', 'dae', 'fbx', 'usd', 'usda', 'usdz', 'las', 'dxf', 'step', 'stp', 'iges', 'igs', 'dwg', 'blend', 'kml', 'gpx', 'shp', 'dbf', 'mbtiles',
 ]);
 
 /** Text formats the viewer renders nicely. Handed over only when the setting allows it. */

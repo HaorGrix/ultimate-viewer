@@ -30,6 +30,7 @@ Ultimate Viewer ships these libraries in `src/webview/libs/`. Each file is pinne
 | hyparquet (Parquet reader) bundled with the pure-JavaScript gzip, brotli, LZ4 decoders of hyparquet-compressors 1.1.3 and fzstd 0.1.1 (zstd). No WebAssembly: hysnappy is left out and hyparquet's own snappy decoder is used. Two small patches, see Dependency-Review.md | 1.33.0 | MIT | `hyparquet.iife.js` | https://github.com/hyparam/hyparquet |
 | apache-arrow (tree-shaken to tableFromIPC and the type enums; the runtime-compiled validity function of the writer is replaced by a thrower) | 21.2.0 | Apache-2.0 | `arrow.iife.js` | https://github.com/apache/arrow-js |
 | pdf-lib | 1.17.1 | MIT | `pdf-lib.min.js` | https://github.com/Hopding/pdf-lib |
+| three.js 3D engine with the STL, OBJ, PLY, PCD, glTF, 3MF, Collada, FBX and USD loaders and orbit controls (esbuild bundle of the npm package; built by scripts/vendor/three-entry.mjs) | 0.187.0 | MIT | `three-viewer.min.js` | https://github.com/mrdoob/three.js |
 | Noto Serif Bengali (subset) | 3.000 | OFL-1.1 | `fonts/NotoSerifBengali-subset.woff2` | https://github.com/google/fonts/tree/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/notoserifbengali |
 
 ## Notes

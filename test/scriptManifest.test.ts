@@ -66,8 +66,8 @@ describe('scripts.json', () => {
 describe('every UV global a script calls is defined by a script in the list', () => {
     const listed = sourceFiles(manifest).filter((file) => file.endsWith('.js'));
     const identifiers = (text: string): Set<string> => new Set(text.match(/\bUV[A-Z][A-Za-z0-9]*/g) ?? []);
-    // Globals made by libraries that a viewer loads on demand (Parquet and Arrow), not by a listed script.
-    const defined = new Set<string>(['UVParquetLib', 'UVArrowLib']);
+    // Globals made by libraries that a viewer loads on demand (Parquet, Arrow and three.js), not by a listed script.
+    const defined = new Set<string>(['UVParquetLib', 'UVArrowLib', 'UVThree']);
     for (const file of listed) for (const m of readFileSync(join(web, file), 'utf8').matchAll(/\b(?:root|window|self|globalThis|win)\.(UV[A-Z][A-Za-z0-9]*)\s*=(?!=)/g)) defined.add(m[1]);
 
     it('finds the definitions it expects', () => {

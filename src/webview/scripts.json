@@ -25,7 +25,8 @@
     "engines/crypto/cryptoView.css",
     "engines/ml/mlView.css",
     "engines/statdb/statView.css",
-    "engines/misc/miscView.css"
+    "engines/misc/miscView.css",
+    "engines/3d/modelView.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -285,7 +286,12 @@
     "engines/misc/miscMedia.js",
     "engines/misc/miscDocs.js",
     "engines/misc/miscText.js",
-    "engines/misc/miscView.js"
+    "engines/misc/miscView.js",
+    "engines/3d/viewKit.js",
+    "engines/3d/geoCore.js",
+    "engines/3d/structCore.js",
+    "engines/3d/modelView.js",
+    "engines/3d/mapView.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"

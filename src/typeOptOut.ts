@@ -51,6 +51,10 @@ export const TYPE_FAMILIES: readonly TypeFamily[] = [
     },
     {
     { id: 'small-formats', label: 'Small formats (fonts, profiles, logs, shortcuts, feeds)', extensions: ['sst', 'db-wal', 'db-shm', 'pfb', 'afm', 'eot', 'icc', 'bcmap', 'dia', 'ani', 'tiktoken', 'gcode', 'torrent', 'lnk', 'url', 'atom', 'rss'] },
+    },
+    {
+    { id: 'models-3d', label: '3D models, point clouds and CAD', extensions: ['stl', 'obj', 'ply', 'pcd', 'gltf', 'glb', '3mf', 'dae', 'fbx', 'usd', 'usda', 'usdz', 'las', 'dxf', 'step', 'stp', 'iges', 'igs', 'dwg', 'blend'] },
+    { id: 'maps', label: 'Maps and GIS (KML, GPX, Shapefile, MBTiles)', extensions: ['kml', 'gpx', 'shp', 'dbf', 'mbtiles'] },
     { id: 'diagrams-notebooks', label: 'Diagrams and notebooks', extensions: ['drawio', 'dio', 'drawio.xml', 'ipynb'] },
 ];
 

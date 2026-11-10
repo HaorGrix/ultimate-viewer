@@ -182,6 +182,13 @@
       "license": "MIT",
       "source": "https://github.com/Hopding/pdf-lib",
       "sha256": "0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f"
+    },
+    "three-viewer.min.js": {
+      "name": "three.js 3D engine with the STL, OBJ, PLY, PCD, glTF, 3MF, Collada, FBX and USD loaders and orbit controls (esbuild bundle of the npm package; built by scripts/vendor/three-entry.mjs)",
+      "version": "0.187.0 (npm package three; no eval, no network code in the bundle)",
+      "license": "MIT",
+      "source": "https://github.com/mrdoob/three.js",
+      "sha256": "189b6e40f59a6914cd35406f83391455115f45deff62f185bf8f985321a2e002"
     }
   },
   "assets": {
