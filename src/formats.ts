@@ -1,4 +1,4 @@
-import { TEXT_ENGINE_EXTENSIONS } from './takeoverRules';
+import { BINARY_VIEWER_EXTENSIONS, TEXT_ENGINE_EXTENSIONS, TEXT_VIEWER_EXTENSIONS } from './takeoverRules';
 
 /** Extensions rendered by streaming a webview resource URI (no base64 in memory). */
 export const STREAMED_EXTENSIONS: ReadonlySet<string> = new Set([
@@ -50,7 +50,18 @@ export const COPY_EDIT_EXTENSIONS: ReadonlySet<string> = new Set([
     'tar', 'tgz', 'gz', 'txz', 'xz', 'tbz', 'tbz2', 'bz2', 'tzst', 'zst',
     'mp3', 'wav', 'ogg', 'flac', 'm4a', 'aiff', 'opus',
     'stl', 'ply', 'obj', 'glb', 'gltf',
+    'cbz', 'kmz', 'ipa', 'appx', 'msix', 'egg', 'aab', 'gem',
+    'ico', 'cur', 'icns', 'tif', 'tiff', 'pgm', 'ppm', 'pnm', 'apng', 'avif', 'heic', 'jxl', 'psd',
+    'mid', 'midi',
 ]);
+
+/** Binary registered types for which the hex view offers editing (when allowEditing is on). A file over 64 MB is refused at runtime by the hex editor. */
+export const HEX_EDIT_EXTENSIONS: ReadonlySet<string> = BINARY_VIEWER_EXTENSIONS;
+
+/** True when the hex editor may be offered: binary types and files with no registered type, never types a text editor shows. */
+export function canHexEdit(extension: string, settings: { allowEditing: boolean }): boolean {
+    return settings.allowEditing && (HEX_EDIT_EXTENSIONS.has(extension) || !(TEXT_VIEWER_EXTENSIONS.has(extension) || TEXT_ENGINE_EXTENSIONS.has(extension)));
+}
 
 /** True when the editors that save a new copy may be offered for this extension. */
 export function canEditAsCopy(extension: string, settings: { allowEditing: boolean }): boolean {

@@ -18,7 +18,7 @@
     const MAX_OCTAL_11 = 0o77777777777;
 
     /** Extensions of tar-family files the editor opens (a tarball is a tar inside a compression). */
-    const EDITABLE_EXTENSIONS = Object.freeze(['tar', 'tgz', 'gz', 'txz', 'xz', 'tbz', 'tbz2', 'bz2', 'tzst', 'zst']);
+    const EDITABLE_EXTENSIONS = Object.freeze(['tar', 'tgz', 'gz', 'txz', 'xz', 'tbz', 'tbz2', 'bz2', 'tzst', 'zst', 'gem']);
 
     const encoder = new TextEncoder();
     const decoder = new TextDecoder('utf-8');
@@ -406,6 +406,7 @@
         if (['xz', 'txz', 'bz2', 'tbz', 'tbz2', 'zst', 'tzst'].includes(lower)) {
             notes.push('The original is compressed with xz, bzip2 or zstd, which the editor cannot write. The copy is a plain tar or a gzip tar.');
         }
+        if (lower === 'gem') notes.push('A gem is a tar of metadata.gz and data.tar.gz. Only the outer tar is edited, so checksums.yaml.gz and any gem signature no longer match. The copy is saved as a .tar; rename it to .gem.');
         if (context && context.droppedRecords > 0) notes.push('Extended attributes and other extended header records are not kept in the copy.');
         if (context && context.defaultsUsed) notes.push('Permissions, owners and links are not known for this archive type, so files are saved with mode 0644 and folders with 0755.');
         notes.push('Names are saved in a plain tar header, up to 255 bytes. Entries are written in the current order; renamed items keep their place.');

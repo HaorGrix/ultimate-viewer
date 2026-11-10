@@ -67,6 +67,7 @@ const FILTER_LABELS: Record<ExportFormat, string> = {
     m4a: 'M4A audio',
     ogg: 'Ogg audio',
     opus: 'Opus audio',
+    mid: 'MIDI file',
 };
 
 /** Chooses where an export goes. The editor's Save dialog by default; the real-editor tests replace it because they cannot click a dialog. */

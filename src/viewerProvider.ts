@@ -8,7 +8,7 @@ import { type ExtractOutcome, type ExtractUi, defaultExtractUi, extractArchive, 
 import { readPdfViewSettings } from './pdfSettings';
 import { statStamp, watchDocument } from './documentWatcher';
 import { buildWebviewHtml } from './html';
-import { LOSSY_EXTENSIONS, MAX_PDF_EDIT_BYTES, STREAMED_EXTENSIONS, canEditAsCopy, canStream, extensionOf, isEditable } from './formats';
+import { LOSSY_EXTENSIONS, MAX_PDF_EDIT_BYTES, STREAMED_EXTENSIONS, canEditAsCopy, canHexEdit, canStream, extensionOf, isEditable } from './formats';
 import { type FileStamp, decideAutoRefresh, sameStamp } from './liveRefresh';
 import { Logger } from './logger';
 import { parseWebviewMessage, UPDATED_ON_DISK_MESSAGE } from './messages';
@@ -978,7 +978,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             fileExtension: extension,
             readOnly: !isEditable(extension, settings) || plan.editBlocked !== null,
             copyEditing: canEditAsCopy(extension, settings),
-            hexEditing: settings.allowEditing,
+            hexEditing: canHexEdit(extension, settings),
             editBlocked: plan.editBlocked,
             editLimitMb: plan.editLimitMb,
             language: vscode.env.language,

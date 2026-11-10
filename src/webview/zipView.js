@@ -79,7 +79,7 @@
         /** Rename, delete, add and save-as-new-zip controls; absent when the editor scripts are not loaded (older cached pages). */
         const editUi = win.UVArchiveEditUi && win.UVArchiveEditCore ? win.UVArchiveEditUi.create(ctx, win, {
             zip: () => current,
-            editable: () => levels.length === 1 && ctx.kind === 'zip' && EDIT_EXTENSIONS.includes(String(fileData.ext).toLowerCase()) && Boolean(current) && typeof current.generateAsync === 'function' && !levels[0].encrypted,
+            editable: () => levels.length === 1 && ctx.kind === 'zip' && String(fileData.originalExt || '').toLowerCase() !== 'crx' && EDIT_EXTENSIONS.includes(String(fileData.ext).toLowerCase()) && Boolean(current) && typeof current.generateAsync === 'function' && !levels[0].encrypted,
             selected: () => selectedPath,
             refresh: () => renderTree(),
             readEntry: (entry, maxBytes) => readEntryBytes(win.UVFormats, entry, maxBytes),

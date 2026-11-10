@@ -321,7 +321,8 @@
             const parts = [t('Edits are saved as a new file. The original is not changed. Saving drops metadata such as EXIF (camera, location and colour profile).')];
             if (ext === 'gif') parts.push(t('Only the first frame of a GIF is edited. Saving writes a still picture, not an animation, and cannot write GIF.'));
             else if (ext === 'webp') parts.push(t('If this WebP is animated, only the first frame is edited.'));
-            const exif = win.UVImage && ext !== 'png' ? win.UVImage.readExif(fileData.bytes) : {};
+            if (core.isDecoded(ext)) core.decodedNotes(ext).forEach((note) => parts.push(t(note)));
+            const exif = win.UVImage && !core.isDecoded(ext) && ext !== 'png' ? win.UVImage.readExif(fileData.bytes) : {};
             if (Object.keys(exif).length > 0) parts.push(t('This picture has EXIF details. They will not be in the saved copy.'));
             ui.note.textContent = parts.join(' ');
         }
@@ -340,7 +341,9 @@
             say(t('Loading the picture for editing...'));
             ui.panel.classList.remove('hidden');
             try {
-                const bitmap = await win.createImageBitmap(new win.Blob([fileData.bytes], { type: MIME[String(fileData.ext).toLowerCase()] || 'image/png' }));
+                const bitmap = core.isDecoded(fileData.ext)
+                    ? await win.createImageBitmap(preview)
+                    : await win.createImageBitmap(new win.Blob([fileData.bytes], { type: MIME[String(fileData.ext).toLowerCase()] || 'image/png' }));
                 if (token !== loading) { bitmap.close(); return; }
                 core.checkSize(bitmap.width, bitmap.height);
                 if (source) source.close();
@@ -432,9 +435,15 @@
                 if (!built) build();
                 if (open) close();
                 loading += 1;
-                const on = fileData.copyEditing === true && !fileData.decrypted && core.EDITABLE_EXTENSIONS.includes(String(fileData.ext).toLowerCase()) && Boolean(fileData.bytes) && !fileData.resourceUri;
+                const token = loading;
+                const preview = $('image-preview');
+                const base = fileData.copyEditing === true && !fileData.decrypted && core.EDITABLE_EXTENSIONS.includes(String(fileData.ext).toLowerCase()) && Boolean(fileData.bytes) && !fileData.resourceUri;
+                const drawn = () => preview.complete && preview.naturalWidth > 0;
+                // A decoded type is edited from the picture on screen, so the button waits until that picture has loaded.
+                const on = base && (!core.isDecoded(fileData.ext) || drawn());
                 ui.toggle.classList.toggle('hidden', !on);
                 if (!on) ui.panel.classList.add('hidden');
+                if (base && !on) preview.addEventListener('load', () => { if (token === loading && drawn()) ui.toggle.classList.remove('hidden'); }, { once: true });
             },
             destroy() {
                 if (!built) return;

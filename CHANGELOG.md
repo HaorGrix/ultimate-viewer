@@ -13,6 +13,8 @@ The Convert menu now extracts text, Markdown, HTML, CSV and JSON from ppt, pps, 
 The Convert menu now exports NumPy arrays to CSV and JSON, MessagePack, protobuf and torrent files to JSON, the tree of HDF5, NetCDF, MATLAB and FITS files to JSON and text (1-D and 2-D variables to CSV), MBTiles tiles to a zip, JSON and text reports for model, database, package, executable and key files (private key material is never written), DXF drawings to SVG, 3MF and Collada models to STL, OBJ and GLB, and reports for STEP, IGES, DWG, FBX, USD and design files; see documentation/engines/convert-reports.md.
 ## [2026-11-10] — text and geo editors
 Form editors for notebooks, Mermaid diagrams, calendars, contacts, mail, feeds, link shortcuts, G-code, font metrics, KML and GPX that save in place, and mesh tools (scale, rotate, move, centre, flip, weld) that save a new file; see documentation/engines/editors-text-geo.md.
+## [2026-11-10] — binary editors
+Zip-family cbz, kmz, ipa, appx, msix, egg and aab open in the archive editor and gem in the tar editor; ico, cur, icns, tif, pgm, ppm, pnm, apng, avif and psd open in the image editor (saved as PNG, JPEG, WebP or BMP); mid and midi get a note editor; the hex editor's types are listed in HEX_EDIT_EXTENSIONS. See documentation/engines/editors-binary.md.
 ## [2026-11-10] — data editor
 Edit cells, rows and columns of parquet, arrow, avro, JSON Lines, Stata, SPSS, R and ORC tables (first 100,000 rows) and save a CSV or JSON Lines copy after a confirmation; see documentation/engines/editors-data.md.
 ## [2026-11-10] — media converters

@@ -14,7 +14,10 @@
     const MAX_SIDE = 32767;
     const HISTORY_LIMIT = 20;
     /** Extensions the editor opens. */
-    const EDITABLE_EXTENSIONS = Object.freeze(['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif']);
+    const NATIVE_EXTENSIONS = Object.freeze(['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif']);
+    /** Extensions edited from the picture the viewer already decoded and drew (its own decoders or the browser's). The original format is never rewritten. */
+    const DECODED_EXTENSIONS = Object.freeze(['ico', 'cur', 'icns', 'tif', 'tiff', 'pgm', 'ppm', 'pnm', 'apng', 'avif', 'heic', 'jxl', 'psd']);
+    const EDITABLE_EXTENSIONS = Object.freeze(NATIVE_EXTENSIONS.concat(DECODED_EXTENSIONS));
     /** Formats the editor can write. GIF is not among them: a canvas cannot write GIF. */
     const SAVE_FORMATS = Object.freeze(['png', 'jpg', 'webp', 'bmp']);
 
@@ -207,6 +210,22 @@
         return SAVE_FORMATS.includes(ext) ? ext : null;
     }
 
+    /** True for a type edited from the drawn picture (see DECODED_EXTENSIONS). */
+    const isDecoded = (extension) => DECODED_EXTENSIONS.includes(String(extension).toLowerCase());
+
+    /** What an edit of a decoded type loses, as plain sentences for the panel. */
+    function decodedNotes(extension) {
+        const ext = String(extension).toLowerCase();
+        const notes = ['The original ' + ext.toUpperCase() + ' file is not rewritten. The edited picture is saved as a new PNG, JPEG, WebP or BMP file.'];
+        if (ext === 'apng') notes.push('Only the first frame of an animated PNG is edited. The copy is a still picture.');
+        else if (ext === 'psd') notes.push('The flattened picture is edited. Layers, masks and text are not kept.');
+        else if (ext === 'tif' || ext === 'tiff') notes.push('Only the page shown is edited. Other pages are not in the copy.');
+        else if (ext === 'icns') notes.push('Only the icon size shown is edited. Other sizes are not in the copy.');
+        else if (ext === 'ico' || ext === 'cur') notes.push('Only the image shown is edited. A cursor loses its hot spot and other sizes are not in the copy.');
+        else if (ext === 'avif' || ext === 'heic' || ext === 'jxl') notes.push('The picture is decoded by this editor\'s browser, so it can be edited only when the browser can show it.');
+        return notes;
+    }
+
     /** The name of the saved copy: the original base name, "-edited", and the format. Safe as an export name (no folders). */
     function saveName(fileName, format) {
         if (!SAVE_FORMATS.includes(format)) throw new ImageEditError('format', 'That format cannot be written.');
@@ -254,7 +273,7 @@
     }
 
     return {
-        MAX_PIXELS, MAX_SIDE, HISTORY_LIMIT, EDITABLE_EXTENSIONS, SAVE_FORMATS, ImageEditError,
+        MAX_PIXELS, MAX_SIDE, HISTORY_LIMIT, EDITABLE_EXTENSIONS, NATIVE_EXTENSIONS, DECODED_EXTENSIONS, isDecoded, decodedNotes, SAVE_FORMATS, ImageEditError,
         checkSize, clampRect, rectFromPoints, moveRect, growRect, rectForKey, resizeDims, validateStep, stepPlan, finalSize,
         adjustPixels, initialState, withStep, withAdjust, isChanged, createHistory, sameFormat, saveName, mimeFor, needsFlatten, encodeBmp,
     };

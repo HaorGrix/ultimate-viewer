@@ -45,8 +45,10 @@ export const UPDATED_ON_DISK_MESSAGE = { type: 'updatedOnDisk' } as const;
 export type ViewMode = 'hex' | 'auto';
 
 
-export type ExportFormat = 'html' | 'pdf' | 'docx' | 'csv' | 'tsv' | 'xlsx' | 'svg' | 'json' | 'md' | 'txt' | 'jsonl' | 'yaml' | 'toml' | 'xml' | 'png' | 'jpg' | 'webp' | 'avif' | 'bmp' | 'zip' | 'woff' | 'ttf' | 'otf' | 'stl' | 'obj' | 'ply' | 'kml' | 'gpx' | 'geojson' | 'pem' | 'der' | 'odt' | 'rtf' | 'ods' | 'epub' | 'sql' | 'tar' | 'tgz' | 'gz' | 'ico' | 'gif' | 'tiff' | 'wav' | 'ics' | 'vcf' | 'mbox' | 'gltf' | 'glb' | 'srt' | 'vtt' | 'bin' | 'ini' | 'csr' | 'hex' | 'lrc' | 'ass' | 'sub' | 'aiff' | 'py' | 'pptx' | 'mp3' | 'flac' | 'm4a' | 'ogg' | 'opus';
-const EXPORT_FORMATS: readonly string[] = ['html', 'pdf', 'docx', 'csv', 'tsv', 'xlsx', 'svg', 'json', 'md', 'txt', 'jsonl', 'yaml', 'toml', 'xml', 'png', 'jpg', 'webp', 'avif', 'bmp', 'zip', 'woff', 'ttf', 'otf', 'stl', 'obj', 'ply', 'kml', 'gpx', 'geojson', 'pem', 'der', 'odt', 'rtf', 'ods', 'epub', 'sql', 'tar', 'tgz', 'gz', 'ico', 'gif', 'tiff', 'wav', 'ics', 'vcf', 'mbox', 'gltf', 'glb', 'srt', 'vtt', 'bin', 'ini', 'csr', 'hex', 'lrc', 'ass', 'sub', 'aiff', 'py', 'pptx', 'mp3', 'flac', 'm4a', 'ogg', 'opus'];
+export type ExportFormat = 'html' | 'pdf' | 'docx' | 'csv' | 'tsv' | 'xlsx' | 'svg' | 'json' | 'md' | 'txt' | 'jsonl' | 'yaml' | 'toml' | 'xml' | 'png' | 'jpg' | 'webp' | 'avif' | 'bmp' | 'zip' | 'woff' | 'ttf' | 'otf' | 'stl' | 'obj' | 'ply' | 'kml' | 'gpx' | 'geojson' | 'pem' | 'der' | 'odt' | 'rtf' | 'ods' | 'epub' | 'sql' | 'tar' | 'tgz' | 'gz' | 'ico' | 'gif' | 'tiff' | 'wav' | 'ics' | 'vcf' | 'mbox' | 'gltf' | 'glb' | 'srt' | 'vtt' | 'bin' | 'ini' | 'csr' | 'hex' | 'lrc' | 'ass' | 'sub' | 'aiff' | 'py' | 'pptx' | 'mp3' | 'flac' | 'm4a' | 'ogg' | 'opus'
+    | 'mid';
+const EXPORT_FORMATS: readonly string[] = ['html', 'pdf', 'docx', 'csv', 'tsv', 'xlsx', 'svg', 'json', 'md', 'txt', 'jsonl', 'yaml', 'toml', 'xml', 'png', 'jpg', 'webp', 'avif', 'bmp', 'zip', 'woff', 'ttf', 'otf', 'stl', 'obj', 'ply', 'kml', 'gpx', 'geojson', 'pem', 'der', 'odt', 'rtf', 'ods', 'epub', 'sql', 'tar', 'tgz', 'gz', 'ico', 'gif', 'tiff', 'wav', 'ics', 'vcf', 'mbox', 'gltf', 'glb', 'srt', 'vtt', 'bin', 'ini', 'csr', 'hex', 'lrc', 'ass', 'sub', 'aiff', 'py', 'pptx', 'mp3', 'flac', 'm4a', 'ogg', 'opus',
+    'mid'];
 const MAX_ERROR_LENGTH = 500;
 /** Largest view state (scroll, zoom, page, selection) the host keeps per document. */
 export const MAX_STATE_BYTES = 64 * 1024;
