@@ -50,7 +50,12 @@
     "src/webview/engines/convert/packArchive.js",
     "src/webview/engines/convert/packConvert.js",
     "src/webview/engines/convert/packKeys.js",
-    "src/webview/engines/editmedia/tagsVorbis.js"
+    "src/webview/engines/editmedia/tagsVorbis.js",
+    "src/webview/engines/convert/reportArrays.js",
+    "src/webview/engines/convert/reportCad.js",
+    "src/webview/engines/convert/reportConvert.js",
+    "src/webview/engines/convert/reportModels.js",
+    "src/webview/engines/textgeo/tgMesh.js"
   ],
   "docHeaderFiles": [
     "documentation/AI-Agent-Integration.md",
