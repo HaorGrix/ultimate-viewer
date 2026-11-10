@@ -56,6 +56,8 @@
         let pendingZoom = null;
         /** Rotate, crop, resize and save-as-new-file controls; absent when the editor scripts are not loaded (older cached pages). */
         const imageEdit = win.UVImageEditUi && win.UVImageEditCore ? win.UVImageEditUi.create(ctx, win) : null;
+        /** Tag and metadata editor for audio files and pictures; absent when its scripts are not loaded. */
+        const metaEdit = win.UVMetaEditUi ? win.UVMetaEditUi.create(ctx, win) : null;
 
         function blobUrl(bytes, type) {
             const url = win.URL.createObjectURL(new win.Blob([bytes], { type }));
@@ -82,6 +84,7 @@
                 controls = null;
             }
             if (imageEdit) imageEdit.destroy();
+            if (metaEdit) metaEdit.destroy();
             const img = $('image-preview');
             if (img) {
                 img.onload = null;
@@ -119,6 +122,7 @@
                 container.insertBefore(badge, player);
             }
             ctx.showPane('media-viewer');
+            if (metaEdit) metaEdit.sync();
         }
 
         async function fillImageDetails(panel, img) {
@@ -159,6 +163,7 @@
 
             ctx.showPane('image-viewer');
             if (imageEdit) imageEdit.sync();
+            if (metaEdit) metaEdit.sync();
             // The previous image must not count as loaded, or the new one would never be fitted.
             img.removeAttribute('src');
             const zoomLabel = $('img-zoom-level');

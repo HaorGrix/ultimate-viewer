@@ -25,6 +25,9 @@ Spreadsheet cells (xlsm, xltx, xltm, xls, xlsb, ods), Word-family text (dotx, do
 ## [Unreleased] - 2026-11-10 (tree editing for more formats)
 
 - The Tree value editor now also edits YAML, TOML, XML (and the XML based types), property lists, INI, .env and .properties files, with the same diff preview and confirmation. Changes are text splices, so comments, order and the rest of the file stay; what a change cannot keep is listed before it is applied. Added trees for .env, .properties and the xsd, xsl, xslt, rdf, owl, xliff, resx, opml, wsdl, bpmn and har types (see documentation/engines/trees.md).
+## [Unreleased] - 2026-11-10 (media metadata editors)
+
+- Added editors that save a copy or write the text file: audio tags and cover picture for mp3, flac, m4a, ogg, opus, wav and aiff (audio bytes unchanged); JPEG EXIF editing with GPS and all-metadata removal (pixels not re-encoded); PNG text chunk editing; WebP EXIF and XMP removal; a subtitle timing editor (shift, scale, edit, delete, renumber) for srt, vtt, ass, lrc and sub; and an SVG source editor with live preview. See documentation/engines/editors-media.md.
 
 ## [Unreleased] - 2026-11-10 (binary streams)
 

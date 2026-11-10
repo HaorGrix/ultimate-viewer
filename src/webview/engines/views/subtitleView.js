@@ -30,10 +30,13 @@
         let countEl = null;
         let query = '';
         let problemsOnly = false;
+        let editor = null;
 
         function destroy() {
             if (timer) win.clearTimeout(timer);
             timer = null;
+            if (editor) editor.destroy();
+            editor = null;
             scope.destroy();
             model = null;
             list = null;
@@ -103,9 +106,16 @@
             if (parsed.truncated) notes.push(t('The file has more cues than can be shown.'));
             if (notes.length) host.append(el('p', { class: 'views-foot', role: 'note', text: notes.join(' ') }));
             refresh();
+            editor = win.UVSubtitleEditUi && !ctx.fileData.readOnly && ctx.fileData.bytes ? win.UVSubtitleEditUi.mount(ctx, win, host) : null;
         }
 
-        return { render, destroy, capture: () => (list ? { top: list.box.scrollTop } : null), restore: (state) => { if (state && list) list.box.scrollTop = state.top || 0; } };
+        /** Writes the edited subtitles in place; with no edit session the file is saved as it is. */
+        function save() {
+            if (editor) editor.save();
+            else ctx.postSave(ctx.fileData.bytes);
+        }
+
+        return { render, destroy, save, capture: () => (list ? { top: list.box.scrollTop } : null), restore: (state) => { if (state && list) list.box.scrollTop = state.top || 0; } };
     }
 
     function registerWith(registry, getWin) {
@@ -121,6 +131,8 @@
             extensions,
             kinds: ['subtitle'],
             paneId: 'subtitle-viewer',
+            toolbar: ['save'],
+            save: (ctx) => get(ctx).save(),
             detect,
             detectText: detect,
             extensionFor: (kind, current) => current,

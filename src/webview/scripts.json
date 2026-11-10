@@ -31,7 +31,8 @@
     "engines/med3d/med3d.css",
     "engines/editors2/editorsEdit.css",
     "engines/editorsOffice/officeEdit.css",
-    "engines/streams/streamView.css"
+    "engines/streams/streamView.css",
+    "engines/editmedia/editmedia.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -383,7 +384,22 @@
     "engines/editors2/hexEditCore.js",
     "engines/editors2/hexEditUi.js",
     "engines/editors2/tarEditCore.js",
-    "engines/editors2/tarEditUi.js"
+    "engines/editors2/tarEditUi.js",
+    "engines/editmedia/tagsBytes.js",
+    "engines/editmedia/tagsId3.js",
+    "engines/editmedia/tagsVorbis.js",
+    "engines/editmedia/tagsOgg.js",
+    "engines/editmedia/tagsMp4.js",
+    "engines/editmedia/tagsRiff.js",
+    "engines/editmedia/audioTagCore.js",
+    "engines/editmedia/exifCore.js",
+    "engines/editmedia/pngTextCore.js",
+    "engines/editmedia/webpMetaCore.js",
+    "engines/editmedia/metaEditUi.js",
+    "engines/editmedia/subtitleEditCore.js",
+    "engines/editmedia/subtitleEditUi.js",
+    "engines/editmedia/svgEditCore.js",
+    "engines/editmedia/svgEditView.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"

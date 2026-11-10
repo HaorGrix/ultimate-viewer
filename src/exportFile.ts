@@ -62,6 +62,12 @@ const FILTER_LABELS: Record<ExportFormat, string> = {
     aiff: 'AIFF audio',
     py: 'Python script',
     pptx: 'PowerPoint presentation',
+    mp3: 'MP3 audio',
+    flac: 'FLAC audio',
+    m4a: 'M4A audio',
+    ogg: 'Ogg audio',
+    opus: 'Opus audio',
+    aiff: 'AIFF audio',
 };
 
 /** Chooses where an export goes. The editor's Save dialog by default; the real-editor tests replace it because they cannot click a dialog. */

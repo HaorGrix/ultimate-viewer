@@ -30,6 +30,7 @@ export function canStream(extension: string, scheme: string, sizeBytes: number):
 export const EDITABLE_EXTENSIONS: ReadonlySet<string> = new Set([
     'xlsx', 'csv', 'tsv', 'md', 'markdown', 'docx', 'pdf',
     'db', 'sqlite', 'sqlite3', 'db3', 's3db', 'sl3', 'gpkg', 'sdb',
+    'svg',
 ]);
 
 /**
@@ -46,6 +47,7 @@ export const COPY_EDIT_EXTENSIONS: ReadonlySet<string> = new Set([
     'dotx', 'dotm', 'docm', 'odt', 'rtf', 'doc', 'wps', 'epub',
     'pptx', 'pptm', 'ppsx', 'potx',
     'tar', 'tgz', 'gz', 'txz', 'xz', 'tbz', 'tbz2', 'bz2', 'tzst', 'zst',
+    'mp3', 'wav', 'ogg', 'flac', 'm4a', 'aiff', 'opus',
 ]);
 
 /** True when the editors that save a new copy may be offered for this extension. */
