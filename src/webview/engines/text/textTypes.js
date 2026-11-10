@@ -9,20 +9,19 @@
     'use strict';
 
     const EXTENSIONS = [
-        'adoc', 'applescript', 'arff', 'asciidoc', 'avsc', 'b64', 'bak', 'bat', 'bazel', 'bib', 'bnf', 'bpmn', 'bsd', 'bzl', 'c',
-        'cc', 'cfg', 'cjs', 'cmake', 'coffee', 'conf', 'cpp', 'crontab', 'csh', 'css', 'cts', 'cu', 'cuh', 'def', 'dockerfile',
-        'doctest', 'dot', 'edgelist', 'ejs', 'entitlements', 'env', 'erb', 'excalidraw', 'f90', 'fish', 'g4', 'gdb', 'gemspec',
-        'geojson', 'gitignore', 'go', 'gql', 'graphql', 'gv', 'gyp', 'h', 'har', 'hbs', 'hpp', 'iml', 'ini', 'interp', 'java',
-        'jinja', 'js', 'jsdoc', 'json', 'json5', 'jsonc', 'jst', 'jsx', 'kt', 'kts', 'lark', 'ld', 'lgpl', 'license', 'lock',
-        'lua', 'mako', 'map', 'mdc', 'mdown', 'mdx', 'mf', 'mjs', 'mobileconfig', 'mod', 'modulemap', 'mplstyle', 'mts', 'n3',
-        'njs', 'notice', 'nu', 'openapi', 'opml', 'org', 'orig', 'owl', 'pbxproj', 'pdl', 'php', 'pid', 'pl', 'plantuml',
-        'plist', 'po', 'pot', 'prisma', 'properties', 'proto', 'ps1', 'ps1xml', 'psd1', 'psm1', 'ptx', 'puml', 'pxd', 'pxi',
-        'py', 'pyf', 'pyi', 'pyx', 'rb', 'rdf', 'rels', 'renv', 'resx', 'rockspec', 'rs', 'rst', 'scss', 'sh', 'sha256', 'smali',
-        'sql', 'strings', 'svelte', 'swagger', 'swift', 'tex', 'textile', 'thrift', 'tmlanguage', 'tmpl', 'toml', 'topojson',
-        'tpl', 'ts', 'tsx', 'ttl', 'ttx', 'txt', 'webmanifest', 'wsdl', 'xcconfig', 'xcscheme', 'xib', 'xliff', 'xml', 'xrc',
-        'xsd', 'xsh', 'xsl', 'xslt', 'yaml', 'yml', 'zsh',
-        'asy', 'axaml', 'babylon', 'csproj', 'dtsx', 'fsproj', 'hurl', 'kerml', 'lottie', 'props', 'qmd', 'rmd', 'scad', 'sdf',
-        'sln', 'sysml', 'targets', 'tmx', 'vbproj', 'vcxproj', 'vue', 'xaml',
+        'adoc', 'applescript', 'arff', 'asciidoc', 'asy', 'avsc', 'axaml', 'b64', 'bak', 'bat', 'bazel', 'bib', 'bnf', 'bpmn',
+        'bsd', 'bzl', 'c', 'cc', 'cfg', 'cjs', 'cmake', 'coffee', 'conf', 'cpp', 'crontab', 'csh', 'csproj', 'css', 'cts', 'cu',
+        'cuh', 'def', 'dockerfile', 'doctest', 'dot', 'dtsx', 'edgelist', 'ejs', 'entitlements', 'env', 'erb', 'excalidraw',
+        'f90', 'fish', 'fsproj', 'g4', 'gdb', 'gemspec', 'geojson', 'gitignore', 'go', 'gql', 'graphql', 'gv', 'gyp', 'h', 'har',
+        'hbs', 'hpp', 'hurl', 'iml', 'ini', 'interp', 'java', 'jinja', 'js', 'jsdoc', 'json', 'json5', 'jsonc', 'jst', 'jsx',
+        'kerml', 'kt', 'kts', 'lark', 'ld', 'lgpl', 'license', 'lock', 'lottie', 'lua', 'mako', 'map', 'mdc', 'mdown', 'mdx',
+        'mf', 'mjs', 'mobileconfig', 'mod', 'modulemap', 'mplstyle', 'mts', 'n3', 'njs', 'notice', 'nu', 'openapi', 'opml',
+        'org', 'orig', 'owl', 'pbxproj', 'pdl', 'php', 'pid', 'pl', 'plantuml', 'plist', 'po', 'pot', 'prisma', 'properties',
+        'props', 'proto', 'ps1', 'ps1xml', 'psd1', 'psm1', 'ptx', 'puml', 'pxd', 'pxi', 'py', 'pyf', 'pyi', 'pyx', 'qmd', 'rb',
+        'rdf', 'rels', 'renv', 'resx', 'rmd', 'rockspec', 'rs', 'rst', 'scad', 'scss', 'sdf', 'sh', 'sha256', 'sln', 'smali',
+        'sql', 'strings', 'svelte', 'swagger', 'swift', 'sysml', 'targets', 'tex', 'textile', 'thrift', 'tmlanguage', 'tmpl',
+        'tmx', 'toml', 'topojson', 'tpl', 'ts', 'tsx', 'ttl', 'ttx', 'txt', 'vbproj', 'vcxproj', 'vue', 'webmanifest', 'wsdl',
+        'xaml', 'xcconfig', 'xcscheme', 'xib', 'xliff', 'xml', 'xrc', 'xsd', 'xsh', 'xsl', 'xslt', 'yaml', 'yml', 'zsh',
     ];
 
     /** highlight.js language per group of extensions. Anything not listed is drawn as plain text. */

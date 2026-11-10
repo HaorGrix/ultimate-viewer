@@ -99,15 +99,13 @@
         async function deliver(result) {
             const file = o.getFile();
             const notes = result.warnings.map((w) => t(w));
-            if (notes.length && !(await confirm(t('Convert to {format}? Some things change.', { format: option.label }), notes, t('Save...')))) { o.say(t('The conversion was cancelled.')); return; }
-            exportBytes(baseName(file.name) + '.' + result.ext, result.ext, new TextEncoder().encode(result.text));
+            if (notes.length && !(await confirm(t('Convert to {format}? Some things change.', { format: result.label }), notes, t('Save...')))) { o.say(t('The conversion was cancelled.')); return; }
+            exportBytes(baseName(file.name) + '.' + result.ext, result.ext, result.data);
         }
 
         /** Sends converted bytes to the host's Save dialog; the status line reports the answer. Other scripts (convertMedia.js) use this. */
         function exportBytes(name, format, bytes) {
             const data = bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength ? bytes : bytes.slice();
-            if (notes.length && !(await confirm(t('Convert to {format}? Some things change.', { format: result.label }), notes, t('Save...')))) { o.say(t('The conversion was cancelled.')); return; }
-            const data = new Uint8Array(result.data);
             exporting = true;
             o.post({ type: 'exportFile', name, format, data: data.buffer }, [data.buffer]);
         }

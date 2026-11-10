@@ -30,8 +30,7 @@
     const UNDO_STEPS = 30;
     const DEBOUNCE_FIND_MS = 150;
     const DEBOUNCE_CHECK_MS = 500;
-    const REQUIRED = ['UVTextTypes', 'UVTextCodec', 'UVTextLines', 'UVTextValidate', 'UVTextInfo', 'UVTextHistory', 'UVTreeCore', 'UVTreeParse', 'UVTreeView'];
-    const REQUIRED = ['UVTextTypes', 'UVTextCodec', 'UVTextLines', 'UVTextValidate', 'UVTextHistory', 'UVTreeCore', 'UVTreeParse', 'UVTreeView', 'UVTreeEdit', 'UVTreeEditUi'];
+    const REQUIRED = ['UVTextTypes', 'UVTextCodec', 'UVTextLines', 'UVTextValidate', 'UVTextInfo', 'UVTextHistory', 'UVTreeCore', 'UVTreeParse', 'UVTreeView', 'UVTreeEdit', 'UVTreeEditUi'];
 
     const LANGUAGE_LABELS = {
         plaintext: 'Plain text', json: 'JSON', yaml: 'YAML', ini: 'INI', properties: 'Properties', xml: 'XML', graphql: 'GraphQL', protobuf: 'Protocol Buffers',

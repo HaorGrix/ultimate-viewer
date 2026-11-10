@@ -41,7 +41,10 @@
     "test/skewGuard.test.js",
     "src/webview/engines/binaries/binView.js",
     "src/webview/engines/ml/mlNumpy.js",
-    "src/webview/engines/ml/mlPickleDescribe.js"
+    "src/webview/engines/ml/mlPickleDescribe.js",
+    "src/webview/engines/convert/geoConvert.js",
+    "src/webview/engines/convert/keyConvert.js",
+    "src/webview/engines/convert/meshConvert.js"
   ],
   "docHeaderFiles": [
     "documentation/AI-Agent-Integration.md",

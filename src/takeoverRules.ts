@@ -41,21 +41,20 @@ export const TEXT_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
  * (src/webview/engines/text/textTypes.js); test/textEngine.test.ts keeps the three identical.
  */
 export const TEXT_ENGINE_EXTENSIONS: ReadonlySet<string> = new Set([
-    'adoc', 'applescript', 'arff', 'asciidoc', 'ass', 'avsc', 'b64', 'bak', 'bat', 'bazel', 'bib', 'bnf', 'bpmn', 'bsd', 'bzl',
-    'c', 'cc', 'cfg', 'cjs', 'cmake', 'coffee', 'conf', 'cpp', 'cpuprofile', 'crontab', 'csh', 'css', 'cts', 'cu', 'cuh', 'def',
-    'diff', 'dockerfile', 'doctest', 'dot', 'edgelist', 'ejs', 'entitlements', 'env', 'erb', 'err', 'excalidraw', 'f90', 'fish',
-    'g4', 'gdb', 'gemspec', 'geojson', 'gitignore', 'go', 'gql', 'graphql', 'gv', 'gyp', 'h', 'har', 'hbs', 'heapprofile',
-    'heapsnapshot', 'hpp', 'htm', 'html', 'http', 'iml', 'ini', 'interp', 'java', 'jinja', 'js', 'jsdoc', 'json', 'json5',
-    'jsonc', 'jst', 'jsx', 'kt', 'kts', 'lark', 'ld', 'lgpl', 'license', 'lock', 'log', 'lrc', 'lua', 'mako', 'map', 'mdc',
-    'mdown', 'mdx', 'mf', 'mjs', 'mobileconfig', 'mod', 'modulemap', 'mplstyle', 'mts', 'n3', 'njs', 'notice', 'nu', 'openapi',
-    'opml', 'org', 'orig', 'out', 'owl', 'patch', 'pbxproj', 'pdl', 'php', 'pid', 'pl', 'plantuml', 'plist', 'po', 'pot',
-    'prisma', 'properties', 'proto', 'ps1', 'ps1xml', 'psd1', 'psm1', 'ptx', 'puml', 'pxd', 'pxi', 'py', 'pyf', 'pyi', 'pyx',
-    'rb', 'rdf', 'rels', 'renv', 'rest', 'resx', 'rockspec', 'rs', 'rst', 'scss', 'sh', 'sha256', 'smali', 'sql', 'srt',
-    'strings', 'sub', 'svelte', 'swagger', 'swift', 'tex', 'textile', 'thrift', 'tmlanguage', 'tmpl', 'toml', 'topojson', 'tpl',
-    'trace', 'ts', 'tsx', 'ttl', 'ttx', 'txt', 'vtt', 'webmanifest', 'wsdl', 'xcconfig', 'xcscheme', 'xib', 'xliff', 'xml',
-    'xrc', 'xsd', 'xsh', 'xsl', 'xslt', 'yaml', 'yml', 'zsh',
-    'asy', 'axaml', 'babylon', 'csproj', 'dtsx', 'fsproj', 'hurl', 'kerml', 'lottie', 'props', 'qmd',
-    'rmd', 'scad', 'sdf', 'sln', 'sysml', 'targets', 'tmx', 'vbproj', 'vcxproj', 'vue', 'xaml',
+    'adoc', 'applescript', 'arff', 'asciidoc', 'ass', 'asy', 'avsc', 'axaml', 'b64', 'bak', 'bat', 'bazel', 'bib', 'bnf', 'bpmn',
+    'bsd', 'bzl', 'c', 'cc', 'cfg', 'cjs', 'cmake', 'coffee', 'conf', 'cpp', 'cpuprofile', 'crontab', 'csh', 'csproj', 'css',
+    'cts', 'cu', 'cuh', 'def', 'diff', 'dockerfile', 'doctest', 'dot', 'dtsx', 'edgelist', 'ejs', 'entitlements', 'env', 'erb',
+    'err', 'excalidraw', 'f90', 'fish', 'fsproj', 'g4', 'gdb', 'gemspec', 'geojson', 'gitignore', 'go', 'gql', 'graphql', 'gv',
+    'gyp', 'h', 'har', 'hbs', 'heapprofile', 'heapsnapshot', 'hpp', 'htm', 'html', 'http', 'hurl', 'iml', 'ini', 'interp',
+    'java', 'jinja', 'js', 'jsdoc', 'json', 'json5', 'jsonc', 'jst', 'jsx', 'kerml', 'kt', 'kts', 'lark', 'ld', 'lgpl',
+    'license', 'lock', 'log', 'lottie', 'lrc', 'lua', 'mako', 'map', 'mdc', 'mdown', 'mdx', 'mf', 'mjs', 'mobileconfig', 'mod',
+    'modulemap', 'mplstyle', 'mts', 'n3', 'njs', 'notice', 'nu', 'openapi', 'opml', 'org', 'orig', 'out', 'owl', 'patch',
+    'pbxproj', 'pdl', 'php', 'pid', 'pl', 'plantuml', 'plist', 'po', 'pot', 'prisma', 'properties', 'props', 'proto', 'ps1',
+    'ps1xml', 'psd1', 'psm1', 'ptx', 'puml', 'pxd', 'pxi', 'py', 'pyf', 'pyi', 'pyx', 'qmd', 'rb', 'rdf', 'rels', 'renv', 'rest',
+    'resx', 'rmd', 'rockspec', 'rs', 'rst', 'scad', 'scss', 'sdf', 'sh', 'sha256', 'sln', 'smali', 'sql', 'srt', 'strings',
+    'sub', 'svelte', 'swagger', 'swift', 'sysml', 'targets', 'tex', 'textile', 'thrift', 'tmlanguage', 'tmpl', 'tmx', 'toml',
+    'topojson', 'tpl', 'trace', 'ts', 'tsx', 'ttl', 'ttx', 'txt', 'vbproj', 'vcxproj', 'vtt', 'vue', 'webmanifest', 'wsdl',
+    'xaml', 'xcconfig', 'xcscheme', 'xib', 'xliff', 'xml', 'xrc', 'xsd', 'xsh', 'xsl', 'xslt', 'yaml', 'yml', 'zsh',
 ]);
 
 const ALLOWED_SCHEMES: ReadonlySet<string> = new Set(['file', 'vscode-remote', 'vscode-vfs', 'vscode-test-web', 'vscode-userdata']);
