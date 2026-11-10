@@ -123,7 +123,8 @@
     UVSkew.need(window, ['UVConvert', 'UVConvertUi']);
     const convertUi = UVConvertUi.create({
         button: btnConvert,
-        getExt: () => fileData.originalExt || fileData.ext,
+        getExt: () => String(fileData.originalExt || fileData.ext || '').toLowerCase(),
+        getFile: () => ({ name: fileData.originalName, bytes: fileData.bytes }),
         post: (message, transfer) => ctx.postMessage(message, transfer),
         t: (key, vars) => UVI18n.t(key, vars),
         say: (message) => navigation.say(message, false),

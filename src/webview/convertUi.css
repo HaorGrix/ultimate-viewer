@@ -12,3 +12,17 @@
 }
 .uv-convert-menu .uv-menu-item:hover { background: var(--uv-border); }
 .uv-convert-menu .uv-menu-item:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: -2px; }
+
+.uv-cv-backdrop {
+    position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 8px;
+    background: rgba(0, 0, 0, 0.45);
+}
+.uv-cv-dialog {
+    box-sizing: border-box; width: min(520px, 100%); max-height: calc(100vh - 16px); overflow: auto; padding: 16px;
+    background: var(--uv-surface); color: var(--uv-fg); border: 1px solid var(--uv-border); border-radius: 6px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+}
+.uv-cv-title { margin: 0 0 8px; font-size: 1.1em; }
+.uv-cv-notes { margin: 0 0 12px; padding-left: 20px; }
+.uv-cv-notes li { margin: 0 0 6px; }
+.uv-cv-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }

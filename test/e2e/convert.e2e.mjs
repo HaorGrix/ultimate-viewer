@@ -73,3 +73,35 @@ test('the answer from the host is shown', async () => {
   assert.match(await say({ type: 'convertCancelled' }), /cancelled/);
   await page.close();
 });
+
+test('a CSV converts to JSON: warnings are shown first, then the Save dialog request carries the exact result', async () => {
+  const { page } = await open('rows.csv');
+  const labels = await page.evaluate(() => { document.getElementById('global-tb-convert').click(); return Array.from(document.querySelectorAll('.uv-convert-menu [role="menuitem"]')).map((e) => e.textContent); });
+  assert.deepEqual(labels.slice(3), ['Convert to JSON...', 'Convert to JSON Lines...', 'Convert to YAML...', 'Convert to TOML...', 'Convert to XML...', 'Convert to TSV...']);
+  await page.evaluate(() => { window.__lastExport = null; });
+  await page.click('.uv-convert-menu [role="menuitem"]:nth-child(4)');
+  await page.waitForSelector('[role="dialog"].uv-cv-dialog');
+  const notes = await page.$$eval('.uv-cv-notes li', (els) => els.map((e) => e.textContent));
+  assert.ok(notes.some((n) => /stays text|stay text/.test(n)), notes.join('|'));
+  assert.ok(await page.evaluate(() => document.activeElement.textContent.startsWith('Save')));
+  assert.equal(await page.evaluate(() => window.__lastExport), null, 'nothing is sent before the person agrees');
+  await page.click('.uv-cv-actions .tb-primary');
+  await page.waitForFunction(() => window.__lastExport, null, { timeout: 5000 });
+  const sent = await page.evaluate(() => ({ name: window.__lastExport.name, format: window.__lastExport.format, text: new TextDecoder().decode(new Uint8Array(window.__lastExport.bytes)) }));
+  assert.equal(sent.name, 'rows.json');
+  assert.equal(sent.format, 'json');
+  assert.deepEqual(JSON.parse(sent.text), [{ id: '1', name: 'Ann' }, { id: '2', name: 'Bob' }]);
+  await page.close();
+});
+
+test('cancelling the warning dialog with Escape sends nothing and returns focus', async () => {
+  const { page } = await open('rows.csv');
+  await page.click('#global-tb-convert');
+  await page.click('.uv-convert-menu [role="menuitem"]:nth-child(4)');
+  await page.waitForSelector('.uv-cv-dialog');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.uv-cv-dialog').count(), 0);
+  assert.equal(await page.evaluate(() => window.__lastExport || null), null);
+  assert.match(await page.textContent('#uv-nav-status'), /cancelled/);
+  await page.close();
+});

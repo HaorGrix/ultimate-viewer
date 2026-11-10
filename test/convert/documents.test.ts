@@ -29,3 +29,16 @@ describe('document conversion rules', () => {
         expect(renderOutput(r.text, 'txt')).not.toMatch(/^#{1,6} /m);
     });
 });
+
+describe('webview and host agree', () => {
+    it('offer document conversion for exactly the same extensions', async () => {
+        const { createRequire } = await import('node:module');
+        const C = createRequire(__filename)('../../src/webview/convert.js') as { DOCUMENT_EXTENSIONS: string[]; documentItems(ext: string): unknown[] };
+        for (const ext of C.DOCUMENT_EXTENSIONS) {
+            expect(isConvertibleDocument(ext)).toBe(true);
+            expect(C.documentItems(ext).length).toBe(3);
+        }
+        for (const ext of ['png', 'json', 'woff2', 'docm']) expect(C.documentItems(ext)).toEqual([]);
+        expect(['pdf', 'docx', 'xlsx', 'xls', 'ods', 'csv', 'tsv', 'pptx', 'epub', 'html', 'htm', 'eml'].every((e) => C.DOCUMENT_EXTENSIONS.includes(e))).toBe(true);
+    });
+});

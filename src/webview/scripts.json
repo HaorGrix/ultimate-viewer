@@ -146,6 +146,7 @@
     "pageRaster.js",
     "printCore.js",
     "printUi.js",
+    "structConvert.js",
     "convert.js",
     "convertUi.js",
     "printProviders.js",

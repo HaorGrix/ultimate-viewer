@@ -1,7 +1,7 @@
 /* The Convert button in the viewer header: a keyboard-operable menu of the conversions the open file offers
  * (UVConvert), the status line for the answer, and the hand-off to the extension host, which owns every write
  * through the Save dialog. Document conversion to Markdown or text runs in the host; nothing is written silently.
- * Classic script (window.UVConvertUi). Needs UVConvert and UVSkew. */
+ * Classic script (window.UVConvertUi). Needs UVConvert (and structConvert.js behind it) and UVSkew. */
 (function (root) {
     'use strict';
 
@@ -9,6 +9,7 @@
      * @param {object} o
      * @param {HTMLElement} o.button   the header button
      * @param {() => string} o.getExt  extension of the open file, lower case
+     * @param {() => {name: string, bytes: Uint8Array | null}} o.getFile  the open file's name and bytes
      * @param {(extra?: object) => Array<{label: string, run: () => void}>} [o.extraItems]  conversions other scripts add for the open file
      * @param {(message: object, transfer?: Transferable[]) => void} o.post
      * @param {(key: string, vars?: object) => string} o.t
@@ -18,6 +19,7 @@
         const doc = root.document;
         const { button, t } = o;
         let current = [];
+        let exporting = false;
 
         const menu = doc.createElement('div');
         menu.className = 'uv-menu uv-convert-menu hidden';
@@ -29,12 +31,80 @@
 
         const buttons = () => Array.from(menu.querySelectorAll('[role="menuitem"]'));
 
+        // ---- the answer to "what is lost", asked before anything is saved ----
+        function confirm(title, notes, accept) {
+            return new Promise((resolve) => {
+                const before = doc.activeElement;
+                const backdrop = doc.createElement('div');
+                backdrop.className = 'uv-cv-backdrop';
+                const box = doc.createElement('div');
+                box.className = 'uv-cv-dialog';
+                box.setAttribute('role', 'dialog');
+                box.setAttribute('aria-modal', 'true');
+                box.setAttribute('aria-labelledby', 'uv-cv-title');
+                const h = doc.createElement('h2');
+                h.id = 'uv-cv-title';
+                h.className = 'uv-cv-title';
+                h.textContent = title;
+                const list = doc.createElement('ul');
+                list.className = 'uv-cv-notes';
+                for (const n of notes) { const li = doc.createElement('li'); li.textContent = n; list.appendChild(li); }
+                const actions = doc.createElement('div');
+                actions.className = 'uv-cv-actions';
+                const cancel = doc.createElement('button');
+                cancel.type = 'button'; cancel.className = 'tb-btn'; cancel.textContent = t('Cancel');
+                const go = doc.createElement('button');
+                go.type = 'button'; go.className = 'tb-btn tb-primary'; go.textContent = accept;
+                actions.append(cancel, go);
+                box.append(h, list, actions);
+                backdrop.appendChild(box);
+                doc.body.appendChild(backdrop);
+                const done = (value) => { doc.removeEventListener('keydown', onKey, true); backdrop.remove(); if (before && before.focus) before.focus(); resolve(value); };
+                function onKey(event) {
+                    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); done(false); } else if (event.key === 'Tab') {
+                        const order = [cancel, go];
+                        const at = order.indexOf(doc.activeElement);
+                        event.preventDefault();
+                        order[(at + (event.shiftKey ? -1 : 1) + order.length) % order.length].focus();
+                    }
+                }
+                doc.addEventListener('keydown', onKey, true);
+                cancel.addEventListener('click', () => done(false));
+                go.addEventListener('click', () => done(true));
+                go.focus();
+            });
+        }
+
+        // eslint-disable-next-line no-control-regex -- control characters are removed from the suggested file name on purpose
+        function baseName(name) { return String(name).replace(/\.[^./\\]*$/, '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+/, '') || 'converted'; }
+
+        /** Converts the open file's text and sends the result to the Save dialog, after showing any loss. */
+        async function runData(ext, option) {
+            const file = o.getFile();
+            if (!file.bytes) { o.say(t('The file is not loaded yet.')); return; }
+            let text;
+            try { text = new TextDecoder('utf-8', { fatal: true }).decode(file.bytes); } catch {
+                o.say(t('This file is not valid UTF-8 text, so it cannot be converted here.'));
+                return;
+            }
+            const result = root.UVConvert.run(ext, option.format, text);
+            if (!result.ok) { o.say(t('The conversion failed: {reason}', { reason: result.error.message })); return; }
+            const notes = result.warnings.map((w) => t(w));
+            if (notes.length && !(await confirm(t('Convert to {format}? Some things change.', { format: option.label }), notes, t('Save...')))) { o.say(t('The conversion was cancelled.')); return; }
+            const data = new TextEncoder().encode(result.text);
+            exporting = true;
+            o.post({ type: 'exportFile', name: baseName(file.name) + '.' + result.ext, format: result.ext, data: data.buffer }, [data.buffer]);
+        }
+
         function itemsFor(ext) {
             root.UVSkew.need(root, ['UVConvert']);
             const items = root.UVConvert.documentItems(ext).map((item) => ({
                 label: t(item.label),
                 run: () => o.post({ type: 'convertDocument', target: item.target, destination: item.destination }),
             }));
+            if (root.UVConvert.DATA_MENU_EXTENSIONS.includes(ext)) {
+                for (const option of root.UVConvert.options(ext)) items.push({ label: t('Convert to {format}...', { format: option.label }), run: () => { void runData(ext, option); } });
+            }
             return items.concat(o.extraItems ? o.extraItems(ext) : []);
         }
 
@@ -100,6 +170,14 @@
             else return false;
             return true;
         }
+
+        // The Save dialog's answer to an export this script asked for (other scripts answer their own).
+        root.addEventListener('message', (event) => {
+            const message = event.data;
+            if (!exporting || !message || (message.type !== 'exportSaved' && message.type !== 'exportCancelled')) return;
+            exporting = false;
+            o.say(message.type === 'exportSaved' ? t('Saved {name}', { name: String(message.name || '') }) : t('The conversion was cancelled.'));
+        });
 
         return { refresh, onHostMessage };
     }
