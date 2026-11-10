@@ -22,11 +22,13 @@
         'sql', 'strings', 'svelte', 'swagger', 'swift', 'sysml', 'targets', 'tex', 'textile', 'thrift', 'tmlanguage', 'tmpl',
         'tmx', 'toml', 'topojson', 'tpl', 'ts', 'tsx', 'ttl', 'ttx', 'txt', 'vbproj', 'vcxproj', 'vue', 'webmanifest', 'wsdl',
         'xaml', 'xcconfig', 'xcscheme', 'xib', 'xliff', 'xml', 'xrc', 'xsd', 'xsh', 'xsl', 'xslt', 'yaml', 'yml', 'zsh',
+        'tsbuildinfo',
     ];
 
     /** highlight.js language per group of extensions. Anything not listed is drawn as plain text. */
     const LANGUAGE_GROUPS = {
-        json: 'json json5 jsonc geojson topojson har avsc webmanifest excalidraw lottie babylon',
+        json: 'json json5 jsonc geojson topojson har avsc webmanifest excalidraw lottie babylon'
+            + ' tsbuildinfo',
         yaml: 'yaml yml',
         ini: 'toml ini cfg conf gitignore'
             + ' sln',
@@ -76,7 +78,8 @@
 
     /** The checker per group of extensions: 'json', 'jsonc' (comments and trailing commas allowed), 'yaml', 'toml', 'xml' or 'ini'. */
     const VALIDATOR_GROUPS = {
-        json: 'json geojson topojson har avsc webmanifest excalidraw lottie babylon',
+        json: 'json geojson topojson har avsc webmanifest excalidraw lottie babylon'
+            + ' tsbuildinfo',
         jsonc: 'jsonc',
         yaml: 'yaml yml',
         toml: 'toml',

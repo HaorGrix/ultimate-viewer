@@ -92,3 +92,30 @@ describe('infoFor and registration of the new types', () => {
         expect(validate('json', '{"w":').issues.length).toBeGreaterThan(0);
     });
 });
+
+describe('tsbuildinfo', () => {
+    const record = JSON.stringify({
+        version: '5.4.5',
+        program: { fileNames: ['a.ts', 'b.ts', 'c.ts'], semanticDiagnosticsPerFile: ['a.ts', ['b.ts', [{ code: 1 }, { code: 2 }]], ['c.ts', [{ code: 3 }]]] },
+    });
+    it('reads version, file count and error count', () => {
+        const info = Info.infoFor('tsbuildinfo', record);
+        const facts = Object.fromEntries(info.facts.map((f: { label: string; value: string }) => [f.label, f.value]));
+        expect(facts).toEqual({ 'TypeScript version': '5.4.5', Files: '3', Errors: '3' });
+    });
+    it('reads the older fileInfos form', () => {
+        const info = Info.tsbuildinfoInfo('{"version":"4.9.5","program":{"fileInfos":{"a.ts":{},"b.ts":{}}}}');
+        expect(info.facts).toEqual([{ label: 'TypeScript version', value: '4.9.5' }, { label: 'Files', value: '2' }]);
+    });
+    it('returns null for truncated, malformed and unrelated input', () => {
+        for (const bad of ['', record.slice(0, 40), '[1]', 'null', '{"a":1}', '{"program":5}']) expect(Info.tsbuildinfoInfo(bad), bad).toBeNull();
+        expect(Info.tsbuildinfoInfo('x'.repeat(2000001))).toBeNull();
+    });
+    it('is a text-engine type with a JSON tree and JSON validation', () => {
+        expect(Types.EXTENSIONS).toContain('tsbuildinfo');
+        expect(Tree.kindFor('tsconfig.tsbuildinfo', 'tsbuildinfo')).toEqual({ kind: 'json', special: '' });
+        expect(Types.validatorFor('tsbuildinfo')).toBe('json');
+        expect(validate('json', '{"version":').issues.length).toBeGreaterThan(0);
+        expect(validate('json', record).issues).toHaveLength(0);
+    });
+});

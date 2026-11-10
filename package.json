@@ -1594,6 +1594,9 @@
           },
           {
             "filenamePattern": "*.zsh"
+          },
+          {
+            "filenamePattern": "*.tsbuildinfo"
           }
         ],
         "priority": "option"

@@ -12,6 +12,7 @@
         geojson: 'json', topojson: 'json', map: 'json', lock: null,
         csproj: 'xml', vcxproj: 'xml', fsproj: 'xml', vbproj: 'xml', props: 'xml', targets: 'xml', xaml: 'xml', axaml: 'xml', tmx: 'xml', dtsx: 'xml', sdf: 'xml',
         lottie: 'json', babylon: 'json',
+        tsbuildinfo: 'json',
     };
     const NPM_LOCKS = new Set(['package-lock.json', 'npm-shrinkwrap.json']);
 

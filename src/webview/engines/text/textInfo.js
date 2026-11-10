@@ -45,6 +45,35 @@
     }
 
     /**
+     * Facts of a TypeScript incremental build record (.tsbuildinfo): compiler version, source file count and error count.
+     * Older records without a file list report what they have.
+     * @param {string} text file text
+     * @returns {{title: string, facts: {label: string, value: string}[]}|null} null when the text is not a build record
+     */
+    function tsbuildinfoInfo(text) {
+        if (typeof text !== 'string' || text.length > MAX_CHARS) return null;
+        let data;
+        try { data = JSON.parse(text); } catch { return null; }
+        if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+        const program = data.program && typeof data.program === 'object' && !Array.isArray(data.program) ? data.program : null;
+        const facts = [];
+        if (typeof data.version === 'string') facts.push({ label: 'TypeScript version', value: data.version.slice(0, 40) });
+        if (program) {
+            const names = Array.isArray(program.fileNames) ? program.fileNames.length : null;
+            const infos = program.fileInfos && typeof program.fileInfos === 'object' ? Object.keys(program.fileInfos).length : null;
+            if (names !== null) facts.push({ label: 'Files', value: String(names) });
+            else if (infos !== null) facts.push({ label: 'Files', value: String(infos) });
+            const diag = Array.isArray(program.semanticDiagnosticsPerFile) ? program.semanticDiagnosticsPerFile : null;
+            if (diag) {
+                let errors = 0;
+                for (const entry of diag) if (Array.isArray(entry) && Array.isArray(entry[1])) errors += entry[1].length;
+                facts.push({ label: 'Errors', value: String(errors) });
+            }
+        }
+        return facts.length ? { title: 'TypeScript build record', facts } : null;
+    }
+
+    /**
      * Projects listed in a Visual Studio solution file.
      * @param {string} text file text
      * @returns {{title: string, columns: string[], rows: string[][], more: number}|null} null when no project line is found
@@ -132,6 +161,10 @@
             const l = lottieInfo(text);
             return l ? { title: l.title, facts: l.facts, tables: [] } : null;
         }
+        if (e === 'tsbuildinfo') {
+            const b = tsbuildinfoInfo(text);
+            return b ? { title: b.title, facts: b.facts, tables: [] } : null;
+        }
         if (e === 'sln') {
             const s = slnProjects(text);
             return s ? { title: s.title, facts: [], tables: [s] } : null;
@@ -141,5 +174,5 @@
         return { title: b.title, facts: b.frameworks.length ? [{ label: 'Target framework', value: b.frameworks.join(', ') }] : [], tables: b.tables };
     }
 
-    return { lottieInfo, slnProjects, msbuildInfo, infoFor };
+    return { lottieInfo, tsbuildinfoInfo, slnProjects, msbuildInfo, infoFor };
 });
