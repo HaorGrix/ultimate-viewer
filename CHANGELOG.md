@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Tree mode in the text and code viewer (Code | Tree toggle): a read-only, searchable, collapsible outline with type badges, expand and collapse all, path copy and windowed rows for JSON, JSONC, JSON5, JSON Lines, YAML, TOML, XML, INI, property lists, GeoJSON and TopoJSON, plus a source map summary and package lists for package-lock.json, pnpm-lock.yaml and yarn.lock. See documentation/engines/trees.md.
+- Text engine: 22 more file types (sln, vcxproj, csproj, fsproj, vbproj, props, targets, xaml, axaml, vue, qmd, rmd, scad, hurl, tmx, asy, dtsx, sysml, kerml, sdf, lottie, babylon) with colours, Tree mode and problem checks for the XML and JSON ones, and summary tables above the code for lottie, sln and the MSBuild project files. See documentation/engines/text.md.
 ## [Unreleased] - 2026-11-10 (binary engine)
 
 ### Added

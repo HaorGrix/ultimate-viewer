@@ -18,3 +18,13 @@ Opens 171 text, code and configuration file types in one viewer with a light edi
 
 ## Settings
 `ultimateViewer.allowEditing` turns the editor off (the viewer stays).
+
+## Project, animation and markup types (batch 6)
+These 22 types open in the same viewer on request: `sln`, `csproj`, `vcxproj`, `fsproj`, `vbproj`, `props`, `targets`, `xaml`, `axaml`, `vue`, `qmd`, `rmd`, `scad`, `hurl`, `tmx`, `asy`, `dtsx`, `sysml`, `kerml`, `sdf`, `lottie` and `babylon`.
+- Colours: the XML-based types (MSBuild projects, XAML, TMX, SSIS packages, SDF and Vue) use the XML colours, `lottie` and `babylon` use JSON, `qmd` and `rmd` use Markdown, `hurl` uses HTTP, `sln` uses INI, `scad` and `asy` use C++ and `sysml` and `kerml` use Java. These are the closest highlight.js languages, not exact grammars.
+- Tree mode and problem checks: MSBuild projects, `xaml`, `axaml`, `tmx`, `dtsx` and `sdf` read as XML; `lottie` and `babylon` read as JSON. `vue` is not checked or shown as a tree because it mixes HTML, script and style.
+- Summary above the code (src/webview/engines/text/textInfo.js, read when the file opens, shown in Code mode only):
+  - `lottie`: size, frame rate, frame count, duration, layer count and version, read from the JSON fields `w`, `h`, `fr`, `ip`, `op`, `layers` and `v`. Anything missing or of the wrong type is left out.
+  - `sln`: a table of project name, path and GUID (the first 200 projects).
+  - `csproj`, `vcxproj`, `fsproj`, `vbproj`: target framework (or platform toolset), a table of package references with versions and a table of project references (200 rows each). References are found by matching tags, not by running MSBuild, so conditions, imports and wildcards are not resolved.
+- A `.lottie` file saved as a dotLottie archive (a ZIP) is binary and falls back to the preview page; only JSON `.lottie` files open here.
