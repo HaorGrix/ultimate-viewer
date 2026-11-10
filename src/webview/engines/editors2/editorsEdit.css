@@ -27,3 +27,19 @@
 #img-edit-crop { position: absolute; box-sizing: border-box; border: 2px dashed var(--uv-focus); background: var(--uv-selection); cursor: move; touch-action: none; }
 #img-edit-crop.hidden { display: none; }
 #img-edit-crop:focus-visible { outline: 2px solid var(--uv-fg); outline-offset: 2px; }
+
+/* Hex editor: the panel under the hex toolbar, the confirmation over the hex view, and 24px targets from 320px up. */
+#hex-viewer { position: relative; }
+.hex-edit-group { flex-wrap: wrap; }
+.hex-edit-group.hidden, .hex-edit-panel.hidden, .hex-edit-form.hidden, .hex-edit-changes.hidden, .hex-edit-confirm.hidden, .hex-edit-note.hidden { display: none; }
+.hex-edit-group .tb-btn, .hex-edit-form .tb-btn, .hex-edit-confirm .tb-btn { min-height: 24px; }
+.hex-edit-panel { display: flex; flex-direction: column; gap: 6px; padding: 6px 12px; border-bottom: 1px solid var(--uv-border); background: var(--uv-surface); color: var(--uv-fg); }
+.hex-edit-note { margin: 0; font-size: 0.8rem; color: var(--uv-fg-muted); overflow-wrap: anywhere; }
+.hex-edit-form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.hex-edit-form label { font-size: 0.8rem; overflow-wrap: anywhere; }
+.hex-edit-form input { min-width: 0; max-width: 100%; }
+.hex-edit-changes ol, .hex-edit-confirm-list { margin: 0; padding: 6px 6px 6px 28px; max-height: 30vh; overflow: auto; overflow-wrap: anywhere; border: 1px solid var(--uv-border); border-radius: 3px; font-family: var(--vscode-editor-font-family, monospace); font-size: 0.8rem; }
+.hex-edit-confirm { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; gap: 10px; padding: 16px; overflow: auto; background: var(--uv-surface); color: var(--uv-fg); }
+.hex-edit-confirm h2 { margin: 0; font-size: 1rem; }
+.hex-edit-confirm p { margin: 0; font-size: 0.85rem; overflow-wrap: anywhere; }
+.hex-edit-confirm :focus-visible, .hex-edit-panel :focus-visible, .hex-edit-group :focus-visible { outline: 2px solid var(--uv-focus); outline-offset: 1px; }

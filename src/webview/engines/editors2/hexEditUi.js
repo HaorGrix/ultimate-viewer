@@ -38,8 +38,6 @@
         const button = (key, id) => el('button', { type: 'button', className: 'tb-btn', id, textContent: t(key) });
         const hex = (n) => '0x' + n.toString(16).toUpperCase().padStart(8, '0');
 
-        function say(text) { ui.status.textContent = text; }
-
         function fail(error) {
             api.say(error instanceof core.EditError ? t(error.message) : t('The change could not be made: {reason}', { reason: error && error.message ? error.message : String(error) }));
         }
@@ -103,8 +101,6 @@
             toolbar.append(el('div', { className: 'hex-group' }, [ui.toggle]), ui.group);
 
             ui.note = el('p', { className: 'hex-edit-note hidden', id: 'hex-edit-note' });
-            ui.status = el('p', { className: 'hex-edit-note hidden', id: 'hex-edit-status' });
-            ui.status.setAttribute('role', 'status');
             ui.label = el('label', { htmlFor: 'hex-edit-value', id: 'hex-edit-label' });
             ui.input = el('input', { type: 'text', id: 'hex-edit-value', className: 'tb-input', autocomplete: 'off', spellcheck: false, size: 40 });
             ui.ok = el('button', { type: 'submit', className: 'tb-btn tb-primary', textContent: t('OK') });
@@ -116,7 +112,7 @@
             ui.changesList = el('ol', { tabIndex: 0 });
             ui.changesList.setAttribute('aria-label', t('Changes'));
             ui.changes.append(ui.changesList);
-            ui.panel = el('div', { className: 'hex-edit-panel hidden', id: 'hex-edit-panel' }, [ui.note, ui.status, ui.form, ui.changes]);
+            ui.panel = el('div', { className: 'hex-edit-panel hidden', id: 'hex-edit-panel' }, [ui.note, ui.form, ui.changes]);
             doc.getElementById('hex-body').before(ui.panel);
 
             ui.confirm = el('div', { className: 'hex-edit-confirm hidden', id: 'hex-edit-confirm' });

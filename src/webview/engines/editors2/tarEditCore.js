@@ -149,6 +149,7 @@
             const stored = normaliseName(name, isDir);
             if (stored === null) continue;
             if (type === 'symlink' || type === 'hardlink') {
+                // eslint-disable-next-line no-control-regex
                 if (/[\u0000-\u001f]/.test(linkname)) throw new EditError('name', 'A link target in this tar has control characters.');
             }
             if (entries.length >= max.maxEntries) throw new EditError('too-many', 'This tar has too many items to edit here.');
@@ -234,6 +235,24 @@
             entries: entries.concat([{ name: path, type: 'file', mode: 0o644, uid: 0, gid: 0, uname: '', gname: '', mtime: nowSeconds, linkname: '', data }]),
             change: { kind: 'add', name: path, size: data.length },
         };
+    }
+
+    /** Presents entries through the small JSZip-like interface the archive tree uses ({ files: { name: { dir, size, date, async } } }). */
+    function toZipLike(entries) {
+        const files = Object.create(null);
+        entries.forEach((entry) => {
+            files[entry.name] = {
+                dir: entry.type === 'dir',
+                size: entry.data.length,
+                date: entry.mtime > 0 ? new Date(entry.mtime * 1000) : null,
+                symlink: entry.type === 'symlink' || entry.type === 'hardlink',
+                special: false,
+                async(type) {
+                    return Promise.resolve(type === 'uint8array' ? entry.data : decoder.decode(entry.data));
+                },
+            };
+        });
+        return { files };
     }
 
     // ---- writing ----
@@ -374,5 +393,5 @@
         return notes;
     }
 
-    return { LIMITS, EDITABLE_EXTENSIONS, EditError, parseTar, fromZipLike, renameEntry, deleteEntry, addEntry, writeTar, buildCopy, copyName, notesFor, normaliseName, namesOf, describeChanges: A.describeChanges };
+    return { LIMITS, EDITABLE_EXTENSIONS, EditError, parseTar, fromZipLike, toZipLike, renameEntry, deleteEntry, addEntry, writeTar, buildCopy, copyName, notesFor, normaliseName, namesOf, describeChanges: A.describeChanges };
 });

@@ -91,6 +91,17 @@
             },
         }) : null;
 
+        const TAR_EDIT_EXTENSIONS = win.UVTarEditCore ? win.UVTarEditCore.EDITABLE_EXTENSIONS : [];
+        /** Rename, delete, add and save-as-new-tar controls for tarballs; absent when the editor scripts are not loaded (older cached pages). */
+        const tarEditUi = win.UVTarEditUi && win.UVTarEditCore ? win.UVTarEditUi.create(ctx, win, {
+            level: () => levels[0] || null,
+            editable: () => levels.length === 1 && TAR_EDIT_EXTENSIONS.includes(String(fileData.ext).toLowerCase()) && Boolean(levels[0].tarBytes || levels[0].backend) && !levels[0].encrypted,
+            selected: () => selectedPath,
+            setZip: (zipLike) => { levels[0].zipLike = zipLike; current = zipLike; renderTree(); },
+            readEntry: (entry, maxBytes) => readEntryBytes(win.UVFormats, entry, maxBytes),
+            reload: () => render(),
+        }) : null;
+
         function releasePreview() {
             if (previewUrl) win.URL.revokeObjectURL(previewUrl);
             previewUrl = null;
@@ -230,6 +241,7 @@
             setNotice(level.encrypted ? 'This archive is encrypted. Passwords are not supported in this version.' : '');
             ctx.showPane('zip-viewer');
             if (editUi) editUi.sync();
+            if (tarEditUi) tarEditUi.sync();
         }
 
         function push(level) {
@@ -281,7 +293,7 @@
             const entries = win.UVFormats.listTar(bytes);
             if (entries.length === 0) throw new Error('The archive has no entries');
             const zipLike = win.UVDocs.tarAsZipLike(bytes, entries, win.UVFormats.readTarEntry);
-            return { label, zipLike, backend: null, encrypted: false };
+            return { label, zipLike, backend: null, encrypted: false, tarBytes: bytes };
         }
 
         function singleFileLevel(name, bytes, label) {
