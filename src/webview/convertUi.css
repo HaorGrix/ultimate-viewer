@@ -26,3 +26,14 @@
 .uv-cv-notes { margin: 0 0 12px; padding-left: 20px; }
 .uv-cv-notes li { margin: 0 0 6px; }
 .uv-cv-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+.uv-cv-fields { display: grid; gap: 10px; margin: 0 0 12px; }
+.uv-cv-field { display: grid; gap: 4px; }
+.uv-cv-field label { font-weight: 600; }
+.uv-cv-field input, .uv-cv-field select {
+    box-sizing: border-box; width: 100%; min-height: 28px; padding: 4px 8px; font: inherit;
+    background: var(--uv-bg); color: var(--uv-fg); border: 1px solid var(--uv-border); border-radius: 4px;
+}
+.uv-cv-field input:focus-visible, .uv-cv-field select:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: 1px; }
+.uv-cv-hint { margin: 0; opacity: 0.8; font-size: 0.9em; }
+.uv-cv-error { margin: 0 0 8px; font-weight: 600; }

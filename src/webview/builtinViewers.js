@@ -55,6 +55,7 @@
                     bytes: fileData.bytes || null,
                     viewSettings: fileData.pdfView || null,
                 });
+                if (win.UVConvertMedia && win.UVConvertMedia.active) win.UVConvertMedia.active.setPdf(pdfHandle);
             },
             async save(ctx) {
                 // Only an annotatable PDF has anything to save; a read-only one never gets here with edits.
@@ -74,6 +75,8 @@
                 if (pdfHandle) pdfHandle[kind]();
             },
             destroy() {
+                const media = getWin().UVConvertMedia;
+                if (media && media.active) media.active.setPdf(null);
                 if (pdfHandle) pdfHandle.destroy();
                 pdfHandle = null;
             },

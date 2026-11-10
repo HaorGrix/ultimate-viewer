@@ -128,8 +128,15 @@
         vscode.postMessage({ type: 'rememberTextEditor' });
     });
     // Convert: the menu of conversions this file offers (convert.js, convertUi.js). The extension host writes every result through the Save dialog.
-    UVSkew.need(window, ['UVConvert', 'UVConvertUi']);
+    UVSkew.need(window, ['UVConvert', 'UVConvertUi', 'UVConvertMedia']);
+    const convertMedia = UVConvertMedia.create({
+        ui: () => convertUi,
+        getFile: () => ({ name: fileData.originalName, bytes: fileData.bytes }),
+        t: (key, vars) => UVI18n.t(key, vars),
+        say: (message) => navigation.say(message, false),
+    });
     const convertUi = UVConvertUi.create({
+        extraItems: (ext) => convertMedia.items(ext),
         button: btnConvert,
         getExt: () => String(fileData.originalExt || fileData.ext || '').toLowerCase(),
         getFile: () => ({ name: fileData.originalName, bytes: fileData.bytes }),

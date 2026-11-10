@@ -598,6 +598,24 @@
             await setupView();
             return {
                 pageCount: pdf.numPages,
+                /** The page on screen (1 based), for the Convert menu. */
+                currentPage: () => current,
+                /** The size of a page in points at scale 1 (its own rotation applied), for the Convert menu's size caps. */
+                async pageSize(num) {
+                    const viewport = (await pdf.getPage(num)).getViewport({ scale: 1 });
+                    return { width: viewport.width, height: viewport.height };
+                },
+                /** Draws a page on a new canvas at a scale (CSS pixels per point), over white when asked; the caller frees the canvas. */
+                async renderPage(num, factor, onWhite) {
+                    const viewport = (await pdf.getPage(num)).getViewport({ scale: factor });
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.ceil(viewport.width);
+                    canvas.height = Math.ceil(viewport.height);
+                    const g = canvas.getContext('2d');
+                    if (onWhite) { g.fillStyle = '#ffffff'; g.fillRect(0, 0, canvas.width, canvas.height); }
+                    await (await pdf.getPage(num)).render({ canvas, canvasContext: g, viewport }).promise;
+                    return canvas;
+                },
                 /** Where the reader is, for remembering across a hidden tab: the current page, the zoom factor and the layout. */
                 getState: () => ({ page: current, zoom: scale, ...modes.get() }),
                 restoreState(state) {

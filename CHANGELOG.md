@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased] - 2026-11-10 (binary and special types)
 
 - Added default viewers for riv, binlog, ytd, nex, sna, s7dcl and udt that show header and structure only and say what is not decoded (see documentation/engines/bin6.md).
+## [Unreleased] - 2026-11-10 (media converters)
+
+### Added
+- Convert menu for pictures (png, jpg, webp, bmp, gif first frame, tga, ppm, pgm, svg, svgz, ico to PNG, JPEG or WebP with a quality setting and a 50 megapixel cap), PDF pages (current page or a range as PNG or JPEG at 1x to 3x, several pages as one zip) and fonts (TTF or OTF to WOFF and back). See documentation/engines/convert.md.
 
 ## [Unreleased] - 2026-11-10 (tree views)
 
