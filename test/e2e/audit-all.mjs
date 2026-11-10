@@ -22,11 +22,11 @@ const wait = (f) => /\.(parquet|arrow|feather|arrows|avro)$/.test(f) ? 1800 : /\
 // Files that are meant to show the preview page. Any other file showing it means the viewer failed.
 const EXPECTED_FALLBACK = new Set([
   'app.ts', 'config.json', 'data.xml', 'notes.txt', 'hidden-content-page.html', 'script.py', 'settings.yaml', 'unknown.xyz',
-  'random.bin', 'empty.txt', 'empty.pdf', 'fake.xlsx', 'truncated.xlsx', 'broken.docx', 'broken.pdf', 'broken.png', 'log.gz',
+  'random.xyz', 'empty.txt', 'empty.pdf', 'fake.xlsx', 'truncated.xlsx', 'broken.docx', 'broken.pdf', 'broken.png', 'log.gz',
   'corrupt.db', 'garbage-after-header.sqlite', 'header-only.db', 'truncated.sqlite',
   // Archives the viewer refuses (decompression bomb, too many entries, damaged) or that hold one plain file.
   'bomb.7z', 'bomb.zst', 'too-many-entries.tar.xz', 'truncated.7z', 'notes.txt.zst',
-  'random.bin', 'large.bin', 'empty.txt', 'empty.pdf', 'fake.xlsx', 'truncated.xlsx', 'broken.docx', 'broken.pdf', 'broken.png', 'log.gz',
+  'random.xyz', 'large.xyz', 'empty.txt', 'empty.pdf', 'fake.xlsx', 'truncated.xlsx', 'broken.docx', 'broken.pdf', 'broken.png', 'log.gz',
 ]);
 
 /** Interactions that open the parts of the interface a plain load does not show. */
@@ -81,8 +81,8 @@ const STATES = {
     await p.focus('.dv-scroller'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter');
     await p.waitForSelector('#dv-detail .dv-tree'); await p.waitForTimeout(300);
   }]],
-  'random.bin': [['hex view', async (p) => { await p.click('#fb-open-hex'); await p.waitForSelector('#hex-grid .hex-row'); await p.waitForTimeout(300); }]],
-  'large.bin': [['hex view, scaled scrolling', async (p) => { await p.click('#fb-open-hex'); await p.waitForSelector('#hex-grid .hex-row'); await p.waitForTimeout(300); }]],
+  'random.xyz': [['hex view', async (p) => { await p.click('#fb-open-hex'); await p.waitForSelector('#hex-grid .hex-row'); await p.waitForTimeout(300); }]],
+  'large.xyz': [['hex view, scaled scrolling', async (p) => { await p.click('#fb-open-hex'); await p.waitForSelector('#hex-grid .hex-row'); await p.waitForTimeout(300); }]],
   'all-outputs.ipynb': [['outputs collapsed', async (p) => { await p.waitForSelector('.nb-cell'); await p.click('#nb-collapse-all'); await p.waitForTimeout(200); }]],
   'hidden-content-agent.docx': [['hidden content panel open with findings', async (p) => {
     await p.waitForFunction(() => /found/.test(document.querySelector('#global-tb-hidden-name').textContent), null, { timeout: 30000 });
