@@ -182,7 +182,7 @@
         switch (spec.type) {
             case 'string': {
                 const s = typeof spec.value === 'string' ? spec.value : '';
-                if (style === 'literal' && !/['\u0000-\u001f\u007f]/.test(s) && s.length <= LIMITS.maxString) return "'" + s + "'";
+                if (style === 'literal' && !s.includes("'") && !Kit.hasControl(s, true) && s.length <= LIMITS.maxString) return "'" + s + "'";
                 return Kit.quoted(s);
             }
             case 'number': return Kit.numberText(spec.value);

@@ -226,7 +226,7 @@
         switch (spec.type) {
             case 'string': {
                 const s = typeof spec.value === 'string' ? spec.value : '';
-                if (style === 'sq' && !/[\u0000-\u001f\u007f]/.test(s) && s.length <= LIMITS.maxString) return "'" + s.replace(/'/g, "''") + "'";
+                if (style === 'sq' && !Kit.hasControl(s, true) && s.length <= LIMITS.maxString) return "'" + s.replace(/'/g, "''") + "'";
                 if (style === 'dq' || !plainOk(s)) return Kit.quoted(s);
                 if (s.length > LIMITS.maxString) fail('The text is too long.');
                 return s;

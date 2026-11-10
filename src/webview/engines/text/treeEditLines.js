@@ -75,7 +75,7 @@
     // ---- .properties --------------------------------------------------------------------------------
 
     function propValue(value, warnings) {
-        if (/[^\x00-\x7f]/.test(value)) warnings.push('Characters outside plain ASCII are written as they are. Old Java tools that read this file as Latin-1 need them written as \\uXXXX.');
+        if (/[\u0080-\uffff]/.test(value)) warnings.push('Characters outside plain ASCII are written as they are. Old Java tools that read this file as Latin-1 need them written as \\uXXXX.');
         return value.replace(/\\/g, '\\\\').replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\t/g, '\\t').replace(/\f/g, '\\f').replace(/^ /, '\\ ');
     }
 
@@ -120,7 +120,12 @@
                 return;
             }
             const m = INI_ENTRY.exec(trimmed);
-            if (!m) return;
+            if (!m) {
+                const at = L.start + lead + trimmed.length;
+                current.entries.push({ key: trimmed, quote: '', valStart: at, valEnd: at, bare: true, lineStart: L.start, lineEnd: L.end });
+                current.bodyEnd = L.end;
+                return;
+            }
             const sep = trimmed.search(/[=:]/);
             let valStart = L.start + lead + sep + 1;
             while (valStart < L.start + lead + trimmed.length && /\s/.test(text[valStart])) valStart++;
@@ -157,7 +162,8 @@
             const scan = scanIni(text);
             if (path.length === 0 || path.length > 2) fail('That path is not valid.');
             const entry = oneKey(iniScope(scan, path).entries, path[path.length - 1]);
-            return { text: splice(text, entry.valStart, entry.valEnd, iniValueText(entry.quote, plainValue(spec))), warnings: [] };
+            const body = iniValueText(entry.quote, plainValue(spec));
+            return { text: splice(text, entry.valStart, entry.valEnd, entry.bare ? ' = ' + body : body), warnings: [] };
         },
         addEntry(text, path, key, spec) {
             const scan = scanIni(text);

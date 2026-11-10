@@ -48,6 +48,15 @@
         return splice(text, from, to, '');
     }
 
+    /** Whether a text has a control character (below space, or DEL). Tab and line breaks count only when `strict` is true. */
+    function hasControl(value, strict) {
+        for (let k = 0; k < value.length; k++) {
+            const c = value.charCodeAt(k);
+            if (c === 0x7f || (c < 0x20 && (strict || (c !== 9 && c !== 10 && c !== 13)))) return true;
+        }
+        return false;
+    }
+
     /** A string as a double quoted JSON/YAML/TOML string (the escapes are valid in all three). */
     function quoted(value) {
         if (typeof value !== 'string') fail('Enter some text.');
@@ -79,5 +88,5 @@
         return m ? m[0] : '';
     }
 
-    return { LIMITS, EditError, fail, shorten, splice, eolOf, lineTable, insertAfterLine, removeLines, quoted, numberText, booleanText, checkPath, lineIndent };
+    return { LIMITS, EditError, fail, shorten, splice, eolOf, lineTable, insertAfterLine, removeLines, hasControl, quoted, numberText, booleanText, checkPath, lineIndent };
 });

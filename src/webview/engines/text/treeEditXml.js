@@ -13,7 +13,6 @@
 
     const { fail, shorten, splice, eolOf, lineIndent, removeLines, LIMITS } = Kit;
     const NAME = /^[A-Za-z_][A-Za-z0-9_.-]*(?::[A-Za-z_][A-Za-z0-9_.-]*)?$/;
-    const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/;
     const SPACE = /\s/;
 
     /**
@@ -138,7 +137,7 @@
     function checkText(value, cdata) {
         if (typeof value !== 'string') fail('Enter some text.');
         if (value.length > LIMITS.maxString) fail('The text is too long.');
-        if (CONTROL.test(value)) fail('That text contains a character that XML does not allow.');
+        if (Kit.hasControl(value, false) || value.includes('\ufffe') || value.includes('\uffff')) fail('That text contains a character that XML does not allow.');
         if (cdata && value.includes(']]>')) fail('Text inside a CDATA section cannot contain "]]>".');
         return value;
     }

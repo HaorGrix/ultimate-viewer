@@ -1,5 +1,5 @@
-/* Tree editing, interface: Edit value, Add and Delete for the selected row of a JSON, JSON with comments or JSON5 tree. A change is
- * built by treeEdit.js and held back: the person sees the lines that would change and the plain statement of what is kept, then
+/* Tree editing, interface: Edit value, Add and Delete for the selected row of a JSON, YAML, TOML, XML, property list, INI, .env or
+ * .properties tree. A change is built by treeEditFormats.js and held back: the person sees the lines that would change and the plain statement of what is kept, then
  * applies or discards it. One change at a time, so a row never points at a place an earlier change moved. Applying updates the
  * open text and marks the file changed; it is written only when the person saves. Text is set with textContent, never as HTML.
  * Loaded as a classic script (window.UVTreeEditUi). */
@@ -9,14 +9,12 @@
 })(typeof self !== 'undefined' ? self : this, function () {
     'use strict';
 
-    const SCALARS = ['string', 'number', 'boolean', 'null'];
-    const ADDABLE = ['string', 'number', 'boolean', 'null', 'object', 'array'];
-    const TYPE_NAMES = { string: 'text', number: 'number', boolean: 'boolean', null: 'null', object: 'object', array: 'array' };
+    const TYPE_NAMES = { string: 'text', number: 'number', boolean: 'boolean', null: 'null', object: 'object', array: 'array', datetime: 'date and time', element: 'element', attribute: 'attribute', text: 'text content' };
 
     /**
      * @param {Window} win the page's global object
      * @param {{t: Function, Edit: object, getText: () => string, getMode: () => string, onApply: (text: string) => void}} deps
-     *   translation, the treeEdit.js module, the open text, the reader mode ('json', 'jsonc', 'json5') and the apply callback
+     *   translation, the treeEditFormats.js module, the open text, the format of the open text ('json', 'yaml', 'xml', ...) and the apply callback
      */
     function create(win, deps) {
         const doc = win.document;
@@ -58,7 +56,7 @@
         function selection() {
             const node = treeApi.selected();
             if (!node) { say(t('Select a row first.'), true); return null; }
-            const path = Edit.pathKeys(node);
+            const path = Edit.pathOf(getMode(), node);
             if (!path) { say(t('That row cannot be edited.'), true); return null; }
             return { node, path };
         }
@@ -91,7 +89,7 @@
                 event.preventDefault();
                 const result = build(fields.read());
                 if (!result.ok) { error.textContent = result.error; return; }
-                showReview(title, result.text);
+                showReview(title, result);
             });
             panel.append(form);
             fields.first.focus();
@@ -110,49 +108,53 @@
         function editValue() {
             const sel = selection();
             if (!sel) return;
-            if (sel.node.c !== null && (sel.node.t === 'object' || sel.node.t === 'array')) { say(t('Choose a text, number, boolean or null row. To change an object or array, add or delete rows inside it.'), true); return; }
-            if (!SCALARS.includes(sel.node.t)) { say(t('That row cannot be edited.'), true); return; }
-            if (sel.node.tr) { say(t('This value is long and is only partly shown. Edit it in Code mode.'), true); return; }
-            const current = sel.node.t;
-            const f = valueFields(SCALARS, current, current === 'string' || current === 'number' || current === 'boolean' ? sel.node.v : '');
-            openForm(t('Edit value at {path}', { path: Edit.describePath(sel.path) }), { nodes: f.nodes, first: f.value.disabled ? f.type : f.value, read: f.read },
+            const info = Edit.rowInfo(getMode(), sel.node);
+            if (info.setTypes.length === 0) { say(t(info.setMessage), true); return; }
+            const current = info.setTypes.includes(sel.node.t) ? sel.node.t : info.setTypes[0];
+            const initial = ['null', 'object', 'array'].includes(current) || sel.node.v === '(empty)' ? '' : sel.node.v;
+            const f = valueFields(info.setTypes, current, initial);
+            openForm(t('Edit value at {path}', { path: Edit.describe(getMode(), sel.node, sel.path) }), { nodes: f.nodes, first: f.value.disabled ? f.type : f.value, read: f.read },
                 (v) => Edit.setValue(getText(), getMode(), sel.path, v));
         }
 
         function addEntry() {
             const sel = selection();
             if (!sel) return;
-            if (sel.node.t !== 'object' && sel.node.t !== 'array') { say(t('Select an object or an array to add to.'), true); return; }
-            const isObject = sel.node.t === 'object';
-            const f = valueFields(ADDABLE, 'string');
+            const kind = getMode();
+            const info = Edit.rowInfo(kind, sel.node);
+            if (info.addTypes.length === 0) { say(t(info.addMessage), true); return; }
+            const f = valueFields(info.addTypes, info.addTypes[0]);
             const key = el('input', { class: 'tb-input', type: 'text', autocomplete: 'off', spellcheck: 'false', size: '30' });
-            const nodes = isObject ? [field(t('Key'), key), ...f.nodes] : f.nodes;
-            openForm(isObject ? t('Add a key to {path}', { path: Edit.describePath(sel.path) }) : t('Add an item to {path}', { path: Edit.describePath(sel.path) }),
-                { nodes, first: isObject ? key : f.value, read: () => Object.assign(f.read(), { key: key.value }) },
-                (v) => Edit.addEntry(getText(), getMode(), sel.path, isObject ? v.key : '', { type: v.type, value: v.value }));
+            const keyed = info.addTypes.some((type) => Edit.needsKey(kind, sel.node, type));
+            const syncKey = () => { key.disabled = !Edit.needsKey(kind, sel.node, f.type.value); if (key.disabled) key.value = ''; };
+            on(f.type, 'change', syncKey);
+            syncKey();
+            const place = Edit.describe(kind, sel.node, sel.path);
+            const title = kind === 'xml' ? t('Add to {path}', { path: place }) : keyed ? t('Add a key to {path}', { path: place }) : t('Add an item to {path}', { path: place });
+            openForm(title, { nodes: keyed ? [field(t('Key'), key), ...f.nodes] : f.nodes, first: keyed && !key.disabled ? key : f.value, read: () => Object.assign(f.read(), { key: key.value }) },
+                (v) => Edit.addEntry(getText(), kind, sel.path, Edit.needsKey(kind, sel.node, v.type) ? v.key : '', { type: v.type, value: v.value }));
         }
 
         function deleteEntry() {
             const sel = selection();
             if (!sel) return;
-            if (sel.path.length === 0) { say(t('The whole document cannot be deleted.'), true); return; }
+            if (sel.path.length === 0 || !Edit.rowInfo(getMode(), sel.node).canDelete) { say(t('The whole document cannot be deleted.'), true); return; }
             const result = Edit.deleteEntry(getText(), getMode(), sel.path);
             if (!result.ok) { say(result.error, true); return; }
-            showReview(t('Delete {path}', { path: Edit.describePath(sel.path) }), result.text);
+            showReview(t('Delete {path}', { path: Edit.describe(getMode(), sel.node, sel.path) }), result);
         }
 
-        function showReview(title, newText) {
+        function showReview(title, change) {
             const before = getText();
-            const diff = Edit.lineDiff(before, newText, {});
-            pending = newText;
+            const diff = Edit.lineDiff(before, change.text, {});
+            pending = change.text;
             setBusy(true);
             clearPanel();
             const lines = el('pre', { class: 'tree-edit-diff', tabindex: '0', role: 'region', 'aria-label': t('Lines that would change') });
             diff.lines.forEach((l) => lines.append(el('span', { class: 'tree-edit-line tree-edit-' + (l.kind === '+' ? 'add' : l.kind === '-' ? 'del' : 'ctx'), text: l.kind + ' ' + l.text + '\n' })));
             if (diff.truncated) lines.append(el('span', { class: 'tree-edit-line', text: t('...more lines not shown\n') }));
-            const note = getMode() === 'json'
-                ? t('Only the changed value is rewritten. The rest of the file stays exactly as it is. The change is applied to the open text; save the file to write it to disk.')
-                : t('Only the changed value is rewritten. Comments, spacing and the other values stay exactly as they are. The change is applied to the open text; save the file to write it to disk.');
+            const note = t(Edit.note(getMode()));
+            const warnings = (change.warnings || []).map((w) => el('p', { class: 'tree-edit-note tree-edit-warn', role: 'note', text: t(w) }));
             const apply = button(t('Apply change'), () => {
                 const text = pending;
                 pending = null;
@@ -164,20 +166,15 @@
             panel.append(el('div', { class: 'tree-edit-review', role: 'group', 'aria-label': t('Review change') },
                 el('p', { class: 'tree-edit-title', text: title }),
                 el('p', { class: 'tree-edit-summary', role: 'status', text: t('{removed} lines removed, {added} lines added.', { removed: diff.removed, added: diff.added }) }),
-                lines, el('p', { class: 'tree-edit-note', text: note }), el('div', { class: 'code-group' }, apply, discard)));
+                lines, ...warnings, el('p', { class: 'tree-edit-note', text: note }), el('div', { class: 'code-group' }, apply, discard)));
             apply.focus();
         }
 
         /** Adds the edit tools above the tree inside `container` (after the tree was mounted there). */
-        function mount(container, tree, supported) {
+        function mount(container, tree) {
             destroy();
             treeApi = tree;
             panel = el('div', { class: 'tree-edit-panel' });
-            if (!supported) {
-                bar = el('p', { class: 'tree-edit-note', role: 'note', text: t('Editing values in the tree works for JSON, JSON with comments and JSON5. For other formats use Code mode, which keeps comments and layout.') });
-                container.insertBefore(bar, container.firstChild);
-                return;
-            }
             const edit = button(t('Edit value'), editValue, { title: t('Change the value of the selected row') });
             const add = button(t('Add'), addEntry, { title: t('Add a key or an item inside the selected object or array') });
             const del = button(t('Delete'), deleteEntry, { title: t('Delete the selected row') });
