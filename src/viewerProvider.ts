@@ -27,7 +27,9 @@ import { ReviewController, type ReviewHost } from './review/reviewController';
 export const VIEW_TYPE = 'ultimateViewer.preview';
 /** Offered for any file through "Reopen With"; never the default. */
 export const ANY_VIEW_TYPE = 'ultimateViewer.any';
-export const VIEW_TYPES: readonly string[] = [VIEW_TYPE, ANY_VIEW_TYPE];
+/** The text and code engine; offered on request for text, code and configuration files (priority "option"). */
+export const TEXT_VIEW_TYPE = 'ultimateViewer.text';
+export const VIEW_TYPES: readonly string[] = [VIEW_TYPE, ANY_VIEW_TYPE, TEXT_VIEW_TYPE];
 
 /** How a document reaches the webview. */
 export interface DeliveryPlan {

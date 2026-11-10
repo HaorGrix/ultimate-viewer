@@ -392,6 +392,565 @@
         "priority": "default"
       },
       {
+        "viewType": "ultimateViewer.text",
+        "displayName": "FileGrix Text and Code",
+        "selector": [
+          {
+            "filenamePattern": "*.adoc"
+          },
+          {
+            "filenamePattern": "*.applescript"
+          },
+          {
+            "filenamePattern": "*.arff"
+          },
+          {
+            "filenamePattern": "*.asciidoc"
+          },
+          {
+            "filenamePattern": "*.ass"
+          },
+          {
+            "filenamePattern": "*.atom"
+          },
+          {
+            "filenamePattern": "*.avsc"
+          },
+          {
+            "filenamePattern": "*.b64"
+          },
+          {
+            "filenamePattern": "*.bak"
+          },
+          {
+            "filenamePattern": "*.bat"
+          },
+          {
+            "filenamePattern": "*.bazel"
+          },
+          {
+            "filenamePattern": "*.bib"
+          },
+          {
+            "filenamePattern": "*.bnf"
+          },
+          {
+            "filenamePattern": "*.bpmn"
+          },
+          {
+            "filenamePattern": "*.bsd"
+          },
+          {
+            "filenamePattern": "*.bzl"
+          },
+          {
+            "filenamePattern": "*.c"
+          },
+          {
+            "filenamePattern": "*.cc"
+          },
+          {
+            "filenamePattern": "*.cfg"
+          },
+          {
+            "filenamePattern": "*.cjs"
+          },
+          {
+            "filenamePattern": "*.cmake"
+          },
+          {
+            "filenamePattern": "*.coffee"
+          },
+          {
+            "filenamePattern": "*.conf"
+          },
+          {
+            "filenamePattern": "*.cpp"
+          },
+          {
+            "filenamePattern": "*.crontab"
+          },
+          {
+            "filenamePattern": "*.csh"
+          },
+          {
+            "filenamePattern": "*.css"
+          },
+          {
+            "filenamePattern": "*.cts"
+          },
+          {
+            "filenamePattern": "*.cu"
+          },
+          {
+            "filenamePattern": "*.cuh"
+          },
+          {
+            "filenamePattern": "*.def"
+          },
+          {
+            "filenamePattern": "*.diff"
+          },
+          {
+            "filenamePattern": "*.dockerfile"
+          },
+          {
+            "filenamePattern": "*.doctest"
+          },
+          {
+            "filenamePattern": "*.dot"
+          },
+          {
+            "filenamePattern": "*.edgelist"
+          },
+          {
+            "filenamePattern": "*.ejs"
+          },
+          {
+            "filenamePattern": "*.entitlements"
+          },
+          {
+            "filenamePattern": "*.env"
+          },
+          {
+            "filenamePattern": "*.erb"
+          },
+          {
+            "filenamePattern": "*.err"
+          },
+          {
+            "filenamePattern": "*.excalidraw"
+          },
+          {
+            "filenamePattern": "*.f90"
+          },
+          {
+            "filenamePattern": "*.fish"
+          },
+          {
+            "filenamePattern": "*.g4"
+          },
+          {
+            "filenamePattern": "*.gcode"
+          },
+          {
+            "filenamePattern": "*.gdb"
+          },
+          {
+            "filenamePattern": "*.gemspec"
+          },
+          {
+            "filenamePattern": "*.geojson"
+          },
+          {
+            "filenamePattern": "*.gitignore"
+          },
+          {
+            "filenamePattern": "*.go"
+          },
+          {
+            "filenamePattern": "*.gql"
+          },
+          {
+            "filenamePattern": "*.graphql"
+          },
+          {
+            "filenamePattern": "*.gv"
+          },
+          {
+            "filenamePattern": "*.gyp"
+          },
+          {
+            "filenamePattern": "*.h"
+          },
+          {
+            "filenamePattern": "*.har"
+          },
+          {
+            "filenamePattern": "*.hbs"
+          },
+          {
+            "filenamePattern": "*.hpp"
+          },
+          {
+            "filenamePattern": "*.html"
+          },
+          {
+            "filenamePattern": "*.http"
+          },
+          {
+            "filenamePattern": "*.ics"
+          },
+          {
+            "filenamePattern": "*.iml"
+          },
+          {
+            "filenamePattern": "*.ini"
+          },
+          {
+            "filenamePattern": "*.interp"
+          },
+          {
+            "filenamePattern": "*.java"
+          },
+          {
+            "filenamePattern": "*.jinja"
+          },
+          {
+            "filenamePattern": "*.js"
+          },
+          {
+            "filenamePattern": "*.jsdoc"
+          },
+          {
+            "filenamePattern": "*.json"
+          },
+          {
+            "filenamePattern": "*.json5"
+          },
+          {
+            "filenamePattern": "*.jsonc"
+          },
+          {
+            "filenamePattern": "*.jst"
+          },
+          {
+            "filenamePattern": "*.jsx"
+          },
+          {
+            "filenamePattern": "*.kt"
+          },
+          {
+            "filenamePattern": "*.kts"
+          },
+          {
+            "filenamePattern": "*.lark"
+          },
+          {
+            "filenamePattern": "*.ld"
+          },
+          {
+            "filenamePattern": "*.lgpl"
+          },
+          {
+            "filenamePattern": "*.license"
+          },
+          {
+            "filenamePattern": "*.lock"
+          },
+          {
+            "filenamePattern": "*.log"
+          },
+          {
+            "filenamePattern": "*.lrc"
+          },
+          {
+            "filenamePattern": "*.lua"
+          },
+          {
+            "filenamePattern": "*.mako"
+          },
+          {
+            "filenamePattern": "*.map"
+          },
+          {
+            "filenamePattern": "*.mbox"
+          },
+          {
+            "filenamePattern": "*.mdc"
+          },
+          {
+            "filenamePattern": "*.mdown"
+          },
+          {
+            "filenamePattern": "*.mdx"
+          },
+          {
+            "filenamePattern": "*.mf"
+          },
+          {
+            "filenamePattern": "*.mjs"
+          },
+          {
+            "filenamePattern": "*.mobileconfig"
+          },
+          {
+            "filenamePattern": "*.mod"
+          },
+          {
+            "filenamePattern": "*.modulemap"
+          },
+          {
+            "filenamePattern": "*.mplstyle"
+          },
+          {
+            "filenamePattern": "*.mts"
+          },
+          {
+            "filenamePattern": "*.n3"
+          },
+          {
+            "filenamePattern": "*.njs"
+          },
+          {
+            "filenamePattern": "*.notice"
+          },
+          {
+            "filenamePattern": "*.nu"
+          },
+          {
+            "filenamePattern": "*.openapi"
+          },
+          {
+            "filenamePattern": "*.opml"
+          },
+          {
+            "filenamePattern": "*.org"
+          },
+          {
+            "filenamePattern": "*.orig"
+          },
+          {
+            "filenamePattern": "*.owl"
+          },
+          {
+            "filenamePattern": "*.patch"
+          },
+          {
+            "filenamePattern": "*.pbxproj"
+          },
+          {
+            "filenamePattern": "*.pdl"
+          },
+          {
+            "filenamePattern": "*.php"
+          },
+          {
+            "filenamePattern": "*.pid"
+          },
+          {
+            "filenamePattern": "*.pl"
+          },
+          {
+            "filenamePattern": "*.plantuml"
+          },
+          {
+            "filenamePattern": "*.plist"
+          },
+          {
+            "filenamePattern": "*.po"
+          },
+          {
+            "filenamePattern": "*.pot"
+          },
+          {
+            "filenamePattern": "*.prisma"
+          },
+          {
+            "filenamePattern": "*.properties"
+          },
+          {
+            "filenamePattern": "*.proto"
+          },
+          {
+            "filenamePattern": "*.ps1"
+          },
+          {
+            "filenamePattern": "*.ps1xml"
+          },
+          {
+            "filenamePattern": "*.psd1"
+          },
+          {
+            "filenamePattern": "*.psm1"
+          },
+          {
+            "filenamePattern": "*.ptx"
+          },
+          {
+            "filenamePattern": "*.puml"
+          },
+          {
+            "filenamePattern": "*.pxd"
+          },
+          {
+            "filenamePattern": "*.pxi"
+          },
+          {
+            "filenamePattern": "*.py"
+          },
+          {
+            "filenamePattern": "*.pyf"
+          },
+          {
+            "filenamePattern": "*.pyi"
+          },
+          {
+            "filenamePattern": "*.pyx"
+          },
+          {
+            "filenamePattern": "*.rb"
+          },
+          {
+            "filenamePattern": "*.rdf"
+          },
+          {
+            "filenamePattern": "*.rels"
+          },
+          {
+            "filenamePattern": "*.renv"
+          },
+          {
+            "filenamePattern": "*.rest"
+          },
+          {
+            "filenamePattern": "*.resx"
+          },
+          {
+            "filenamePattern": "*.rockspec"
+          },
+          {
+            "filenamePattern": "*.rs"
+          },
+          {
+            "filenamePattern": "*.rss"
+          },
+          {
+            "filenamePattern": "*.rst"
+          },
+          {
+            "filenamePattern": "*.scss"
+          },
+          {
+            "filenamePattern": "*.sh"
+          },
+          {
+            "filenamePattern": "*.sha256"
+          },
+          {
+            "filenamePattern": "*.smali"
+          },
+          {
+            "filenamePattern": "*.sql"
+          },
+          {
+            "filenamePattern": "*.srt"
+          },
+          {
+            "filenamePattern": "*.strings"
+          },
+          {
+            "filenamePattern": "*.sub"
+          },
+          {
+            "filenamePattern": "*.svelte"
+          },
+          {
+            "filenamePattern": "*.swagger"
+          },
+          {
+            "filenamePattern": "*.swift"
+          },
+          {
+            "filenamePattern": "*.tex"
+          },
+          {
+            "filenamePattern": "*.textile"
+          },
+          {
+            "filenamePattern": "*.thrift"
+          },
+          {
+            "filenamePattern": "*.tmlanguage"
+          },
+          {
+            "filenamePattern": "*.tmpl"
+          },
+          {
+            "filenamePattern": "*.toml"
+          },
+          {
+            "filenamePattern": "*.topojson"
+          },
+          {
+            "filenamePattern": "*.tpl"
+          },
+          {
+            "filenamePattern": "*.trace"
+          },
+          {
+            "filenamePattern": "*.ts"
+          },
+          {
+            "filenamePattern": "*.tsx"
+          },
+          {
+            "filenamePattern": "*.ttl"
+          },
+          {
+            "filenamePattern": "*.ttx"
+          },
+          {
+            "filenamePattern": "*.txt"
+          },
+          {
+            "filenamePattern": "*.url"
+          },
+          {
+            "filenamePattern": "*.vcf"
+          },
+          {
+            "filenamePattern": "*.vtt"
+          },
+          {
+            "filenamePattern": "*.webmanifest"
+          },
+          {
+            "filenamePattern": "*.wsdl"
+          },
+          {
+            "filenamePattern": "*.xcconfig"
+          },
+          {
+            "filenamePattern": "*.xcscheme"
+          },
+          {
+            "filenamePattern": "*.xib"
+          },
+          {
+            "filenamePattern": "*.xliff"
+          },
+          {
+            "filenamePattern": "*.xml"
+          },
+          {
+            "filenamePattern": "*.xrc"
+          },
+          {
+            "filenamePattern": "*.xsd"
+          },
+          {
+            "filenamePattern": "*.xsh"
+          },
+          {
+            "filenamePattern": "*.xsl"
+          },
+          {
+            "filenamePattern": "*.xslt"
+          },
+          {
+            "filenamePattern": "*.yaml"
+          },
+          {
+            "filenamePattern": "*.yml"
+          },
+          {
+            "filenamePattern": "*.zsh"
+          }
+        ],
+        "priority": "option"
+      },
+      {
         "viewType": "ultimateViewer.any",
         "displayName": "FileGrix (any file)",
         "selector": [

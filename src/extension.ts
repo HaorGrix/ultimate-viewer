@@ -6,7 +6,9 @@ import type { AgentToolsHandle } from './agent/vscode/entry';
 import { Logger } from './logger';
 import { TabTakeover } from './takeover';
 import { chooseFileTypes, showFirstRun } from './typeOptOutCommand';
-import { RenderResult, UltimateViewerProvider, VIEW_TYPE, VIEW_TYPES } from './viewerProvider';
+import { extensionOf } from './formats';
+import { TEXT_ENGINE_EXTENSIONS } from './takeoverRules';
+import { RenderResult, TEXT_VIEW_TYPE, UltimateViewerProvider, VIEW_TYPE, VIEW_TYPES } from './viewerProvider';
 
 export interface ExtensionApi {
     onDidRender: vscode.Event<RenderResult>;
@@ -39,7 +41,8 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
                 void vscode.window.showInformationMessage(vscode.l10n.t('Open a file first.'));
                 return;
             }
-            await vscode.commands.executeCommand('vscode.openWith', uri, VIEW_TYPE);
+            const textEngine = TEXT_ENGINE_EXTENSIONS.has(extensionOf(uri.path.split('/').pop() ?? ''));
+            await vscode.commands.executeCommand('vscode.openWith', uri, textEngine ? TEXT_VIEW_TYPE : VIEW_TYPE);
         }),
         vscode.commands.registerCommand('ultimateViewer.openAsText', async (resource?: vscode.Uri) => {
             const uri = resource ?? activeUri();

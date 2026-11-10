@@ -1,3 +1,5 @@
+import { TEXT_ENGINE_EXTENSIONS } from './takeoverRules';
+
 /** Extensions rendered by streaming a webview resource URI (no base64 in memory). */
 export const STREAMED_EXTENSIONS: ReadonlySet<string> = new Set([
     'mp3', 'wav', 'mp4', 'mov', 'webm', 'ogg', 'flac', 'm4a', 'aac', 'aiff', 'amr',
@@ -49,7 +51,7 @@ const EVAL_EXTENSIONS: ReadonlySet<string> = new Set(['xlsx', 'xlsm', 'xltx', 'x
 
 /** Extensions that may be edited and saved for the given settings. */
 export function isEditable(extension: string, settings: { allowEditing: boolean; editWordDocuments: boolean }): boolean {
-    if (!settings.allowEditing || !EDITABLE_EXTENSIONS.has(extension)) return false;
+    if (!settings.allowEditing || !(EDITABLE_EXTENSIONS.has(extension) || TEXT_ENGINE_EXTENSIONS.has(extension))) return false;
     return extension !== 'docx' || settings.editWordDocuments;
 }
 
