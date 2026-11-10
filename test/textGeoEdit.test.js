@@ -81,6 +81,8 @@ describe('calendar and contacts', () => {
         const out = good(Cal.apply(ics, 'ics', { type: 'set', item: 0, key: 'SUMMARY', value: 'Lunch, noon' }));
         expect(out).toBe(ics.replace('SUMMARY:Hi', 'SUMMARY:Lunch\\, noon'));
         expect(Cal.view(out, 'ics').items[0].fields[0].value).toBe('Lunch, noon');
+        const semi = good(Cal.apply(ics, 'ics', { type: 'set', item: 0, key: 'LOCATION', value: 'a;b\\c' }));
+        expect(semi).toContain('LOCATION:a\\;b\\\\c');
     });
     it('adds missing properties, folds long ones and cannot inject lines', () => {
         const out = good(Cal.apply(ics, 'ics', { type: 'set', item: 0, key: 'DESCRIPTION', value: 'é'.repeat(80) + '\nEND:VEVENT' }));

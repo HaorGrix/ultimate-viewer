@@ -31,7 +31,7 @@ export const EDITABLE_EXTENSIONS: ReadonlySet<string> = new Set([
     'xlsx', 'csv', 'tsv', 'md', 'markdown', 'docx', 'pdf',
     'db', 'sqlite', 'sqlite3', 'db3', 's3db', 'sl3', 'gpkg', 'sdb',
     'svg',
-    'ipynb', 'mmd', 'mermaid', 'ics', 'vcf', 'eml', 'mbox', 'rss', 'atom', 'url', 'webloc', 'kml', 'gpx', 'afm', 'gcode',
+    'ipynb', 'mmd', 'mermaid', 'ics', 'vcf', 'eml', 'mbox', 'rss', 'atom', 'url', 'kml', 'gpx', 'afm', 'gcode',
 ]);
 
 /**

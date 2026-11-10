@@ -76,7 +76,7 @@
     function unescapeText(v) { return v.replace(/\\([nN,;\\])/g, (m, c) => (c === 'n' || c === 'N' ? '\n' : c)); }
     function escapeText(v, spec) {
         let s = v.replace(/\\/g, '\\\\').replace(/\r\n?|\n/g, '\\n').replace(/,/g, '\\,');
-        if (!spec.org) s = s.replace(/;/g, '\;');
+        if (!spec.org) s = s.replace(/;/g, '\\;');
         return s;
     }
     const encoded = (l) => /ENCODING=|CHARSET=|VALUE=BINARY/i.test(l.params);

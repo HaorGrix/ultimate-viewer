@@ -8,7 +8,7 @@
 })(typeof self !== 'undefined' ? self : this, function (Kit, X) {
     'use strict';
 
-    const { fail, ok, guard, field, splice } = Kit;
+    const { fail, ok, guard, field } = Kit;
     const EXTENSIONS = ['kml', 'gpx'];
     const DECIMAL = /^[+-]?(?:\d+\.?\d*|\.\d+)$/;
     const MAX_SIMPLIFY = 200000;
@@ -94,7 +94,7 @@
                         const c = pointCoords(text, ext, item);
                         f.push(field('lat', 'Latitude', c.lat, { hint: '-90 to 90' }), field('lon', 'Longitude', c.lon, { hint: '-180 to 180' }));
                     } else if (item.kind === 'track' || item.kind === 'route') {
-                        let count = 'not read';
+                        let count;
                         try { count = String(pointsOf(text, ext, item).length); } catch (e) { if (!(e instanceof Kit.EditError)) throw e; count = e.message; }
                         f.push(field('points', 'Points', count, { readOnly: true }));
                         actions.push({ id: 'simplify', label: 'Simplify', arg: { key: 'tolerance', label: 'Tolerance (metres)', value: '10' } });
