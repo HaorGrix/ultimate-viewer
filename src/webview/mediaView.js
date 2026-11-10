@@ -54,6 +54,8 @@
         const urls = [];
         let controls = null;
         let pendingZoom = null;
+        /** Rotate, crop, resize and save-as-new-file controls; absent when the editor scripts are not loaded (older cached pages). */
+        const imageEdit = win.UVImageEditUi && win.UVImageEditCore ? win.UVImageEditUi.create(ctx, win) : null;
 
         function blobUrl(bytes, type) {
             const url = win.URL.createObjectURL(new win.Blob([bytes], { type }));
@@ -79,6 +81,7 @@
                 controls.destroy();
                 controls = null;
             }
+            if (imageEdit) imageEdit.destroy();
             const img = $('image-preview');
             if (img) {
                 img.onload = null;
@@ -155,6 +158,7 @@
             if (!source) throw new Error('No image content loaded');
 
             ctx.showPane('image-viewer');
+            if (imageEdit) imageEdit.sync();
             // The previous image must not count as loaded, or the new one would never be fitted.
             img.removeAttribute('src');
             const zoomLabel = $('img-zoom-level');

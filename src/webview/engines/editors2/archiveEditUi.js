@@ -166,7 +166,7 @@
             }
             moves.forEach(([oldName]) => { if (zip.files[oldName]) zip.remove(oldName); });
             staged.forEach((item) => {
-                const options = { date: core.dateOf(item.entry), compression: core.methodOf(item.entry), createFolders: false, dir: item.dir };
+                const options = { date: core.dateOf(item.entry), compression: core.methodOf(item.entry), createFolders: true, dir: item.dir };
                 if (typeof item.entry.unixPermissions === 'number') options.unixPermissions = item.entry.unixPermissions;
                 if (item.entry.comment) options.comment = item.entry.comment;
                 zip.file(item.newName, item.dir ? null : item.bytes, options);
@@ -226,7 +226,7 @@
         async function applyAdd(value) {
             if (!pendingAdd) throw new core.EditError('missing', 'No file is waiting to be added.');
             const path = core.planAdd(names(), value, pendingAdd.data.length, { totalBytes: totalBytes() });
-            hooks.zip().file(path, pendingAdd.data, { binary: true, createFolders: false, date: new win.Date(), compression: 'DEFLATE' });
+            hooks.zip().file(path, pendingAdd.data, { binary: true, createFolders: true, date: new win.Date(), compression: 'DEFLATE' });
             log.push({ kind: 'add', name: path, size: pendingAdd.data.length });
             pendingAdd = null;
             hooks.refresh();
