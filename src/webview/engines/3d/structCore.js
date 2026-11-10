@@ -197,18 +197,19 @@
         if (typeof text !== 'string') throw new Error('DXF text expected');
         if (text.startsWith('AutoCAD Binary DXF')) throw new Error('This is a binary DXF file. Only text DXF files are drawn.');
         const lines = text.split(/\r?\n/, LIMITS.maxEntities * 40);
-        const counts = {}; const layers = {}; const shapes = [];
+        const counts = {}; const layers = {}; const shapes = []; const texts = []; let curLayer = '0';
         let inEntities = false; let cur = null; let poly = null; let total = 0; let points = 0; let truncated = false;
-        const pushShape = (s) => { if (points + (s.pts ? s.pts.length : 1) > LIMITS.maxShapePoints * 4) { truncated = true; return; } points += s.pts ? s.pts.length : 1; shapes.push(s); };
+        const pushShape = (s) => { if (!s.layer) s.layer = curLayer; if (points + (s.pts ? s.pts.length : 1) > LIMITS.maxShapePoints * 4) { truncated = true; return; } points += s.pts ? s.pts.length : 1; shapes.push(s); };
         const finish = () => {
             if (!cur) return;
             const e = cur; cur = null;
             if (e.type === 'VERTEX') { if (poly && isNum(e.x) && isNum(e.y)) poly.pts.push([e.x, e.y]); return; }
-            if (e.type === 'SEQEND') { if (poly && poly.pts.length > 1) pushShape({ t: 'poly', pts: poly.pts, closed: poly.closed }); poly = null; return; }
-            if (e.type === 'POLYLINE') { poly = { pts: [], closed: (e.flags & 1) === 1 }; }
+            if (e.type === 'SEQEND') { if (poly && poly.pts.length > 1) pushShape({ t: 'poly', pts: poly.pts, closed: poly.closed, layer: poly.layer }); poly = null; return; }
+            if (e.type === 'POLYLINE') { poly = { pts: [], closed: (e.flags & 1) === 1, layer: e.layer || '0' }; }
             total++;
             counts[e.type] = (counts[e.type] || 0) + 1;
             const layer = e.layer || '0';
+            curLayer = layer;
             if (Object.keys(layers).length < LIMITS.maxLayers || layers[layer]) layers[layer] = (layers[layer] || 0) + 1;
             if (total > LIMITS.maxEntities) { truncated = true; return; }
             switch (e.type) {
@@ -222,6 +223,7 @@
                     for (let i = 0; i <= 64; i++) { const u = s0 + (s1 - s0) * i / 64; const px = a * Math.cos(u); const py = a * e.ratio * Math.sin(u); pts.push([e.x + px * Math.cos(rot) - py * Math.sin(rot), e.y + px * Math.sin(rot) + py * Math.cos(rot)]); }
                     pushShape({ t: 'poly', pts, closed: false });
                 } break;
+                case 'TEXT': case 'MTEXT': if ([e.x, e.y].every(isNum) && e.text && texts.length < 5000) texts.push({ x: e.x, y: e.y, h: isNum(e.r) && e.r > 0 ? e.r : 1, text: e.text, layer }); break;
                 default: break;
             }
         };
@@ -240,6 +242,7 @@
             if (!cur) continue;
             const n = Number(val);
             switch (code) {
+                case 1: if (cur.type === 'TEXT' || cur.type === 'MTEXT') cur.text = clip(val, 200); break;
                 case 8: cur.layer = clip(val, 80); break;
                 case 10: if (cur.type === 'LWPOLYLINE' || cur.type === 'SPLINE') cur.pts.push([n, NaN]); else cur.x = n; break;
                 case 20: if (cur.type === 'LWPOLYLINE' || cur.type === 'SPLINE') { const last = cur.pts[cur.pts.length - 1]; if (last && Number.isNaN(last[1])) last[1] = n; } else cur.y = n; break;
@@ -257,7 +260,7 @@
         }
         finish();
         for (const s of shapes) if (s.pts) s.pts = s.pts.filter((p) => isNum(p[0]) && isNum(p[1]));
-        return { format: 'DXF', total, counts, entityTypes: top(counts), layers: top(layers, 40), shapes, truncated, bounds: dxfBounds(shapes) };
+        return { format: 'DXF', total, counts, entityTypes: top(counts), layers: top(layers, 40), shapes, texts, truncated, bounds: dxfBounds(shapes) };
     }
 
     function dxfBounds(shapes) {
