@@ -323,3 +323,13 @@ describe('pkg, nib and scpt', () => {
         expect((await Core.open('xyz', new Uint8Array(4))).ok).toBe(false);
     });
 });
+
+describe('package viewer registration', () => {
+    it('claims .msi files that sniff as an OLE compound file', () => {
+        const View = require('../src/webview/engines/packages/pkgView.js');
+        const entries = [];
+        View.registerWith({ register: (entry) => entries.push(entry) }, () => ({ UVPkgCore: Core }));
+        expect(entries).toHaveLength(1);
+        expect(entries[0].claims).toEqual({ extensions: ['msi'], overKinds: ['ole'] });
+    });
+});

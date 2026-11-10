@@ -131,6 +131,7 @@
             id: 'packages',
             extensions: ['iso', 'img', 'dmg', 'snap', 'rpm', 'gem', 'msi', 'asar', 'pak', 'pkg', 'rdb', 'nib', 'scpt'],
             kinds: ['package'],
+            claims: { extensions: ['msi'], overKinds: ['ole'] },
             paneId: 'pkg-viewer',
             detect: (ctx) => (getWin().UVPkgCore.EXTENSIONS.includes(String(ctx.fileData.ext).toLowerCase()) ? 'package' : null),
             extensionFor: (kind, current) => current,
