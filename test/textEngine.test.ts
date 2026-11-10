@@ -25,7 +25,9 @@ describe('text engine registration', () => {
     });
     it('does not overlap the viewers FileGrix already has', () => {
         const owned = new Set(preview.selector.map((s) => s.filenamePattern.replace('*.', '')));
-        for (const ext of TEXT_ENGINE_EXTENSIONS) {
+        // Calendars, contacts and mailboxes are text the legacy-documents viewer shows as cards; the text engine stays available through Reopen Editor With.
+        const sharedWithCards = new Set(['ics', 'vcf', 'mbox']);
+        for (const ext of [...TEXT_ENGINE_EXTENSIONS].filter((e) => !sharedWithCards.has(e))) {
             expect(owned.has(ext), ext).toBe(false);
             expect(BINARY_VIEWER_EXTENSIONS.has(ext) || TEXT_VIEWER_EXTENSIONS.has(ext), ext).toBe(false);
         }

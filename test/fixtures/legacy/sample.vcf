@@ -1,0 +1,6 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:Jane Sample
+N:Sample;Jane;;;
+EMAIL:jane@example.invalid
+END:VCARD

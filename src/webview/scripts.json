@@ -15,7 +15,8 @@
     "aiToolbar.css",
     "convertUi.css",
     "reviewView.css",
-    "engines/text/codeView.css"
+    "engines/text/codeView.css",
+    "engines/legacy/legacyView.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -179,7 +180,17 @@
     "engines/text/textCodec.js",
     "engines/text/textLines.js",
     "engines/text/textValidate.js",
-    "engines/text/codeView.js"
+    "engines/text/codeView.js",
+    "engines/legacy/cfb.js",
+    "engines/legacy/propSet.js",
+    "engines/legacy/wordBinary.js",
+    "engines/legacy/pptBinary.js",
+    "engines/legacy/msgReader.js",
+    "engines/legacy/ebook.js",
+    "engines/legacy/mailCards.js",
+    "engines/legacy/zipDocs.js",
+    "engines/legacy/readers.js",
+    "engines/legacy/legacyView.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"

@@ -91,10 +91,10 @@
     function readMobi(bytes) {
         const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
         if (bytes.length < 80) throw new Error('The file is too short to be a MOBI book.');
-        const count = v.getUint16(76, true);
+        const count = v.getUint16(76, false);
         if (count < 1 || count > MAX_RECORDS || 78 + count * 8 > bytes.length) throw new Error('The book record list is damaged.');
         const offsets = [];
-        for (let i = 0; i < count; i++) offsets.push(v.getUint32(78 + i * 8, true));
+        for (let i = 0; i < count; i++) offsets.push(v.getUint32(78 + i * 8, false));
         const record = (n) => {
             const from = offsets[n];
             const to = n + 1 < count ? offsets[n + 1] : bytes.length;
@@ -111,29 +111,29 @@
         const r0 = record(base);
         const rv = new DataView(r0.buffer, r0.byteOffset, r0.byteLength);
         if (r0.length < 16) throw new Error('The book header record is cut off.');
-        const compression = rv.getUint16(0, true);
-        const recordCount = rv.getUint16(8, true);
-        const encryption = rv.getUint16(12, true);
+        const compression = rv.getUint16(0, false);
+        const recordCount = rv.getUint16(8, false);
+        const encryption = rv.getUint16(12, false);
         const meta = [];
         let encoding = 'windows-1252';
         let extraFlags = 0;
         let firstImage = -1;
         let coverOffset = -1;
         if (r0.length >= 132 && String.fromCharCode(...r0.subarray(16, 20)) === 'MOBI') {
-            const headerLength = rv.getUint32(20, true);
-            if (rv.getUint32(28, true) === 65001) encoding = 'utf-8';
-            firstImage = rv.getUint32(108, true);
-            if (headerLength >= 0xe4 && r0.length >= 0xf4) extraFlags = rv.getUint16(0xf2, true);
-            const nameAt = rv.getUint32(84, true);
-            const nameLen = rv.getUint32(88, true);
+            const headerLength = rv.getUint32(20, false);
+            if (rv.getUint32(28, false) === 65001) encoding = 'utf-8';
+            firstImage = rv.getUint32(108, false);
+            if (headerLength >= 0xe4 && r0.length >= 0xf4) extraFlags = rv.getUint16(0xf2, false);
+            const nameAt = rv.getUint32(84, false);
+            const nameLen = rv.getUint32(88, false);
             if (nameLen > 0 && nameAt + nameLen <= r0.length) meta.push(['Title', new TextDecoder(encoding).decode(r0.subarray(nameAt, nameAt + nameLen))]);
             const exthAt = 16 + headerLength;
-            if ((rv.getUint32(128, true) & 0x40) && exthAt + 12 <= r0.length && String.fromCharCode(...r0.subarray(exthAt, exthAt + 4)) === 'EXTH') {
-                const total = Math.min(rv.getUint32(exthAt + 8, true), MAX_EXTH);
+            if ((rv.getUint32(128, false) & 0x40) && exthAt + 12 <= r0.length && String.fromCharCode(...r0.subarray(exthAt, exthAt + 4)) === 'EXTH') {
+                const total = Math.min(rv.getUint32(exthAt + 8, false), MAX_EXTH);
                 let at = exthAt + 12;
                 for (let i = 0; i < total && at + 8 <= r0.length; i++) {
-                    const type = rv.getUint32(at, true);
-                    const len = rv.getUint32(at + 4, true);
+                    const type = rv.getUint32(at, false);
+                    const len = rv.getUint32(at + 4, false);
                     if (len < 8 || at + len > r0.length) break;
                     const data = r0.subarray(at + 8, at + len);
                     if (type === 201 && data.length === 4) coverOffset = new DataView(data.buffer, data.byteOffset, 4).getUint32(0, false);

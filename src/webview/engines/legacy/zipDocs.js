@@ -95,6 +95,7 @@
             const m = new RegExp('<' + tag + '[^>]*>([^<]*)</' + tag + '>').exec(td.decode(core));
             if (m && m[1].trim()) meta.push([label, decodeEntities(m[1]).trim()]);
         }
+        if (pages.length === 0) notes.push('This drawing has no pages.');
         return { meta, notes, sections: pages, images };
     }
 
@@ -168,11 +169,18 @@
     function textRuns(bytes) {
         const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
         const found = [];
-        for (const m of text.matchAll(/[^\u0000-\u001f\u007f-\u009f�]{12,}/g)) {
-            const s = m[0].trim();
-            if (/\s/.test(s) && /\p{L}{3}/u.test(s) && !/^[\w+/=-]{40,}$/.test(s)) found.push(s);
-            if (found.length >= MAX_STRINGS) break;
+        let run = '';
+        const close = () => {
+            const s = run.trim();
+            run = '';
+            if (s.length >= 12 && /\s/.test(s) && /\p{L}{3}/u.test(s) && !/^[\w+/=-]{40,}$/.test(s) && found.length < MAX_STRINGS) found.push(s);
+        };
+        for (const ch of text) {
+            const c = ch.charCodeAt(0);
+            if (c < 0x20 || (c >= 0x7f && c <= 0x9f) || c === 0xfffd) close();
+            else run += ch;
         }
+        close();
         return found;
     }
 

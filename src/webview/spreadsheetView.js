@@ -54,7 +54,7 @@
         const $ = (id) => document.getElementById(id);
         const sheet = () => S.currentWorkbook.worksheets[S.currentSheetIndex];
         const isText = () => S.table !== null;
-        const isReadOnly = () => Boolean(fileData.readOnly) || S.truncated || (isDelimited() && dialectActive());
+        const isReadOnly = () => Boolean(fileData.readOnly) || fileData.ext === 'xlsb' || S.truncated || (isDelimited() && dialectActive());
         const isDelimited = () => fileData.ext === 'csv' || fileData.ext === 'tsv';
         const hasDocument = () => isText() || S.currentWorkbook !== null;
         const currentSource = () => (isText() ? textSource : SheetGrid.sheetSource(sheet()));

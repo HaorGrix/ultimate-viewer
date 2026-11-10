@@ -16,7 +16,16 @@
     const NOTES_TYPE = 2;
     const CP1252 = new TextDecoder('windows-1252');
 
-    const clean = (s) => s.replace(/\r\n?|\u000b/g, '\n').replace(/[\u0000-\u0008\u000e-\u001f]/g, '').trim();
+    /** Line breaks (CR, VT) become newlines and other control characters are dropped. */
+    const clean = (s) => {
+        let out = '';
+        for (const ch of s.replace(/\r\n?/g, '\n')) {
+            const c = ch.charCodeAt(0);
+            if (c === 0x0b) out += '\n';
+            else if (c >= 0x20 || c === 0x09 || c === 0x0a) out += ch;
+        }
+        return out.trim();
+    };
 
     function read(bytes) {
         const cfb = Cfb.open(bytes);

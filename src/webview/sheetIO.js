@@ -65,7 +65,7 @@
             const parsed = await UVFormats.parseOpenDocument(JSZip, bytes);
             parsed.sheets.forEach((sheet) => workbook.addWorksheet(sheet.name).addRows(sheet.rows));
             if (workbook.worksheets.length === 0) loadWithSheetJs();
-        } else if (ext === 'xls') {
+        } else if (ext === 'xls' || ext === 'xlsb') {
             loadWithSheetJs();
         } else {
             // ExcelJS inflates the whole archive in memory, so a zip bomb is rejected first.
