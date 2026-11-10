@@ -23,7 +23,7 @@
         let m;
         const starts = [];
         while ((m = re.exec(text)) !== null) {
-            if (m.index === 0 || /\n\r?\n$/.test(text.slice(Math.max(0, m.index - 4), m.index)) || text[m.index - 1] === '\n') starts.push({ at: m.index, body: m.index + m[0].length });
+            if (m.index === 0 || /\n\r?\n$/.test(text.slice(Math.max(0, m.index - 4), m.index))) starts.push({ at: m.index, body: m.index + m[0].length });
             if (starts.length > MAX_MESSAGES) fail('The mailbox has too many messages to edit.');
         }
         if (!starts.length) fail('No message was found. A mailbox starts each message with a "From " line.');
