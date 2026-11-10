@@ -286,6 +286,7 @@
             if (r.bits(2) !== 1) break;
             enter(0);
         }
+        if (!blocks.length) throw new RangeError('truncated');
         return { blocks, records };
     }
 

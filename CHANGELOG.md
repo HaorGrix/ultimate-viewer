@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] - 2026-11-10 (binary and special types)
 
+- Opens `tsbuildinfo` in the text engine with a build summary, and `cff`, `swiftmodule`, `swiftdoc`, `swiftdeps`, `rsc` and `zi` in the small-format pane (see documentation/engines/small-formats.md).
+
 - Added default viewers for riv, binlog, ytd, nex, sna, s7dcl and udt that show header and structure only and say what is not decoded (see documentation/engines/bin6.md).
 ## [Unreleased] - 2026-11-10 (media converters)
 

@@ -106,3 +106,10 @@ describe('inspect (rsc and zi)', () => {
         expect(value(F.inspect(new Uint8Array(0), 'a.zi'), 'Size')).toBeDefined();
     });
 });
+
+describe('bitstream without blocks', () => {
+    it('reports a signature with no block as truncated', () => {
+        expect(() => F.parseSwiftmodule(new Uint8Array([0xe2, 0x9c, 0xa8, 0x0e]))).toThrow(RangeError);
+        expect(() => F.parseSwiftdeps(new Uint8Array([0x44, 0x44, 0x45, 0x50, 1, 8]), 'x')).toThrow(RangeError);
+    });
+});
