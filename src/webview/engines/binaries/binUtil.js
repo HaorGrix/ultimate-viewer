@@ -48,6 +48,14 @@
         return api;
     }
 
+    /** True when the bytes at `at` equal the characters of `text` (compared as Latin-1 byte values). */
+    function startsWith(bytes, text, at) {
+        const base = at || 0;
+        if (base + text.length > bytes.length) return false;
+        for (let i = 0; i < text.length; i++) if (bytes[base + i] !== text.charCodeAt(i)) return false;
+        return true;
+    }
+
     function printable(b) { return b >= 0x20 && b < 0x7f ? String.fromCharCode(b) : '.'; }
 
     function decode(sub) {
@@ -125,5 +133,5 @@
         }
     }
 
-    return { MAX_ROWS, BinError, reader, hex, formatSize, isoTime, flagNames, entropy, newModel, addSummary, addTable, guarded, printable, decode };
+    return { MAX_ROWS, BinError, reader, hex, formatSize, isoTime, flagNames, entropy, newModel, addSummary, addTable, guarded, printable, decode, startsWith };
 });
