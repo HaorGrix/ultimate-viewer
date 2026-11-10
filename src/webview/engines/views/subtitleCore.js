@@ -58,7 +58,7 @@
 
     function parseVtt(lines) {
         const notes = [];
-        if (!/^﻿?WEBVTT/.test(lines[0] || '')) notes.push('The file does not start with WEBVTT.');
+        if (!/^\uFEFF?WEBVTT/.test(lines[0] || '')) notes.push('The file does not start with WEBVTT.');
         const cues = [];
         let i = 1;
         while (i < lines.length && cues.length < MAX_CUES) {
@@ -82,7 +82,7 @@
         let columns = null;
         const cues = [];
         for (let i = 0; i < lines.length && cues.length < MAX_CUES; i++) {
-            const line = lines[i].replace(/^﻿/, '').trim();
+            const line = lines[i].replace(/^\uFEFF/, '').trim();
             if (/^\[.+\]$/.test(line)) { inEvents = /^\[events\]$/i.test(line); continue; }
             if (!inEvents) continue;
             const f = /^Format:\s*(.*)$/i.exec(line);
@@ -111,7 +111,7 @@
         const notes = [];
         const raw = [];
         for (let i = 0; i < lines.length && raw.length < MAX_CUES; i++) {
-            const line = lines[i].replace(/^﻿/, '');
+            const line = lines[i].replace(/^\uFEFF/, '');
             const stamps = [];
             let rest = line;
             let m;
@@ -135,7 +135,7 @@
             let assumed = true;
             const cues = [];
             for (let i = 0; i < lines.length && cues.length < MAX_CUES; i++) {
-                const m = micro.exec(lines[i].replace(/^﻿/, ''));
+                const m = micro.exec(lines[i].replace(/^\uFEFF/, ''));
                 if (!m) continue;
                 if (cues.length === 0 && m[3] && /^\d+(\.\d+)?$/.test(m[3].trim()) && Number(m[1]) <= 1) {
                     const stated = Number(m[3]);
