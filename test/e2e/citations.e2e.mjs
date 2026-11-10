@@ -23,7 +23,7 @@ before(async () => {
   for (let i = 1; i <= 40; i++) rows.push(`${i},person ${i},city ${i}`);
   writeFileSync(join(folder, 'people.csv'), rows.join('\n') + '\n');
   writeFileSync(join(folder, 'notes.txt'), Array.from({ length: 600 }, (_, i) => `line ${i + 1} of the notes`).join('\n') + '\n');
-  writeFileSync(join(folder, 'ramp.bin'), Buffer.from(Array.from({ length: 4096 }, (_, i) => i % 256)));
+  writeFileSync(join(folder, 'ramp.xyz'), Buffer.from(Array.from({ length: 4096 }, (_, i) => i % 256)));
   writeFileSync(join(folder, 'rich.docx'), await richDocx());
   writeFileSync(join(folder, 'shop.sqlite'), sampleDatabase(await loadSql()));
   env = await start();
@@ -161,7 +161,7 @@ test('text and code viewer: goes to a line, loads the place, refuses a missing l
 });
 
 test('hex: selects a byte range; a byte offset on a binary file switches to the hex view', async () => {
-  const { page, errors } = await open('ramp.bin');
+  const { page, errors } = await open('ramp.xyz');
   await page.waitForSelector('#fb-open-hex:not(.hidden)');
   assert.equal((await goTo(page, { offset: 0x100, length: 4 })).ok, true);
   await page.waitForSelector('#hex-grid .hex-row');
