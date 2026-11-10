@@ -21,7 +21,7 @@ before(async () => {
   dir = await mkdtemp(join(tmpdir(), 'uv-sqlite-'));
   process.env.UV_SAMPLES = dir;
   await writeFile(join(dir, 'shop.sqlite'), sample);
-  await writeFile(join(dir, 'renamed.dat'), sample);
+  await writeFile(join(dir, 'renamed.xyz'), sample);
   await writeFile(join(dir, 'many-tables.db'), hostileDatabase(SQL, 3000));
   for (const [name, bytes] of Object.entries(damagedDatabases(sample))) await writeFile(join(dir, name), bytes);
   env = await start();
@@ -61,7 +61,7 @@ test('opens a database: tables, views and indexes in the sidebar, row counts com
 });
 
 test('a renamed database opens by its header', async () => {
-  const { page } = await open('renamed.dat');
+  const { page } = await open('renamed.xyz');
   assert.ok(await page.isVisible('#sqlite-viewer'));
   assert.ok(!(await page.isVisible('#fallback-viewer')));
 });
