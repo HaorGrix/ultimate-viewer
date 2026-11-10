@@ -119,12 +119,14 @@ export async function run(): Promise<void> {
             }
         });
 
-        g.test('contributes the welcome walkthrough and 107 file patterns', () => {
+        g.test('contributes the welcome walkthrough and the file patterns', () => {
             const ext = vscode.extensions.all.find((e) => e.id.endsWith('.ultimate-viewer'));
             assert.ok(ext, 'extension is loaded');
             const contributes = (ext.packageJSON as { contributes: { walkthroughs: { id: string }[]; customEditors: { viewType: string; selector: unknown[] }[] } }).contributes;
             assert.ok(contributes.walkthroughs.some((w) => w.id === 'ultimateViewer.welcome'));
-            assert.strictEqual(contributes.customEditors.find((e) => e.viewType === 'ultimateViewer.preview')?.selector.length, 107);
+            const patterns = (contributes.customEditors.find((e) => e.viewType === 'ultimateViewer.preview')?.selector ?? []) as { filenamePattern: string }[];
+            assert.ok(patterns.length >= 300, `${patterns.length} patterns`);
+            assert.strictEqual(new Set(patterns.map((p) => p.filenamePattern)).size, patterns.length, 'no pattern is listed twice');
         });
 
         for (const file of ['sales.xlsx', 'guide.md', 'project.zip', 'report.pdf', 'deck.pptx', 'photo.jpg', 'picture.png', 'flow.mmd']) {

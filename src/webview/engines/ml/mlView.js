@@ -124,7 +124,7 @@
             container.append(notices);
 
             const summaryId = 'ml-h-' + ++sectionCounter;
-            const summary = el('section', { 'aria-labelledby': summaryId }, el('h3', { id: summaryId, text: t('Summary') }));
+            const summary = el('div', { role: 'group', 'aria-labelledby': summaryId }, el('h3', { id: summaryId, text: t('Summary') }));
             const dl = el('dl', { class: 'ml-dl' });
             model.summary.forEach(([k, v]) => dl.append(el('dt', { text: t(k) }), el('dd', { text: v })));
             summary.append(dl);
@@ -132,7 +132,7 @@
 
             model.sections.forEach((section) => {
                 const id = 'ml-h-' + ++sectionCounter;
-                const node = el('section', { 'aria-labelledby': id }, el('h3', { id, text: t(section.title) }));
+                const node = el('div', { role: 'group', 'aria-labelledby': id }, el('h3', { id, text: t(section.title) }));
                 if (section.note) node.append(el('p', { class: 'ml-note', text: t(section.note) }));
                 if (section.pre) node.append(el('pre', { class: 'ml-pre', tabindex: '0', 'aria-label': t(section.title), text: section.pre }));
                 if (section.columns.length && section.rows.length) table(section, id).forEach((n) => node.append(n));

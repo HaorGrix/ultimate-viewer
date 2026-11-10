@@ -8,7 +8,7 @@
 .stat-dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 4px 0 8px; }
 .stat-dl dt { color: var(--uv-fg-muted); }
 .stat-dl dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
-.stat-notes { margin: 4px 12px; padding: 8px 12px 8px 28px; background: var(--uv-surface); color: var(--uv-fg); border: 1px solid var(--uv-border); border-radius: 4px; }
+.stat-notes { margin: 4px 12px; padding: 8px 12px; background: var(--uv-surface); color: var(--uv-fg); border: 1px solid var(--uv-border); border-radius: 4px; }
 .stat-error {
     margin: 12px; padding: 12px 16px; background: var(--uv-surface); color: var(--uv-fg);
     border: 1px solid var(--uv-border); border-left: 4px solid var(--uv-error); border-radius: 4px; overflow-wrap: anywhere;
@@ -37,3 +37,4 @@
 .stat-hcell { font-weight: 600; }
 .stat-row:hover .stat-cell { background: var(--uv-hover); }
 .stat-missing { color: var(--uv-fg-muted); }
+.stat-notes-list { margin: 0; padding-left: 16px; }

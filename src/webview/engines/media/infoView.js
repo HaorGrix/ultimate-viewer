@@ -49,7 +49,7 @@
         function section(title) {
             const id = 'xinfo-h-' + title.toLowerCase().replace(/[^a-z]+/g, '-');
             const h = el('h2', { class: 'xinfo-h', id, text: t(title) });
-            const box = el('section', { class: 'xinfo-section', 'aria-labelledby': id }, h);
+            const box = el('div', { class: 'xinfo-section', role: 'group', 'aria-labelledby': id }, h);
             return box;
         }
 

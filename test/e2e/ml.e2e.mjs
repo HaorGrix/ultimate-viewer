@@ -35,7 +35,7 @@ test('safetensors: summary and a tensor table that can be filtered', async () =>
   const rowsBefore = await page.$$eval('#ml-root table tbody tr:not([hidden])', (r) => r.length);
   assert.ok(rowsBefore >= 30);
   await page.fill('#ml-root input[type="search"]', 'layer7.');
-  assert.equal(await page.$$eval('#ml-root section:last-of-type tbody tr:not([hidden])', (r) => r.length), 1);
+  assert.equal(await page.$$eval('#ml-root [role=group]:last-of-type tbody tr:not([hidden])', (r) => r.length), 1);
   assert.deepEqual(errors, []);
   await page.close();
 });

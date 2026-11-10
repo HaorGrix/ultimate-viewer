@@ -50,7 +50,7 @@
             const spacer = el('div', { class: 'stat-spacer' });
             spacer.style.width = columns.length * CELL_W + 'px';
             spacer.style.height = (rows.length + 1) * CELL_H + 'px';
-            const head = el('div', { class: 'stat-head', role: 'row' });
+            const head = el('div', columns.length ? { class: 'stat-head', role: 'row' } : { class: 'stat-head' });
             head.style.width = columns.length * CELL_W + 'px';
             const body = el('div', { class: 'stat-body' });
             spacer.append(head, body);
@@ -136,8 +136,9 @@
             details.open = true;
             container.appendChild(details);
             if (result.notes.length) {
-                const notes = el('ul', { class: 'stat-notes', role: 'status' });
-                result.notes.forEach((n) => notes.appendChild(el('li', { text: t(n) })));
+                const list = el('ul', { class: 'stat-notes-list' });
+                result.notes.forEach((n) => list.appendChild(el('li', { text: t(n) })));
+                const notes = el('div', { class: 'stat-notes', role: 'status' }, list);
                 container.appendChild(notes);
             }
             if (!result.tables.length) return;
