@@ -72,7 +72,7 @@
         const rows = [];
         const path = [];
         X.walk(xml, {
-            start(name, a, selfClosing) {
+            start(name, a) {
                 if (name !== 'outline') { path.push(null); return; }
                 const text = tidy(a.text || a.title || '');
                 const r = blank(cols);
@@ -82,7 +82,6 @@
                 r.text = text; r.type = tidy(a.type || ''); r.xml_url = clip(a.xmlUrl || ''); r.html_url = clip(a.htmlUrl || a.url || '');
                 addRow(rows, r);
                 path.push(text || '(no title)');
-                if (selfClosing) return;
             },
             text() { /* outline data is in attributes */ },
             end() { path.pop(); },
@@ -145,8 +144,7 @@
         X.walk(xml, {
             start(name, a) {
                 const kind = local(name);
-                let keep = false;
-                if (KINDS.includes(kind) && name !== kind ? true : KINDS.includes(kind)) keep = true;
+                const keep = KINDS.includes(kind);
                 if (keep && (a.name || a.ref)) {
                     const r = blank(cols);
                     r.index = String(rows.length + 1);
