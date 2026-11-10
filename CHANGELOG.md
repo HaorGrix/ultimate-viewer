@@ -20,6 +20,8 @@ The "Text and Code" editor now has priority default, so its 204 types open in Fi
 
 ## [Unreleased] - 2026-11-10 (binary streams)
 
+- Added document converters in the Convert menu: Markdown to HTML, Word, text and RTF; HTML to Markdown and text; Word, OpenDocument, RTF and EPUB to text, Markdown and HTML; notebooks to Markdown, Python and HTML; mail to text, HTML, Markdown, CSV and JSON; calendar and contact files to CSV and JSON; CSV, TSV and JSON to Markdown and HTML tables. Scripts, entities and zip bombs are refused or inert, and each conversion lists what it loses (documentation/engines/convert-docs.md).
+
 - Added default viewers for bin, dat, dic, dump, hex, msgpack, pb, pcap, pcapng, pcm, gzip, deflate and lzma: signature, entropy and strings; Intel HEX and S-record ranges and checksums; MessagePack and Protocol Buffers trees; packet capture tables; raw PCM with changeable settings, waveform and player; gzip header and CRC check with a decompressed preview (see documentation/engines/streams.md).
 
 ## [Unreleased] - 2026-11-10 (binary and special types)

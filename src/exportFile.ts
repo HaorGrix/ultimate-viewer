@@ -60,6 +60,7 @@ const FILTER_LABELS: Record<ExportFormat, string> = {
     ass: 'Advanced SubStation subtitles',
     sub: 'MicroDVD subtitles',
     aiff: 'AIFF audio',
+    py: 'Python script',
 };
 
 /** Chooses where an export goes. The editor's Save dialog by default; the real-editor tests replace it because they cannot click a dialog. */

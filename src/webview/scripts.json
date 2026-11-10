@@ -353,7 +353,15 @@
     "engines/convert/tableSources.js",
     "engines/convert/tableSqlite.js",
     "engines/convert/tableSchema.js",
-    "engines/convert/tableConvert.js"
+    "engines/convert/tableConvert.js",
+    "engines/convert/docModel.js",
+    "engines/convert/docMd.js",
+    "engines/convert/docXml.js",
+    "engines/convert/docHtml.js",
+    "engines/convert/docZip.js",
+    "engines/convert/docOffice.js",
+    "engines/convert/docData.js",
+    "engines/convert/docConvert.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"
