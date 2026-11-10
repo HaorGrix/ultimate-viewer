@@ -30,6 +30,23 @@ Rules (`src/webview/structConvert.js`):
 - Limits: 16 MB of input text, 100 levels deep, 2 million values, 64 MB of output.
 - Only the saved file is converted. Unsaved edits in the spreadsheet viewer are not included.
 
+## Models, maps, certificates and statistics files (done)
+
+These use the same Convert button, the same loss dialog and the same Save dialog. A dialog lists what is lost before anything is saved, and declining writes nothing. All of it runs in the page from small pure files in `src/webview/engines/convert/` and joins the menu through `convertExtras.js`; nothing is fetched.
+
+| Source | Targets | Notes |
+|---|---|---|
+| STL, OBJ, PLY, glTF, GLB (`meshConvert.js`) | binary STL, ASCII STL, OBJ, ASCII PLY | Triangles only. Polygons are split, colours, materials, normals and texture coordinates are dropped (the dialog names what the file held). glTF node transforms are applied; buffers must be inside the file; Draco and meshopt files are refused. Limits: 96 MB, 1,000,000 triangles (400,000 for text targets). |
+| GeoJSON, KML, GPX (`geoConvert.js`) | each of the other two | Points, lines and polygons. Names and attributes are kept where the target holds them (KML as extended data, GPX name and height only). GPX has no polygons, so rings become tracks. Heights are dropped. Coordinates outside longitude and latitude ranges are refused for KML and GPX. |
+| Shapefile (.shp) | GeoJSON | Geometry only: the .dbf and .prj are not readable from the page. |
+| JSON, YAML, TOML, XML, JSON Lines, CSV, TSV, plist | each other (plist is read only) | The existing `structConvert.js`, now offered from the JSON, YAML, TOML, XML and plist viewers too. Dialog notes: comments dropped, TOML writing plain values before tables (key order changes), XML grouping, types lost in CSV, plist dates and data become text. Binary plists are not read. |
+| PEM, CRT, CER, DER, PUB, CSR (`keyConvert.js`) | PEM to DER, DER to PEM, details as JSON or text | One certificate, request or public key per DER file (a chain is refused with a message). **Private keys are never converted or exported**: any file with a private key block, even beside a certificate, is refused whole. The details use the certificate viewer's model. |
+| DTA, SAV, SAS7BDAT, XPT, RDS, RDATA, RDA, ORC (`statConvert.js`) | CSV | The viewer's preview rows (first 200), and the dialog says "Preview rows, not the whole file" unless the reader returned every row. ORC and compressed SAS decode no rows, so they are refused. Variable and value labels are not written. |
+
+New Save dialog formats: stl, obj, ply, kml, gpx, geojson, pem, der (`src/messages.ts`, `src/exportFile.ts`). The KML reader in `geoCore.js` now also reads `ExtendedData` so attributes survive a round trip.
+
+Tests: `test/convert/meshConvert.test.js`, `geoConvert.test.js`, `keyConvert.test.js`, `statConvert.test.js`, `test/structConvert.test.js`, and `test/e2e/convert-extras.e2e.mjs`.
+
 ## Images and PDF pages (not built yet)
 
 Planned: canvas conversion between PNG, JPEG, WebP, AVIF (when the browser can encode) and BMP, GIF first frame as input, SVG to PNG at a chosen size, and "Save pages as images" for PDFs with a page range and a cap. The export formats `png`, `jpg`, `webp`, `avif` and `bmp` are already accepted by the export message and Save dialog.

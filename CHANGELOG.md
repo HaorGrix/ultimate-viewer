@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-10 (more converters)
+
+### Added
+- Convert menu now converts 3D models (STL, OBJ, PLY, glTF, GLB), map files (GeoJSON, KML, GPX, Shapefile geometry), JSON, YAML, TOML, XML and plist files, certificates and public keys (PEM, DER, details as JSON or text; private keys refused) and statistics file previews (DTA, SAV, RDS, ORC and others) to CSV, each with the loss dialog and the Save dialog. See documentation/engines/convert.md.
 ## [Unreleased] - 2026-11-10 (tree views)
 
 ### Added

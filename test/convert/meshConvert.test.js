@@ -43,6 +43,12 @@ describe('mesh conversion', () => {
         expect(dec(back.data).split('\n').filter((l) => l.startsWith('f ')).length).toBe(2);
     });
 
+    it('writes one-based OBJ indexes and shares corners', () => {
+        const r = M.convert('stl', 'obj', enc(TRI_ASCII + TRI_ASCII.replace('solid t', 'solid u')));
+        expect(dec(r.data)).toMatch(/^f 1 2 3\nf 1 2 3$/m);
+        expect(dec(r.data).match(/^v /gm)).toHaveLength(3);
+    });
+
     it('ascii stl round trips through ply', () => {
         const ply = M.convert('stl', 'ply', enc(TRI_ASCII));
         expect(dec(ply.data)).toContain('element face 1');
