@@ -189,10 +189,10 @@
         const dv = B.view(bytes);
         const m = B.model('NeuroExplorer data file (NEX1)');
         const nvar = dv.getInt32(280, true);
-        const freq = dv.getFloat64(260, true);
+        const freq = dv.getFloat64(264, true);
         m.rows.push(['Signature', 'NEX1'], ['Version', String(dv.getInt32(4, true))], ['Comment', cstr(bytes, 8, 264) || '(none)'],
-            ['Timestamp frequency', Number.isFinite(freq) ? freq + ' Hz' : 'invalid'], ['Start tick', String(dv.getInt32(268, true))],
-            ['End tick', String(dv.getInt32(272, true))], ['Variables', String(nvar)]);
+            ['Timestamp frequency', Number.isFinite(freq) ? freq + ' Hz' : 'invalid'], ['Start tick', String(dv.getInt32(272, true))],
+            ['End tick', String(dv.getInt32(276, true))], ['Variables', String(nvar)]);
         if (nvar < 0 || nvar > 1e6) fail('The variable count ' + nvar + ' is not plausible.');
         const rows = []; let truncated = false;
         const base = 544;
