@@ -98,9 +98,9 @@
         }
 
         function renderItems(items) {
-            const wrap = el('div', { class: 'legacy-items', role: 'list', 'aria-label': t('Entries') });
+            const wrap = el('div', { class: 'legacy-items', role: 'group', 'aria-label': t('Entries') });
             items.forEach((item, i) => {
-                const card = el('details', { class: 'legacy-card', role: 'listitem' });
+                const card = el('details', { class: 'legacy-card' });
                 if (items.length <= 3) card.setAttribute('open', '');
                 card.append(el('summary', { text: item.title || t('Entry {n}', { n: i + 1 }) }));
                 const inner = el('div', { class: 'legacy-card-body' });
