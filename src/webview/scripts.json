@@ -16,7 +16,8 @@
     "convertUi.css",
     "reviewView.css",
     "engines/text/codeView.css",
-    "engines/packages/pkgView.css"
+    "engines/packages/pkgView.css",
+    "engines/text/treeView.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -188,7 +189,12 @@
     "engines/packages/pkgData.js",
     "engines/packages/pkgMac.js",
     "engines/packages/pkgCore.js",
-    "engines/packages/pkgView.js"
+    "engines/packages/pkgView.js",
+    "engines/text/treeCore.js",
+    "engines/text/treeFormats.js",
+    "engines/text/treeSpecial.js",
+    "engines/text/treeParse.js",
+    "engines/text/treeView.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"

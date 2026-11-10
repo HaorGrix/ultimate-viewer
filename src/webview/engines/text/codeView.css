@@ -36,3 +36,6 @@
 .hljs-number, .hljs-attr, .hljs-attribute, .hljs-variable, .hljs-built_in, .hljs-title, .hljs-section { color: var(--uv-link); }
 .hljs-comment, .hljs-quote, .hljs-meta { color: var(--uv-fg-muted); font-style: italic; }
 .hljs-deletion { color: var(--uv-error); }
+.code-tree-mode .code-bar .code-group:not(.code-modes), .code-tree-mode .code-issues, .code-tree-mode .code-status, .code-tree-mode > .code-note { display: none; }
+.code-tree { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.code-tree.hidden { display: none; }
