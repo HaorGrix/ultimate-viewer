@@ -15,7 +15,6 @@ globalThis.JSZip = JSZip;
 const Archive = require_('../../src/webview/engines/convert/packArchive.js');
 const Tar = require_('../../src/webview/engines/convert/packTar.js');
 const Text = require_('../../src/webview/engines/convert/packText.js');
-const Keys = require_('../../src/webview/engines/convert/packKeys.js');
 const Logs = require_('../../src/webview/engines/convert/packLogs.js');
 const P = require_('../../src/webview/engines/convert/packConvert.js');
 
@@ -228,7 +227,7 @@ describe('archives read through the backend (7z, rar, cab, xz, bzip2)', () => {
     const makeBackend = (raw, files, flags) => () => ({
         async open() { return { entries: raw, encrypted: !!(flags && flags.encrypted) }; },
         async read(path) { return files[path]; },
-        close() { flags && (flags.closed = true); },
+        close() { if (flags) flags.closed = true; },
     });
     const sevenZ = Uint8Array.from([0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c, 0, 4, 0, 0, 0, 0]);
 

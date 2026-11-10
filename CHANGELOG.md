@@ -5,6 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-10 (pack converters)
+New Convert menu items: archive repack (zip, jar, 7z, rar, cab, tar, tgz and more to zip, tar or tgz) and single-file decompress, text encoding and line endings, Base64, hex dump, Intel HEX and S-record, OpenSSH key to PEM and back, certificate bundle split, JWT decode, and log, HAR and pcap to CSV. See documentation/engines/convert-pack.md.
+
 ## [2026-11-10] — text and code types open in FileGrix by default
 The "Text and Code" editor now has priority default, so its 204 types open in FileGrix when double-clicked. The header button, the Always commands and the title-bar "Open in FileGrix" button cover them, and the switch rule documents it.
 

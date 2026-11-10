@@ -1,6 +1,6 @@
 /* Log, HAR and packet capture converters for the pack converter: a log file to CSV (line, timestamp, level, message), a HAR file
  * to CSV or a JSON summary, and a pcap or pcapng file to a CSV of its packet summary. Pure logic, no DOM, no network.
- * Time and level detection is the log viewer's (UVViewsLog); the packet summary is the capture viewer's (UVStreamPcap), so the
+ * Time and level detection is the log viewer's (UVLogCore); the packet summary is the capture viewer's (UVStreamPcap), so the
  * CSV holds exactly the packets the viewer lists.
  *
  * Classic script (window.UVPackLogs) and CommonJS for the Node tests. */
@@ -95,7 +95,7 @@
         if (!(bytes instanceof Uint8Array) || bytes.length === 0) fail('The file is empty.');
         if (bytes.length > MAX_HAR_BYTES) fail('The file is larger than the conversion limit.', 'too-large');
         let data;
-        try { data = JSON.parse(new TextDecoder('utf-8').decode(bytes).replace(/^﻿/, '')); } catch { fail('This file is not valid JSON, so it is not a HAR file.'); }
+        try { data = JSON.parse(new TextDecoder('utf-8').decode(bytes).replace(/^\uFEFF/, '')); } catch { fail('This file is not valid JSON, so it is not a HAR file.'); }
         const entries = data && data.log && data.log.entries;
         if (!Array.isArray(entries)) fail('This JSON file is not a HAR capture (it has no log.entries list).');
         if (entries.length === 0) fail('The HAR file holds no requests.');
