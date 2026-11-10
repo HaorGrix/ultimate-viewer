@@ -1,16 +1,20 @@
-/* The Convert menu items for 3D models, map files, certificates and keys, and statistics files. It joins the pure converters
+/* Converter groups: a script adds { global: 'UVName' } to window.UVConvertGroups (create the array if absent); the module behind it has
+ * targetsFor(ext) and convert(ext, format, bytes) as the built-in groups do. No other file needs to change.
+ * The Convert menu items for 3D models, map files, certificates and keys, and statistics files. It joins the pure converters
  * (UVMeshConvert, UVGeoConvert, UVKeyConvert, UVStatConvert) to the Convert button: each item converts the open file's bytes, and
  * the result goes through the same loss dialog and Save dialog as every other converter (api.deliver in convertUi.js). Nothing is
  * written here and nothing leaves the page. Classic script (window.UVConvertExtras). */
 (function (root) {
     'use strict';
 
-    const GROUPS = [
+    const BUILT_IN = [
         { global: 'UVMeshConvert' },
         { global: 'UVGeoConvert' },
         { global: 'UVKeyConvert' },
         { global: 'UVStatConvert' },
     ];
+    /** The built-in groups plus every group a script registered in window.UVConvertGroups (each entry names a global with targetsFor and convert). */
+    const groups = () => BUILT_IN.concat(Array.isArray(root.UVConvertGroups) ? root.UVConvertGroups : []);
 
     /**
      * @param {string} ext  extension of the open file, lower case
@@ -19,6 +23,7 @@
      * @returns {Array<{label: string, run: () => void}>}
      */
     function items(ext, api, t) {
+        const GROUPS = groups();
         root.UVSkew.need(root, GROUPS.map((g) => g.global));
         const out = [];
         for (const group of GROUPS) {
