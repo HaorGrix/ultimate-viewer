@@ -15,7 +15,7 @@
         root.UVConvertGroups = Array.isArray(root.UVConvertGroups) ? root.UVConvertGroups : [];
         root.UVConvertGroups.push({ global: 'UVDiagramConvert' });
     }
-})(typeof self !== 'undefined' ? self : this, function (root) {
+})(typeof self !== 'undefined' ? self : (typeof module === 'object' ? globalThis : this), function (root) {
     'use strict';
 
     const node = typeof module === 'object' && module.exports;

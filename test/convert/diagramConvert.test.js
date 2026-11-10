@@ -71,8 +71,8 @@ describe('size math and caps', () => {
     });
     it('refuses other scales, over 50 megapixels and over 16384 pixels on a side', () => {
         expect(() => D.pngSize(svg(10, 10), 4)).toThrow(/1x, 2x or 3x/);
-        expect(() => D.pngSize(svg(5000, 4000), 1)).toThrow(/megapixels/);
-        expect(() => D.pngSize(svg(3000, 2000), 3)).toThrow(/megapixels/);
+        expect(() => D.pngSize(svg(8000, 7000), 1)).toThrow(/megapixels/);
+        expect(() => D.pngSize(svg(6000, 4000), 2)).toThrow(/megapixels/);
         expect(() => D.pngSize(svg(20000, 10), 1)).toThrow(/longest side/);
     });
 });
