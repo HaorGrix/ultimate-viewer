@@ -21,7 +21,7 @@ const wait = (f) => /\.(parquet|arrow|feather|arrows|avro)$/.test(f) ? 1800 : /\
 
 // Files that are meant to show the preview page. Any other file showing it means the viewer failed.
 const EXPECTED_FALLBACK = new Set([
-  'app.log', 'app.ts', 'config.json', 'data.xml', 'notes.txt', 'page.html', 'hidden-content-page.html', 'script.py', 'settings.yaml', 'unknown.xyz',
+  'app.ts', 'config.json', 'data.xml', 'notes.txt', 'hidden-content-page.html', 'script.py', 'settings.yaml', 'unknown.xyz',
   'random.bin', 'empty.txt', 'empty.pdf', 'fake.xlsx', 'truncated.xlsx', 'broken.docx', 'broken.pdf', 'broken.png', 'log.gz',
   'corrupt.db', 'garbage-after-header.sqlite', 'header-only.db', 'truncated.sqlite',
   // Archives the viewer refuses (decompression bomb, too many entries, damaged) or that hold one plain file.

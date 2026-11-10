@@ -20,7 +20,8 @@
     "engines/text/treeView.css",
     "engines/legacy/legacyView.css",
     "engines/binaries/binView.css",
-    "engines/sci/sciView.css"
+    "engines/sci/sciView.css",
+    "engines/views/views.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -225,7 +226,21 @@
     "engines/sci/sciMat.js",
     "engines/sci/sciFits.js",
     "engines/sci/sciCore.js",
-    "engines/sci/sciView.js"
+    "engines/sci/sciView.js",
+    "engines/views/viewTypes.js",
+    "engines/views/viewKit.js",
+    "engines/views/htmlCore.js",
+    "engines/views/htmlView.js",
+    "engines/views/diffCore.js",
+    "engines/views/diffView.js",
+    "engines/views/logCore.js",
+    "engines/views/logView.js",
+    "engines/views/subtitleCore.js",
+    "engines/views/subtitleView.js",
+    "engines/views/httpCore.js",
+    "engines/views/httpView.js",
+    "engines/views/profileCore.js",
+    "engines/views/profileView.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"

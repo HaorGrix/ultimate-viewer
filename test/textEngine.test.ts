@@ -7,6 +7,7 @@ import { isEditable } from '../src/formats';
 
 const require = createRequire(__filename);
 const Types = require('../src/webview/engines/text/textTypes.js');
+const ViewTypes = require('../src/webview/engines/views/viewTypes.js');
 const Codec = require('../src/webview/engines/text/textCodec.js');
 const Lines = require('../src/webview/engines/text/textLines.js');
 const { validate } = require('../src/webview/engines/text/textValidate.js');
@@ -20,7 +21,8 @@ describe('text engine registration', () => {
         const selector = text.selector.map((s) => s.filenamePattern.replace('*.', ''));
         expect(text.priority).toBe('option');
         expect(sorted(selector)).toEqual(sorted(TEXT_ENGINE_EXTENSIONS));
-        expect(sorted(Types.EXTENSIONS)).toEqual(sorted(TEXT_ENGINE_EXTENSIONS));
+        expect(sorted([...Types.EXTENSIONS, ...ViewTypes.ALL])).toEqual(sorted(TEXT_ENGINE_EXTENSIONS));
+        for (const ext of ViewTypes.ALL) expect(Types.isTextType(ext), `${ext} is claimed by the code viewer and by a special view`).toBe(false);
         expect(new Set(selector).size).toBe(selector.length);
     });
     it('does not overlap the viewers FileGrix already has', () => {
