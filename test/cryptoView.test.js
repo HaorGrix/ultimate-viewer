@@ -26,7 +26,8 @@ function hostileCsr() {
 function setup(bytes, ext) {
     document.body.innerHTML = '<div id="crypto-viewer"><div id="crypto-root"></div></div>';
     const win = Object.assign(window, { UVKeysAnalyze: Analyze, UVSkew: { need: () => undefined } });
-    const ctx = { fileData: { bytes, ext, originalExt: ext }, t: (k) => k };
+    const shown = [];
+    const ctx = { fileData: { bytes, ext, originalExt: ext }, t: (k) => k, showPane: (id) => shown.push(id), shown };
     return { win, ctx };
 }
 
@@ -42,6 +43,7 @@ describe('certificates and keys view', () => {
         expect(root.querySelector('h1').textContent).toBe('Certificate request');
         expect(root.querySelector('.crypto-body').getAttribute('aria-label')).toBeTruthy();
         root.querySelectorAll('section').forEach((s) => expect(s.getAttribute('aria-labelledby')).toBeTruthy());
+        expect(ctx.shown).toEqual(['crypto-viewer']);
         view.destroy();
         expect(root.textContent).toBe('');
     });

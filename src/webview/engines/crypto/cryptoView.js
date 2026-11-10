@@ -68,6 +68,7 @@
             const mine = ++epoch;
             const r = rootEl();
             r.textContent = '';
+            ctx.showPane('crypto-viewer');
             win.UVSkew.need(win, ['UVKeysAnalyze']);
             const bytes = ctx.fileData.bytes;
             if (!bytes) throw new Error(t('The file content is not available.'));
