@@ -342,7 +342,13 @@
     "engines/streams/streamPcm.js",
     "engines/streams/streamCompressed.js",
     "engines/streams/streamDump.js",
-    "engines/streams/streamView.js"
+    "engines/streams/streamView.js",
+    "engines/convert/packTar.js",
+    "engines/convert/packArchive.js",
+    "engines/convert/packText.js",
+    "engines/convert/packKeys.js",
+    "engines/convert/packLogs.js",
+    "engines/convert/packConvert.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"
