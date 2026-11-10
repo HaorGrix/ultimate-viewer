@@ -379,7 +379,11 @@
     "engines/editorsOffice/officeShell.js",
     "engines/editorsOffice/wordEditUi.js",
     "engines/editorsOffice/pptxEditUi.js",
-    "engines/editorsOffice/officeEditUi.js"
+    "engines/editorsOffice/officeEditUi.js",
+    "engines/editors2/hexEditCore.js",
+    "engines/editors2/hexEditUi.js",
+    "engines/editors2/tarEditCore.js",
+    "engines/editors2/tarEditUi.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"

@@ -77,6 +77,8 @@ export function isSafeExportName(name: string, format: string): boolean {
     if (name.length === 0 || name.length > MAX_EXPORT_NAME_LENGTH) return false;
     // eslint-disable-next-line no-control-regex
     if (/[\\/:*?"<>|\u0000-\u001f]/.test(name) || name.startsWith('.')) return false;
+    // 'bin' is a raw copy of a file (the hex editor): it keeps the original extension, whatever it is, or none.
+    if (format === 'bin') return !name.endsWith('.') && !name.endsWith(' ');
     return name.toLowerCase().endsWith('.' + format) && name.length > format.length + 1;
 }
 

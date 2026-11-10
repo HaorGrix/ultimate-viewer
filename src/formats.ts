@@ -34,7 +34,7 @@ export const EDITABLE_EXTENSIONS: ReadonlySet<string> = new Set([
 
 /**
  * Formats edited in the page and saved only as a new file through the export dialog (never over the original):
- * zip-family archives (archive editor) and common pixel images (image editor). Gated by the same allowEditing setting.
+ * zip-family archives (archive editor), tarballs (tar editor) and common pixel images (image editor). Gated by the same allowEditing setting.
  */
 export const COPY_EDIT_EXTENSIONS: ReadonlySet<string> = new Set([
     'zip', 'jar', 'war', 'apk', 'vsix', 'whl', 'nupkg', 'xpi', 'ear', 'aar',
@@ -45,6 +45,7 @@ export const COPY_EDIT_EXTENSIONS: ReadonlySet<string> = new Set([
     'xlsm', 'xltx', 'xltm', 'xls', 'xlsb', 'ods',
     'dotx', 'dotm', 'docm', 'odt', 'rtf', 'doc', 'wps', 'epub',
     'pptx', 'pptm', 'ppsx', 'potx',
+    'tar', 'tgz', 'gz', 'txz', 'xz', 'tbz', 'tbz2', 'bz2', 'tzst', 'zst',
 ]);
 
 /** True when the editors that save a new copy may be offered for this extension. */

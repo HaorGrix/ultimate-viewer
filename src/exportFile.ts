@@ -68,7 +68,14 @@ const FILTER_LABELS: Record<ExportFormat, string> = {
 export type ExportPicker = (suggested: vscode.Uri, format: ExportFormat) => PromiseLike<vscode.Uri | undefined>;
 
 const showSaveDialogFor: ExportPicker = (suggested, format) =>
-    vscode.window.showSaveDialog({ defaultUri: suggested, filters: { [FILTER_LABELS[format]]: [format] }, saveLabel: 'Export' });
+    vscode.window.showSaveDialog({ defaultUri: suggested, filters: { [FILTER_LABELS[format]]: [saveFilterExtension(suggested, format)] }, saveLabel: 'Export' });
+
+/** The Save dialog's extension filter. A raw binary copy keeps the original file's extension, so that is what it offers. */
+function saveFilterExtension(suggested: vscode.Uri, format: ExportFormat): string {
+    if (format !== 'bin') return format;
+    const match = /\.([A-Za-z0-9_-]{1,16})$/.exec(suggested.path);
+    return match ? match[1] : '*';
+}
 
 export type ExportOutcome = { type: 'exportSaved'; name: string } | { type: 'exportCancelled' };
 
