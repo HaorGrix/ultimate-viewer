@@ -17,7 +17,6 @@ export const BINARY_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
 export const TEXT_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'md', 'markdown', 'csv', 'tsv', 'jsonl', 'ndjson', 'svg', 'rtf', 'eml', 'drawio', 'dio', 'drawio.xml',
     'md', 'markdown', 'csv', 'tsv', 'svg', 'rtf', 'eml', 'ipynb', 'mmd', 'mermaid',
-    'ics', 'vcf', 'mbox',
 ]);
 
 /**
