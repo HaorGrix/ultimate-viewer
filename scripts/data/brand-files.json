@@ -49,7 +49,8 @@
     "src/webview/engines/convert/mediaGltfCore.js",
     "src/webview/engines/convert/packArchive.js",
     "src/webview/engines/convert/packConvert.js",
-    "src/webview/engines/convert/packKeys.js"
+    "src/webview/engines/convert/packKeys.js",
+    "src/webview/engines/editmedia/tagsVorbis.js"
   ],
   "docHeaderFiles": [
     "documentation/AI-Agent-Integration.md",

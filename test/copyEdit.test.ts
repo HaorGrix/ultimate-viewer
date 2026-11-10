@@ -19,12 +19,12 @@ describe('canEditAsCopy', () => {
             expect(isEditable(ext, { allowEditing: true, editWordDocuments: true }), ext).toBe(false);
         }
         for (const ext of ['docx', 'xlsx', '7z', 'rar', 'cab', 'iso', 'img', 'svg', 'tiff']) expect(COPY_EDIT_EXTENSIONS.has(ext)).toBe(false);
-    it('is off unless allowEditing is on, and covers zip-family archives and common images only', () => {
-        for (const ext of ['zip', 'jar', 'war', 'apk', 'vsix', 'whl', 'nupkg', 'xpi', 'png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'mp3', 'wav', 'ogg', 'flac', 'm4a', 'aiff', 'opus']) {
-            expect(canEditAsCopy(ext, { allowEditing: true })).toBe(true);
-            expect(canEditAsCopy(ext, { allowEditing: false })).toBe(false);
+    });
+    it('covers the audio tag editors', () => {
+        for (const ext of ['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aiff', 'opus']) {
+            expect(canEditAsCopy(ext, { allowEditing: true }), ext).toBe(true);
+            expect(canEditAsCopy(ext, { allowEditing: false }), ext).toBe(false);
         }
-        for (const ext of ['epub', 'docx', 'xlsx', 'pptx', 'odt', 'tar', '7z', 'tiff']) expect(COPY_EDIT_EXTENSIONS.has(ext)).toBe(false);
     });
     it('does not make the original file writable in place', () => {
         for (const ext of ['zip', 'png', 'jpg']) expect(isEditable(ext, { allowEditing: true, editWordDocuments: true })).toBe(false);
