@@ -56,6 +56,7 @@ const FILTER_LABELS: Record<ExportFormat, string> = {
     ini: 'INI file',
     csr: 'Certificate request',
     hex: 'Intel HEX file',
+    pptx: 'PowerPoint presentation',
 };
 
 /** Chooses where an export goes. The editor's Save dialog by default; the real-editor tests replace it because they cannot click a dialog. */
