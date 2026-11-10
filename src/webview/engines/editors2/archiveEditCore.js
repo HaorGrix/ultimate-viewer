@@ -20,7 +20,9 @@
     });
 
     /** Extensions of zip-family files the editor opens. Office files and epub are left out on purpose: they have their own editors or are read-only. */
-    const EDITABLE_EXTENSIONS = Object.freeze(['zip', 'jar', 'war', 'apk', 'vsix', 'whl', 'nupkg', 'xpi', 'ear', 'aar']);
+    const EDITABLE_EXTENSIONS = Object.freeze(['zip', 'jar', 'war', 'apk', 'vsix', 'whl', 'nupkg', 'xpi', 'ear', 'aar', 'cbz', 'kmz', 'ipa', 'appx', 'msix', 'egg', 'aab']);
+    /** Zip-family types whose package signature an edit invalidates even when no signature file is listed. crx is not editable at all: its header holds a signature that cannot be kept. */
+    const SIGNED_EXTENSIONS = Object.freeze(['ipa', 'appx', 'msix', 'aab']);
 
     class EditError extends Error {
         constructor(code, message) {
@@ -128,6 +130,7 @@
         }
         const notes = [];
         if (context && context.signed) notes.push('This archive carries signatures. A changed archive no longer matches them, so it must be signed again before it is installed or published.');
+        if (context && context.ext && SIGNED_EXTENSIONS.includes(String(context.ext).toLowerCase())) notes.push('The package signature of this ' + String(context.ext).toLowerCase() + ' file is invalidated by the edit. The copy is saved as a plain .zip and must be signed again before it is installed or published.');
         return { lines, notes };
     }
 
@@ -188,5 +191,5 @@
         return base.slice(0, 150) + '-edited.zip';
     }
 
-    return { LIMITS, EDITABLE_EXTENSIONS, EditError, cleanName, isUnsafeStored, planRename, planDelete, planAdd, assertDeclaredBudget, describeChanges, hasSignatures, methodOf, dateOf, buildZip, copyName };
+    return { LIMITS, EDITABLE_EXTENSIONS, SIGNED_EXTENSIONS, EditError, cleanName, isUnsafeStored, planRename, planDelete, planAdd, assertDeclaredBudget, describeChanges, hasSignatures, methodOf, dateOf, buildZip, copyName };
 });

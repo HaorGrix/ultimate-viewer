@@ -248,7 +248,7 @@
 
         function openConfirm() {
             if (log.length === 0) { say(t('There are no changes to save.')); return; }
-            const { lines, notes } = core.describeChanges(log, { signed: core.hasSignatures(names()) });
+            const { lines, notes } = core.describeChanges(log, { signed: core.hasSignatures(names()), ext: fileData.ext });
             ui.confirmList.textContent = '';
             lines.forEach((line) => ui.confirmList.append(el('li', { textContent: translateLine(line) })));
             ui.confirmNotes.textContent = '';
