@@ -1,5 +1,5 @@
 // Tree value editor in Chrome: edit a value, review the diff, apply, then save through the normal save path. Also Discard,
-// a validation error, and YAML (no tree editing, a note that points to Code mode).
+// a validation error, and YAML, XML and .env files (the same review step, the rest of the file byte for byte unchanged).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readdirSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -7,6 +7,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { start } from './helpers.mjs';
 
+const YAML = '# keep\nname: demo   # note\nports:\n  - 80\n';
+const XML = '<?xml version="1.0"?>\n<!-- keep -->\n<root id="1">\n  <item>one</item>\n</root>\n';
+const ENV = '# keep\nA=1\nB="x y" # note\n';
 let env;
 let folder;
 const ORIGINAL = '{\n  // keep me\n  "port": 80,\n  "ok": true,\n  "tags": ["a"]\n}\n';
@@ -15,7 +18,9 @@ before(async () => {
   folder = mkdtempSync(join(tmpdir(), 'uv-tree-edit-'));
   process.env.UV_SAMPLES = folder;
   writeFileSync(join(folder, 'conf.jsonc'), ORIGINAL);
-  writeFileSync(join(folder, 'conf.yaml'), 'a: 1\n');
+  writeFileSync(join(folder, 'conf.yaml'), YAML);
+  writeFileSync(join(folder, 'conf.xml'), XML);
+  writeFileSync(join(folder, 'conf.env'), ENV);
   env = await start();
 });
 after(async () => {
@@ -76,8 +81,41 @@ test('discard leaves the text alone, a bad number is refused with a message, del
   assert.equal(await savedText(page), ORIGINAL.replace('  "ok": true,\n', ''));
 });
 
-test('YAML shows no edit buttons and points to Code mode', async () => {
+test('YAML: the value changes, the comments stay', async () => {
   const { page } = await openTree('conf.yaml');
-  assert.equal(await page.locator('#code-root .tree-edit-bar').count(), 0);
-  assert.match(await page.textContent('#code-root .tree-edit-note'), /Code mode/);
+  await page.waitForSelector('#code-root .tree-edit-bar');
+  await selectRow(page, 'name');
+  await page.click('#code-root .tree-edit-bar button:has-text("Edit value")');
+  await page.fill('#code-root .tree-edit-form input[type=text]', 'new name');
+  await page.click('#code-root .tree-edit-form button[type=submit]');
+  assert.match(await page.textContent('#code-root .tree-edit-diff'), /\+ name: new name {3}# note/);
+  assert.equal(await savedText(page), YAML, 'nothing is written before the change is applied');
+  await page.click('#code-root .tree-edit-review button:has-text("Apply change")');
+  await page.waitForSelector('#code-root .tree-row');
+  assert.equal(await savedText(page), YAML.replace('name: demo', 'name: new name'));
+});
+
+test('XML: an attribute changes and every other byte of the file stays', async () => {
+  const { page, errors } = await openTree('conf.xml');
+  await page.waitForSelector('#code-root .tree-edit-bar');
+  await selectRow(page, '@id');
+  await page.click('#code-root .tree-edit-bar button:has-text("Edit value")');
+  await page.fill('#code-root .tree-edit-form input[type=text]', '2 & 3');
+  await page.click('#code-root .tree-edit-form button[type=submit]');
+  await page.click('#code-root .tree-edit-review button:has-text("Apply change")');
+  await page.waitForSelector('#code-root .tree-row');
+  assert.equal(await savedText(page), XML.replace('id="1"', 'id="2 &amp; 3"'));
+  assert.deepEqual(errors, []);
+});
+
+test('env: a value with a space is quoted, the comment line and the inline comment stay', async () => {
+  const { page } = await openTree('conf.env');
+  await page.waitForSelector('#code-root .tree-edit-bar');
+  await selectRow(page, 'A');
+  await page.click('#code-root .tree-edit-bar button:has-text("Edit value")');
+  await page.fill('#code-root .tree-edit-form input[type=text]', 'two words');
+  await page.click('#code-root .tree-edit-form button[type=submit]');
+  await page.click('#code-root .tree-edit-review button:has-text("Apply change")');
+  await page.waitForSelector('#code-root .tree-row');
+  assert.equal(await savedText(page), ENV.replace('A=1', 'A="two words"'));
 });

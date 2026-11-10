@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2026-11-10] — text and code types open in FileGrix by default
 The "Text and Code" editor now has priority default, so its 204 types open in FileGrix when double-clicked. The header button, the Always commands and the title-bar "Open in FileGrix" button cover them, and the switch rule documents it.
 
+## [Unreleased] - 2026-11-10 (tree editing for more formats)
+
+- The Tree value editor now also edits YAML, TOML, XML (and the XML based types), property lists, INI, .env and .properties files, with the same diff preview and confirmation. Changes are text splices, so comments, order and the rest of the file stay; what a change cannot keep is listed before it is applied. Added trees for .env, .properties and the xsd, xsl, xslt, rdf, owl, xliff, resx, opml, wsdl, bpmn and har types (see documentation/engines/trees.md).
+
 ## [Unreleased] - 2026-11-10 (binary streams)
 
 - Added default viewers for bin, dat, dic, dump, hex, msgpack, pb, pcap, pcapng, pcm, gzip, deflate and lzma: signature, entropy and strings; Intel HEX and S-record ranges and checksums; MessagePack and Protocol Buffers trees; packet capture tables; raw PCM with changeable settings, waveform and player; gzip header and CRC check with a decompressed preview (see documentation/engines/streams.md).
