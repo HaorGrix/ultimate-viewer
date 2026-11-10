@@ -327,6 +327,8 @@
     "engines/editors2/archiveEditUi.js",
     "engines/editors2/imageEditCore.js",
     "engines/editors2/imageEditUi.js",
+    "engines/editorsData/tableEditCore.js",
+    "engines/editorsData/tableEditUi.js",
     "engines/streams/streamInspect.js",
     "engines/streams/streamRecords.js",
     "engines/streams/streamMsgpack.js",

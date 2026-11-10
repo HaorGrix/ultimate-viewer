@@ -5,6 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-11-10] — data editor
+Edit cells, rows and columns of parquet, arrow, avro, JSON Lines, Stata, SPSS, R and ORC tables (first 100,000 rows) and save a CSV or JSON Lines copy after a confirmation; see documentation/engines/editors-data.md.
+
 ## [2026-11-10] — text and code types open in FileGrix by default
 The "Text and Code" editor now has priority default, so its 204 types open in FileGrix when double-clicked. The header button, the Always commands and the title-bar "Open in FileGrix" button cover them, and the switch rule documents it.
 

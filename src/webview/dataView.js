@@ -74,6 +74,7 @@
         let resizeObserver = null;
         let listeners = [];
         let rowCount = 0;
+        let tableEdit = null;
         const loaded = new Map();
 
         const on = (target, type, handler, options) => { target.addEventListener(type, handler, options); listeners.push([target, type, handler, options]); };
@@ -155,6 +156,8 @@
             if (source.warnings.includes('badlines')) notes.push(t('Some lines are not valid JSON and were skipped. The Schema panel lists the first ones.'));
             if (source.warnings.includes('columnlimit')) notes.push(t('Some columns were left out because the file has more keys than the viewer shows.'));
             if (notes.length) ui.notice.textContent += ' ' + notes.join(' ');
+            tableEdit = buildTableEdit();
+            if (tableEdit) toolbar.append(tableEdit.button);
 
             ui.schema = buildSchemaPanel();
             ui.profile = el('aside', { id: 'dv-profile', class: 'dv-side dv-schema dv-profile hidden', tabindex: '0', 'aria-label': t('Data profile') });
@@ -166,7 +169,7 @@
             scroller.append(spacer, headerRow, rowsLayer);
             ui.status = el('div', { class: 'dv-status' });
             const main = el('div', { class: 'dv-main' }, ui.schema, ui.profile, el('div', { class: 'dv-gridwrap' }, scroller), ui.detail);
-            host.append(toolbar, ui.menu, ui.notice, main, ui.status, ui.live);
+            host.append(toolbar, ui.menu, ui.notice, ...(tableEdit ? [tableEdit.panel] : []), main, ui.status, ui.live);
             buildColumns();
             on(scroller, 'scroll', scheduleRender, { passive: true });
             on(scroller, 'keydown', onKey);
@@ -174,6 +177,29 @@
             on(scroller, 'dblclick', onGridClick);
             if (win.ResizeObserver) { resizeObserver = new win.ResizeObserver(scheduleRender); resizeObserver.observe(scroller); }
             on(win, 'message', onHostMessage);
+        }
+
+        /** The table editor (opt-in, saves a copy): loads up to the edit window of rows with every column. Null when editing is off. */
+        function buildTableEdit() {
+            const data = ctx.fileData;
+            if (data.copyEditing !== true || data.readOnly || !win.UVTableEditUi || !win.UVTableEdit) return null;
+            return win.UVTableEditUi.create(doc, {
+                t, ext: String(data.ext || '').toLowerCase(), fileName: data.name,
+                load: async () => {
+                    const all = source.columns.map((_, i) => i);
+                    const total = source.numRows;
+                    const want = Math.min(total, win.UVTableEdit.MAX_ROWS);
+                    const rows = [];
+                    for (let at = 0; at < want; at += 2000) rows.push(...await source.read(at, Math.min(want, at + 2000), all));
+                    return { columns: source.columns, rows, totalRows: total };
+                },
+                save: (name, format, text) => {
+                    const bytes = new win.TextEncoder().encode(text);
+                    const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+                    ctx.postMessage({ type: 'exportFile', name, format, data: buffer }, [buffer]);
+                },
+                say: announce,
+            });
         }
 
         function summaryText() {
@@ -779,6 +805,8 @@
         function destroy() {
             fetchToken++;
             profileToken++;
+            if (tableEdit) tableEdit.destroy();
+            tableEdit = null;
             profileDone = false;
             wantedRange = null;
             listeners.forEach(([target, type, handler, options]) => target.removeEventListener(type, handler, options));

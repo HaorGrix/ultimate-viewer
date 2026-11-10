@@ -92,7 +92,7 @@
             const result = coerce(columns[c].kind, text);
             if (!result.ok) return result;
             const before = rows[r][c];
-            if (Object.is(before, result.value)) return { ok: true, changed: false };
+            if (Object.is(before, result.value) || (typeof before === 'bigint' && typeof result.value === 'number' && Number.isInteger(result.value) && before === BigInt(result.value))) return { ok: true, changed: false };
             rows[r][c] = result.value;
             push(() => { rows[r][c] = before; }, 'Row ' + (r + 1) + ', ' + columns[c].name + ': ' + cellShort(before) + ' to ' + cellShort(result.value));
             return { ok: true, changed: true };
@@ -162,7 +162,7 @@
 
     function plain(v) {
         if (v === null || v === undefined) return null;
-        if (typeof v === 'bigint') return v.toString();
+        if (typeof v === 'bigint') return v >= BigInt(Number.MIN_SAFE_INTEGER) && v <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(v) : v.toString();
         if (typeof v === 'number') return Number.isFinite(v) ? v : String(v);
         if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : v.toISOString();
         if (v instanceof Uint8Array) return Array.from(v.subarray(0, 64), (b) => b.toString(16).padStart(2, '0')).join('') + (v.length > 64 ? '...' : '');
@@ -175,6 +175,13 @@
         if (p === null) return '';
         const s = typeof p === 'object' ? JSON.stringify(p) : String(p);
         return /[",\r\n]/.test(s) || /^\s|\s$/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+
+    /** The text a cell shows in the editor: no value is an empty string, big integers and dates are written out, bytes are hex. */
+    function cellText(v) {
+        const p = plain(v);
+        if (p === null) return '';
+        return typeof p === 'object' ? JSON.stringify(p) : String(p);
     }
 
     /** Serialises the model. Throws when the output would pass MAX_OUTPUT_CHARS. */
@@ -209,6 +216,7 @@
     }
 
     function saveName(fileName, format) {
+        // eslint-disable-next-line no-control-regex
         const base = String(fileName || 'data').replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+/, '').slice(0, 120) || 'data';
         return base + '-edited.' + format;
     }
@@ -242,5 +250,5 @@
         };
     }
 
-    return { MAX_ROWS, MAX_COLUMNS, MAX_CELL_CHARS, FORMATS, kindOf, coerce, checkName, createModel, serialize, savePlan, saveName, tableFromJson };
+    return { MAX_ROWS, MAX_COLUMNS, MAX_CELL_CHARS, FORMATS, kindOf, coerce, checkName, cellText, createModel, serialize, savePlan, saveName, tableFromJson };
 });

@@ -13,6 +13,7 @@
 
     const CELL_W = 160;
     const CELL_H = 30;
+    const EDIT_EXTENSIONS = ['dta', 'sav', 'rds', 'orc'];
     const EXTENSIONS = ['dta', 'sav', 'sas7bdat', 'xpt', 'rds', 'rdata', 'rda', 'orc', 'duckdb', 'accdb', 'mdb'];
 
     function createStatView(ctx, win) {
@@ -23,6 +24,7 @@
         let epoch = 0;
         let pending = null;
         let current = { table: 0, tab: 'Data' };
+        let editors = new Map();
 
         const el = (tag, props, ...children) => {
             const node = doc.createElement(tag);
@@ -37,6 +39,8 @@
 
         function destroy() {
             epoch++;
+            editors.forEach((e) => e.destroy());
+            editors = new Map();
             for (const [node, type, fn] of listeners) node.removeEventListener(type, fn);
             listeners = [];
             const r = rootEl();
@@ -106,6 +110,30 @@
             const rows = [];
             table.variables.forEach((v) => (v.valueLabels || []).forEach(([value, label]) => { if (rows.length < 5000) rows.push([v.name, value, label]); }));
             return grid(t('Value labels'), [t('Variable'), t('Value'), t('Label')], rows, plainText);
+        }
+
+        const guessType = (rows, c) => {
+            const v = rows.slice(0, 200).map((r) => r[c]).find((x) => x !== null && x !== undefined);
+            return typeof v === 'number' ? 'double' : typeof v === 'boolean' ? 'boolean' : typeof v === 'string' ? 'string' : '';
+        };
+
+        /** The table editor for one table (opt-in, saves a copy). Kept per table so a tab switch does not lose the edits. */
+        function editorFor(table, index) {
+            const data = ctx.fileData;
+            if (data.copyEditing !== true || data.readOnly || !EDIT_EXTENSIONS.includes(String(data.ext).toLowerCase()) || !win.UVTableEditUi || !win.UVTableEdit) return null;
+            if (!editors.has(index)) {
+                const columns = table.plain ? table.columns.map((name, c) => ({ name, type: guessType(table.rows, c) })) : table.variables.map((v) => ({ name: v.name, type: v.type }));
+                editors.set(index, win.UVTableEditUi.create(doc, {
+                    t, ext: String(data.ext).toLowerCase(), fileName: data.name,
+                    load: async () => ({ columns, rows: table.rows, totalRows: table.totalRows === null || table.totalRows === undefined ? table.rows.length : table.totalRows }),
+                    save: (name, format, text) => {
+                        const bytes = new win.TextEncoder().encode(text);
+                        const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+                        ctx.postMessage({ type: 'exportFile', name, format, data: buffer }, [buffer]);
+                    },
+                }));
+            }
+            return editors.get(index);
         }
 
         function showError(container, message) {
@@ -184,6 +212,8 @@
                     tablist.appendChild(b);
                 });
                 panelHost.appendChild(el('p', { class: 'stat-caption', text: caption }));
+                const editor = current.tab === 'Data' ? editorFor(table, current.table) : null;
+                if (editor) panelHost.append(editor.button, editor.panel);
                 const g = current.tab === 'Variables' ? variablePanel(table) : current.tab === 'Value labels' ? labelPanel(table) : dataPanel(table);
                 panelHost.appendChild(g.node);
                 g.paint();

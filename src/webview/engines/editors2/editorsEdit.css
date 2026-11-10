@@ -27,3 +27,23 @@
 #img-edit-crop { position: absolute; box-sizing: border-box; border: 2px dashed var(--uv-focus); background: var(--uv-selection); cursor: move; touch-action: none; }
 #img-edit-crop.hidden { display: none; }
 #img-edit-crop:focus-visible { outline: 2px solid var(--uv-fg); outline-offset: 2px; }
+
+/* Data editor: table edit panel for the data and statistics viewers. */
+.dted { display: flex; flex-direction: column; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--uv-border); background: var(--uv-surface); color: var(--uv-fg); font-size: 0.85rem; max-height: 60vh; overflow: auto; position: relative; }
+.dted.hidden, .dted .hidden { display: none; }
+.dted-note, .dted-status, .dted-alert { margin: 0; overflow-wrap: anywhere; }
+.dted-note { color: var(--uv-fg-muted); }
+.dted-bar, .dted-form, .dted-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dted .tb-btn { min-height: 28px; min-width: 28px; }
+.dted-field { display: inline-flex; align-items: center; gap: 4px; }
+.dted-input, .dted-select, .dted-cell { min-height: 28px; box-sizing: border-box; padding: 2px 6px; background: var(--uv-input-bg); color: var(--uv-input-fg); border: 1px solid var(--uv-input-border); border-radius: 3px; font: inherit; }
+.dted-cell { width: 11em; max-width: 100%; }
+.dted-grid-wrap { overflow: auto; max-width: 100%; }
+.dted-table { border-collapse: collapse; }
+.dted-table th, .dted-table td { border: 1px solid var(--uv-border); padding: 2px 4px; text-align: left; vertical-align: top; }
+.dted-colname { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.dted-type { display: block; color: var(--uv-fg-muted); font-weight: 400; }
+.dted-confirm { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; gap: 10px; padding: 16px; overflow: auto; background: var(--uv-surface); color: var(--uv-fg); }
+.dted-confirm h2 { margin: 0; font-size: 1rem; }
+.dted-changes { margin: 0; padding: 6px 6px 6px 20px; overflow-wrap: anywhere; max-height: 40vh; overflow: auto; border: 1px solid var(--uv-border); border-radius: 3px; }
+.dted :focus-visible { outline: 2px solid var(--uv-focus); outline-offset: 1px; }

@@ -129,6 +129,14 @@ describe('writers', () => {
         expect(arr).toHaveLength(2);
         expect(JSON.parse(T.serialize(T.createModel({ columns: [{ name: 'a', type: 'int' }], rows: [] }), 'json'))).toEqual([]);
     });
+    it('writes big integers exactly and shows cells as text', () => {
+        const m = T.createModel({ columns: [{ name: 'n', type: 'int64' }], rows: [[5n], [9007199254740993n]] });
+        expect(T.serialize(m, 'jsonl')).toBe('{"n":5}\n{"n":"9007199254740993"}\n');
+        expect(T.cellText(9007199254740993n)).toBe('9007199254740993');
+        expect(T.cellText(null)).toBe('');
+        expect(T.cellText({ a: 1n })).toBe('{"a":"1"}');
+        expect(m.setCell(0, 0, '5').changed).toBe(false);
+    });
     it('refuses unknown formats', () => {
         expect(() => T.serialize(T.createModel(table()), 'xlsx')).toThrow();
     });
