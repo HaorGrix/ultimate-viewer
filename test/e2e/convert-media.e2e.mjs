@@ -43,6 +43,8 @@ async function open(file) {
   return { page, errors };
 }
 const labels = (page) => page.evaluate(() => { document.getElementById('global-tb-convert').click(); return Array.from(document.querySelectorAll('.uv-convert-menu [role="menuitem"]')).map((e) => e.textContent); });
+// The Convert menu keeps growing; the original items must stay first and in order.
+const assertMenuLeads = async (page, expected) => assert.deepEqual((await labels(page)).slice(0, expected.length), expected);
 async function pick(page, text) {
   await page.evaluate((t) => { const b = Array.from(document.querySelectorAll('.uv-convert-menu [role="menuitem"]')).find((e) => e.textContent === t); b.click(); }, text);
 }
@@ -50,7 +52,7 @@ const lastExport = (page) => page.waitForFunction(() => window.__lastExport, nul
 
 test('PNG converts to JPEG: options, loss dialog, then bytes that decode to the same size with transparency on white', async () => {
   const { page, errors } = await open('pic.png');
-  assert.deepEqual(await labels(page), ['Convert to JPEG...', 'Convert to WebP...']);
+  await assertMenuLeads(page, ['Convert to JPEG...', 'Convert to WebP...']);
   await page.evaluate(() => { window.__lastExport = null; });
   await pick(page, 'Convert to JPEG...');
   await page.waitForSelector('.uv-cv-fields');
@@ -78,7 +80,7 @@ test('PNG converts to JPEG: options, loss dialog, then bytes that decode to the 
 
 test('SVG converts to PNG at a chosen width and the result re-opens at that size', async () => {
   const { page } = await open('art.svg');
-  assert.deepEqual(await labels(page), ['Convert to PNG...', 'Convert to JPEG...', 'Convert to WebP...']);
+  await assertMenuLeads(page, ['Convert to PNG...', 'Convert to JPEG...', 'Convert to WebP...']);
   await page.evaluate(() => { window.__lastExport = null; });
   await pick(page, 'Convert to PNG...');
   await page.waitForSelector('.uv-cv-fields');
@@ -110,7 +112,7 @@ test('an out-of-range width is refused in the dialog and nothing is sent', async
 
 test('TTF converts to WOFF and the WOFF converts back to the same tables', async () => {
   const { page } = await open('face.ttf');
-  assert.deepEqual(await labels(page), ['Convert to WOFF...']);
+  await assertMenuLeads(page, ['Convert to WOFF...']);
   await page.evaluate(() => { window.__lastExport = null; });
   await pick(page, 'Convert to WOFF...');
   await page.waitForSelector('.uv-cv-notes');
@@ -122,7 +124,7 @@ test('TTF converts to WOFF and the WOFF converts back to the same tables', async
   await writeFile(join(dir, 'face2.woff'), Buffer.from(sent.bytes));
   await page.close();
   const second = await open('face2.woff');
-  assert.deepEqual(await labels(second.page), ['Convert to TrueType or OpenType...']);
+  await assertMenuLeads(second.page, ['Convert to TrueType or OpenType...']);
   await second.page.evaluate(() => { window.__lastExport = null; });
   await pick(second.page, 'Convert to TrueType or OpenType...');
   await second.page.waitForSelector('.uv-cv-notes');
