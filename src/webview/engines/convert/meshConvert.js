@@ -481,5 +481,5 @@
         }
     }
 
-    return { LIMITS, SOURCES, targetsFor, convert, readMesh, isBinaryStl };
+    return { LIMITS, SOURCES, targetsFor, convert, readMesh, isBinaryStl, writeStlBinary, writeStlAscii, writeObj };
 });

@@ -408,7 +408,12 @@
     "engines/editmedia/svgEditView.js",
     "engines/convert/excalidrawSvg.js",
     "engines/convert/diagramConvert.js",
-    "engines/convert/rasterConvert.js"
+    "engines/convert/rasterConvert.js",
+    "engines/convert/reportCore.js",
+    "engines/convert/reportArrays.js",
+    "engines/convert/reportModels.js",
+    "engines/convert/reportCad.js",
+    "engines/convert/reportConvert.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"

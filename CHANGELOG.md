@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Mermaid, draw.io and Excalidraw files convert to SVG or PNG (1x, 2x, 3x) from the Convert menu; see documentation/engines/convert-diagrams.md.
 ## [2026-11-10] — office converters
 The Convert menu now extracts text, Markdown, HTML, CSV and JSON from ppt, pps, pptx, pptm, ppsx, potx, odp, key, pages, numbers, doc, dot, wps, xlsb, xltx, xltm, vsdx, fb2, mobi, azw3 and msg. See documentation/engines/convert-office.md.
+## [2026-11-10] — report converters
+The Convert menu now exports NumPy arrays to CSV and JSON, MessagePack, protobuf and torrent files to JSON, the tree of HDF5, NetCDF, MATLAB and FITS files to JSON and text (1-D and 2-D variables to CSV), MBTiles tiles to a zip, JSON and text reports for model, database, package, executable and key files (private key material is never written), DXF drawings to SVG, 3MF and Collada models to STL, OBJ and GLB, and reports for STEP, IGES, DWG, FBX, USD and design files; see documentation/engines/convert-reports.md.
 ## [2026-11-10] — data editor
 Edit cells, rows and columns of parquet, arrow, avro, JSON Lines, Stata, SPSS, R and ORC tables (first 100,000 rows) and save a CSV or JSON Lines copy after a confirmation; see documentation/engines/editors-data.md.
 ## [2026-11-10] — media converters
