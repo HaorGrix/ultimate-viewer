@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Package and disk image viewer (read only) for iso, img, dmg, snap, rpm, gem, msi, asar, pak, pkg, rdb, nib and scpt files, with size, entry and depth limits and plain notes for every part that is not decoded; aab and egg files open in the archive viewer. See documentation/engines/packages.md.
+- Legacy documents engine: Word 97 (doc, dot, wps), PowerPoint 97 (ppt, pps), Outlook msg, mobi, azw3, fb2, Visio vsdx, iWork pages, numbers and key, mbox, ics and vcf open in a read-only viewer on a hostile-safe compound file reader; xlsb opens read-only in the spreadsheet viewer and ott in the document viewer. See documentation/engines/legacy-docs.md.
 - Switch between FileGrix and the normal text editor: "Open in {editor name} editor" in every viewer header (unsaved changes: save or discard first), "Open in FileGrix" in the title bar and tab menu of text tabs for supported types, and "Always open this file type" in either editor, written to `workbench.editorAssociations` only after you confirm. See documentation/engines/switch-rule.md.
 
 ### Changed

@@ -432,6 +432,57 @@
           },
           {
             "filenamePattern": "*.ndjson"
+          },
+          {
+            "filenamePattern": "*.doc"
+          },
+          {
+            "filenamePattern": "*.wps"
+          },
+          {
+            "filenamePattern": "*.ppt"
+          },
+          {
+            "filenamePattern": "*.pps"
+          },
+          {
+            "filenamePattern": "*.xlsb"
+          },
+          {
+            "filenamePattern": "*.ott"
+          },
+          {
+            "filenamePattern": "*.vsdx"
+          },
+          {
+            "filenamePattern": "*.pages"
+          },
+          {
+            "filenamePattern": "*.numbers"
+          },
+          {
+            "filenamePattern": "*.key"
+          },
+          {
+            "filenamePattern": "*.mobi"
+          },
+          {
+            "filenamePattern": "*.azw3"
+          },
+          {
+            "filenamePattern": "*.fb2"
+          },
+          {
+            "filenamePattern": "*.msg"
+          },
+          {
+            "filenamePattern": "*.ics"
+          },
+          {
+            "filenamePattern": "*.vcf"
+          },
+          {
+            "filenamePattern": "*.mbox"
           }
         ],
         "priority": "default"
@@ -624,9 +675,6 @@
             "filenamePattern": "*.http"
           },
           {
-            "filenamePattern": "*.ics"
-          },
-          {
             "filenamePattern": "*.iml"
           },
           {
@@ -697,9 +745,6 @@
           },
           {
             "filenamePattern": "*.map"
-          },
-          {
-            "filenamePattern": "*.mbox"
           },
           {
             "filenamePattern": "*.mdc"
@@ -940,9 +985,6 @@
           },
           {
             "filenamePattern": "*.url"
-          },
-          {
-            "filenamePattern": "*.vcf"
           },
           {
             "filenamePattern": "*.vtt"

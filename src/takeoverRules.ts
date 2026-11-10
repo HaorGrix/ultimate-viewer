@@ -11,12 +11,14 @@ export const BINARY_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'tif', 'tiff', 'psd', 'icns', 'ttf', 'otf', 'woff', 'woff2', 'ttc',
     'iso', 'img', 'dmg', 'snap', 'rpm', 'gem', 'msi', 'asar', 'pak', 'pkg', 'rdb', 'nib', 'scpt',
     'parquet', 'parq', 'pq', 'arrow', 'feather', 'arrows', 'avro',
+    'doc', 'wps', 'ppt', 'pps', 'xlsb', 'ott', 'vsdx', 'pages', 'numbers', 'key', 'mobi', 'azw3', 'fb2', 'msg',
 ]);
 
 /** Text formats the viewer renders nicely. Handed over only when the setting allows it. */
 export const TEXT_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'md', 'markdown', 'csv', 'tsv', 'jsonl', 'ndjson', 'svg', 'rtf', 'eml', 'drawio', 'dio', 'drawio.xml',
     'md', 'markdown', 'csv', 'tsv', 'svg', 'rtf', 'eml', 'ipynb', 'mmd', 'mermaid',
+    'ics', 'vcf', 'mbox',
 ]);
 
 /**
@@ -29,13 +31,13 @@ export const TEXT_ENGINE_EXTENSIONS: ReadonlySet<string> = new Set([
     'adoc', 'applescript', 'arff', 'asciidoc', 'ass', 'atom', 'avsc', 'b64', 'bak', 'bat', 'bazel', 'bib', 'bnf', 'bpmn', 'bsd', 'bzl', 'c', 'cc',
     'cfg', 'cjs', 'cmake', 'coffee', 'conf', 'cpp', 'crontab', 'csh', 'css', 'cts', 'cu', 'cuh', 'def', 'diff', 'dockerfile', 'doctest', 'dot',
     'edgelist', 'ejs', 'entitlements', 'env', 'erb', 'err', 'excalidraw', 'f90', 'fish', 'g4', 'gcode', 'gdb', 'gemspec', 'geojson', 'gitignore',
-    'go', 'gql', 'graphql', 'gv', 'gyp', 'h', 'har', 'hbs', 'hpp', 'html', 'http', 'ics', 'iml', 'ini', 'interp', 'java', 'jinja', 'js', 'jsdoc',
-    'json', 'json5', 'jsonc', 'jst', 'jsx', 'kt', 'kts', 'lark', 'ld', 'lgpl', 'license', 'lock', 'log', 'lrc', 'lua', 'mako', 'map', 'mbox', 'mdc',
+    'go', 'gql', 'graphql', 'gv', 'gyp', 'h', 'har', 'hbs', 'hpp', 'html', 'http', 'iml', 'ini', 'interp', 'java', 'jinja', 'js', 'jsdoc',
+    'json', 'json5', 'jsonc', 'jst', 'jsx', 'kt', 'kts', 'lark', 'ld', 'lgpl', 'license', 'lock', 'log', 'lrc', 'lua', 'mako', 'map', 'mdc',
     'mdown', 'mdx', 'mf', 'mjs', 'mobileconfig', 'mod', 'modulemap', 'mplstyle', 'mts', 'n3', 'njs', 'notice', 'nu', 'openapi', 'opml', 'org',
     'orig', 'owl', 'patch', 'pbxproj', 'pdl', 'php', 'pid', 'pl', 'plantuml', 'plist', 'po', 'pot', 'prisma', 'properties', 'proto', 'ps1', 'ps1xml',
     'psd1', 'psm1', 'ptx', 'puml', 'pxd', 'pxi', 'py', 'pyf', 'pyi', 'pyx', 'rb', 'rdf', 'rels', 'renv', 'rest', 'resx', 'rockspec', 'rs', 'rss',
     'rst', 'scss', 'sh', 'sha256', 'smali', 'sql', 'srt', 'strings', 'sub', 'svelte', 'swagger', 'swift', 'tex', 'textile', 'thrift', 'tmlanguage',
-    'tmpl', 'toml', 'topojson', 'tpl', 'trace', 'ts', 'tsx', 'ttl', 'ttx', 'txt', 'url', 'vcf', 'vtt', 'webmanifest', 'wsdl', 'xcconfig', 'xcscheme',
+    'tmpl', 'toml', 'topojson', 'tpl', 'trace', 'ts', 'tsx', 'ttl', 'ttx', 'txt', 'url', 'vtt', 'webmanifest', 'wsdl', 'xcconfig', 'xcscheme',
     'xib', 'xliff', 'xml', 'xrc', 'xsd', 'xsh', 'xsl', 'xslt', 'yaml', 'yml', 'zsh',
 ]);
 
