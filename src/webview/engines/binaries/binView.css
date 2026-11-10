@@ -1,0 +1,35 @@
+/* Binary viewer. Colours come only from the --uv-* tokens (theme.js guards the pairs used here). Mobile first. */
+#binary-viewer { display: flex; flex-direction: column; overflow: hidden; }
+#binary-root { display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%; color: var(--uv-fg); background: var(--uv-bg); }
+.bin-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 8px 12px; background: var(--uv-header-bg); color: var(--uv-header-fg); border-bottom: 1px solid var(--uv-border); }
+.bin-title { margin: 0; font-size: 1.1rem; }
+.bin-head .bin-muted { color: var(--uv-header-fg); }
+.bin-muted { color: var(--uv-fg-muted); margin: 4px 0; }
+.bin-lead { margin: 0; padding: 6px 12px; background: var(--uv-surface); color: var(--uv-fg-muted); border-bottom: 1px solid var(--uv-border); }
+.bin-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 12px; background: var(--uv-surface); border-bottom: 1px solid var(--uv-border); }
+.bin-tab { color: var(--uv-fg); min-height: 28px; }
+.bin-tab[aria-selected="true"], .bin-tab[aria-selected="true"]:hover { background: var(--uv-selected); color: var(--uv-on-selected); }
+.bin-tab:focus-visible, .bin-scroll:focus-visible, .bin-hex:focus-visible, .bin-filter:focus-visible, .bin-select:focus-visible, .bin-more:focus-visible, .bin-hexlink:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: -2px; }
+.bin-panels { flex: 1; min-height: 0; overflow: auto; }
+.bin-panel { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.bin-panel[hidden] { display: none; }
+.bin-dl { display: grid; grid-template-columns: minmax(7rem, max-content) 1fr; gap: 4px 12px; margin: 0; }
+.bin-dl dt { color: var(--uv-fg-muted); }
+.bin-dl dd { margin: 0; overflow-wrap: anywhere; }
+.bin-notes { margin: 8px 0 0; padding: 8px 12px 8px 28px; background: var(--uv-surface); color: var(--uv-fg); border: 1px solid var(--uv-border); border-radius: 4px; }
+.bin-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.bin-filter, .bin-select { min-height: 28px; background: var(--uv-input-bg); color: var(--uv-input-fg); border: 1px solid var(--uv-border); border-radius: 3px; padding: 2px 6px; font: inherit; max-width: 100%; }
+.bin-filter { width: 14rem; }
+.bin-count { color: var(--uv-fg-muted); }
+.bin-scroll { overflow: auto; max-height: 60vh; border: 1px solid var(--uv-border); border-radius: 4px; background: var(--uv-bg); }
+.bin-table { border-collapse: collapse; width: 100%; font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.85rem; }
+.bin-table th { position: sticky; top: 0; text-align: left; background: var(--uv-surface); color: var(--uv-fg); border-bottom: 1px solid var(--uv-border); padding: 4px 8px; white-space: nowrap; }
+.bin-table td { padding: 3px 8px; border-bottom: 1px solid var(--uv-border); vertical-align: top; overflow-wrap: anywhere; color: var(--uv-fg); }
+.bin-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bin-more, .bin-hexlink { align-self: flex-start; min-height: 28px; color: var(--uv-fg); }
+.bin-inspector h3 { margin: 12px 0 4px; font-size: 1rem; }
+.bin-chart { width: 100%; max-width: 40rem; height: 6rem; background: var(--uv-surface); border: 1px solid var(--uv-border); border-radius: 4px; }
+.bin-chart-bar { fill: var(--uv-accent); }
+.bin-chart-ref { stroke: var(--uv-border); stroke-dasharray: 3 3; stroke-width: 0.5; vector-effect: non-scaling-stroke; }
+.bin-hex { margin: 0; padding: 8px; overflow: auto; background: var(--uv-surface); color: var(--uv-fg); border: 1px solid var(--uv-border); border-radius: 4px; font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.8rem; }
+@media (min-width: 640px) { .bin-dl { grid-template-columns: 14rem 1fr; } }

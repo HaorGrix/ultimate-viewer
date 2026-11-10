@@ -18,7 +18,8 @@
     "engines/text/codeView.css",
     "engines/packages/pkgView.css",
     "engines/text/treeView.css",
-    "engines/legacy/legacyView.css"
+    "engines/legacy/legacyView.css",
+    "engines/binaries/binView.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -205,7 +206,18 @@
     "engines/legacy/mailCards.js",
     "engines/legacy/zipDocs.js",
     "engines/legacy/readers.js",
-    "engines/legacy/legacyView.js"
+    "engines/legacy/legacyView.js",
+    "engines/binaries/binUtil.js",
+    "engines/binaries/binPe.js",
+    "engines/binaries/binElf.js",
+    "engines/binaries/binMacho.js",
+    "engines/binaries/binArchive.js",
+    "engines/binaries/binJvm.js",
+    "engines/binaries/binWasm.js",
+    "engines/binaries/binPyc.js",
+    "engines/binaries/binInspect.js",
+    "engines/binaries/binAnalyze.js",
+    "engines/binaries/binView.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"

@@ -12,6 +12,8 @@ export const BINARY_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'iso', 'img', 'dmg', 'snap', 'rpm', 'gem', 'msi', 'asar', 'pak', 'pkg', 'rdb', 'nib', 'scpt',
     'parquet', 'parq', 'pq', 'arrow', 'feather', 'arrows', 'avro',
     'doc', 'wps', 'ppt', 'pps', 'xlsb', 'ott', 'vsdx', 'pages', 'numbers', 'key', 'mobi', 'azw3', 'fb2', 'msg',
+    'exe', 'dll', 'so', 'elf', 'o', 'dylib', 'a', 'lib', 'pdb', 'class', 'dex', 'wasm', 'pyc', 'core',
+    'crdownload', 'crf', 'del', 'len', 'priors', 'stat', 'tab_i', 'nbc', 'nbi', 'keystream', 'ap_',
 ]);
 
 /** Text formats the viewer renders nicely. Handed over only when the setting allows it. */

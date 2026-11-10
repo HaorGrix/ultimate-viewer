@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Tree mode in the text and code viewer (Code | Tree toggle): a read-only, searchable, collapsible outline with type badges, expand and collapse all, path copy and windowed rows for JSON, JSONC, JSON5, JSON Lines, YAML, TOML, XML, INI, property lists, GeoJSON and TopoJSON, plus a source map summary and package lists for package-lock.json, pnpm-lock.yaml and yarn.lock. See documentation/engines/trees.md.
+## [Unreleased] - 2026-11-10 (binary engine)
+
+### Added
+- Binary structure viewers (read only, nothing is run or disassembled) for exe, dll, so, elf, o, dylib, a, lib, pdb, class, dex, wasm, pyc and core files, plus a generic inspector (magic bytes, entropy chart, printable strings with search, hex preview) for crdownload, crf, del, len, priors, stat, tab_i, nbc, nbi, keystream and ap_. See documentation/engines/binaries.md.
 
 ## [Unreleased] - 2026-11-10 (switch rule)
 

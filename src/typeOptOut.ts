@@ -31,6 +31,11 @@ export const TYPE_FAMILIES: readonly TypeFamily[] = [
         label: 'Legacy Office, e-books, Visio, iWork, mail, calendars and contacts',
         extensions: ['doc', 'wps', 'ppt', 'pps', 'xlsb', 'ott', 'vsdx', 'pages', 'numbers', 'key', 'mobi', 'azw3', 'fb2', 'msg', 'ics', 'vcf', 'mbox'],
     },
+    {
+        id: 'binaries',
+        label: 'Executables, libraries and other binary files',
+        extensions: ['exe', 'dll', 'so', 'elf', 'o', 'dylib', 'a', 'lib', 'pdb', 'class', 'dex', 'wasm', 'pyc', 'core', 'crdownload', 'crf', 'del', 'len', 'priors', 'stat', 'tab_i', 'nbc', 'nbi', 'keystream', 'ap_'],
+    },
     { id: 'diagrams-notebooks', label: 'Diagrams and notebooks', extensions: ['drawio', 'dio', 'drawio.xml', 'ipynb'] },
 ];
 
