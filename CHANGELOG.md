@@ -17,6 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Convert menu now converts 3D models (STL, OBJ, PLY, glTF, GLB), map files (GeoJSON, KML, GPX, Shapefile geometry), JSON, YAML, TOML, XML and plist files, certificates and public keys (PEM, DER, details as JSON or text; private keys refused) and statistics file previews (DTA, SAV, RDS, ORC and others) to CSV, each with the loss dialog and the Save dialog. See documentation/engines/convert.md.
+## [Unreleased] - 2026-11-10 (medical images and 3D scenes)
+
+### Added
+- Default viewers for DICOM (.dcm, identifying fields hidden until asked, window and level keys, frames), NIfTI (.nii, .nii.gz, three planes), MRtrix tractography (.tck), Gaussian splats (.splat, .gsplat), Babylon.js scenes (.babylon) and Blockbench models (.bbmodel). See documentation/engines/medical-3d.md.
+
 ## [Unreleased] - 2026-11-10 (tree views)
 
 ### Added

@@ -1,0 +1,113 @@
+{
+ "meta": {
+  "format_version": "4.9",
+  "model_format": "free",
+  "box_uv": false
+ },
+ "name": "sample_creature",
+ "resolution": {
+  "width": 64,
+  "height": 64
+ },
+ "elements": [
+  {
+   "name": "body",
+   "type": "cube",
+   "from": [
+    -4,
+    0,
+    -2
+   ],
+   "to": [
+    4,
+    12,
+    2
+   ],
+   "origin": [
+    0,
+    6,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "uuid": "a1"
+  },
+  {
+   "name": "head",
+   "type": "cube",
+   "from": [
+    -4,
+    12,
+    -4
+   ],
+   "to": [
+    4,
+    20,
+    4
+   ],
+   "origin": [
+    0,
+    12,
+    0
+   ],
+   "rotation": [
+    0,
+    20,
+    0
+   ],
+   "uuid": "a2"
+  },
+  {
+   "name": "arm",
+   "type": "cube",
+   "from": [
+    4,
+    6,
+    -2
+   ],
+   "to": [
+    8,
+    12,
+    2
+   ],
+   "origin": [
+    4,
+    12,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    -25
+   ],
+   "uuid": "a3"
+  }
+ ],
+ "outliner": [
+  "a1",
+  "a2",
+  "a3"
+ ],
+ "textures": [
+  {
+   "name": "skin.png",
+   "width": 64,
+   "height": 64,
+   "source": "data:image/png;base64,AAAA"
+  }
+ ],
+ "animations": [
+  {
+   "name": "idle",
+   "length": 2,
+   "loop": "loop",
+   "animators": {
+    "a2": {},
+    "a3": {}
+   }
+  }
+ ]
+}
