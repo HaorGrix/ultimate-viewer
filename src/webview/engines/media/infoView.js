@@ -28,6 +28,8 @@
         const urls = [];
         let media = null;
         let epoch = 0;
+        /** Note table, transpose, tempo, quantise and save-as-new-MIDI controls; absent when the editor scripts are not loaded (older cached pages). */
+        const midiEdit = win.UVMidiEditUi && win.UVMidiEditCore ? win.UVMidiEditUi.create(ctx, win) : null;
 
         const rootEl = () => doc.getElementById('xinfo-root');
         const el = (tag, props, ...children) => {
@@ -40,6 +42,7 @@
 
         function destroy() {
             epoch++;
+            if (midiEdit) midiEdit.destroy();
             if (media) { media.pause(); media.removeAttribute('src'); media.load(); media = null; }
             for (const u of urls.splice(0)) win.URL.revokeObjectURL(u);
             const r = rootEl();
@@ -221,6 +224,10 @@
             details.append(dl(model.rows.concat([['File size', win.UVImgMeta ? win.UVImgMeta.formatBytes(bytes.length) : bytes.length + ' B']])));
             container.append(details);
             for (const s of model.sections) { const box = section(s.title); box.append(s.node); container.append(box); }
+            if (isMedia && kind === 'midi' && midiEdit) {
+                const editor = midiEdit.build(bytes);
+                if (editor) { const box = section('Edit notes'); box.append(editor); container.append(box); }
+            }
             if (model.text) {
                 const box = section('PostScript text');
                 if (model.textNote) box.append(el('p', { class: 'xinfo-note', text: model.textNote }));

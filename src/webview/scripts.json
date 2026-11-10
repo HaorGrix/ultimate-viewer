@@ -385,6 +385,8 @@
     "engines/editors2/hexEditUi.js",
     "engines/editors2/tarEditCore.js",
     "engines/editors2/tarEditUi.js",
+    "engines/editors2/midiEditCore.js",
+    "engines/editors2/midiEditUi.js",
     "engines/editmedia/tagsBytes.js",
     "engines/editmedia/tagsId3.js",
     "engines/editmedia/tagsVorbis.js",
