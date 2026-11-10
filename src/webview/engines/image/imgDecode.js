@@ -478,7 +478,7 @@
                     while (e < at + size && bytes[e] !== 0) e++;
                     if (e + 17 > at + size) break;
                     list.push({ name: ascii(bytes, p, e), pixelType: i32(e + 1), xs: i32(e + 9), ys: i32(e + 13) });
-                    p = e + 18;
+                    p = e + 17;
                 }
                 attributes[name] = list;
             } else if (type === 'compression') attributes[name] = bytes[at];

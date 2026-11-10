@@ -115,7 +115,7 @@
                     if (t2 === 'pitm') primary = b[s2] === 0 ? be16(b, s2 + 4) : be32(b, s2 + 4);
                     else if (t2 === 'iinf') {
                         const first = b[s2] === 0 ? s2 + 6 : s2 + 8;
-                        eachBox(b, first, e2, (t3, s3, e3) => { if (t3 === 'infe') { const it = parseInfe(b, s3); if (it) itemTypes.set(it.id, it.type); } });
+                        eachBox(b, first, e2, (t3, s3) => { if (t3 === 'infe') { const it = parseInfe(b, s3); if (it) itemTypes.set(it.id, it.type); } });
                     } else if (t2 === 'iloc') iloc = parseIloc(b, s2, e2);
                     else if (t2 === 'iprp') {
                         eachBox(b, s2, e2, (t3, s3, e3) => {
@@ -233,7 +233,7 @@
             rows[0][1] = 'JPEG XL codestream';
         } else if (be32(b, 0) === 12 && ascii(b, 4, 8) === 'JXL ') {
             const boxes = [];
-            eachBox(b, 0, b.length, (type, s, e) => {
+            eachBox(b, 0, b.length, (type, s) => {
                 boxes.push(type);
                 if (type === 'jxlc' && !size) size = jxlSize(b, s);
                 if (type === 'jxlp' && !size) size = jxlSize(b, s + 4);
