@@ -946,6 +946,21 @@
           },
           {
             "filenamePattern": "*.zsh"
+          },
+          {
+            "filenamePattern": "*.htm"
+          },
+          {
+            "filenamePattern": "*.out"
+          },
+          {
+            "filenamePattern": "*.cpuprofile"
+          },
+          {
+            "filenamePattern": "*.heapprofile"
+          },
+          {
+            "filenamePattern": "*.heapsnapshot"
           }
         ],
         "priority": "option"
