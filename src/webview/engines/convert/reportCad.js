@@ -80,7 +80,6 @@
 
     // ------------------------------------------------------------------ 3MF and Collada to triangles
 
-    const UNITS = { micron: 1e-6, millimeter: 1e-3, centimeter: 1e-2, inch: 0.0254, foot: 0.3048, meter: 1 };
 
     function applyMatrix(m, v) {
         return [v[0] * m[0] + v[1] * m[3] + v[2] * m[6] + m[9], v[0] * m[1] + v[1] * m[4] + v[2] * m[7] + m[10], v[0] * m[2] + v[1] * m[5] + v[2] * m[8] + m[11]];
