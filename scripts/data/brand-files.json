@@ -46,7 +46,10 @@
     "src/webview/engines/convert/keyConvert.js",
     "src/webview/engines/convert/meshConvert.js",
     "src/webview/engines/convert/mediaConvert.js",
-    "src/webview/engines/convert/mediaGltfCore.js"
+    "src/webview/engines/convert/mediaGltfCore.js",
+    "src/webview/engines/convert/packArchive.js",
+    "src/webview/engines/convert/packConvert.js",
+    "src/webview/engines/convert/packKeys.js"
   ],
   "docHeaderFiles": [
     "documentation/AI-Agent-Integration.md",

@@ -432,7 +432,7 @@
                 if (!built) build();
                 if (open) close();
                 loading += 1;
-                const on = fileData.copyEditing === true && !fileData.readOnly && !fileData.decrypted && core.EDITABLE_EXTENSIONS.includes(String(fileData.ext).toLowerCase()) && Boolean(fileData.bytes) && !fileData.resourceUri;
+                const on = fileData.copyEditing === true && !fileData.decrypted && core.EDITABLE_EXTENSIONS.includes(String(fileData.ext).toLowerCase()) && Boolean(fileData.bytes) && !fileData.resourceUri;
                 ui.toggle.classList.toggle('hidden', !on);
                 if (!on) ui.panel.classList.add('hidden');
             },

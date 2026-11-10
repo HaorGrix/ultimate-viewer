@@ -10,7 +10,7 @@ describe('canEditAsCopy', () => {
             expect(canEditAsCopy(ext, { allowEditing: true })).toBe(true);
             expect(canEditAsCopy(ext, { allowEditing: false })).toBe(false);
         }
-        for (const ext of ['docx', 'xlsx', 'tar', '7z', 'svg', 'tiff']) expect(COPY_EDIT_EXTENSIONS.has(ext)).toBe(false);
+        for (const ext of ['docx', 'xlsx', '7z', 'svg', 'tiff']) expect(COPY_EDIT_EXTENSIONS.has(ext)).toBe(false);
     });
     it('covers the Office copy editors and still never writes the original', () => {
         for (const ext of ['xlsm', 'xltx', 'xltm', 'xls', 'xlsb', 'ods', 'dotx', 'dotm', 'docm', 'odt', 'rtf', 'doc', 'wps', 'epub', 'pptx', 'pptm', 'ppsx', 'potx']) {
@@ -18,7 +18,7 @@ describe('canEditAsCopy', () => {
             expect(canEditAsCopy(ext, { allowEditing: false }), ext).toBe(false);
             expect(isEditable(ext, { allowEditing: true, editWordDocuments: true }), ext).toBe(false);
         }
-        for (const ext of ['epub', 'docx', 'xlsx', 'pptx', 'odt', '7z', 'rar', 'cab', 'iso', 'img', 'svg', 'tiff']) expect(COPY_EDIT_EXTENSIONS.has(ext)).toBe(false);
+        for (const ext of ['docx', 'xlsx', '7z', 'rar', 'cab', 'iso', 'img', 'svg', 'tiff']) expect(COPY_EDIT_EXTENSIONS.has(ext)).toBe(false);
     });
     it('does not make the original file writable in place', () => {
         for (const ext of ['zip', 'png', 'jpg']) expect(isEditable(ext, { allowEditing: true, editWordDocuments: true })).toBe(false);

@@ -80,7 +80,8 @@ describe('every UV global a script calls is defined by a script in the list', ()
                 owners.set(m[1], [...new Set([...(owners.get(m[1]) ?? []), file])]);
             }
         }
-        const shared = [...owners].filter(([, files]) => files.length > 1).map(([name, files]) => `${name}: ${files.join(', ')}`);
+        // UVConvertGroups is a registry many converter scripts append to on purpose; every other global has one owner.
+        const shared = [...owners].filter(([name, files]) => files.length > 1 && name !== 'UVConvertGroups').map(([name, files]) => `${name}: ${files.join(', ')}`);
         expect(shared).toEqual([]);
     });
     it('has a definition for every reference', () => {

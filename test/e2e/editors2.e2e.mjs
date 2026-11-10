@@ -52,7 +52,7 @@ test('archive editor: not offered unless the host allows editing, and never for 
 });
 
 test('archive editor: rename, delete, add and save as a new zip with a confirmation', async () => {
-  const { page, errors } = await open('file=proj.zip&copyEditing=1');
+  const { page, errors } = await open('file=proj.zip&copyEditing=1&readonly=1');
   assert.equal(await page.isVisible('#zip-edit'), true);
 
   await row(page, 'a.txt').click();

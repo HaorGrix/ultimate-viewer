@@ -173,7 +173,9 @@
     function csvCell(v) {
         const p = plain(v);
         if (p === null) return '';
-        const s = typeof p === 'object' ? JSON.stringify(p) : String(p);
+        let s = typeof p === 'object' ? JSON.stringify(p) : String(p);
+        // Text a spreadsheet would run as a formula (=, +, -, @, tab, carriage return first) gets a leading apostrophe; numbers keep their sign.
+        if (typeof p === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
         return /[",\r\n]/.test(s) || /^\s|\s$/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
     }
 
@@ -212,7 +214,7 @@
         const e = String(ext || '').toLowerCase();
         if (e === 'jsonl' || e === 'ndjson') return { formats: ['jsonl'], note: 'Saved as JSON Lines, the same format as the original.' };
         if (e === 'json') return { formats: ['json'], note: 'Saved as JSON, an array of objects.' };
-        return { formats: ['csv', 'jsonl'], note: 'The original binary format is not rewritten. The copy is saved as CSV or JSON Lines; column types, labels and file metadata are not kept.' };
+        return { formats: ['csv', 'jsonl'], note: 'The original binary format is not rewritten. The copy is saved as CSV or JSON Lines; column types, labels and file metadata are not kept. Text cells that start with =, +, - or @ get a leading apostrophe so a spreadsheet does not run them as formulas.' };
     }
 
     function saveName(fileName, format) {

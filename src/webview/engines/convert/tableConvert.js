@@ -94,6 +94,8 @@
     }
 
     /** The conversions offered for a file extension, as [{ format, label, ext }]. A SQLite file needs its bytes to list the tables. */
+    const MENU_TABLES = 12;
+
     function targetsFor(ext, bytes) {
         const e = String(ext || '').toLowerCase();
         if (S.ALL.includes(e)) return tableTargets(e);
@@ -102,7 +104,8 @@
         try { tables = Q.listTables(bytes, e); } catch { return []; }
         if (!tables) return [];
         const out = [{ format: 'dump', label: 'SQL dump of the whole database (.sql)', ext: 'sql' }];
-        for (const t of tables) {
+        // Four exports per table would make a long menu; the menu lists the first 12 tables and the SQL dump covers the rest.
+        for (const t of tables.slice(0, MENU_TABLES)) {
             for (const f of SQLITE_TABLE_FORMATS) out.push({ format: 'tbl:' + f + ':' + t.name, label: TABLE_LABEL[f] + ' of table "' + shortName(t.name) + '" (.' + FORMATS[f].ext + ')', ext: FORMATS[f].ext });
             if (t.geometry) out.push({ format: 'tbl:geojson:' + t.name, label: 'GeoJSON of table "' + shortName(t.name) + '" (.geojson)', ext: 'geojson' });
         }

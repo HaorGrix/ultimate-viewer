@@ -303,7 +303,7 @@
                     ui.confirm.classList.add('hidden');
                     ui.form.classList.add('hidden');
                 }
-                const on = fileData.copyEditing === true && !fileData.readOnly && !fileData.decrypted && hooks.editable();
+                const on = fileData.copyEditing === true && !fileData.decrypted && hooks.editable();
                 ui.root.classList.toggle('hidden', !on);
                 if (!on) ui.confirm.classList.add('hidden');
             },
