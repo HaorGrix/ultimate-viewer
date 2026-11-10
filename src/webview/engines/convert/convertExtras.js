@@ -1,5 +1,5 @@
 /* Converter groups: a script adds an object whose global field names its module to window.UVConvertGroups (create the array if absent); the module behind it has
- * targetsFor(ext) and convert(ext, format, bytes) as the built-in groups do. No other file needs to change.
+ * targetsFor(ext, bytes) and convert(ext, format, bytes) as the built-in groups do (bytes is the open file, for a group that lists items from its content). No other file needs to change.
  * The Convert menu items for 3D models, map files, certificates and keys, and statistics files. It joins the pure converters
  * (UVMeshConvert, UVGeoConvert, UVKeyConvert, UVStatConvert) to the Convert button: each item converts the open file's bytes, and
  * the result goes through the same loss dialog and Save dialog as every other converter (api.deliver in convertUi.js). Nothing is
@@ -28,7 +28,7 @@
         const out = [];
         for (const group of GROUPS) {
             const module = root[group.global];
-            for (const option of module.targetsFor(ext)) {
+            for (const option of module.targetsFor(ext, api.getFile().bytes)) {
                 out.push({
                     label: t('Convert to {format}...', { format: option.label }),
                     run: () => {
