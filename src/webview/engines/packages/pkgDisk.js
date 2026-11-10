@@ -212,7 +212,7 @@
         const end = xml.indexOf('</array>', at);
         const section = xml.slice(at, end < 0 ? xml.length : end);
         const rows = [];
-        const dicts = section.split('<dict>').slice(2);
+        const dicts = section.split('<dict>').slice(1);
         for (const d of dicts) {
             if (rows.length >= 256) break;
             const name = plistValue(d, 'Name');
