@@ -13,7 +13,8 @@
     "sheetTools.css",
     "hexNotebook.css",
     "aiToolbar.css",
-    "reviewView.css"
+    "reviewView.css",
+    "engines/text/codeView.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -106,6 +107,11 @@
     "sheetToolsUi.js",
     "spreadsheetView.js",
     "textHistory.js",
+    "engines/text/textTypes.js",
+    "engines/text/textCodec.js",
+    "engines/text/textLines.js",
+    "engines/text/textValidate.js",
+    "engines/text/codeView.js",
     "diagramFile.js",
     "markdownView.js",
     "docxModel.js",

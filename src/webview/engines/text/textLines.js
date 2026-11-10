@@ -110,6 +110,53 @@
         return line === '' ? [] : [['', line]];
     }
 
+    /** Cuts a line's pieces to a number of characters. Returns the pieces kept and how many characters were left out. */
+    function clipPieces(pieces, max) {
+        const limit = max === undefined ? MAX_LINE_CHARS : max;
+        const kept = [];
+        let used = 0;
+        let total = 0;
+        for (const piece of pieces) total += piece[1].length;
+        if (total <= limit) return { pieces, hidden: 0 };
+        for (const piece of pieces) {
+            if (used >= limit) break;
+            const room = limit - used;
+            kept.push(piece[1].length <= room ? piece : [piece[0], piece[1].slice(0, room)]);
+            used += Math.min(room, piece[1].length);
+        }
+        return { pieces: kept, hidden: total - limit };
+    }
+
+    /**
+     * Splits a line's pieces where search matches begin and end.
+     * @param {Array<[string, string]>} pieces
+     * @param {Array<{ from: number, to: number, current: boolean }>} ranges positions inside the line, sorted, not overlapping
+     * @returns {Array<{ text: string, cls: string, hit: '' | 'hit' | 'current' }>}
+     */
+    function decorate(pieces, ranges) {
+        const out = [];
+        let offset = 0;
+        let r = 0;
+        for (const [cls, text] of pieces) {
+            let pos = 0;
+            while (pos < text.length) {
+                while (r < ranges.length && ranges[r].to <= offset + pos) r++;
+                const range = ranges[r];
+                if (!range || range.from >= offset + text.length) { out.push({ text: text.slice(pos), cls, hit: '' }); break; }
+                if (range.from > offset + pos) {
+                    out.push({ text: text.slice(pos, range.from - offset), cls, hit: '' });
+                    pos = range.from - offset;
+                    continue;
+                }
+                const end = Math.min(text.length, range.to - offset);
+                out.push({ text: text.slice(pos, end), cls, hit: range.current ? 'current' : 'hit' });
+                pos = end;
+            }
+            offset += text.length;
+        }
+        return out;
+    }
+
     const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
     /**
@@ -142,26 +189,32 @@
         return matches.length ? 0 : -1;
     }
 
+    const COUNT_CAP = 100000;
     const CONTROL_PICTURES_START = 0x2400;
 
     /** Hidden characters that are not line breaks: zero-width, bidirectional controls, the mark, no-break and other odd spaces. */
-    const HIDDEN_RE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f ­؜ ᠎ -‏  ‪-  -⁯　﻿￹-￻]/g;
+    // eslint-disable-next-line no-control-regex
+    const HIDDEN_RE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u00a0\u00ad\u061c\u1680\u180e\u2000-\u200f\u2028\u2029\u202a-\u202f\u205f-\u206f\u3000\ufeff\ufff9-\ufffb]/g;
     /** The characters that can change the order text is shown in (Trojan Source). */
-    const BIDI_RE = /[؜‎‏‪-‮⁦-⁩]/g;
+    const BIDI_RE = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
 
     /** What to draw in place of one character: a control picture for the low controls, <U+XXXX> for the rest. */
     function visibleName(ch) {
         const c = ch.codePointAt(0);
         if (c < 0x20) return String.fromCharCode(CONTROL_PICTURES_START + c);
-        if (c === 0x7f) return '␡';
+        if (c === 0x7f) return '\u2421';
         return '<U+' + c.toString(16).toUpperCase().padStart(4, '0') + '>';
     }
 
-    /** Count of hidden characters in a text, and how many of them can reorder the display. */
+    /** Count of hidden characters in a text, and how many of them can reorder the display. Counting stops at COUNT_CAP each. */
     function countHidden(text) {
-        const hidden = text.match(HIDDEN_RE);
-        const bidi = text.match(BIDI_RE);
-        return { hidden: hidden ? hidden.length : 0, bidi: bidi ? bidi.length : 0 };
+        const count = (re) => {
+            re.lastIndex = 0;
+            let n = 0;
+            while (n < COUNT_CAP && re.exec(text) !== null) n++;
+            return n;
+        };
+        return { hidden: count(HIDDEN_RE), bidi: count(BIDI_RE) };
     }
 
     /**
@@ -173,8 +226,8 @@
         let plain = '';
         const flush = () => { if (plain) { out.push({ text: plain, mark: '' }); plain = ''; } };
         for (const ch of piece) {
-            if (ch === ' ') { flush(); out.push({ text: '·', mark: 'space' }); continue; }
-            if (ch === '\t') { flush(); out.push({ text: '→', mark: 'tab' }); continue; }
+            if (ch === ' ') { flush(); out.push({ text: '\u00b7', mark: 'space' }); continue; }
+            if (ch === '\t') { flush(); out.push({ text: '\u2192', mark: 'tab' }); continue; }
             HIDDEN_RE.lastIndex = 0;
             if (HIDDEN_RE.test(ch)) { flush(); out.push({ text: visibleName(ch), mark: 'hidden' }); continue; }
             plain += ch;
@@ -183,5 +236,5 @@
         return out;
     }
 
-    return { MAX_LINES, MAX_LINE_CHARS, MAX_MATCHES, MAX_PAINTED, buildIndex, lineText, lineOfOffset, windowRange, clipLine, splitHighlighted, plainPieces, findMatches, stepMatch, matchFrom, countHidden, markHidden, visibleName };
+    return { MAX_LINES, MAX_LINE_CHARS, MAX_MATCHES, MAX_PAINTED, buildIndex, lineText, lineOfOffset, windowRange, clipLine, splitHighlighted, plainPieces, clipPieces, decorate, findMatches, stepMatch, matchFrom, countHidden, markHidden, visibleName };
 });

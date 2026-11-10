@@ -164,7 +164,7 @@
                 const m = JSON_NUMBER.exec(text);
                 if (!m) return fail(i, 'Invalid number');
                 i += m[0].length;
-                if (/[0-9.eE+\-]/.test(text[i] || '')) return fail(i, 'Invalid number');
+                if (/[0-9.eE+-]/.test(text[i] || '')) return fail(i, 'Invalid number');
             } else {
                 const literal = JSON_LITERALS.find((word) => text.startsWith(word, i));
                 if (!literal) return fail(i, 'Unexpected character ' + JSON.stringify(c));
@@ -383,7 +383,7 @@
                     if (array) { if (!text.startsWith(']]', i)) fail(i, 'Expected "]]" to close the table header'); i += 2; } else { if (text[i] !== ']') fail(i, 'Expected "]" to close the table header'); i++; }
                     endOfLine();
                     table = name;
-                    if (array) { tables.set(name, 'array'); keys.forEach((k) => { if (k.startsWith(name + '\u0002')) keys.delete(k); }); } else if (tables.has(name)) { fail(at, 'The table [' + name.replace(/\u0001/g, '.') + '] is defined more than once'); } else tables.set(name, 'table');
+                    if (array) { tables.set(name, 'array'); keys.forEach((k) => { if (k.startsWith(name + '\u0002')) keys.delete(k); }); } else if (tables.has(name)) { fail(at, 'The table [' + name.split('\u0001').join('.') + '] is defined more than once'); } else tables.set(name, 'table');
                 } else {
                     const at = i;
                     const name = key();
@@ -392,7 +392,7 @@
                     i++;
                     inline();
                     if (i >= n || text[i] === '\n' || text[i] === '\r' || text[i] === '#') fail(i, 'Expected a value after "="');
-                    if (!defined(table + '\u0002' + name, at, 'The key "' + name.replace(/\u0001/g, '.') + '"')) { /* reported; keep reading */ }
+                    if (!defined(table + '\u0002' + name, at, 'The key "' + name.split('\u0001').join('.') + '"')) { /* reported; keep reading */ }
                     value(0);
                     endOfLine();
                 }
@@ -407,8 +407,8 @@
 
     // ---------------------------------------------------------------- XML
 
-    const XML_NAME = /[\p{L}_:][\p{L}\p{N}_:.\-\u00b7]*/uy;
-    const BAD_AMP = /&(?!(?:#[0-9]+|#x[0-9a-fA-F]+|[\p{L}_:][\p{L}\p{N}_:.\-]*);)/u;
+    const XML_NAME = /[\p{L}_:][\p{L}\p{N}_:.\u00b7-]*/uy;
+    const BAD_AMP = /&(?!(?:#[0-9]+|#x[0-9a-fA-F]+|[\p{L}_:][\p{L}\p{N}_:.-]*);)/u;
 
     function checkXml(text) {
         const out = collector();
@@ -626,7 +626,7 @@
                     const rest = /^\s*:(?:\s|$)/.exec(content.slice(k + 1));
                     if (rest) { keyText = content.slice(1, k); afterKey = effective + k + 1 + rest[0].length; }
                 }
-            } else if (content !== '' && !/^[\[{|>&*!%@`]/.test(content)) {
+            } else if (content !== '' && !/^[[{|>&*!%@`]/.test(content)) {
                 const colon = content.search(/:(?:\s|$)/);
                 if (colon > 0) { keyText = content.slice(0, colon).trim(); afterKey = effective + colon + 1; }
             }
