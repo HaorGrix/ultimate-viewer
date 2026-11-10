@@ -14,7 +14,8 @@
     "hexNotebook.css",
     "aiToolbar.css",
     "convertUi.css",
-    "reviewView.css"
+    "reviewView.css",
+    "engines/text/codeView.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -173,7 +174,12 @@
     "aiViewers.js",
     "aiToolbar.js",
     "reviewCore.js",
-    "reviewView.js"
+    "reviewView.js",
+    "engines/text/textTypes.js",
+    "engines/text/textCodec.js",
+    "engines/text/textLines.js",
+    "engines/text/textValidate.js",
+    "engines/text/codeView.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"
