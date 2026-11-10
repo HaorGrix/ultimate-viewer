@@ -437,6 +437,7 @@
         const legacyKind = window.UVLegacyDetect ? UVLegacyDetect.kindFor(ext, kind) : null;
         if (legacyKind) return legacyKind;
         const claimed = UVRegistry.all().find((e) => e.claims && e.claims.extensions.includes(ext) && e.claims.overKinds.includes(kind));
+        const claimed = ['gzip', 'bzip2', 'xz'].includes(kind) ? UVRegistry.all().find((e) => e.containerExtensions && e.containerExtensions.includes(ext)) : null;
         if (claimed) return claimed.kinds[0];
         if (TEXT_KINDS.has(kind) || kind === 'svg') {
             UVSkew.need(window, ['UVDiagramFile']);

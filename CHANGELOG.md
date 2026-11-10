@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased] - 2026-11-10 (certificates and keys)
 
 - Certificates and keys viewer for pem, crt, cer, csr, der, p12, pfx, jks, pub, gpg, pgp, asc, sops, age and JWT text: X.509 fields with expiry warning and SHA-1/SHA-256 fingerprints, CSRs, public keys, PEM block list, PKCS#12 and Java key store structure, OpenPGP packets, SOPS metadata, age headers. Read only; private keys are never shown. See documentation/engines/crypto.md.
+## [Unreleased] - 2026-11-10 (statistics and database files)
+
+### Added
+- Viewer for Stata (`.dta` 114 to 119), SPSS (`.sav`), SAS (`.sas7bdat`, `.xpt`), R (`.rds`, `.rdata`, `.rda`), Apache ORC, DuckDB, and Access (`.mdb`, `.accdb`) files: file details, a windowed table of the first 200 rows, variables with labels and types, and value labels. ORC, DuckDB and Access show structure only. See documentation/engines/stats-db.md.
 
 ## [Unreleased] - 2026-11-10 (switch rule)
 

@@ -13,6 +13,7 @@
  *     reset?():             forgets edit history (called on every init, so a revert never undoes into old content)
  *     detect?(ctx): for a format that UVFormats.sniff does not recognise: returns one of its kinds for the file in ctx.fileData, or null. Only asked when the content is otherwise unknown
  *     claims?:    { extensions, overKinds }: files with one of these extensions are opened by this viewer even when the content is sniffed as one of those kinds (for example a .pth file is a zip, a .pkl in protocol 0 is plain text)
+ *     containerExtensions?: extensions whose files are normally compressed (for example .rds is gzip), so the viewer is chosen over the archive viewer when the content is a gzip, bzip2 or xz container
  *     detectText?(ctx): like detect, for a format stored as XML text (for example draw.io): asked for plain text files, returns one of its kinds or null
  *     extensionFor?(kind, currentExt): the file extension to record for a detected kind (default: the kind)
  *     toolbar?:   which global toolbar buttons its pane shows: any of 'edit', 'save', 'pdf'
