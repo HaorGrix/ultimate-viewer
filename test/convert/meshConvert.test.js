@@ -36,7 +36,7 @@ describe('mesh conversion', () => {
         expect(r.triangles).toBe(2);
         expect(r.data.length).toBe(84 + 100);
         expect(r.warnings.join(' ')).toMatch(/split into triangles/);
-        expect(r.warnings.join(' ')).toMatch(/normals, texture coordinates, materials/);
+        expect(r.warnings.join(' ')).toMatch(/texture coordinates, normals, materials/);
         const back = M.convert('stl', 'obj', r.data);
         expect(back.ok).toBe(true);
         expect(dec(back.data).split('\n').filter((l) => l.startsWith('v ')).length).toBe(4);

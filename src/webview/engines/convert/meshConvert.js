@@ -240,8 +240,10 @@
     function base64Bytes(b64) {
         const clean = b64.replace(/\s+/g, '');
         if (!/^[A-Za-z0-9+/]*={0,2}$/.test(clean)) fail('A glTF buffer is not valid base64.');
-        if (typeof atob === 'function') { const s = atob(clean); const out = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; }
-        return new Uint8Array(Buffer.from(clean, 'base64'));
+        const s = atob(clean);
+        const out = new Uint8Array(s.length);
+        for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+        return out;
     }
 
     const mul = (a, b) => { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
