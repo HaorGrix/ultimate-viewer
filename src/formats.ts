@@ -29,6 +29,7 @@ export function canStream(extension: string, scheme: string, sizeBytes: number):
 /** Formats the viewer can write back without changing their type. */
 export const EDITABLE_EXTENSIONS: ReadonlySet<string> = new Set([
     'xlsx', 'csv', 'tsv', 'md', 'markdown', 'docx', 'pdf',
+    'db', 'sqlite', 'sqlite3', 'db3', 's3db', 'sl3', 'gpkg', 'sdb',
 ]);
 
 /**

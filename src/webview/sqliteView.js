@@ -44,7 +44,8 @@
      * @param {{ win: object, bytes: Uint8Array, urls: { lib: string, wasm: string, core: string, edit: string, worker: string } }} deps
      */
     function createClient(deps) {
-        const { win, bytes, urls } = deps;
+        const { win, urls } = deps;
+        let bytes = deps.bytes;
         let assets = null;
         let worker = null;
         let workerUrl = null;
@@ -167,6 +168,8 @@
                 kill();
             },
             userPending: () => userPending,
+            /** After edits are applied: a restarted worker must open the edited database, not the original bytes. */
+            replaceBytes(next) { bytes = next; },
             /** Starts the worker and opens the database, so a bad file is reported before the viewer is shown. */
             start() {
                 const run = chain.then(ensureWorker, ensureWorker);
@@ -213,6 +216,9 @@
         let filterTimer = 0;
         let runTimer = 0;
         let detail = null;
+        let editUi = null;
+        let rowids = null;
+        let currentBytes = null;
         let destroyed = false;
         const counts = new Map();
 
@@ -356,6 +362,10 @@
         }
 
         function selectObject(object) {
+            if (editUi && editUi.hasPending() && object.name !== editUi.pendingTable()) {
+                announce(t('Apply or discard the pending changes in {table} first.', { table: editUi.pendingTable() }));
+                return;
+            }
             if (state.selected && state.selected.name === object.name && state.selected.type === object.type) return;
             state.selected = object;
             state.page = 1;
@@ -400,7 +410,7 @@
             ui.dataNote.classList.add('hidden');
             ui.dataBusy.classList.remove('hidden');
             ui.exportData.disabled = true;
-            const request = { table: object.name, sort: state.sort, filter: state.filter, limit: state.pageSize, offset: core.offsetFor(state.page, state.pageSize) };
+            const request = { table: object.name, sort: state.sort, filter: state.filter, limit: state.pageSize, offset: core.offsetFor(state.page, state.pageSize), withRowid: Boolean(editUi && editUi.isOn()) };
             let result;
             try {
                 result = await client.call('page', request, { timeoutMs: timeLimit() });
@@ -416,6 +426,7 @@
                 return;
             }
             if (token !== state.dataToken || destroyed) return;
+            rowids = result.rowids || null;
             ui.dataBusy.classList.add('hidden');
             const sortIndex = state.sort ? result.columns.indexOf(state.sort.column) : -1;
             dataGrid.setData({ columns: result.columns, rows: result.rows, startNumber: core.offsetFor(state.page, state.pageSize) + 1, totalRows: state.total ? state.total.n : -1, sort: sortIndex >= 0 ? { column: sortIndex, dir: state.sort.dir } : null });
@@ -424,6 +435,7 @@
             updatePager(result.rows.length);
             announce(pagerText(result.rows.length));
             void loadCount(object, token);
+            if (editUi) void editUi.refresh();
         }
 
         async function loadCount(object, token) {
@@ -710,10 +722,11 @@
             const dataBar = h(doc, 'div', { class: 'sq-bar' },
                 h(doc, 'label', { class: 'sq-lab', for: 'sq-filter', text: t('Filter') }), filter, prev, next, range,
                 h(doc, 'label', { class: 'sq-lab', for: 'sq-page-size', text: t('Rows per page') }), size, exportData);
+            const editHost = h(doc, 'div', { class: 'sq-edit hidden', id: 'sq-edit' });
             const dataBusy = h(doc, 'p', { class: 'sq-busy hidden', role: 'status', text: t('Loading...') });
             const dataNote = h(doc, 'p', { class: 'sq-error hidden', role: 'alert', id: 'sq-data-note' });
             const dataHost = h(doc, 'div', { class: 'sq-grid-host', id: 'sq-data-grid' });
-            const dataPanel = h(doc, 'div', { class: 'sq-panel', id: 'sq-panel-data', role: 'tabpanel', 'aria-labelledby': 'sq-tab-data' }, dataBar, dataBusy, dataNote, dataHost);
+            const dataPanel = h(doc, 'div', { class: 'sq-panel', id: 'sq-panel-data', role: 'tabpanel', 'aria-labelledby': 'sq-tab-data' }, dataBar, editHost, dataBusy, dataNote, dataHost);
 
             const info = h(doc, 'div', { class: 'sq-info', id: 'sq-info' });
             const infoPanel = h(doc, 'div', { class: 'sq-panel hidden', id: 'sq-panel-info', role: 'tabpanel', 'aria-labelledby': 'sq-tab-info' }, info);
@@ -750,7 +763,7 @@
 
             ui = {
                 objectFilter, objects, tabs, panels: { data: dataPanel, schema: schemaPanel, sql: sqlPanel, info: infoPanel }, info, limit, filter, prev, next, range, size,
-                exportData, dataBusy, dataNote, schema, sqlInput, run, cancel, exportSql, sqlBusy, sqlMessage, detail: detailEl, detailTitle,
+                exportData, editHost, dataBusy, dataNote, schema, sqlInput, run, cancel, exportSql, sqlBusy, sqlMessage, detail: detailEl, detailTitle,
                 detailBody, status,
             };
 
@@ -814,6 +827,14 @@
             if (!pane || !win.Worker) throw new Error(t('This page cannot run the database engine.'));
             build();
             client = createClient({ win, bytes, urls: assetUrls(scriptUrl) });
+            currentBytes = bytes;
+            if (!ctx.readOnly && win.UVSqliteEdit && win.UVSqliteEditUi) {
+                editUi = win.UVSqliteEditUi.create({
+                    win, t, Edit: win.UVSqliteEdit, host: ui.editHost, call: (op, payload) => client.call(op, payload, { timeoutMs: core.DEFAULT_TIME_LIMIT_MS * 3 }),
+                    getTable: () => state.selected, getGrid: () => dataGrid, getRowids: () => rowids, reload: () => loadData(), say: announce,
+                    onApplied: (next) => { currentBytes = next; client.replaceBytes(next); ctx.postMessage({ type: 'contentChanged' }); },
+                });
+            }
             let schema;
             try {
                 await client.start();
@@ -885,7 +906,25 @@
             return { table: state.selected.name, ...(active.r >= 0 ? { row: core.offsetFor(state.page, state.pageSize) + active.r + 1 } : {}) };
         }
 
-        return { render, destroy, goTo, currentLocation };
+        /** The Edit button: starts or stops row editing. Stopping is refused while changes are waiting. */
+        async function toggleEdit() {
+            if (!editUi) return;
+            const button = doc.getElementById('global-tb-edit');
+            const was = editUi.isOn();
+            const now = await editUi.toggle();
+            if (now === was) return;
+            button.textContent = now ? t('View') : t('Edit');
+            button.classList.toggle('tb-primary', now);
+            button.setAttribute('aria-pressed', now ? 'true' : 'false');
+            if (state.tab === 'data') await loadData(); else await showTab('data');
+        }
+
+        /** The database as it is now: the opened bytes, or the bytes after applied edits. */
+        function save() {
+            ctx.postSave(currentBytes);
+        }
+
+        return { render, destroy, goTo, currentLocation, toggleEdit, save };
     }
 
     function registerWith(registry, getWin) {
@@ -902,6 +941,9 @@
                 view = createSqliteView(ctx, getWin());
                 await view.render();
             },
+            toolbar: ['edit', 'save'],
+            save: () => view && view.save(),
+            toggleEdit: () => view && view.toggleEdit(),
             locations: ['table'],
             goTo: (ctx, location) => (view ? view.goTo(location) : false),
             currentLocation: () => (view ? view.currentLocation() : null),

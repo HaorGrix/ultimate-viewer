@@ -86,7 +86,7 @@
             try {
                 rows('SELECT rowid FROM ' + core.quoteIdent(name) + ' LIMIT 0');
                 hasRowid = true;
-            } catch (error) {
+            } catch {
                 hasRowid = false;
             }
         }
