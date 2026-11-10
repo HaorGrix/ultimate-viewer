@@ -21,6 +21,14 @@ const FILTER_LABELS: Record<ExportFormat, string> = {
     webp: 'WebP image',
     avif: 'AVIF image',
     bmp: 'BMP image',
+    stl: 'STL mesh',
+    obj: 'OBJ mesh',
+    ply: 'PLY mesh',
+    kml: 'KML map file',
+    gpx: 'GPX track file',
+    geojson: 'GeoJSON file',
+    pem: 'PEM file',
+    der: 'DER file',
 };
 
 /** Chooses where an export goes. The editor's Save dialog by default; the real-editor tests replace it because they cannot click a dialog. */

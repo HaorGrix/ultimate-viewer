@@ -20,7 +20,7 @@
 
     function cell(v) {
         if (v === null || v === undefined) return '';
-        const s = typeof v === 'number' ? String(v) : String(v);
+        const s = String(v);
         return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
     }
 
