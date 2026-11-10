@@ -30,7 +30,7 @@
     const UNDO_STEPS = 30;
     const DEBOUNCE_FIND_MS = 150;
     const DEBOUNCE_CHECK_MS = 500;
-    const REQUIRED = ['UVTextTypes', 'UVTextCodec', 'UVTextLines', 'UVTextValidate', 'UVTextHistory', 'UVTreeCore', 'UVTreeParse', 'UVTreeView'];
+    const REQUIRED = ['UVTextTypes', 'UVTextCodec', 'UVTextLines', 'UVTextValidate', 'UVTextInfo', 'UVTextHistory', 'UVTreeCore', 'UVTreeParse', 'UVTreeView'];
 
     const LANGUAGE_LABELS = {
         plaintext: 'Plain text', json: 'JSON', yaml: 'YAML', ini: 'INI', properties: 'Properties', xml: 'XML', graphql: 'GraphQL', protobuf: 'Protocol Buffers',
@@ -50,6 +50,7 @@
         const Codec = win.UVTextCodec;
         const Lines = win.UVTextLines;
         const Validate = win.UVTextValidate;
+        const Info = win.UVTextInfo;
         const Tree = win.UVTreeParse;
 
         const rootEl = () => doc.getElementById('code-root');
@@ -159,6 +160,26 @@
             return b;
         }
 
+        /** A summary above the code for Lottie, solution and MSBuild project files, or null. Read from the text as opened. */
+        function buildInfo() {
+            const summary = Info.infoFor(fileData.originalExt, model.text);
+            if (!summary) return null;
+            const box = el('details', { class: 'code-info', open: '' }, el('summary', { class: 'code-info-summary', text: t(summary.title) }));
+            if (summary.facts.length) {
+                const list = el('dl', { class: 'code-info-facts' });
+                for (const fact of summary.facts) list.append(el('dt', { text: t(fact.label) }), el('dd', { text: fact.value }));
+                box.append(list);
+            }
+            for (const table of summary.tables) {
+                const head = el('tr', {}, ...table.columns.map((c) => el('th', { scope: 'col', text: t(c) })));
+                const body = table.rows.map((row) => el('tr', {}, ...row.map((cell) => el('td', { text: cell }))));
+                const grid = el('table', { class: 'code-info-table', 'aria-label': t(table.title) }, el('thead', {}, head), el('tbody', {}, ...body));
+                box.append(el('div', { class: 'code-info-scroll', role: 'region', tabindex: '0', 'aria-label': t(table.title) }, grid));
+                if (table.more > 0) box.append(el('p', { class: 'code-info-more', text: t('{n} more not shown', { n: fmt(table.more) }) }));
+            }
+            return box;
+        }
+
         function buildPage() {
             const r = rootEl();
             r.textContent = '';
@@ -198,11 +219,12 @@
             const scroller = el('div', { class: 'code-scroll', role: 'region', tabindex: '0', 'aria-label': t('File contents') }, sizer);
             const editor = el('textarea', { class: 'code-editor hidden', spellcheck: 'false', autocomplete: 'off', autocapitalize: 'off', 'aria-label': t('Edit file contents'), wrap: 'off' });
             const treePanel = el('div', { class: 'code-tree hidden' });
+            const info = buildInfo();
             const body = el('div', { class: 'code-body' }, scroller, editor, treePanel);
 
             const status = el('p', { class: 'code-status' });
             const note = el('p', { class: 'code-note', role: 'status' });
-            r.append(bar, issues, body, note, status);
+            r.append(bar, ...(info ? [info] : []), issues, body, note, status);
 
             dom = { modeCode, modeTree, treePanel, find, count, prev, next, matchCase, gotoInput, gotoButton, wrap, hidden, copy, undo, redo, issues, issuesSummary, issuesList, rows, sizer, scroller, editor, status, note };
 

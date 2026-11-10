@@ -36,6 +36,17 @@
 .hljs-number, .hljs-attr, .hljs-attribute, .hljs-variable, .hljs-built_in, .hljs-title, .hljs-section { color: var(--uv-link); }
 .hljs-comment, .hljs-quote, .hljs-meta { color: var(--uv-fg-muted); font-style: italic; }
 .hljs-deletion { color: var(--uv-error); }
-.code-tree-mode .code-bar .code-group:not(.code-modes), .code-tree-mode .code-issues, .code-tree-mode .code-status, .code-tree-mode > .code-note { display: none; }
+.code-tree-mode .code-bar .code-group:not(.code-modes), .code-tree-mode .code-issues, .code-tree-mode .code-info, .code-tree-mode .code-status, .code-tree-mode > .code-note { display: none; }
 .code-tree { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .code-tree.hidden { display: none; }
+
+.code-info { padding: 4px 12px; background: var(--uv-surface); color: var(--uv-fg); border-bottom: 1px solid var(--uv-border); max-height: 35%; overflow: auto; }
+.code-info-summary { cursor: pointer; font-weight: 600; }
+.code-info-facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 4px 0; }
+.code-info-facts dt { color: var(--uv-fg-muted); }
+.code-info-facts dd { margin: 0; overflow-wrap: anywhere; }
+.code-info-scroll { overflow: auto; margin: 4px 0; }
+.code-info-scroll:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: -2px; }
+.code-info-table { border-collapse: collapse; width: 100%; }
+.code-info-table th, .code-info-table td { text-align: left; padding: 2px 8px; border-bottom: 1px solid var(--uv-border); overflow-wrap: anywhere; vertical-align: top; }
+.code-info-more { margin: 2px 0; color: var(--uv-fg-muted); }

@@ -191,6 +191,7 @@
     "engines/text/textCodec.js",
     "engines/text/textLines.js",
     "engines/text/textValidate.js",
+    "engines/text/textInfo.js",
     "engines/text/codeView.js",
     "engines/packages/pkgUtil.js",
     "engines/packages/pkgDisk.js",
