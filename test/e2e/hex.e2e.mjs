@@ -30,13 +30,13 @@ before(async () => {
   // The harness serves /samples/ from UV_SAMPLES. This run writes its own files there and removes them afterwards.
   folder = mkdtempSync(join(tmpdir(), 'uv-hex-'));
   process.env.UV_SAMPLES = folder;
-  writeFileSync(join(folder, 'large.bin'), bigFile());
-  writeFileSync(join(folder, 'ramp.bin'), Buffer.from(Array.from({ length: 4096 }, (_, i) => i % 256)));
+  writeFileSync(join(folder, 'large.xyz'), bigFile());
+  writeFileSync(join(folder, 'ramp.xyz'), Buffer.from(Array.from({ length: 4096 }, (_, i) => i % 256)));
   const typed = Buffer.alloc(64);
   typed.writeUInt32LE(1700000000, 0);
   typed.writeFloatLE(1.5, 8);
-  writeFileSync(join(folder, 'typed.bin'), typed);
-  writeFileSync(join(folder, 'small.bin'), Buffer.from(Array.from({ length: 4096 }, (_, i) => (i * 7) % 256)));
+  writeFileSync(join(folder, 'typed.xyz'), typed);
+  writeFileSync(join(folder, 'small.xyz'), Buffer.from(Array.from({ length: 4096 }, (_, i) => (i * 7) % 256)));
   for (const name of ['report.pdf', 'guide.md']) copyFileSync(join(root, 'test', 'e2e', 'samples', name), join(folder, name));
   env = await start();
 });
@@ -46,7 +46,7 @@ after(async () => {
   rmdirSync(folder);
 });
 
-async function openHex(file = 'large.bin', theme, query = '') {
+async function openHex(file = 'large.xyz', theme, query = '') {
   const { page, errors } = await env.open(`file=${file}${query}${theme ? '&themeJson=' + encodeURIComponent(JSON.stringify(theme)) : ''}`, { width: 1280, height: 800 });
   await page.waitForSelector('#fb-open-hex:not(.hidden)', { timeout: 60000 });
   await page.click('#fb-open-hex');
@@ -151,7 +151,7 @@ test('a search over 64 MB keeps the page responsive and shows progress', async (
 });
 
 test('mouse and keyboard selection feed the inspector and the copy buttons', async () => {
-  const { page } = await openHex('ramp.bin');
+  const { page } = await openHex('ramp.xyz');
   const cell = (n) => page.locator(`#hex-grid .hex-b[data-o="${n}"]`);
   await cell(2).click();
   await cell(5).click({ modifiers: ['Shift'] });
@@ -206,7 +206,7 @@ test('bytes per row can be 8, 16 or 32 and the view keeps its place', async () =
 });
 
 test('the inspector shows a Unix date and floats', async () => {
-  const { page } = await openHex('typed.bin');
+  const { page } = await openHex('typed.xyz');
   const row = (label) => page.locator('#hex-inspector-table tbody tr', { has: page.locator(`th:text-is("${label}")`) }).locator('td').allTextContents();
   assert.equal((await row('Unix time (UTC)'))[0], '2023-11-14T22:13:20Z');
   await page.click('#hex-grid .hex-b[data-o="8"]');
@@ -237,7 +237,7 @@ test('a file the host opens in the hex view starts there, whatever its type', as
 test('the hex view has no accessibility violations on three themes, with a selection and a search open', async () => {
   const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
   for (const name of ['Dark+', 'Light+', 'High Contrast']) {
-    const { page } = await openHex('large.bin', THEMES[name]);
+    const { page } = await openHex('large.xyz', THEMES[name]);
     await page.fill('#hex-search', 'HEAD');
     await page.selectOption('#hex-search-mode', 'ascii');
     await page.press('#hex-search', 'Enter');
@@ -252,7 +252,7 @@ test('the hex view has no accessibility violations on three themes, with a selec
 });
 
 test('Bengali labels', async () => {
-  const { page } = await env.open('file=small.bin&lang=bn', { width: 1280, height: 800 });
+  const { page } = await env.open('file=small.xyz&lang=bn', { width: 1280, height: 800 });
   await page.waitForSelector('#fb-open-hex:not(.hidden)');
   assert.equal((await page.textContent('#fb-open-hex')).trim(), 'হেক্স ভিউতে খুলুন');
   await page.click('#fb-open-hex');
@@ -262,7 +262,7 @@ test('Bengali labels', async () => {
 });
 
 test('the extra copy formats and the wider inspector work in the browser', async () => {
-  const { page } = await openHex('ramp.bin');
+  const { page } = await openHex('ramp.xyz');
   await page.click('#hex-grid .hex-b[data-o="0"]');
   await page.keyboard.press('Shift+ArrowRight');
   await page.keyboard.press('Shift+ArrowRight');
