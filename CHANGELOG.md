@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased] - 2026-11-10 (switch rule)
 
 ### Added
+- Special text views, each its own viewer in the "Text and Code" editor entry: HTML preview (.html, .htm) in a sandboxed frame with no scripts and no network, diff and patch viewer (.diff, .patch), log viewer (.log, .trace, .err, .out) with level filter, search and next-error jump, subtitle viewer (.srt, .vtt, .ass, .lrc, .sub) with a timing check, HTTP request file viewer (.http, .rest, never sends anything), and CPU profile, heap profile and heap snapshot viewers (.cpuprofile, .heapprofile, .heapsnapshot). New types: .htm, .out and the three profile types. See documentation/engines/views.md.
 - Switch between FileGrix and the normal text editor: "Open in {editor name} editor" in every viewer header (unsaved changes: save or discard first), "Open in FileGrix" in the title bar and tab menu of text tabs for supported types, and "Always open this file type" in either editor, written to `workbench.editorAssociations` only after you confirm. See documentation/engines/switch-rule.md.
 
 ### Changed

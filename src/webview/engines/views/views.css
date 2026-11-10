@@ -32,14 +32,13 @@
 .diff-no { flex: 0 0 5ch; padding-right: 1ch; text-align: right; color: var(--uv-fg-muted); user-select: none; -webkit-user-select: none; }
 .diff-mark { flex: 0 0 2ch; text-align: center; }
 .diff-tx { flex: 1; padding-right: 12px; }
-.diff-add { background: var(--uv-selected); color: var(--uv-on-selected); }
-.diff-add .diff-no { color: var(--uv-on-selected); }
-.diff-del { color: var(--uv-error); }
-.diff-del .diff-no { color: var(--uv-error); }
-.diff-hunk, .diff-file-row { background: var(--uv-surface); color: var(--uv-fg-muted); }
-.diff-hunk .diff-tx, .diff-file .diff-tx { font-weight: 700; }
-.diff-meta, .diff-note { color: var(--uv-fg-muted); }
-.diff-file-row, .diff-file.diff-row { font-weight: 700; }
+.diff-r-add { background: var(--uv-selected); color: var(--uv-on-selected); }
+.diff-r-add .diff-no { color: var(--uv-on-selected); }
+.diff-r-del { color: var(--uv-error); }
+.diff-r-del .diff-no { color: var(--uv-error); }
+.diff-r-hunk, .diff-r-file { background: var(--uv-surface); color: var(--uv-fg-muted); }
+.diff-r-hunk .diff-tx, .diff-r-file .diff-tx { font-weight: 700; }
+.diff-r-meta, .diff-r-note { color: var(--uv-fg-muted); }
 
 /* Log */
 .log-no { flex: 0 0 7ch; padding-right: 1ch; text-align: right; color: var(--uv-fg-muted); user-select: none; -webkit-user-select: none; }

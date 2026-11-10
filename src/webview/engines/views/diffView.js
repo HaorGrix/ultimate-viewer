@@ -62,7 +62,7 @@
 
         function renderRow(i, node) {
             const row = model.rows[i];
-            node.className = 'views-row diff-row diff-' + row.type;
+            node.className = 'views-row diff-r-' + row.type;
             const old = scope.el('span', { class: 'diff-no', 'aria-hidden': 'true', text: row.oldNo ? String(row.oldNo) : '' });
             const now = scope.el('span', { class: 'diff-no', 'aria-hidden': 'true', text: row.newNo ? String(row.newNo) : '' });
             const label = row.type === 'add' ? t('Added line') : row.type === 'del' ? t('Removed line') : '';
