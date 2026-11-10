@@ -42,6 +42,8 @@ export async function start() {
     base,
     async open(query, viewport = { width: 1280, height: 760 }, deviceScaleFactor = 1) {
       const page = await browser.newPage({ viewport, deviceScaleFactor });
+      // The viewer loads well over the default 250 resource timing entries; without room the later requests (fonts) are never recorded.
+      await page.addInitScript(() => performance.setResourceTimingBufferSize(5000));
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
       page.on('console', (m) => { if (m.type() === 'error' && /Content Security Policy|violat/i.test(m.text())) errors.push(m.text()); });

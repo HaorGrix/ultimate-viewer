@@ -2,7 +2,7 @@
 .tree-bar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 6px 12px; background: var(--uv-surface); color: var(--uv-fg); border-bottom: 1px solid var(--uv-border); }
 .tree-bar .tb-btn { color: var(--uv-fg); min-height: 28px; }
 .tree-find { width: 12rem; max-width: 100%; }
-.tree-scroll { flex: 1; min-height: 0; overflow: auto; position: relative; background: var(--uv-bg); color: var(--uv-fg); font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.9rem; }
+.tree-scroll { flex: 1; min-height: 0; overflow: auto; position: relative; background: var(--uv-bg); color: var(--uv-fg); font-family: var(--uv-bn-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.9rem; }
 .tree-scroll:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: -2px; }
 .tree-sizer { position: relative; min-width: 100%; }
 .tree-rows { position: absolute; left: 0; top: 0; right: 0; }
@@ -18,7 +18,7 @@
 .tree-v-null, .tree-v-summary, .tree-hint { color: var(--uv-fg-muted); }
 .tree-hint { flex: 0 0 auto; font-style: italic; }
 .tree-path, .tree-note { margin: 0; padding: 4px 12px; background: var(--uv-surface); color: var(--uv-fg); border-top: 1px solid var(--uv-border); overflow-wrap: anywhere; }
-.tree-path { font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); min-height: 1.4em; }
+.tree-path { font-family: var(--uv-bn-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); min-height: 1.4em; }
 .tree-edit-bar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 6px 12px; background: var(--uv-surface); color: var(--uv-fg); border-bottom: 1px solid var(--uv-border); }
 .tree-edit-panel:not(:empty) { padding: 6px 12px; background: var(--uv-surface); color: var(--uv-fg); border-bottom: 1px solid var(--uv-border); }
 .tree-edit-form, .tree-edit-review { display: flex; flex-direction: column; gap: 6px; }
@@ -28,7 +28,7 @@
 .tree-edit-msg, .tree-edit-summary, .tree-edit-note { margin: 0; overflow-wrap: anywhere; }
 .tree-edit-note { padding: 4px 12px; background: var(--uv-surface); color: var(--uv-fg); border-bottom: 1px solid var(--uv-border); }
 .tree-edit-review .tree-edit-note { padding: 0; border: 0; }
-.tree-edit-diff { margin: 0; max-height: 12rem; overflow: auto; border: 1px solid var(--uv-border); padding: 4px 8px; background: var(--uv-surface); color: var(--uv-fg); font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.85rem; }
+.tree-edit-diff { margin: 0; max-height: 12rem; overflow: auto; border: 1px solid var(--uv-border); padding: 4px 8px; background: var(--uv-surface); color: var(--uv-fg); font-family: var(--uv-bn-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.85rem; }
 .tree-edit-diff:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: -2px; }
 .tree-edit-line { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
 .tree-edit-add { font-weight: 700; }

@@ -13,9 +13,9 @@
 .views-foot { margin: 0; padding: 4px 12px; background: var(--uv-surface); color: var(--uv-fg); border-top: 1px solid var(--uv-border); }
 .views-foot-top { border-top: 0; border-bottom: 1px solid var(--uv-border); }
 .views-frame { flex: 1; min-height: 0; width: 100%; border: 0; background: #fff; }
-.views-source { flex: 1; min-height: 0; margin: 0; padding: 8px 12px; overflow: auto; white-space: pre; background: var(--uv-bg); color: var(--uv-fg); font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.9rem; }
+.views-source { flex: 1; min-height: 0; margin: 0; padding: 8px 12px; overflow: auto; white-space: pre; background: var(--uv-bg); color: var(--uv-fg); font-family: var(--uv-bn-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.9rem; }
 .views-source:focus-visible, .views-list:focus-visible, .prof-scroll:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: -2px; }
-.views-list { position: relative; flex: 1; min-height: 0; overflow: auto; background: var(--uv-bg); color: var(--uv-fg); font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.9rem; }
+.views-list { position: relative; flex: 1; min-height: 0; overflow: auto; background: var(--uv-bg); color: var(--uv-fg); font-family: var(--uv-bn-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.9rem; }
 .views-spacer { width: 1px; }
 .views-rows { position: absolute; left: 0; min-width: 100%; width: max-content; }
 .views-row { display: flex; height: var(--views-row, 20px); line-height: var(--views-row, 20px); white-space: pre; }
@@ -72,7 +72,7 @@
 .http-summary { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 6px 12px; min-height: 28px; cursor: pointer; background: var(--uv-surface); color: var(--uv-fg); }
 .http-summary:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: -2px; }
 .http-method { font-weight: 700; min-width: 5ch; }
-.http-url { overflow-wrap: anywhere; font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); }
+.http-url { overflow-wrap: anywhere; font-family: var(--uv-bn-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); }
 .http-line { margin-left: auto; color: var(--uv-fg-muted); }
 .http-detail { padding: 4px 12px 12px; }
 .http-name { margin: 4px 0; font-weight: 700; }

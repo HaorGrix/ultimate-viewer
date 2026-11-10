@@ -1,13 +1,13 @@
 /* Profile viewer (.cpuprofile, .heapprofile, .heapsnapshot): a table of the top functions by own time or own bytes, or of the
  * top objects by retained size (with a second table of object counts by constructor for a heap snapshot). Sizes are capped
  * (see profileCore.js) and the page says when a number is own size instead of retained size. Read-only.
- * Loaded as a classic script (window.UVProfileView). */
+ * Loaded as a classic script (window.UVCodeProfileView). */
 (function (root, factory) {
     if (typeof module === 'object' && module.exports) {
         module.exports = factory();
     } else {
-        root.UVProfileView = factory();
-        if (root.UVRegistry) root.UVProfileView.registerWith(root.UVRegistry, () => root);
+        root.UVCodeProfileView = factory();
+        if (root.UVRegistry) root.UVCodeProfileView.registerWith(root.UVRegistry, () => root);
     }
 })(typeof self !== 'undefined' ? self : this, function () {
     'use strict';

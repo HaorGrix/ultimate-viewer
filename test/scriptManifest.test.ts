@@ -73,6 +73,16 @@ describe('every UV global a script calls is defined by a script in the list', ()
     it('finds the definitions it expects', () => {
         for (const name of ['UVPageRaster', 'UVPrintCore', 'UVI18n', 'UVSkew', 'UVMdExport', 'UVRegistry']) expect(defined.has(name), name).toBe(true);
     });
+    it('is defined by exactly one script each (two scripts with one global replace each other silently)', () => {
+        const owners = new Map<string, string[]>();
+        for (const file of listed) {
+            for (const m of readFileSync(join(web, file), 'utf8').matchAll(/\b(?:root|window|self|globalThis|win)\.(UV[A-Z][A-Za-z0-9]*)\s*=(?!=)/g)) {
+                owners.set(m[1], [...new Set([...(owners.get(m[1]) ?? []), file])]);
+            }
+        }
+        const shared = [...owners].filter(([, files]) => files.length > 1).map(([name, files]) => `${name}: ${files.join(', ')}`);
+        expect(shared).toEqual([]);
+    });
     it('has a definition for every reference', () => {
         const missing: string[] = [];
         for (const file of listed) {
