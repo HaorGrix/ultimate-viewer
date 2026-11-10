@@ -58,10 +58,15 @@
         const lines = text.split(/\r?\n/, LIMITS.maxEntities * 2 + 1000);
         const sections = { S: [], G: [], D: [], P: 0, T: [] };
         for (const line of lines) {
-            if (line.length < 73) continue;
-            const s = line.charAt(72);
-            if (s === 'S' || s === 'G' || s === 'T') sections[s].push(line.slice(0, 72));
-            else if (s === 'D') sections.D.push(line.slice(0, 72));
+            // A conforming line is 80 columns with the section letter in column 73; a looser writer is read from the end of the line.
+            let s; let body;
+            if (line.length === 80) { s = line.charAt(72); body = line.slice(0, 72); } else {
+                const tail = /([SGDPT])\s*\d+\s*$/.exec(line);
+                if (!tail) continue;
+                s = tail[1]; body = line.slice(0, tail.index);
+            }
+            if (s === 'S' || s === 'G' || s === 'T') sections[s].push(body);
+            else if (s === 'D') sections.D.push(body.padEnd(72));
             else if (s === 'P') sections.P++;
         }
         if (!sections.S.length || !sections.G.length) throw new Error('This is not an IGES file (the Start and Global sections are missing).');
@@ -78,7 +83,7 @@
         }
         return {
             format: 'IGES', start: clip(sections.S.map((l) => l.trim()).join(' '), 300),
-            header: { productId: hollerith(fields[3]), fileName: hollerith(fields[4]), system: hollerith(fields[5]), preprocessor: hollerith(fields[6]), units: hollerith(fields[14]) || hollerith(fields[15]), author: hollerith(fields[21]), organization: hollerith(fields[22]) },
+            header: { productId: hollerith(fields[3]), fileName: hollerith(fields[4]), system: hollerith(fields[5]), preprocessor: hollerith(fields[6]), units: hollerith(fields[15]) || hollerith(fields[14]), author: hollerith(fields[21]), organization: hollerith(fields[22]) },
             entityTotal: Math.floor(sections.D.length / 2), parameterLines: sections.P, entityTypes: Object.keys(counts).length, top: top(counts),
         };
     }
@@ -108,8 +113,8 @@
         if (magic !== 'BLENDER') throw new Error('This is not a Blender file (the BLENDER marker is missing).');
         const rest = String.fromCharCode(...bytes.subarray(7, 17));
         let pointer; let endian; let version;
-        const modern = /^(\d{2})-v(\d{4})$/.exec(rest.slice(0, 8));
-        if (modern) { pointer = '8 bytes'; endian = 'little'; version = Number(modern[2].slice(0, 2)) + '.' + modern[2].slice(2); }
+        const modern = /^(\d{2})-(\d{2})v(\d{4})/.exec(rest);
+        if (modern) { pointer = '8 bytes'; endian = 'little'; version = Number(modern[3].slice(0, 2)) + '.' + modern[3].slice(2); }
         else {
             const old = /^([_-])([vV])(\d{3})/.exec(rest);
             if (!old) throw new Error('The Blender header is damaged.');
