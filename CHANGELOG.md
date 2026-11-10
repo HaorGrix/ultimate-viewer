@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-10 (extra image and media formats)
+
+### Added
+- 40 more types open by default: TGA, DDS, PNM, HDR and EXR are drawn; svgz is unzipped and drawn; HEIC, HEIF, JPEG XL, JPEG 2000, XCF, camera RAW, EPS, Sketch, XD and Figma show their details and embedded preview; mkv, avi, flv, wmv, wma, m4v, 3gp, mpeg, opus and MIDI show container details, with playback only where the browser can play. See documentation/engines/images-media.md.
+
 ## [Unreleased] - 2026-11-10 (switch rule)
 
 ### Added
