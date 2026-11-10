@@ -63,7 +63,7 @@
         for (const run of text.match(/`+/g) || []) if (run.length > longest) longest = run.length;
         const fence = '`'.repeat(Math.max(3, longest + 1));
         const tag = lang !== 'plaintext' && LANG_NAME.test(lang) ? lang : '';
-        const safe = text.replace(/\u0000/g, '�');
+        const safe = text.split(String.fromCharCode(0)).join('\ufffd');
         return fence + tag + '\n' + safe + (safe.endsWith('\n') ? '' : '\n') + fence + '\n';
     }
 

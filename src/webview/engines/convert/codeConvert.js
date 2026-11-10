@@ -22,7 +22,7 @@
     /** 'json' or 'yaml' by the first character of the file (a byte order mark and spaces are skipped), or '' when unknown. */
     function sniff(bytes) {
         if (!(bytes instanceof Uint8Array)) return '';
-        const head = new TextDecoder().decode(bytes.subarray(0, 64)).replace(/^﻿/, '').trimStart();
+        const head = new TextDecoder().decode(bytes.subarray(0, 64)).replace(/^\ufeff/, '').trimStart();
         if (!head) return '';
         return head[0] === '{' || head[0] === '[' ? 'json' : 'yaml';
     }
@@ -73,7 +73,7 @@
         const r = struct.convert(from, format, text);
         if (!r.ok) Core.fail(r.error.message, r.error.code);
         r.warnings.forEach(warn);
-        let head = null;
+        let head;
         try { head = from === 'json' ? JSON.parse(text) : JSON.parse(struct.convert('yaml', 'json', text).text); } catch { head = null; }
         if (!head || typeof head !== 'object' || !('openapi' in head || 'swagger' in head)) warn('The file has no "openapi" or "swagger" version field, so it was converted as plain data.');
         return r.text;
