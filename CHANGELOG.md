@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Default viewers for DICOM (.dcm, identifying fields hidden until asked, window and level keys, frames), NIfTI (.nii, .nii.gz, three planes), MRtrix tractography (.tck), Gaussian splats (.splat, .gsplat), Babylon.js scenes (.babylon) and Blockbench models (.bbmodel). See documentation/engines/medical-3d.md.
+## [Unreleased] - 2026-11-10 (archive and image editors)
+
+### Added
+- Archive editor for zip, jar, war, apk, vsix, whl, nupkg, xpi, ear and aar (rename, delete, add a file, Reset, Save as new zip after a confirmation that lists the changes) and a basic image editor for png, jpg, jpeg, webp, bmp and gif (rotate, flip, crop, resize, brightness, contrast, 20-step undo, Reset, Save as a new file); both opt in under `allowEditing` and never overwrite the original. See documentation/engines/editors2.md.
 
 ## [Unreleased] - 2026-11-10 (tree views)
 

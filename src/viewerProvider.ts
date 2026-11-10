@@ -2,12 +2,13 @@ import * as vscode from 'vscode';
 import { chunkedInitMessages, fitsSingleInit } from './chunking';
 import { toBase64 } from './encoding';
 import { saveExport, type ExportPicker } from './exportFile';
+import { pickFileToAdd, type AddFilePicker } from './pickFileToAdd';
 import { DocumentConverter, type ConvertOutcome } from './convertDocument';
 import { type ExtractOutcome, type ExtractUi, defaultExtractUi, extractArchive, extractRefused } from './archiveExtract';
 import { readPdfViewSettings } from './pdfSettings';
 import { statStamp, watchDocument } from './documentWatcher';
 import { buildWebviewHtml } from './html';
-import { LOSSY_EXTENSIONS, MAX_PDF_EDIT_BYTES, STREAMED_EXTENSIONS, canStream, extensionOf, isEditable } from './formats';
+import { LOSSY_EXTENSIONS, MAX_PDF_EDIT_BYTES, STREAMED_EXTENSIONS, canEditAsCopy, canStream, extensionOf, isEditable } from './formats';
 import { type FileStamp, decideAutoRefresh, sameStamp } from './liveRefresh';
 import { Logger } from './logger';
 import { parseWebviewMessage, UPDATED_ON_DISK_MESSAGE } from './messages';
@@ -241,6 +242,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         onDidNavigate: this.navigateEvents.event,
         /** Replaces the Save dialog of exports (undefined puts the real dialog back), so a test can pick the target file. */
         setExportPicker: (picker: ExportPicker | undefined): void => { this.exportPicker = picker; },
+        setAddFilePicker: (picker: AddFilePicker | undefined): void => { this.addFilePicker = picker; },
         /** How many documents the host currently has a viewer panel for, whatever the fragments of the URIs that opened them. */
         openPanels: (): number => this.panels.size,
         /** The last review state posted to the page of this file, the event that fires with each one, and the kept versions. */
@@ -252,6 +254,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         },
     };
     private exportPicker: ExportPicker | undefined;
+    private addFilePicker: AddFilePicker | undefined;
     readonly converter: DocumentConverter;
     private bengaliSent = 0;
     private bengaliLast: string | undefined;
@@ -409,6 +412,16 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                         const reason = error instanceof Error ? error.message : String(error);
                         this.logger.error(`${fileName}: export failed: ${reason}`);
                         void vscode.window.showErrorMessage(`Export failed: ${reason}`);
+                    }
+                    break;
+                case 'pickFileToAdd':
+                    if (!canEditAsCopy(extension, readSettings())) break;
+                    try {
+                        await panel.webview.postMessage(await pickFileToAdd(this.addFilePicker));
+                    } catch (error) {
+                        const reason = error instanceof Error ? error.message : String(error);
+                        this.logger.error(`${fileName}: adding a file failed: ${reason}`);
+                        await panel.webview.postMessage({ type: 'fileToAddRefused', reason: 'The file could not be read.' });
                     }
                     break;
                 case 'convertDocument':
@@ -964,6 +977,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             fileName,
             fileExtension: extension,
             readOnly: !isEditable(extension, settings) || plan.editBlocked !== null,
+            copyEditing: canEditAsCopy(extension, settings),
             editBlocked: plan.editBlocked,
             editLimitMb: plan.editLimitMb,
             language: vscode.env.language,

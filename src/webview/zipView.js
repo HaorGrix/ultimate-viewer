@@ -75,6 +75,22 @@
             rows: () => rows,
         }) : null;
 
+        const EDIT_EXTENSIONS = win.UVArchiveEditCore ? win.UVArchiveEditCore.EDITABLE_EXTENSIONS : [];
+        /** Rename, delete, add and save-as-new-zip controls; absent when the editor scripts are not loaded (older cached pages). */
+        const editUi = win.UVArchiveEditUi && win.UVArchiveEditCore ? win.UVArchiveEditUi.create(ctx, win, {
+            zip: () => current,
+            editable: () => levels.length === 1 && ctx.kind === 'zip' && EDIT_EXTENSIONS.includes(String(fileData.ext).toLowerCase()) && Boolean(current) && typeof current.generateAsync === 'function' && !levels[0].encrypted,
+            selected: () => selectedPath,
+            refresh: () => renderTree(),
+            readEntry: (entry, maxBytes) => readEntryBytes(win.UVFormats, entry, maxBytes),
+            sizeOf: (entry) => (typeof entry.size === 'number' ? entry.size : entry._data && typeof entry._data.uncompressedSize === 'number' ? entry._data.uncompressedSize : 0),
+            reload: async () => {
+                const level = { label: fileData.name, zipLike: await win.JSZip.loadAsync(fileData.bytes), backend: null, encrypted: false };
+                levels = [level];
+                show(level);
+            },
+        }) : null;
+
         function releasePreview() {
             if (previewUrl) win.URL.revokeObjectURL(previewUrl);
             previewUrl = null;
@@ -213,6 +229,7 @@
             renderCrumbs();
             setNotice(level.encrypted ? 'This archive is encrypted. Passwords are not supported in this version.' : '');
             ctx.showPane('zip-viewer');
+            if (editUi) editUi.sync();
         }
 
         function push(level) {

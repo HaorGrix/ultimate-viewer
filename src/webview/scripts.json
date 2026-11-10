@@ -28,7 +28,8 @@
     "engines/misc/miscView.css",
     "engines/3d/modelView.css",
     "engines/media/infoView.css",
-    "engines/med3d/med3d.css"
+    "engines/med3d/med3d.css",
+    "engines/editors2/editorsEdit.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -314,7 +315,11 @@
     "engines/med3d/dicomCore.js",
     "engines/med3d/niftiCore.js",
     "engines/med3d/sceneCore.js",
-    "engines/med3d/med3dView.js"
+    "engines/med3d/med3dView.js",
+    "engines/editors2/archiveEditCore.js",
+    "engines/editors2/archiveEditUi.js",
+    "engines/editors2/imageEditCore.js",
+    "engines/editors2/imageEditUi.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"

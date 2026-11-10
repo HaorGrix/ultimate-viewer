@@ -32,6 +32,20 @@ export const EDITABLE_EXTENSIONS: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * Formats edited in the page and saved only as a new file through the export dialog (never over the original):
+ * zip-family archives (archive editor) and common pixel images (image editor). Gated by the same allowEditing setting.
+ */
+export const COPY_EDIT_EXTENSIONS: ReadonlySet<string> = new Set([
+    'zip', 'jar', 'war', 'apk', 'vsix', 'whl', 'nupkg', 'xpi', 'ear', 'aar',
+    'png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif',
+]);
+
+/** True when the editors that save a new copy may be offered for this extension. */
+export function canEditAsCopy(extension: string, settings: { allowEditing: boolean }): boolean {
+    return settings.allowEditing && COPY_EDIT_EXTENSIONS.has(extension);
+}
+
+/**
  * PDFs larger than this open read-only. Annotating holds the file in the page, in the PDF worker and once more
  * while saving, so the cap keeps three copies of the file within a few hundred megabytes.
  */
