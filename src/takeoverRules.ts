@@ -4,11 +4,12 @@
 export const BINARY_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'pdf', 'xlsx', 'xls', 'docx', 'pptx', 'odt',
     'dotx', 'dotm', 'docm', 'xlsm', 'xltx', 'xltm', 'pptm', 'ppsx', 'potx', 'ods', 'odp', 'epub', 'zip', 'tar', 'gz', 'tgz',
-    '7z', 'rar', 'cab', 'xz', 'txz', 'bz2', 'tbz2', 'tbz', 'zst', 'tzst', 'jar', 'war', 'apk', 'vsix', 'whl', 'nupkg', 'xpi', 'ear', 'aar', 'crx', 'cbz', 'kmz', 'ipa', 'appx', 'msix',
+    '7z', 'rar', 'cab', 'xz', 'txz', 'bz2', 'tbz2', 'tbz', 'zst', 'tzst', 'jar', 'war', 'apk', 'vsix', 'whl', 'nupkg', 'xpi', 'ear', 'aar', 'crx', 'cbz', 'kmz', 'ipa', 'appx', 'msix', 'aab', 'egg',
     'mp3', 'wav', 'mp4', 'mov', 'webm', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'ico', 'avif', 'cur', 'apng',
     'ogg', 'flac', 'm4a', 'aac', 'aiff', 'amr',
     'db', 'sqlite', 'sqlite3', 'db3', 's3db', 'sl3', 'gpkg', 'sdb',
     'tif', 'tiff', 'psd', 'icns', 'ttf', 'otf', 'woff', 'woff2', 'ttc',
+    'iso', 'img', 'dmg', 'snap', 'rpm', 'gem', 'msi', 'asar', 'pak', 'pkg', 'rdb', 'nib', 'scpt',
     'parquet', 'parq', 'pq', 'arrow', 'feather', 'arrows', 'avro',
 ]);
 

@@ -47,6 +47,7 @@
     const clip = (text, max) => (text.length > (max || MAX_TEXT) ? text.slice(0, max || MAX_TEXT) + '...' : text);
 
     /** Control characters become spaces so a hostile name cannot hide text; the UI inserts the result with textContent. */
+    // eslint-disable-next-line no-control-regex -- stripping control characters is the purpose of this expression
     const clean = (text) => String(text).replace(/[\u0000-\u001f\u007f‪-‮⁦-⁩]/g, ' ');
 
     const latin1 = (bytes) => {

@@ -26,7 +26,7 @@
         let tree;
         try {
             tree = JSON.parse(U.utf8(r.slice(16, jsonLen)));
-        } catch (error) {
+        } catch {
             U.fail('The asar header is not valid JSON.');
         }
         const base = 8 + pickle;
@@ -67,7 +67,7 @@
                             if (full === 'package.json') pkgJson = text;
                             if (previews.length < PREVIEW_FILES) previews.push({ title: full, text: U.clip(text, PREVIEW_CHARS) });
                         }
-                    } catch (error) {
+                    } catch {
                         // Not valid UTF-8: the entry is binary, so no preview is shown for it.
                     }
                 }
@@ -82,7 +82,7 @@
             try {
                 const pkg = JSON.parse(pkgJson);
                 ['name', 'version', 'main', 'description'].forEach((k) => { if (typeof pkg[k] === 'string') U.addInfo(res, 'package.json ' + k, pkg[k]); });
-            } catch (error) {
+            } catch {
                 res.notes.push('package.json is present but is not valid JSON.');
             }
         }

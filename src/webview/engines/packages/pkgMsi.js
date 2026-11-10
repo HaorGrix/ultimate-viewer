@@ -111,7 +111,7 @@
         if (cp === 65001) label = 'utf-8';
         else if (cp > 0) label = 'windows-' + cp;
         let decoder;
-        try { decoder = new TextDecoder(label); } catch (error) { decoder = new TextDecoder('windows-1252'); }
+        try { decoder = new TextDecoder(label); } catch { decoder = new TextDecoder('windows-1252'); }
         const strings = [''];
         let at = 0;
         for (let i = 4; i + 4 <= pool.length && strings.length < 200000; i += 4) {

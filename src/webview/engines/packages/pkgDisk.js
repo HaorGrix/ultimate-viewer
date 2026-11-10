@@ -131,7 +131,7 @@
             const type = r.slice(at, 16);
             if (type.every((x) => x === 0)) continue;
             const g = guid(type);
-            rows.push([String(i + 1), U.clean(U.utf16(r.slice(at + 56, 72), true).replace(/\u0000.*$/, '')), GPT_TYPES[g] || g, String(r.u64(at + 32)), U.formatSize((r.u64(at + 40) - r.u64(at + 32) + 1) * 512)]);
+            rows.push([String(i + 1), U.clean(U.utf16(r.slice(at + 56, 72), true).split('\u0000')[0]), GPT_TYPES[g] || g, String(r.u64(at + 32)), U.formatSize((r.u64(at + 40) - r.u64(at + 32) + 1) * 512)]);
         }
         U.addInfo(res, 'Disk GUID', guid(r.slice(h + 56, 16)));
         U.addTable(res, 'GPT partitions', ['#', 'Name', 'Type', 'First sector', 'Size'], rows);
@@ -223,7 +223,7 @@
                 try {
                     const bin = Uint8Array.from(atob(data[1].replace(/\s+/g, '')), (c) => c.charCodeAt(0));
                     if (bin.length >= 200 && U.latin1(bin.subarray(0, 4)) === 'mish') sectors = String(U.reader(bin, false).u64(16));
-                } catch (error) {
+                } catch {
                     sectors = '';
                 }
             }
