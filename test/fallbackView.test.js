@@ -1,0 +1,30 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createRequire } from 'node:module';
+import { JSDOM } from 'jsdom';
+
+const require = createRequire(import.meta.url);
+const Fallback = require('../src/webview/fallbackView.js');
+const html = readFileSync(join(import.meta.dirname, '..', 'src', 'webview', 'body.html'), 'utf8');
+
+function showWith(bytes, mode) {
+    const doc = new JSDOM(`<!DOCTYPE html><html>${html}</body></html>`).window.document;
+    Fallback.show(doc, {
+        title: 'a.bin', label: 'Binary file', size: bytes ? bytes.length : undefined, reason: null, bytes, mode,
+        isJson: false, t: (s) => s, hexDump: () => '', canOpenHex: false,
+        actions: { openHex() {}, openAsText() {}, openWithApp() {}, reveal() {} },
+    });
+    return doc.getElementById('fallback-preview');
+}
+
+describe('fallback preview', () => {
+    it('is hidden when the file has no bytes, so no empty labelled block is left on the page', () => {
+        expect(showWith(new Uint8Array(0), 'text').classList.contains('hidden')).toBe(true);
+    });
+    it('is shown for a file with content', () => {
+        const preview = showWith(Uint8Array.from(Buffer.from('hello')), 'text');
+        expect(preview.classList.contains('hidden')).toBe(false);
+        expect(preview.textContent).toBe('hello');
+    });
+});

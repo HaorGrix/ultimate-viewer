@@ -67,7 +67,7 @@
         more.onclick = null;
 
         const bytes = options.bytes;
-        if (!bytes || options.mode === 'none') {
+        if (!bytes || !bytes.length || options.mode === 'none') {
             preview.classList.add('hidden');
         } else if (options.mode === 'text') {
             preview.classList.remove('hidden');
