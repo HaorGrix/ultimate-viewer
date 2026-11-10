@@ -183,6 +183,7 @@
 
     /** The suggested name of the saved copy: "name.zip" becomes "name-edited.zip". Always ends in ".zip" because the copy is a zip. */
     function copyName(fileName) {
+        // eslint-disable-next-line no-control-regex
         const base = String(fileName || 'archive').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+/, '').replace(/\.[^.]*$/, '') || 'archive';
         return base.slice(0, 150) + '-edited.zip';
     }

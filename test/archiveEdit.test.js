@@ -32,7 +32,7 @@ describe('cleanName', () => {
     it.each([
         ['../evil.txt', 'traversal'], ['a/../../evil', 'traversal'], ['a/..', 'traversal'], ['./x', 'traversal'], ['..\\evil', 'traversal'],
         ['/etc/passwd', 'absolute'], ['\\windows\\x', 'absolute'], ['C:\\x', 'absolute'], ['c:/x', 'absolute'],
-        ['', 'name'], ['///', 'name'], ['a\u0000b', 'name'], ['a\nb', 'name'], ['x'.repeat(300), 'name'],
+        ['', 'name'], ['///', 'absolute'], ['a\u0000b', 'name'], ['a\nb', 'name'], ['x'.repeat(300), 'name'],
     ])('rejects %j', (value, code) => throwsCode(() => C.cleanName(value), code));
     it('rejects non-text', () => throwsCode(() => C.cleanName(null), 'name'));
 });
