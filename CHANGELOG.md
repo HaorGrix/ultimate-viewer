@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-11-10] — text and geo editors
+Form editors for notebooks, Mermaid diagrams, calendars, contacts, mail, feeds, link shortcuts, G-code, font metrics, KML and GPX that save in place, and mesh tools (scale, rotate, move, centre, flip, weld) that save a new file; see documentation/engines/editors-text-geo.md.
 ## [2026-11-10] — data editor
 Edit cells, rows and columns of parquet, arrow, avro, JSON Lines, Stata, SPSS, R and ORC tables (first 100,000 rows) and save a CSV or JSON Lines copy after a confirmation; see documentation/engines/editors-data.md.
 ## [2026-11-10] — media converters
