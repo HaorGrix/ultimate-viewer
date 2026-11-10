@@ -174,7 +174,7 @@
         return { kind: 'flow', root: host };
     }
 
-    const BY_ENTRY = { docx, documents, image, tiff: image, psd: image, icns: image };
+    const BY_ENTRY = { docx, documents, image, tiff: image, psd: image, icns: image, code: text };
 
     /** The print source for the viewer that drew the file, or null when that viewer has nothing to print. */
     function forEntry(entry, ctx) {

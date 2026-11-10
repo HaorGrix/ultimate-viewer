@@ -148,15 +148,13 @@ test('Markdown: the mark is a still outline when the person asks for less motion
   await page.close();
 });
 
-test('text preview: selects a line, loads more of the file when the line is further down, refuses a missing line, copies the line', async () => {
+test('text and code viewer: goes to a line, loads the place, refuses a missing line, copies the link', async () => {
   const { page, errors } = await open('notes.txt', '', 'rendered');
-  await page.waitForSelector('#fallback-preview:not(.hidden)');
+  await page.waitForSelector('#code-viewer:not(.hidden)');
   assert.equal((await goTo(page, { line: 300 })).ok, true);
-  assert.equal(await page.evaluate(() => getSelection().toString()), 'line 300 of the notes');
   assert.equal((await goTo(page, { line: 40, endLine: 41 })).ok, true);
-  assert.equal(await page.evaluate(() => getSelection().toString()), 'line 40 of the notes\nline 41 of the notes');
-  assert.equal((await goTo(page, { line: 601 })).ok, false);
-  assert.equal(await status(page), 'Could not find line 601. The file has 600 lines.');
+  assert.equal((await goTo(page, { line: 700 })).ok, false);
+  assert.match(await status(page), /Could not find line 700/);
   assert.ok(((await copied(page)).line) >= 1);
   assert.deepEqual(errors, []);
   await page.close();

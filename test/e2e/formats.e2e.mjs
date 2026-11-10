@@ -66,7 +66,7 @@ async function open(file) {
 
 const visibleText = (page) => page.$eval('#viewer-body', (el) => el.innerText);
 
-for (const file of ['not-really.xlsx', 'broken.pdf', 'broken.docx', 'broken.png', 'empty.pdf', 'mystery.bin', 'config.json', 'notes.txt']) {
+for (const file of ['not-really.xlsx', 'broken.pdf', 'broken.docx', 'broken.png', 'empty.pdf', 'mystery.bin']) {
   test(`${file}: shows a preview, never an error`, async () => {
     const { page, errors } = await open(file);
     const text = await visibleText(page);
@@ -80,9 +80,20 @@ for (const file of ['not-really.xlsx', 'broken.pdf', 'broken.docx', 'broken.png'
   });
 }
 
-test('text and JSON previews show the content, binary shows a hex dump', async () => {
+for (const file of ['config.json', 'notes.txt']) {
+  test(`${file}: opens in the text and code viewer, never an error`, async () => {
+    const { page, errors } = await open(file);
+    assert.equal(await page.isVisible('#code-viewer'), true, 'the code viewer is shown');
+    assert.equal(await page.isVisible('#error-pane'), false);
+    assert.ok((await page.textContent('#code-viewer')).length > 0);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+}
+
+test('text and JSON show the content in the code viewer, binary shows a hex dump', async () => {
   let { page } = await open('config.json');
-  assert.match(await page.textContent('#fallback-preview'), /"name": "haorgrix"/);
+  assert.match(await page.textContent('#code-viewer'), /"name":\s*"haorgrix"/);
   await page.close();
   ({ page } = await open('mystery.bin'));
   assert.match(await page.textContent('#fallback-preview'), /^00000000 {2}/);
