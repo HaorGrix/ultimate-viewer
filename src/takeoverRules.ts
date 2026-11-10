@@ -16,6 +16,7 @@ export const BINARY_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'crdownload', 'crf', 'del', 'len', 'priors', 'stat', 'tab_i', 'nbc', 'nbi', 'keystream', 'ap_',
     'hdf5', 'h5', 'hdf', 'nc', 'netcdf', 'mat', 'fits',
     'der', 'p12', 'pfx', 'jks', 'gpg', 'pgp',
+    'npy', 'npz', 'safetensors', 'gguf', 'onnx', 'tflite', 'mlmodel', 'pkl', 'pickle', 'joblib', 'pth', 'pt', 'ckpt',
 ]);
 
 /** Text formats the viewer renders nicely. Handed over only when the setting allows it. */

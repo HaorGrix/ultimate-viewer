@@ -22,7 +22,8 @@
     "engines/binaries/binView.css",
     "engines/sci/sciView.css",
     "engines/views/views.css",
-    "engines/crypto/cryptoView.css"
+    "engines/crypto/cryptoView.css",
+    "engines/ml/mlView.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -251,7 +252,21 @@
     "engines/crypto/sops.js",
     "engines/crypto/keyText.js",
     "engines/crypto/analyze.js",
-    "engines/crypto/cryptoView.js"
+    "engines/crypto/cryptoView.js",
+    "engines/ml/mlBytes.js",
+    "engines/ml/mlZip.js",
+    "engines/ml/mlProto.js",
+    "engines/ml/mlNumpy.js",
+    "engines/ml/mlSafetensors.js",
+    "engines/ml/mlGguf.js",
+    "engines/ml/mlOnnx.js",
+    "engines/ml/mlCoreml.js",
+    "engines/ml/mlTflite.js",
+    "engines/ml/mlPickle.js",
+    "engines/ml/mlTorch.js",
+    "engines/ml/mlPickleDescribe.js",
+    "engines/ml/mlDetect.js",
+    "engines/ml/mlView.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"

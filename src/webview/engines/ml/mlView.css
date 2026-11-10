@@ -1,0 +1,40 @@
+/* Machine-learning file viewer. Colours are --uv-* tokens only; layout starts at the smallest width. */
+#ml-viewer { overflow: auto; }
+#ml-root { padding: 12px; color: var(--uv-fg); background: var(--uv-bg); min-height: 100%; box-sizing: border-box; }
+.ml-head { margin-bottom: 8px; }
+.ml-title { margin: 0; font-size: 1.25em; }
+.ml-file { margin: 2px 0 0; color: var(--uv-fg-muted); overflow-wrap: anywhere; }
+.ml-notices:empty { display: none; }
+.ml-notice {
+    margin: 8px 0; padding: 8px 12px; background: var(--uv-surface); color: var(--uv-fg);
+    border: 1px solid var(--uv-border); border-left: 4px solid var(--uv-accent); border-radius: 4px;
+}
+.ml-notice-critical { border-left-color: var(--uv-error); font-weight: 600; }
+#ml-root section { margin: 16px 0; }
+#ml-root h3 { margin: 0 0 6px; font-size: 1.05em; }
+.ml-note { margin: 4px 0 8px; color: var(--uv-fg-muted); }
+.ml-dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; }
+.ml-dl dt { margin-top: 6px; color: var(--uv-fg-muted); }
+.ml-dl dd { margin: 0; overflow-wrap: anywhere; }
+.ml-filterbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0; }
+.ml-filter {
+    background: var(--uv-input-bg); color: var(--uv-input-fg); border: 1px solid var(--uv-input-border);
+    border-radius: 4px; padding: 4px 8px; font: inherit; min-height: 24px; flex: 1 1 160px; max-width: 360px;
+}
+.ml-count { margin: 0; color: var(--uv-fg-muted); }
+.ml-tablewrap { max-height: 60vh; overflow: auto; border: 1px solid var(--uv-border); border-radius: 4px; }
+.ml-table { border-collapse: collapse; width: 100%; font-size: 0.95em; }
+.ml-table th, .ml-table td { padding: 4px 8px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--uv-gridline); }
+.ml-table th { position: sticky; top: 0; background: var(--uv-header-bg); color: var(--uv-header-fg); white-space: nowrap; }
+.ml-table td { overflow-wrap: anywhere; }
+.ml-pre {
+    margin: 0; padding: 8px; max-height: 40vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+    background: var(--uv-code-bg); color: var(--uv-fg); border-radius: 4px; font-size: 12px;
+}
+.ml-tablewrap:focus-visible, .ml-pre:focus-visible, .ml-filter:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: -2px; }
+@media (min-width: 600px) {
+    .ml-dl { grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); column-gap: 16px; }
+    .ml-dl dt { margin-top: 0; padding: 3px 0; }
+    .ml-dl dd { padding: 3px 0; }
+    #ml-root { padding: 16px 24px; }
+}
