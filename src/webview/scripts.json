@@ -205,6 +205,8 @@
     "engines/text/treeSpecial.js",
     "engines/text/treeParse.js",
     "engines/text/treeView.js",
+    "engines/text/treeEdit.js",
+    "engines/text/treeEditUi.js",
     "engines/legacy/cfb.js",
     "engines/legacy/propSet.js",
     "engines/legacy/wordBinary.js",

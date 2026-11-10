@@ -16,7 +16,7 @@
     const NUMBER = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
     const NUM_SCAN = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
     const NUM_SCAN5 = /[+-]?(?:0[xX][0-9a-fA-F]+|Infinity|NaN|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/y;
-    const WORD = /[A-Za-z_$][A-Za-z0-9_$ -￿]*/y;
+    const WORD = /[A-Za-z_$][A-Za-z0-9_$\u00a0-\uffff]*/y;
     const SPACE = /\s/;
 
     /** A problem the person can fix (bad input, a path that does not exist). */

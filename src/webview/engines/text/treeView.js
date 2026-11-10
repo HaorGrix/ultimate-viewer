@@ -333,7 +333,7 @@
             state = null;
         }
 
-        return { mount, destroy, focus };
+        return { mount, destroy, focus, selected: () => (state ? state.active : null) };
     }
 
     return { createTreeView, ROW_HEIGHT, MAX_PAINTED };
