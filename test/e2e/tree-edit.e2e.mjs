@@ -32,7 +32,7 @@ async function openTree(file) {
   return { page, errors };
 }
 const savedText = async (page) => {
-  await page.evaluate(() => { window.__lastSave = null; window.dispatchEvent(new MessageEvent('message', { data: { type: 'requestSave' } })); });
+  await page.evaluate(() => { window.__lastSave = null; window.dispatchEvent(new window.MessageEvent('message', { data: { type: 'requestSave' } })); });
   await page.waitForFunction(() => window.__lastSave, null, { timeout: 10000 });
   return Buffer.from(await page.evaluate(() => window.__lastSave)).toString('utf8');
 };
@@ -47,8 +47,8 @@ test('edit a value, review the diff, apply, and the saved file differs only in t
   await page.fill('#code-root .tree-edit-form input[type=text]', '8080');
   await page.click('#code-root .tree-edit-form button[type=submit]');
   const diff = await page.textContent('#code-root .tree-edit-diff');
-  assert.match(diff, /-   "port": 80,/);
-  assert.match(diff, /\+   "port": 8080,/);
+  assert.match(diff, /-\s{3}"port": 80,/);
+  assert.match(diff, /\+\s{3}"port": 8080,/);
   assert.equal(await savedText(page), ORIGINAL, 'nothing is written before the change is applied');
   await page.click('#code-root .tree-edit-review button:has-text("Apply change")');
   await page.waitForSelector('#code-root .tree-row');

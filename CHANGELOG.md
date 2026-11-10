@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-10 (tree and SQLite editors)
+
+### Added
+- Editing in Tree mode for JSON, JSON with comments and JSON5 (edit a value, add or delete a key or item, with a diff before it is applied; only the changed text is rewritten so comments and layout stay) and a row editor in the SQLite viewer (edit a cell, insert and delete rows in tables with a row id or primary key, one transaction after a statement review); both need `ultimateViewer.allowEditing` and are written only when the file is saved. See documentation/engines/editors-tree-sql.md.
+
 ## [Unreleased] - 2026-11-10 (tree views)
 
 ### Added

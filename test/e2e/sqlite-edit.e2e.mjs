@@ -30,7 +30,7 @@ after(async () => {
 });
 
 const savedDb = async (page) => {
-  await page.evaluate(() => { window.__lastSave = null; window.dispatchEvent(new MessageEvent('message', { data: { type: 'requestSave' } })); });
+  await page.evaluate(() => { window.__lastSave = null; window.dispatchEvent(new window.MessageEvent('message', { data: { type: 'requestSave' } })); });
   await page.waitForFunction(() => window.__lastSave, null, { timeout: 10000 });
   const db = new SQL.Database(new Uint8Array(await page.evaluate(() => window.__lastSave)));
   const names = db.exec('SELECT name FROM people ORDER BY id')[0].values.map((r) => r[0]);
