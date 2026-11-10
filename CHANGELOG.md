@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Registered patterns: 74 to 86.
 ## [Unreleased] - 2026-11-10 (spreadsheet tools)
 
+- Convert menu: documents (PDF, Word, spreadsheets, slides, EPUB, HTML, email) to Markdown or plain text with the loss shown first, and CSV, TSV and JSON Lines to JSON, JSON Lines, YAML, TOML, XML, CSV or TSV with warnings. See documentation/engines/convert.md.
 ### Added
 - Save a copy as CSV, TSV, XLSX or JSON from a spreadsheet, through the editor's Save dialog. A warning lists what the new format loses (formatting, formulas, other sheets) and waits for you to go on; lossless conversions save at once. Large CSV and TSV files convert too.
 - Find and replace in spreadsheets (`Ctrl+F`, `Ctrl+H`): next and previous match, match case, entire cell, this sheet or all sheets, replace and replace all as one undo step. Formula cells are never changed.
