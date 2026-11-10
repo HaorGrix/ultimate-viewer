@@ -10,12 +10,14 @@ export const BINARY_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'db', 'sqlite', 'sqlite3', 'db3', 's3db', 'sl3', 'gpkg', 'sdb',
     'tif', 'tiff', 'psd', 'icns', 'ttf', 'otf', 'woff', 'woff2', 'ttc',
     'parquet', 'parq', 'pq', 'arrow', 'feather', 'arrows', 'avro',
+    'der', 'p12', 'pfx', 'jks', 'gpg', 'pgp',
 ]);
 
 /** Text formats the viewer renders nicely. Handed over only when the setting allows it. */
 export const TEXT_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'md', 'markdown', 'csv', 'tsv', 'jsonl', 'ndjson', 'svg', 'rtf', 'eml', 'drawio', 'dio', 'drawio.xml',
     'md', 'markdown', 'csv', 'tsv', 'svg', 'rtf', 'eml', 'ipynb', 'mmd', 'mermaid',
+    'pem', 'crt', 'cer', 'csr', 'pub', 'asc', 'sops', 'age', 'jwt',
 ]);
 
 /**

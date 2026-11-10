@@ -50,7 +50,7 @@
         const out = [];
         for (const n of sequence.children.slice(0, 500)) {
             if (n.cls !== 2) continue;
-            const text = () => Array.from(A.content(n).subarray(0, 2048), (c) => String.fromCharCode(c)).join('').replace(/[^\x20-\x7e]/g, '�'); // eslint-disable-line no-control-regex
+            const text = () => Array.from(A.content(n).subarray(0, 2048), (c) => String.fromCharCode(c)).join('').replace(/[^\x20-\x7e]/g, '�');
             switch (n.tag) {
                 case 1: out.push({ type: 'Email', value: text() }); break;
                 case 2: out.push({ type: 'DNS', value: text() }); break;
@@ -68,7 +68,7 @@
     function uriList(node, found) {
         if (found.length >= 20 || !node.children) return;
         for (const c of node.children) {
-            if (c.cls === 2 && c.tag === 6 && !c.constructed) found.push(Array.from(A.content(c).subarray(0, 1024), (ch) => String.fromCharCode(ch)).join('').replace(/[^\x20-\x7e]/g, '�')); // eslint-disable-line no-control-regex
+            if (c.cls === 2 && c.tag === 6 && !c.constructed) found.push(Array.from(A.content(c).subarray(0, 1024), (ch) => String.fromCharCode(ch)).join('').replace(/[^\x20-\x7e]/g, '�'));
             else uriList(c, found);
         }
     }

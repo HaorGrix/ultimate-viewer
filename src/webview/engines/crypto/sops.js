@@ -152,7 +152,7 @@
     /** Returns { format, version, lastModified, recipients, rules, macPresent, encryptedValues, plainValues, topKeys, notes }. Never decrypts. */
     function read(text) {
         let meta = null;
-        let format = '';
+        let format;
         let doc = null;
         const notes = [];
         const state = { encrypted: 0, plain: 0 };

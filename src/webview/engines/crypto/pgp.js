@@ -57,15 +57,14 @@
                     if (pos + 5 >= bytes.length) { error = 'A packet header is cut short.'; break; }
                     length = ((bytes[pos + 2] * 16777216) + (bytes[pos + 3] << 16) + (bytes[pos + 4] << 8) + bytes[pos + 5]); header = 6;
                 } else {
-                    // Partial body lengths: the chunks run until a final length; the size is the sum of all of them.
+                    // Partial body lengths: chunks of 2^n bytes until a final length; the size is the sum of all of them.
                     partial = true;
                     let at = pos + 1;
                     let total = 0;
-                    let first_chunk = true;
                     for (;;) {
                         if (at >= bytes.length) { error = 'A partial packet is cut short.'; break; }
                         const pl = bytes[at];
-                        if (pl >= 224 && pl < 255) { const chunk = 1 << (pl & 0x1f); total += chunk; at += 1 + chunk; first_chunk = false; continue; }
+                        if (pl >= 224 && pl < 255) { const chunk = 1 << (pl & 0x1f); total += chunk; at += 1 + chunk; continue; }
                         let chunk;
                         let h;
                         if (pl < 192) { chunk = pl; h = 1; } else if (pl < 224) { chunk = ((pl - 192) << 8) + (bytes[at + 1] || 0) + 192; h = 2; } else { chunk = (bytes[at + 1] * 16777216) + (bytes[at + 2] << 16) + (bytes[at + 3] << 8) + bytes[at + 4]; h = 5; }
@@ -73,8 +72,9 @@
                         at += h + chunk;
                         break;
                     }
-                    if (error || first_chunk && total === 0 && at > bytes.length) break;
-                    out.push({ tag, start: pos + 2, length: total, partial, whole: Math.min(at, bytes.length) - pos });
+                    if (!error && at > bytes.length) error = 'A partial packet is cut short.';
+                    if (error) break;
+                    out.push({ tag, start: pos + 2, length: total, partial, whole: at - pos });
                     pos = at;
                     continue;
                 }
@@ -211,7 +211,7 @@
                 } else if (p.tag === 4 && body.length >= 13) {
                     line.detail = [SIGNATURE_TYPES[body[1]] || 'type ' + body[1], HASHES[body[2]] || 'hash ' + body[2], 'key ID ' + hex(body.subarray(4, 12))].join(', ');
                 }
-            } catch (e) {
+            } catch {
                 line.detail = 'not decoded';
             }
             if (p.cut) line.detail = (line.detail ? line.detail + ', ' : '') + 'cut short';

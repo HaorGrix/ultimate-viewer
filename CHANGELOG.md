@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-10 (certificates and keys)
+
+- Certificates and keys viewer for pem, crt, cer, csr, der, p12, pfx, jks, pub, gpg, pgp, asc, sops, age and JWT text: X.509 fields with expiry warning and SHA-1/SHA-256 fingerprints, CSRs, public keys, PEM block list, PKCS#12 and Java key store structure, OpenPGP packets, SOPS metadata, age headers. Read only; private keys are never shown. See documentation/engines/crypto.md.
+
 ## [Unreleased] - 2026-11-10 (switch rule)
 
 ### Added
