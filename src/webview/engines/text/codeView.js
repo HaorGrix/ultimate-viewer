@@ -31,6 +31,7 @@
     const DEBOUNCE_FIND_MS = 150;
     const DEBOUNCE_CHECK_MS = 500;
     const REQUIRED = ['UVTextTypes', 'UVTextCodec', 'UVTextLines', 'UVTextValidate', 'UVTextInfo', 'UVTextHistory', 'UVTreeCore', 'UVTreeParse', 'UVTreeView'];
+    const REQUIRED = ['UVTextTypes', 'UVTextCodec', 'UVTextLines', 'UVTextValidate', 'UVTextHistory', 'UVTreeCore', 'UVTreeParse', 'UVTreeView', 'UVTreeEdit', 'UVTreeEditUi'];
 
     const LANGUAGE_LABELS = {
         plaintext: 'Plain text', json: 'JSON', yaml: 'YAML', ini: 'INI', properties: 'Properties', xml: 'XML', graphql: 'GraphQL', protobuf: 'Protocol Buffers',
@@ -69,6 +70,7 @@
         let history = null;
         let dom = null;
         let treeView = null;
+        let treeEditUi = null;
 
         const el = (tag, props, ...children) => {
             const node = doc.createElement(tag);
@@ -719,6 +721,7 @@
             if (mode === view.mode || (mode === 'tree' && (!model.treeInfo || view.editing))) { applyMode(); return; }
             if (mode === 'code') {
                 view.mode = 'code';
+                if (treeEditUi) treeEditUi.destroy();
                 if (treeView) treeView.destroy();
                 applyMode();
                 paint();
@@ -740,7 +743,35 @@
             }
             if (!treeView) treeView = win.UVTreeView.createTreeView(win, { t, pathOf: win.UVTreeCore.pathOf, copy: writeClipboard });
             treeView.mount(dom.treePanel, result);
+            mountTreeEdit(result);
             treeView.focus();
+        }
+
+        /** Value editing in the tree: for JSON, JSON with comments and JSON5 files that can be edited and were read without a problem.
+         * Other structured formats (YAML, TOML, XML, INI) get a note that Code mode is the lossless way to edit them. */
+        function mountTreeEdit(result) {
+            if (!view.editable) return;
+            const { kind, special } = model.treeInfo;
+            if (win.UVTreeEdit.MODES.includes(kind)) {
+                if (!(special === '' || special === 'geojson' || special === 'topojson') || result.problem) return;
+            } else if (kind === 'jsonl' || kind === 'yarn') return;
+            if (!treeEditUi) treeEditUi = win.UVTreeEditUi.create(win, treeEditDeps());
+            treeEditUi.mount(dom.treePanel, treeView, win.UVTreeEdit.MODES.includes(kind));
+        }
+
+        function treeEditDeps() {
+            return { t, Edit: win.UVTreeEdit, getText: () => model.text, getMode: () => model.treeInfo.kind, onApply: (text) => void applyTreeEdit(text) };
+        }
+
+        /** Takes a change made in the tree into the open text and marks the file changed. Nothing is written until the person saves. */
+        async function applyTreeEdit(text) {
+            if (!model || text === model.text) return;
+            indexText(text);
+            ctx.postMessage({ type: 'contentChanged' });
+            await highlight();
+            showIssues(text);
+            view.mode = 'code';
+            await setMode('tree');
         }
 
         // ---- render / save -----------------------------------------------------------------------
@@ -829,6 +860,7 @@
             timers.forEach((id) => win.clearTimeout(id));
             timers = [];
             if (resizeObserver) { resizeObserver.disconnect(); resizeObserver = null; }
+            if (treeEditUi) { treeEditUi.destroy(); treeEditUi = null; }
             if (treeView) treeView.destroy();
             if (view.editOffByTree) { const editButton = doc.getElementById('global-tb-edit'); if (editButton) editButton.disabled = false; view.editOffByTree = false; }
             const r = rootEl();

@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Archive editor for zip, jar, war, apk, vsix, whl, nupkg, xpi, ear and aar (rename, delete, add a file, Reset, Save as new zip after a confirmation that lists the changes) and a basic image editor for png, jpg, jpeg, webp, bmp and gif (rotate, flip, crop, resize, brightness, contrast, 20-step undo, Reset, Save as a new file); both opt in under `allowEditing` and never overwrite the original. See documentation/engines/editors2.md.
+## [Unreleased] - 2026-11-10 (tree and SQLite editors)
+
+### Added
+- Editing in Tree mode for JSON, JSON with comments and JSON5 (edit a value, add or delete a key or item, with a diff before it is applied; only the changed text is rewritten so comments and layout stay) and a row editor in the SQLite viewer (edit a cell, insert and delete rows in tables with a row id or primary key, one transaction after a statement review); both need `ultimateViewer.allowEditing` and are written only when the file is saved. See documentation/engines/editors-tree-sql.md.
 
 ## [Unreleased] - 2026-11-10 (tree views)
 

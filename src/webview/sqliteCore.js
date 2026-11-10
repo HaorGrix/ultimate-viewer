@@ -212,12 +212,13 @@
 
     /**
      * One page of a table or view. Names are quoted; the filter text, limit and offset are bound parameters.
-     * @param {{ table: string, columns: string[], sort?: { column: string, dir: 'asc'|'desc' } | null, filter?: string, limit: number, offset: number }} spec
+     * @param {{ table: string, columns: string[], sort?: { column: string, dir: 'asc'|'desc' } | null, filter?: string, limit: number, offset: number, rowid?: boolean }} spec
+     *   `rowid` puts the row id first (used by the row editor)
      *   `columns` must come from the database itself (PRAGMA table_xinfo), and `sort.column` must be one of them.
      */
     function buildBrowse(spec) {
         if (!Number.isInteger(spec.limit) || spec.limit < 1 || !Number.isInteger(spec.offset) || spec.offset < 0) throw new Error('Bad page range');
-        let sql = 'SELECT * FROM ' + quoteIdent(spec.table) + filterClause(spec.columns, spec.filter);
+        let sql = 'SELECT ' + (spec.rowid ? 'rowid, ' : '') + '* FROM ' + quoteIdent(spec.table) + filterClause(spec.columns, spec.filter);
         if (spec.sort) {
             if (spec.columns.indexOf(spec.sort.column) < 0) throw new Error('Unknown sort column');
             sql += ' ORDER BY ' + quoteIdent(spec.sort.column) + (spec.sort.dir === 'desc' ? ' DESC' : ' ASC');

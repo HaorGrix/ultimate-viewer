@@ -75,3 +75,13 @@
 @media (forced-colors: active) {
     .sq-item.active, .sq-cell.sq-active, .sq-tab[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
+.sq-edit-bar { border-bottom: 1px solid var(--uv-border); }
+.sq-edit-panel:not(:empty), .sq-edit-msg:not(:empty) { padding: 6px 12px; }
+.sq-edit-form, .sq-edit-review { display: flex; flex-direction: column; gap: 6px; }
+.sq-edit-field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sq-edit-name { font-weight: 600; min-width: 6rem; overflow-wrap: anywhere; }
+.sq-edit-title, .sq-edit-msg { margin: 0; overflow-wrap: anywhere; }
+.sq-edit-title { font-weight: 600; }
+.sq-edit-sql { margin: 0; max-height: 14rem; overflow: auto; border: 1px solid var(--uv-border); padding: 4px 8px; font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.85rem; }
+.sq-edit-sql:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: -2px; }
+.sq-edit-stmt { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }

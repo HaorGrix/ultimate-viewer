@@ -42,7 +42,7 @@ describe('editing and streaming by extension and setting', () => {
 
     it('only these extensions can ever be edited', () => {
         const editable = registered.filter((ext) => isEditable(ext, { allowEditing: true, editWordDocuments: true })).sort();
-        expect(editable).toEqual(['csv', 'docx', 'markdown', 'md', 'pdf', 'tsv', 'xlsx']);
+        expect(editable).toEqual(['csv', 'db', 'db3', 'docx', 'gpkg', 'markdown', 'md', 'pdf', 's3db', 'sdb', 'sl3', 'sqlite', 'sqlite3', 'tsv', 'xlsx']);
     });
 
     it('Word is read-only unless the setting is on', () => {

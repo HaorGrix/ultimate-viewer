@@ -232,6 +232,7 @@ describe('view helpers', () => {
             lib: 'https://file+.vscode-resource.vscode-cdn.net/ext/src/webview/libs/sql-wasm-browser.js',
             wasm: 'https://file+.vscode-resource.vscode-cdn.net/ext/src/webview/libs/sqljs/sql-wasm-browser.wasm',
             core: 'https://file+.vscode-resource.vscode-cdn.net/ext/src/webview/sqliteCore.js',
+            edit: 'https://file+.vscode-resource.vscode-cdn.net/ext/src/webview/sqliteEdit.js',
             worker: 'https://file+.vscode-resource.vscode-cdn.net/ext/src/webview/sqliteWorker.js',
         });
     });
@@ -272,6 +273,7 @@ describe('size cap and header check', () => {
 function startWorker() {
     const fakeSelf = {};
     new Function('self', 'module', read('sqliteCore.js'))(fakeSelf, undefined);
+    new Function('self', 'module', read('sqliteEdit.js'))(fakeSelf, undefined);
     const init = require(join(libs, 'sql-wasm-browser.js'));
     const wasm = readFileSync(join(libs, 'sqljs', 'sql-wasm-browser.wasm'));
     fakeSelf.initSqlJs = (config) => init({ ...config, wasmBinary: wasm });
