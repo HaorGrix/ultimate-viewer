@@ -1,0 +1,21 @@
+/* Tree mode of the text viewer. Colours come only from the --uv-* tokens (theme.js guards the pairs used here). */
+.tree-bar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 6px 12px; background: var(--uv-surface); color: var(--uv-fg); border-bottom: 1px solid var(--uv-border); }
+.tree-bar .tb-btn { color: var(--uv-fg); min-height: 28px; }
+.tree-find { width: 12rem; max-width: 100%; }
+.tree-scroll { flex: 1; min-height: 0; overflow: auto; position: relative; background: var(--uv-bg); color: var(--uv-fg); font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.9rem; }
+.tree-scroll:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: -2px; }
+.tree-sizer { position: relative; min-width: 100%; }
+.tree-rows { position: absolute; left: 0; top: 0; right: 0; }
+.tree-row { position: absolute; left: 0; right: 0; box-sizing: border-box; display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; cursor: default; }
+.tree-active { box-shadow: inset 3px 0 0 var(--uv-focus), inset 0 0 0 1px var(--uv-border); }
+.tree-hit .tree-key { box-shadow: inset 0 -2px 0 var(--uv-accent); }
+.tree-hit-cur { outline: 2px solid var(--uv-focus); outline-offset: -2px; }
+.tree-tw { flex: 0 0 1.5rem; min-width: 24px; text-align: center; cursor: pointer; color: var(--uv-fg-muted); }
+.tree-key { color: var(--uv-link); flex: 0 0 auto; max-width: 40%; overflow: hidden; text-overflow: ellipsis; }
+.tree-badge { flex: 0 0 auto; font-size: 0.75rem; padding: 0 6px; border: 1px solid var(--uv-border); border-radius: 8px; color: var(--uv-fg-muted); }
+.tree-val { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tree-v-string { color: var(--uv-error); }
+.tree-v-null, .tree-v-summary, .tree-hint { color: var(--uv-fg-muted); }
+.tree-hint { flex: 0 0 auto; font-style: italic; }
+.tree-path, .tree-note { margin: 0; padding: 4px 12px; background: var(--uv-surface); color: var(--uv-fg); border-top: 1px solid var(--uv-border); overflow-wrap: anywhere; }
+.tree-path { font-family: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); min-height: 1.4em; }

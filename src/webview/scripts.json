@@ -15,7 +15,8 @@
     "aiToolbar.css",
     "convertUi.css",
     "reviewView.css",
-    "engines/text/codeView.css"
+    "engines/text/codeView.css",
+    "engines/text/treeView.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -179,6 +180,11 @@
     "engines/text/textCodec.js",
     "engines/text/textLines.js",
     "engines/text/textValidate.js",
+    "engines/text/treeCore.js",
+    "engines/text/treeFormats.js",
+    "engines/text/treeSpecial.js",
+    "engines/text/treeParse.js",
+    "engines/text/treeView.js",
     "engines/text/codeView.js"
   ],
   "tailLibs": [

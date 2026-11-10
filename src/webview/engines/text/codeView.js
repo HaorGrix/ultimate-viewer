@@ -7,7 +7,7 @@
  * line in the page, so it is offered up to WRAP_MAX_LINES lines. Editing is offered up to EDIT_MAX_CHARS characters.
  * Binary content and unreadable encodings are not opened here: the shell shows the preview page for them.
  *
- * Pure logic lives in textCodec.js, textLines.js, textValidate.js and textTypes.js. Loaded as a classic script (window.UVCodeView). */
+ * Pure logic lives in textCodec.js, textLines.js, textValidate.js, textTypes.js and treeParse.js. Loaded as a classic script (window.UVCodeView). */
 (function (root, factory) {
     if (typeof module === 'object' && module.exports) {
         module.exports = factory();
@@ -30,7 +30,7 @@
     const UNDO_STEPS = 30;
     const DEBOUNCE_FIND_MS = 150;
     const DEBOUNCE_CHECK_MS = 500;
-    const REQUIRED = ['UVTextTypes', 'UVTextCodec', 'UVTextLines', 'UVTextValidate', 'UVTextHistory'];
+    const REQUIRED = ['UVTextTypes', 'UVTextCodec', 'UVTextLines', 'UVTextValidate', 'UVTextHistory', 'UVTreeCore', 'UVTreeParse', 'UVTreeView'];
 
     const LANGUAGE_LABELS = {
         plaintext: 'Plain text', json: 'JSON', yaml: 'YAML', ini: 'INI', properties: 'Properties', xml: 'XML', graphql: 'GraphQL', protobuf: 'Protocol Buffers',
@@ -50,6 +50,7 @@
         const Codec = win.UVTextCodec;
         const Lines = win.UVTextLines;
         const Validate = win.UVTextValidate;
+        const Tree = win.UVTreeParse;
 
         const rootEl = () => doc.getElementById('code-root');
         let listeners = [];
@@ -62,10 +63,11 @@
         const view = {
             wrap: false, showHidden: false, editing: false, editable: false,
             query: '', matchCase: false, matches: [], truncated: false, current: -1,
-            selection: null, rowHeight: 20, charWidth: 8,
+            selection: null, rowHeight: 20, charWidth: 8, mode: 'code', editOffByTree: false,
         };
         let history = null;
         let dom = null;
+        let treeView = null;
 
         const el = (tag, props, ...children) => {
             const node = doc.createElement(tag);
@@ -121,6 +123,7 @@
             model.hiddenCount = Lines.countHidden(text);
             model.pieces = null;
             model.highlighted = false;
+            model.tree = null;
         }
 
         async function highlight() {
@@ -175,7 +178,13 @@
             undo.classList.add('hidden');
             redo.classList.add('hidden');
 
-            const bar = el('div', { class: 'code-bar', role: 'toolbar', 'aria-label': t('Text tools') },
+            const modeCode = toggle(t('Code'), () => void setMode('code'), t('Show the file as text'));
+            const modeTree = toggle(t('Tree'), () => void setMode('tree'), t('Show the file as a collapsible tree'));
+            modeCode.setAttribute('aria-pressed', 'true');
+            const modes = el('div', { class: 'code-group code-modes', role: 'group', 'aria-label': t('View mode') }, modeCode, modeTree);
+            if (!model.treeInfo) modes.classList.add('hidden');
+
+            const bar = el('div', { class: 'code-bar', role: 'toolbar', 'aria-label': t('Text tools') }, modes,
                 el('div', { class: 'code-group' }, find, prev, next, matchCase, count),
                 el('div', { class: 'code-group' }, gotoInput, gotoButton),
                 el('div', { class: 'code-group' }, wrap, hidden, copy, undo, redo));
@@ -188,13 +197,14 @@
             const sizer = el('div', { class: 'code-sizer' }, rows);
             const scroller = el('div', { class: 'code-scroll', role: 'region', tabindex: '0', 'aria-label': t('File contents') }, sizer);
             const editor = el('textarea', { class: 'code-editor hidden', spellcheck: 'false', autocomplete: 'off', autocapitalize: 'off', 'aria-label': t('Edit file contents'), wrap: 'off' });
-            const body = el('div', { class: 'code-body' }, scroller, editor);
+            const treePanel = el('div', { class: 'code-tree hidden' });
+            const body = el('div', { class: 'code-body' }, scroller, editor, treePanel);
 
             const status = el('p', { class: 'code-status' });
             const note = el('p', { class: 'code-note', role: 'status' });
             r.append(bar, issues, body, note, status);
 
-            dom = { find, count, prev, next, matchCase, gotoInput, gotoButton, wrap, hidden, copy, undo, redo, issues, issuesSummary, issuesList, rows, sizer, scroller, editor, status, note };
+            dom = { modeCode, modeTree, treePanel, find, count, prev, next, matchCase, gotoInput, gotoButton, wrap, hidden, copy, undo, redo, issues, issuesSummary, issuesList, rows, sizer, scroller, editor, status, note };
 
             listen(find, 'input', debounced(() => { view.query = find.value; runSearch(true); }, DEBOUNCE_FIND_MS));
             listen(find, 'keydown', (event) => {
@@ -491,6 +501,7 @@
         }
 
         function onPaneKey(event) {
+            if (view.mode === 'tree') return;
             const mod = event.ctrlKey || event.metaKey;
             if (mod && !event.altKey && event.key.toLowerCase() === 'f') { event.preventDefault(); dom.find.focus(); dom.find.select(); return; }
             if (mod && !event.altKey && event.key.toLowerCase() === 'g') { event.preventDefault(); dom.gotoInput.focus(); dom.gotoInput.select(); return; }
@@ -661,6 +672,55 @@
             say(ok ? t('Copied {what}.', { what }) : t('Copying was not allowed here. Select the text and copy it instead.'));
         }
 
+
+        // ---- tree mode ---------------------------------------------------------------------------
+
+        /** Shows the pane for the current mode: the text, or the tree. The edit button is off in tree mode (the tree is read-only). */
+        function applyMode() {
+            const tree = view.mode === 'tree';
+            rootEl().classList.toggle('code-tree-mode', tree);
+            dom.modeCode.setAttribute('aria-pressed', tree ? 'false' : 'true');
+            dom.modeTree.setAttribute('aria-pressed', tree ? 'true' : 'false');
+            dom.scroller.classList.toggle('hidden', tree);
+            dom.treePanel.classList.toggle('hidden', !tree);
+            const editButton = doc.getElementById('global-tb-edit');
+            if (tree && !editButton.disabled) { editButton.disabled = true; view.editOffByTree = true; } else if (!tree && view.editOffByTree) { editButton.disabled = false; view.editOffByTree = false; }
+        }
+
+        function treeMessage(text) {
+            dom.treePanel.textContent = '';
+            dom.treePanel.append(el('p', { class: 'tree-note', role: 'status', text }));
+        }
+
+        async function setMode(mode) {
+            if (!model || !dom) return;
+            if (mode === view.mode || (mode === 'tree' && (!model.treeInfo || view.editing))) { applyMode(); return; }
+            if (mode === 'code') {
+                view.mode = 'code';
+                if (treeView) treeView.destroy();
+                applyMode();
+                paint();
+                dom.scroller.focus();
+                return;
+            }
+            const stamp = epoch;
+            view.mode = 'tree';
+            applyMode();
+            treeMessage(t('Reading the file...'));
+            await new Promise((resolve) => later(resolve, 0));
+            if (stamp !== epoch || view.mode !== 'tree') return;
+            if (!model.tree) model.tree = Tree.parseTree(model.text, model.treeInfo);
+            const result = model.tree;
+            if (result.tooLarge) { treeMessage(t('This file is too large for Tree mode. Use Code mode.')); return; }
+            if (!result.root) {
+                treeMessage(t('The tree could not be built: {message}', { message: result.problem ? result.problem.message : t('the file is empty') }));
+                return;
+            }
+            if (!treeView) treeView = win.UVTreeView.createTreeView(win, { t, pathOf: win.UVTreeCore.pathOf, copy: writeClipboard });
+            treeView.mount(dom.treePanel, result);
+            treeView.focus();
+        }
+
         // ---- render / save -----------------------------------------------------------------------
 
         async function render() {
@@ -677,6 +737,7 @@
                 format: { encoding: info.encoding, bom: info.bom, lossy: info.lossy, breaks: split.breaks, dominant: split.dominant },
                 language: Types.languageFor(ext, split.text.slice(0, 200)),
                 validator: Types.validatorFor(ext, split.text.slice(0, 200)),
+                treeInfo: Tree.kindFor(fileData.originalName, ext), tree: null,
                 readOnlyReason: '', colourNote: '', savedText: split.text,
             };
             indexText(split.text);
@@ -690,6 +751,7 @@
             view.wrap = false;
             view.showHidden = false;
             view.editing = false;
+            view.mode = 'code';
             view.query = '';
             view.matches = [];
             view.current = -1;
@@ -709,7 +771,7 @@
         }
 
         function toggleEdit() {
-            if (!model || !view.editable) return;
+            if (!model || !view.editable || view.mode === 'tree') return;
             const button = doc.getElementById('global-tb-edit');
             if (!view.editing) {
                 enterEdit();
@@ -722,6 +784,7 @@
                 button.classList.remove('tb-primary');
                 button.setAttribute('aria-pressed', 'false');
             }
+            dom.modeTree.disabled = view.editing;
         }
 
         function save() {
@@ -744,6 +807,8 @@
             timers.forEach((id) => win.clearTimeout(id));
             timers = [];
             if (resizeObserver) { resizeObserver.disconnect(); resizeObserver = null; }
+            if (treeView) treeView.destroy();
+            if (view.editOffByTree) { const editButton = doc.getElementById('global-tb-edit'); if (editButton) editButton.disabled = false; view.editOffByTree = false; }
             const r = rootEl();
             if (r) r.textContent = '';
             model = null;
@@ -754,18 +819,23 @@
 
         return {
             render, save, toggleEdit, destroy,
-            goTo: (location) => (model ? goToLine(location.line, location.column, location.endLine) : false),
+            goTo: (location) => {
+                if (!model) return false;
+                if (view.mode === 'tree') void setMode('code');
+                return goToLine(location.line, location.column, location.endLine);
+            },
             currentLocation,
             undoRedo,
             reset: () => { history = null; },
-            capture: () => (model && !view.editing ? { line: topLine(), wrap: view.wrap } : null),
+            capture: () => (model && !view.editing ? { line: topLine(), wrap: view.wrap, mode: view.mode } : null),
             restore: (state) => {
                 if (!model || view.editing || !state || !Number.isInteger(state.line)) return;
                 if (state.wrap === true && !dom.wrap.disabled) { dom.wrap.setAttribute('aria-pressed', 'true'); setWrap(true); }
                 revealLine(state.line);
                 updateStatus();
+                if (state.mode === 'tree') void setMode('tree');
             },
-            themeChanged: () => { if (model && !view.editing) paint(); },
+            themeChanged: () => { if (model && !view.editing && view.mode === 'code') paint(); },
         };
     }
 
