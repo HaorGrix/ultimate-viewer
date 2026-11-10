@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased] - 2026-11-10 (switch rule)
 
 ### Added
+- 3D, CAD and map viewers (STL, OBJ, PLY, PCD, glTF, GLB, 3MF, DAE, FBX, USD, usdz, LAS, DXF, STEP, IGES, DWG header, Blender header, KML, GPX, Shapefile, DBF, MBTiles, GeoJSON map), with vendored three.js. See documentation/engines/3d-maps.md.
 - Switch between FileGrix and the normal text editor: "Open in {editor name} editor" in every viewer header (unsaved changes: save or discard first), "Open in FileGrix" in the title bar and tab menu of text tabs for supported types, and "Always open this file type" in either editor, written to `workbench.editorAssociations` only after you confirm. See documentation/engines/switch-rule.md.
 
 ### Changed

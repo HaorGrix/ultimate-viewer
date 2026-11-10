@@ -33,7 +33,6 @@
         let frame = 0;
 
         function release() {
-            epoch++;
             if (frame) win.cancelAnimationFrame(frame);
             frame = 0;
             if (observer) observer.disconnect();
@@ -54,6 +53,7 @@
         }
 
         function destroy() {
+            epoch++;
             release();
             dom.clear();
             const r = rootEl();
