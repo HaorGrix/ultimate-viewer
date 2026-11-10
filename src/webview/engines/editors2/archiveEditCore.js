@@ -36,7 +36,7 @@
      * slash, backslash or a drive letter), control characters and over-long names. Nothing here extracts files; the checks
      * keep the saved archive from carrying a path that could escape a folder in a tool that extracts it later.
      */
-    function cleanName(raw) {
+    function cleanName(raw, maxChars) {
         if (typeof raw !== 'string') throw new EditError('name', 'The name is not text.');
         // eslint-disable-next-line no-control-regex
         if (/[\u0000-\u001f\u007f]/.test(raw)) throw new EditError('name', 'The name has control characters.');
@@ -46,7 +46,7 @@
         if (parts.length === 0) throw new EditError('name', 'The name is empty.');
         if (parts.some((part) => part === '..' || part === '.')) throw new EditError('traversal', 'The name must not contain "." or ".." parts.');
         const path = parts.join('/');
-        if (path.length > LIMITS.maxNameChars) throw new EditError('name', 'The name is too long.');
+        if (path.length > (maxChars === undefined ? LIMITS.maxNameChars : maxChars)) throw new EditError('name', 'The name is too long.');
         return path;
     }
 
@@ -67,10 +67,10 @@
      * Plans renaming one entry or a whole folder. `names` are the stored names (folders end in "/").
      * Returns [[oldName, newName], ...] or throws EditError. The target must not already exist and a folder must not move into itself.
      */
-    function planRename(names, from, to) {
+    function planRename(names, from, to, maxChars) {
         if (!names.includes(from)) throw new EditError('missing', 'That item is not in the archive.');
         const folder = isFolder(from);
-        const target = cleanName(to);
+        const target = cleanName(to, maxChars);
         const base = stripSlash(from);
         if (target === base) throw new EditError('same', 'The new name is the same as the old one.');
         if (folder && (target + '/').startsWith(base + '/')) throw new EditError('self', 'A folder cannot be moved into itself.');
@@ -92,8 +92,8 @@
     }
 
     /** Checks adding a file of `size` bytes under `name`. Returns the cleaned path or throws EditError. */
-    function planAdd(names, name, size, current) {
-        const path = cleanName(name);
+    function planAdd(names, name, size, current, maxChars) {
+        const path = cleanName(name, maxChars);
         if (!Number.isFinite(size) || size < 0) throw new EditError('size', 'The file size is not valid.');
         if (size > LIMITS.maxEntryBytes) throw new EditError('too-big', 'That file is larger than the 64 MB limit for adding to an archive.');
         if (names.includes(path) || names.includes(path + '/')) throw new EditError('exists', 'An item with that name already exists.');
