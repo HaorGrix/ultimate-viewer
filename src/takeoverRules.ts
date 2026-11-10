@@ -21,6 +21,7 @@ export const BINARY_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'sst', 'db-wal', 'db-shm', 'pfb', 'eot', 'icc', 'bcmap', 'dia', 'ani', 'torrent', 'lnk', 'jfif',
     'riv', 'binlog', 'ytd', 'nex', 'sna', 's7dcl', 'udt',
     'cff', 'swiftmodule', 'swiftdoc', 'swiftdeps', 'rsc', 'zi',
+    'bin', 'dat', 'hex', 'msgpack', 'pb', 'pcap', 'pcapng', 'pcm', 'deflate', 'gzip', 'lzma', 'dic', 'dump',
     'stl', 'obj', 'ply', 'pcd', 'gltf', 'glb', '3mf', 'dae', 'fbx', 'usd', 'usda', 'usdz', 'las', 'dxf', 'step', 'stp', 'iges', 'igs', 'dwg', 'blend', 'kml', 'gpx', 'shp', 'dbf', 'mbtiles',
     'tga', 'dds', 'ppm', 'pgm', 'pnm', 'hdr', 'exr', 'heic', 'heif', 'jxl', 'jp2', 'xcf', 'dng', 'raw', 'cr2', 'nef', 'arw', 'svgz', 'sketch', 'fig', 'xd', 'ai', 'eps', 'ps', 'mkv', 'avi', 'flv', 'm4v', '3gp', 'wmv', 'wma', 'mpeg', 'mpg', 'opus', 'midi', 'mid',
     'dcm', 'nii', 'nii.gz', 'tck', 'splat', 'gsplat', 'babylon', 'bbmodel',

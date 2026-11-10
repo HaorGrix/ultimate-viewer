@@ -325,7 +325,17 @@
     "engines/editors2/archiveEditCore.js",
     "engines/editors2/archiveEditUi.js",
     "engines/editors2/imageEditCore.js",
-    "engines/editors2/imageEditUi.js"
+    "engines/editors2/imageEditUi.js",
+    "engines/streams/streamView.css",
+    "engines/streams/streamInspect.js",
+    "engines/streams/streamRecords.js",
+    "engines/streams/streamMsgpack.js",
+    "engines/streams/streamProtobuf.js",
+    "engines/streams/streamPcap.js",
+    "engines/streams/streamPcm.js",
+    "engines/streams/streamCompressed.js",
+    "engines/streams/streamDump.js",
+    "engines/streams/streamView.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"

@@ -1,0 +1,9 @@
+/* Stream viewers (streamView.js): action rows, the raw PCM controls and waveform. Colours come from theme tokens only. */
+.stream-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.stream-actions .tb-btn, .stream-actions select { min-height: 24px; min-width: 24px; }
+.stream-actions select { padding: 2px 6px; color: var(--uv-fg); background: var(--uv-bg); border: 1px solid var(--uv-border); border-radius: 3px; }
+.stream-actions label { color: var(--uv-fg-muted); }
+.stream-actions select:focus-visible, .stream-actions .tb-btn:focus-visible, #misc-root audio:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: 1px; }
+.stream-wave { display: block; width: 100%; max-width: 100%; height: 160px; margin: 8px 0; border: 1px solid var(--uv-border); }
+#misc-root audio { display: block; width: 100%; max-width: 480px; margin: 8px 0; }
+#misc-root audio[hidden] { display: none; }
