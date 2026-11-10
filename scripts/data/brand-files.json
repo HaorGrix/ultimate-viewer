@@ -44,7 +44,9 @@
     "src/webview/engines/ml/mlPickleDescribe.js",
     "src/webview/engines/convert/geoConvert.js",
     "src/webview/engines/convert/keyConvert.js",
-    "src/webview/engines/convert/meshConvert.js"
+    "src/webview/engines/convert/meshConvert.js",
+    "src/webview/engines/convert/mediaConvert.js",
+    "src/webview/engines/convert/mediaGltfCore.js"
   ],
   "docHeaderFiles": [
     "documentation/AI-Agent-Integration.md",
