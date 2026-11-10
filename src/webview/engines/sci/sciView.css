@@ -1,0 +1,34 @@
+/* Scientific array viewer. Colours come only from the --uv-* tokens (theme.js already guards these pairs). Mobile first. */
+#sci-viewer { overflow: auto; }
+#sci-root { display: flex; flex-direction: column; min-height: 100%; color: var(--uv-fg); background: var(--uv-bg); }
+#sci-root .sci-head { padding: 8px 12px; background: var(--uv-surface); color: var(--uv-fg); border-bottom: 1px solid var(--uv-border); }
+#sci-root .sci-format { margin: 0 0 4px; font-size: 1.1rem; }
+#sci-root .sci-dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0; }
+#sci-root .sci-dl dt { color: var(--uv-fg-muted); }
+#sci-root .sci-dl dd { margin: 0; overflow-wrap: anywhere; }
+#sci-root .sci-notes-box { padding: 6px 12px; background: var(--uv-surface); color: var(--uv-fg); border-bottom: 1px solid var(--uv-border); }
+#sci-root .sci-notes-box summary { cursor: pointer; min-height: 24px; }
+#sci-root .sci-notes { margin: 4px 0; padding-left: 1.2rem; }
+#sci-root .sci-main { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+#sci-root .sci-tree { max-height: 40vh; overflow: auto; border-bottom: 1px solid var(--uv-border); padding: 4px 0; }
+#sci-root .sci-item { display: flex; gap: 6px; align-items: baseline; min-height: 24px; padding: 2px 8px 2px calc(8px + var(--sci-level, 0) * 16px); cursor: pointer; white-space: nowrap; }
+#sci-root .sci-item:hover { background: var(--uv-hover); color: var(--uv-fg); }
+#sci-root .sci-item:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: -2px; }
+#sci-root .sci-selected, #sci-root .sci-selected:hover { background: var(--uv-selected); color: var(--uv-on-selected); }
+#sci-root .sci-twisty { display: inline-block; width: 1ch; flex: none; }
+#sci-root .sci-meta { color: var(--uv-fg-muted); overflow: hidden; text-overflow: ellipsis; }
+#sci-root .sci-selected .sci-meta { color: var(--uv-on-selected); }
+#sci-root .sci-detail { padding: 8px 12px; overflow: auto; min-width: 0; flex: 1; }
+#sci-root .sci-title { margin: 0 0 6px; font-size: 1rem; overflow-wrap: anywhere; }
+#sci-root h3 { margin: 10px 0 4px; font-size: 0.95rem; }
+#sci-root .sci-note { margin: 0 0 4px; color: var(--uv-fg-muted); }
+#sci-root .sci-preview { margin: 0; padding: 6px 8px; background: var(--uv-code-bg); color: var(--uv-fg); border: 1px solid var(--uv-border); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 12rem; overflow: auto; }
+#sci-root .sci-preview:focus-visible, #sci-root .sci-attrs-wrap:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: 1px; }
+#sci-root .sci-attrs-wrap { overflow: auto; max-height: 20rem; }
+#sci-root .sci-attrs { border-collapse: collapse; width: 100%; }
+#sci-root .sci-attrs caption { text-align: left; font-weight: 600; padding: 4px 0; }
+#sci-root .sci-attrs th, #sci-root .sci-attrs td { text-align: left; padding: 2px 8px 2px 0; vertical-align: top; border-bottom: 1px solid var(--uv-border); overflow-wrap: anywhere; }
+@media (min-width: 720px) {
+    #sci-root .sci-main { flex-direction: row; }
+    #sci-root .sci-tree { flex: 0 0 min(40%, 26rem); max-height: none; border-bottom: 0; border-right: 1px solid var(--uv-border); }
+}

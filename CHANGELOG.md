@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Binary structure viewers (read only, nothing is run or disassembled) for exe, dll, so, elf, o, dylib, a, lib, pdb, class, dex, wasm, pyc and core files, plus a generic inspector (magic bytes, entropy chart, printable strings with search, hex preview) for crdownload, crf, del, len, priors, stat, tab_i, nbc, nbi, keystream and ap_. See documentation/engines/binaries.md.
+## [Unreleased] - 2026-11-10 (scientific arrays)
+
+- Scientific array engine: `.hdf5`, `.h5`, `.hdf`, `.nc`, `.netcdf`, `.mat` and `.fits` open in a structure tree with types, dimensions, attributes and a short value preview. HDF5 (also NetCDF-4 and MATLAB 7.3), NetCDF classic, MATLAB Level 4 and 5 and FITS are read by small bounded parsers; what is not decoded is named in the viewer. See documentation/engines/sci-arrays.md.
 
 ## [Unreleased] - 2026-11-10 (switch rule)
 

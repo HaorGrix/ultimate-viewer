@@ -19,7 +19,8 @@
     "engines/packages/pkgView.css",
     "engines/text/treeView.css",
     "engines/legacy/legacyView.css",
-    "engines/binaries/binView.css"
+    "engines/binaries/binView.css",
+    "engines/sci/sciView.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -217,7 +218,14 @@
     "engines/binaries/binPyc.js",
     "engines/binaries/binInspect.js",
     "engines/binaries/binAnalyze.js",
-    "engines/binaries/binView.js"
+    "engines/binaries/binView.js",
+    "engines/sci/sciBytes.js",
+    "engines/sci/sciHdf5.js",
+    "engines/sci/sciNetcdf.js",
+    "engines/sci/sciMat.js",
+    "engines/sci/sciFits.js",
+    "engines/sci/sciCore.js",
+    "engines/sci/sciView.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"
