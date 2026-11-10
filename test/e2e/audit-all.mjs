@@ -26,6 +26,10 @@ const EXPECTED_FALLBACK = new Set([
   'corrupt.db', 'garbage-after-header.sqlite', 'header-only.db', 'truncated.sqlite',
   // Archives the viewer refuses (decompression bomb, too many entries, damaged) or that hold one plain file.
   'bomb.7z', 'bomb.zst', 'too-many-entries.tar.xz', 'truncated.7z', 'notes.txt.zst',
+  // Single compressed streams that hold one plain file (or nothing), not an archive: the preview is the intended result.
+  'a-sample-gz.gz', 'a-sample-bz2.bz2', 'a-sample-xz.xz', 'a-sample-tzst.tzst',
+  // Not valid for their viewer: a Vitest snapshot text file named .snap, an FBX with no Connections section, and AIFF audio the editor's player cannot decode.
+  'a-sample-snap.snap', 'a-sample-fbx.fbx', 'a-sample-aiff.aiff',
   'random.xyz', 'large.xyz', 'empty.txt', 'empty.pdf', 'fake.xlsx', 'truncated.xlsx', 'broken.docx', 'broken.pdf', 'broken.png', 'log.gz',
 ]);
 
