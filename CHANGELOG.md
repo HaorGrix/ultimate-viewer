@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased] - 2026-11-10 (switch rule)
 
 ### Added
+- Package and disk image viewer (read only) for iso, img, dmg, snap, rpm, gem, msi, asar, pak, pkg, rdb, nib and scpt files, with size, entry and depth limits and plain notes for every part that is not decoded; aab and egg files open in the archive viewer. See documentation/engines/packages.md.
 - Switch between FileGrix and the normal text editor: "Open in {editor name} editor" in every viewer header (unsaved changes: save or discard first), "Open in FileGrix" in the title bar and tab menu of text tabs for supported types, and "Always open this file type" in either editor, written to `workbench.editorAssociations` only after you confirm. See documentation/engines/switch-rule.md.
 
 ### Changed
