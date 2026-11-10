@@ -44,11 +44,14 @@
         let controls = null;
         let epoch = 0;
         let details = [];
+        /** Rotate, crop, resize and save-as-new-file controls; absent when the editor scripts are not loaded (older cached pages). */
+        const imageEdit = win.UVImageEditUi && win.UVImageEditCore ? win.UVImageEditUi.create(ctx, win) : null;
 
         const blobUrl = (blob) => { const u = win.URL.createObjectURL(blob); urls.push(u); return u; };
 
         function destroy() {
             epoch++;
+            if (imageEdit) imageEdit.destroy();
             if (controls) { controls.destroy(); controls = null; }
             for (const u of urls.splice(0)) win.URL.revokeObjectURL(u);
             const message = $('xraster-message');
@@ -117,7 +120,7 @@
 
         function show(url, width, height) {
             const img = $('image-preview');
-            img.onload = () => { $('img-size').textContent = `${width || img.naturalWidth} x ${height || img.naturalHeight}`; controls.fit(); };
+            img.onload = () => { $('img-size').textContent = `${width || img.naturalWidth} x ${height || img.naturalHeight}`; controls.fit(); if (imageEdit) imageEdit.sync(); };
             img.onerror = () => showMessage(t('The browser could not draw this image.'));
             img.src = url;
         }

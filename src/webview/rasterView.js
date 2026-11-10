@@ -86,6 +86,8 @@ self.onmessage = (e) => {
         let pendingZoom = null;
         let pendingIndex = null;
         let detailsBuilder = null;
+        /** Rotate, crop, resize and save-as-new-file controls; absent when the editor scripts are not loaded (older cached pages). */
+        const imageEdit = win.UVImageEditUi && win.UVImageEditCore ? win.UVImageEditUi.create(ctx, win) : null;
 
         const libTexts = new Map();
 
@@ -106,6 +108,7 @@ self.onmessage = (e) => {
 
         function destroy() {
             epoch++;
+            if (imageEdit) imageEdit.destroy();
             stopWorker();
             if (controls) { controls.destroy(); controls = null; }
             if (extra) { extra.remove(); extra = null; }
@@ -223,6 +226,7 @@ self.onmessage = (e) => {
                 $('img-size').textContent = `${width} x ${height}`;
                 controls.fit();
                 if (pendingZoom !== null) { controls.setZoom(pendingZoom); pendingZoom = null; }
+                if (imageEdit) imageEdit.sync();
             };
             img.onerror = () => showMessage(t('The browser could not draw this image.'));
             img.src = url;
