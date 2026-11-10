@@ -4,6 +4,7 @@ import { notifyIfEditorIsOld } from './compat';
 import { CitationService } from './citations';
 import type { AgentToolsHandle } from './agent/vscode/entry';
 import { Logger } from './logger';
+import { registerSwitchCommands } from './switchCommand';
 import { TabTakeover } from './takeover';
 import { chooseFileTypes, showFirstRun } from './typeOptOutCommand';
 import { RenderResult, UltimateViewerProvider, VIEW_TYPE, VIEW_TYPES } from './viewerProvider';
@@ -33,6 +34,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
         disposable,
         takeover,
         citations,
+        registerSwitchCommands(provider, takeover),
         vscode.commands.registerCommand('ultimateViewer.openWith', async (resource?: vscode.Uri) => {
             const uri = resource ?? activeUri();
             if (!uri) {

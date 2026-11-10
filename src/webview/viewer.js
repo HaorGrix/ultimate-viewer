@@ -51,6 +51,7 @@
     const btnGlobalPrint = document.getElementById('global-tb-print');
     const btnRefresh = document.getElementById('global-tb-refresh');
     const btnCopyLink = document.getElementById('global-tb-copylink');
+    const btnTextEditor = document.getElementById('global-tb-texteditor');
     const toolbarButtons = { edit: btnGlobalEdit, save: btnGlobalSave, pdf: btnGlobalPdf };
 
     const fileData = {
@@ -118,6 +119,12 @@
         fallback: UVFallback,
     });
     btnCopyLink.addEventListener('click', () => navigation.requestCopy());
+    // The switch to the normal editor. The host settles unsaved edits first. The context menu (right click, Shift+F10 or the menu key) offers to remember the choice.
+    btnTextEditor.addEventListener('click', () => vscode.postMessage({ type: 'openInTextEditor' }));
+    btnTextEditor.addEventListener('contextmenu', (event) => {
+        event.preventDefault();
+        vscode.postMessage({ type: 'rememberTextEditor' });
+    });
 
     function releaseActive() {
         const entry = active;
@@ -273,6 +280,11 @@
         setPageAppearance(message.pageAppearance === 'match-theme');
         UVI18n.setLanguage(message.language);
         UVBengaliFont.setMode(document, message.bengaliFont);
+        UVSkew.need(window, ['UVEditorName']);
+        const switchLabel = UVEditorName.openLabel(message.appName, (key, vars) => UVI18n.t(key, vars));
+        btnTextEditor.textContent = switchLabel;
+        btnTextEditor.title = switchLabel;
+        btnTextEditor.setAttribute('aria-label', switchLabel);
         document.documentElement.lang = UVI18n.pick(message.language);
         UVA11y.apply(document.body);
         UVI18n.translateDom(document.body);
