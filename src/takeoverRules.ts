@@ -10,6 +10,8 @@ export const BINARY_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'db', 'sqlite', 'sqlite3', 'db3', 's3db', 'sl3', 'gpkg', 'sdb',
     'tif', 'tiff', 'psd', 'icns', 'ttf', 'otf', 'woff', 'woff2', 'ttc',
     'parquet', 'parq', 'pq', 'arrow', 'feather', 'arrows', 'avro',
+    'exe', 'dll', 'so', 'elf', 'o', 'dylib', 'a', 'lib', 'pdb', 'class', 'dex', 'wasm', 'pyc', 'core',
+    'crdownload', 'crf', 'del', 'len', 'priors', 'stat', 'tab_i', 'nbc', 'nbi', 'keystream', 'ap_',
 ]);
 
 /** Text formats the viewer renders nicely. Handed over only when the setting allows it. */

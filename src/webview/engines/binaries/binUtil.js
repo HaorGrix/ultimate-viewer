@@ -59,7 +59,14 @@
     function printable(b) { return b >= 0x20 && b < 0x7f ? String.fromCharCode(b) : '.'; }
 
     function decode(sub) {
-        try { return new TextDecoder('utf-8').decode(sub).replace(/[\u0000-\u001f\u007f]/g, '�'); } catch { return ''; }
+        try {
+            let out = '';
+            for (const ch of new TextDecoder('utf-8').decode(sub)) {
+                const c = ch.charCodeAt(0);
+                out += c < 0x20 || c === 0x7f ? '\ufffd' : ch;
+            }
+            return out;
+        } catch { return ''; }
     }
 
     function hex(n, width) {

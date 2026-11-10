@@ -61,7 +61,7 @@
                 const end = bodyStart + size;
                 if (end > bytes.length) throw new U.BinError('section ' + id + ' claims ' + size + ' bytes but the file ends first.');
                 const body = cursor(r, bodyStart, end);
-                let detail = '';
+                let detail;
                 try {
                     detail = section(id, body, { types, imports, exports_, customs, counts }) || '';
                 } catch (err) {
@@ -104,7 +104,7 @@
             const n = c.u32();
             for (let i = 0; i < Math.min(n, LIMITS.entries); i++) {
                 const mod = c.name(); const name = c.name(); const kind = c.byte();
-                let detail = '';
+                let detail;
                 if (kind === 0) detail = 'type ' + c.u32();
                 else if (kind === 1) detail = c.valtype() + ', size ' + c.limits();
                 else if (kind === 2) detail = 'pages ' + c.limits();

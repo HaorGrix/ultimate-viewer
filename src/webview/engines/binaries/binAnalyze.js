@@ -3,11 +3,11 @@
  * Pure; window.UVBinAnalyze or require. */
 (function (root, factory) {
     if (typeof module === 'object' && module.exports) {
-        module.exports = factory(require('./binUtil.js'), require('./binPe.js'), require('./binElf.js'), require('./binMacho.js'), require('./binArchive.js'), require('./binJvm.js'), require('./binWasm.js'), require('./binPyc.js'), require('./binInspect.js'));
+        module.exports = factory(require('./binUtil.js'), require('./binPe.js'), require('./binElf.js'), require('./binMacho.js'), require('./binArchive.js'), require('./binJvm.js'), require('./binWasm.js'), require('./binPyc.js'));
     } else {
-        root.UVBinAnalyze = factory(root.UVBinUtil, root.UVBinPe, root.UVBinElf, root.UVBinMacho, root.UVBinArchive, root.UVBinJvm, root.UVBinWasm, root.UVBinPyc, root.UVBinInspect);
+        root.UVBinAnalyze = factory(root.UVBinUtil, root.UVBinPe, root.UVBinElf, root.UVBinMacho, root.UVBinArchive, root.UVBinJvm, root.UVBinWasm, root.UVBinPyc);
     }
-})(typeof self !== 'undefined' ? self : this, function (U, Pe, Elf, Macho, Archive, Jvm, Wasm, Pyc, Inspect) {
+})(typeof self !== 'undefined' ? self : this, function (U, Pe, Elf, Macho, Archive, Jvm, Wasm, Pyc) {
     'use strict';
 
     /** Types read as structures. smali is plain text and stays with the text engine. */

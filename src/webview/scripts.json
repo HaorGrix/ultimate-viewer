@@ -15,7 +15,8 @@
     "aiToolbar.css",
     "convertUi.css",
     "reviewView.css",
-    "engines/text/codeView.css"
+    "engines/text/codeView.css",
+    "engines/binaries/binView.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -179,7 +180,18 @@
     "engines/text/textCodec.js",
     "engines/text/textLines.js",
     "engines/text/textValidate.js",
-    "engines/text/codeView.js"
+    "engines/text/codeView.js",
+    "engines/binaries/binUtil.js",
+    "engines/binaries/binPe.js",
+    "engines/binaries/binElf.js",
+    "engines/binaries/binMacho.js",
+    "engines/binaries/binArchive.js",
+    "engines/binaries/binJvm.js",
+    "engines/binaries/binWasm.js",
+    "engines/binaries/binPyc.js",
+    "engines/binaries/binInspect.js",
+    "engines/binaries/binAnalyze.js",
+    "engines/binaries/binView.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"

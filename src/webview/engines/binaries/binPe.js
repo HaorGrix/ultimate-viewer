@@ -150,7 +150,7 @@
             const names = [];
             let t = toOffset(thunkRva);
             const size = is64 ? 8 : 4;
-            for (let n = 0; t >= 0 && r.has(t, size) && functions < LIMITS.functions; n++, t += size) {
+            for (; t >= 0 && r.has(t, size) && functions < LIMITS.functions; t += size) {
                 const entry = is64 ? r.u64(t) : r.u32(t);
                 if (entry === 0) break;
                 functions++;
