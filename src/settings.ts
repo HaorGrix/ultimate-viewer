@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { type BengaliFontChoice, parseBengaliFont } from './bengaliFont';
+import { type ContentFontChoice, parseContentFont } from './contentFont';
 import { type AutoRefreshMode, parseAutoRefreshMode } from './liveRefresh';
 import { type HiddenAutoScanMode, parseHiddenAutoScan } from './hiddenContent';
 
@@ -22,7 +22,7 @@ export interface ViewerSettings {
     /** What an open viewer does when its file changes on disk. */
     autoRefresh: AutoRefreshMode;
     /** Font for Bengali text: the bundled Noto Serif Bengali, or whatever the editor's own font stack gives. */
-    bengaliFont: BengaliFontChoice;
+    contentFont: ContentFontChoice;
     /** Whether links to a place in a file (URI fragments, the open link, text and terminal links) are acted on. */
     linksEnabled: boolean;
     /** What "Copy link to this place" puts on the clipboard. */
@@ -48,7 +48,7 @@ export function readSettings(): ViewerSettings {
         editWordDocuments: config.get<boolean>('editWordDocuments', false),
         pageAppearance: config.get<'original' | 'match-theme'>('pageAppearance', 'original'),
         autoRefresh: parseAutoRefreshMode(config.get<string>('autoRefresh')),
-        bengaliFont: parseBengaliFont(config.get<string>('bengaliFont')),
+        contentFont: parseContentFont(config.get<string>('contentFont')),
         linksEnabled: config.get<boolean>('links.enabled', true),
         copyLinkFormat: parseCopyLinkFormat(config.get<string>('links.copyFormat')),
         hiddenContentAutoScan: parseHiddenAutoScan(config.get<string>('hiddenContent.autoScan')),

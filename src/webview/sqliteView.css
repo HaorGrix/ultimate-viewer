@@ -30,7 +30,7 @@
 .sq-busy, .sq-note, .sq-empty { margin: 0; font-size: 0.85rem; }
 .sq-error { margin: 0; color: var(--uv-error); font-weight: 600; }
 .sq-sql-message { margin: 0; flex: 1; min-width: 160px; }
-.sq-sql-input { width: 100%; box-sizing: border-box; min-height: 90px; resize: vertical; padding: 6px 8px; border-radius: 4px; border: 1px solid var(--uv-input-border); background: var(--uv-input-bg); color: var(--uv-input-fg); font-family: var(--uv-bn-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.9rem; }
+.sq-sql-input { width: 100%; box-sizing: border-box; min-height: 90px; resize: vertical; padding: 6px 8px; border-radius: 4px; border: 1px solid var(--uv-input-border); background: var(--uv-input-bg); color: var(--uv-input-fg); font-family: var(--uv-content-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.9rem; }
 .sq-spinner { width: 14px; height: 14px; border: 2px solid var(--border-color); border-top-color: var(--uv-accent); border-radius: 50%; animation: sq-spin 0.9s linear infinite; }
 @keyframes sq-spin { to { transform: rotate(360deg); } }
 
@@ -53,7 +53,7 @@
 .sq-schema { overflow: auto; flex: 1; min-height: 0; }
 .sq-schema-title { margin: 4px 0 8px; font-size: 1.1rem; }
 .sq-schema h3 { margin: 14px 0 6px; font-size: 0.95rem; }
-.sq-sql { margin: 0; padding: 8px 10px; overflow: auto; max-height: 260px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--uv-code-bg); color: var(--fg-color); white-space: pre-wrap; word-break: break-word; font-family: var(--uv-bn-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.85rem; }
+.sq-sql { margin: 0; padding: 8px 10px; overflow: auto; max-height: 260px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--uv-code-bg); color: var(--fg-color); white-space: pre-wrap; word-break: break-word; font-family: var(--uv-content-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.85rem; }
 .sq-table { border-collapse: collapse; margin: 12px 0; min-width: 320px; }
 .sq-table caption { text-align: left; font-weight: 600; padding-bottom: 4px; }
 .sq-table th, .sq-table td { border: 1px solid var(--border-color); padding: 4px 10px; text-align: left; }
@@ -62,7 +62,7 @@
 .sq-detail { max-height: 38%; overflow: auto; padding: 8px 12px; border-top: 1px solid var(--border-color); background: var(--header-bg); }
 .sq-detail-title { margin: 0; font-size: 0.95rem; flex: 1; min-width: 160px; }
 .sq-detail-body { margin-top: 6px; }
-.sq-value { margin: 0; padding: 8px 10px; max-height: 240px; overflow: auto; border: 1px solid var(--border-color); border-radius: 4px; background: var(--uv-code-bg); color: var(--fg-color); white-space: pre-wrap; word-break: break-word; font-family: var(--uv-bn-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.85rem; }
+.sq-value { margin: 0; padding: 8px 10px; max-height: 240px; overflow: auto; border: 1px solid var(--border-color); border-radius: 4px; background: var(--uv-code-bg); color: var(--fg-color); white-space: pre-wrap; word-break: break-word; font-family: var(--uv-content-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.85rem; }
 .sq-null-note { margin: 0; font-style: italic; }
 .sq-image { display: block; max-width: 100%; max-height: 260px; margin: 6px 0; background: #fff; border: 1px solid var(--border-color); }
 .sq-status { padding: 4px 12px; border-top: 1px solid var(--border-color); background: var(--uv-footer-bg); color: var(--uv-footer-fg); font-size: 0.85rem; min-height: 1.4em; }

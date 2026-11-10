@@ -33,7 +33,7 @@ interface Api {
         onDidExtract: vscode.Event<{ uri: vscode.Uri; outcome: { status: string; written: number; skipped: number; skippedDetail: { path: string; reason: string }[]; destination?: string; message?: string } }>;
         onDidPrint: vscode.Event<{ uri: vscode.Uri; outcome: { type: string; message?: string; name?: string }; file?: string }>;
         reloads(uri: vscode.Uri): { size: number; count: number } | undefined;
-        bengaliFontSent(): { count: number; last: string | undefined };
+        contentFontSent(): { count: number; last: string | undefined };
         review: {
             last(uri: vscode.Uri): ReviewState | undefined;
             onDidPublish(listener: (event: { uri: vscode.Uri; state: unknown }) => void): vscode.Disposable;
@@ -436,18 +436,18 @@ export async function run(): Promise<void> {
                 fs.writeFileSync(file, '# বাংলা\n\nআমি বাংলায় লিখি।\n');
                 await openWithViewer('bengali-setting.md', folder);
                 const config = vscode.workspace.getConfiguration('ultimateViewer');
-                const before = api.testing.bengaliFontSent().count;
+                const before = api.testing.contentFontSent().count;
                 try {
-                    await config.update('bengaliFont', 'editor', vscode.ConfigurationTarget.Global);
+                    await config.update('contentFont', 'editor', vscode.ConfigurationTarget.Global);
                     await wait(1500);
-                    const sent = api.testing.bengaliFontSent();
+                    const sent = api.testing.contentFontSent();
                     assert.ok(sent.count > before, 'the open viewer was told');
                     assert.strictEqual(sent.last, 'editor');
                 } finally {
-                    await config.update('bengaliFont', undefined, vscode.ConfigurationTarget.Global);
+                    await config.update('contentFont', undefined, vscode.ConfigurationTarget.Global);
                 }
                 await wait(1000);
-                assert.strictEqual(api.testing.bengaliFontSent().last, 'notoSerif', 'resetting the setting restores the bundled font');
+                assert.strictEqual(api.testing.contentFontSent().last, 'notoSerif', 'resetting the setting restores the bundled font');
             });
 
             g.test('a viewer with unsaved edits is not overwritten in the default mode', async () => {
@@ -575,7 +575,7 @@ export async function run(): Promise<void> {
             assert.strictEqual(config.get('editWordDocuments'), false);
             assert.strictEqual(config.get('openFromChatsAndAgents'), true);
             assert.strictEqual(config.get('pageAppearance'), 'original');
-            assert.strictEqual(config.get('bengaliFont'), 'notoSerif');
+            assert.strictEqual(config.get('contentFont'), 'notoSerif');
             assert.strictEqual(config.get('hiddenContent.autoScan'), 'badge');
             assert.strictEqual(config.get('pdf.defaultZoom'), 'actual');
             assert.strictEqual(config.get('pdf.defaultSidebar'), 'none');

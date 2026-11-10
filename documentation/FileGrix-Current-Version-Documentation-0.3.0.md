@@ -84,7 +84,7 @@ Limits: FileGrix is a VS Code extension. It does not run in editors that use a d
 | Hidden-content check | A **Hidden** button lists what a reader cannot see but an AI agent would read: hidden or white text, comments, tracked changes, speaker notes, hidden sheets and slides, invisible characters, and wording aimed at AI agents. It says what it could not check and can save a Markdown report. | The check is a list of what was looked for, not proof that a file is safe. It does not cover every file type (section 5.0). |
 | Links to a place | `report.pdf#page=12`, `sales.xlsx#Sheet1!B7` and similar links open a file at an exact place. **Open File at a Place...** and **Copy Link to This Place** are commands. | Pictures, fonts, audio, video, columnar data and diagrams have no places. |
 | Live refresh | When an open file changes on disk, for example because an agent rewrote it, the viewer reloads and keeps your place. | A password-opened file asks for its password again after a reload. |
-| Languages and themes | The interface is in English and Bengali. Colours follow the editor theme, and a contrast guard corrects colour pairs that are too weak. | Any language other than Bengali shows English. A human review with a screen reader has not been done. |
+| Languages and themes | The interface is in English. Colours follow the editor theme, and a contrast guard corrects colour pairs that are too weak. | Any language other than Bengali shows English. A human review with a screen reader has not been done. |
 
 ## 1.4 What FileGrix does not contain
 
@@ -117,7 +117,7 @@ Limits: FileGrix is a VS Code extension. It does not run in editors that use a d
 | Entry points | `dist/extension.js` (desktop) and `dist/web/extension.js` (browser editors) |
 | Activation | After the editor finishes starting (`onStartupFinished`) and when an open link arrives (`onUri`) |
 | Workspace support | Untrusted (Restricted Mode) workspaces: supported. Virtual workspaces: supported. |
-| Interface languages | English and Bengali |
+| Interface languages | English |
 | What the package contributes | 2 custom editors, 13 commands, 4 keyboard shortcuts, 29 settings, 3 language model tools, 1 MCP server definition provider, 1 walkthrough of 3 steps |
 | Package files | Marketplace package `ultimate-viewer-0.3.0-marketplace.vsix` (8,918,840 bytes, 423 entries). Open VSX package `ultimate-viewer-0.3.0-openvsx.vsix` (8,918,832 bytes, 423 entries). Also `SHA256SUMS` and a software bill of materials `ultimate-viewer-0.3.0-sbom.cdx.json`. The files are in `release-out/`. |
 | Package contents | JavaScript, CSS, JSON, fonts and PDF character maps, and 5 WebAssembly files. No native code. The same package runs on Windows, macOS and Linux on x64 and Arm64. |
@@ -168,7 +168,7 @@ The package contributes 29 settings.
 | `ultimateViewer.pdf.defaultSidebar` | none | `none`, `thumbnails`, `outline` |
 | `ultimateViewer.pdf.scrollMode` | vertical | `vertical`, `horizontal`, `wrapped`, `page` |
 | `ultimateViewer.pdf.spreadMode` | none | `none`, `odd`, `even` |
-| `ultimateViewer.bengaliFont` | notoSerif | `notoSerif` uses the bundled Noto Serif Bengali; `editor` uses the editor's fonts |
+| `ultimateViewer.contentFont` | notoSerif | `notoSerif` uses the bundled Noto Serif Bengali; `editor` uses the editor's fonts |
 | `ultimateViewer.autoRefresh` | unlessEdited | What an open viewer does when its file changes on disk: `always`, `unlessEdited`, `off` |
 | `ultimateViewer.extract.maxCharacters` | 400000 (1000 to 5000000) | Most characters returned to an agent in one call |
 | `ultimateViewer.extract.timeoutSeconds` | 30 (1 to 300) | Seconds one extraction may run |
@@ -612,7 +612,7 @@ The header also holds a polite status line ("Updated 14:03:21" after a live relo
 
 **Themes and appearance.** Colours come from the editor's theme variables. A contrast guard measures important colour pairs and, only when one falls below the WCAG limit, moves the foreground toward black or white until it passes; it re-runs when the theme changes. The accessibility audit uses 27 colour palettes (26 real themes plus one deliberately unreadable stress case). PDF and Word pages are white by default; `ultimateViewer.pageAppearance` and the Theme button choose whether a dark theme recolours them.
 
-**Languages.** English and Bengali. Any editor display language starting with `bn` selects Bengali; every other language shows English. The page holds 946 Bengali strings. Bengali text is drawn in the bundled Noto Serif Bengali unless `ultimateViewer.bengaliFont` is `editor`. Limits: the Bengali text has not been reviewed by a native reader.
+**Languages.** English and Bengali. Any editor display language starting with `bn` selects Bengali; every other language shows English. The page holds 946 Bengali strings. Bengali text is drawn in the bundled Noto Serif Bengali unless `ultimateViewer.contentFont` is `editor`. Limits: the Bengali text has not been reviewed by a native reader.
 
 **Accessibility.** Buttons are real buttons with names; toolbars, tab lists, grids, menus and dialogs carry roles; status texts are live regions that do not take focus; focus is visible; targets are at least 24 pixels; layouts work from 320 pixels wide; animation respects the reduced-motion preference. Limits: no human screen-reader pass has been done.
 
@@ -2363,7 +2363,7 @@ Result of the computed check (`documentation/Themes-Reference.md`, section 3.2):
 
 **Bengali font.** Bengali letters join into conjuncts and carry vowel signs that move around the letter, so they need a font with the glyphs and the shaping rules. The viewer ships a subset of Noto Serif Bengali (version 3.000, SIL Open Font Licence 1.1, 129,968 bytes, variable weight 400 to 700) and uses it for Bengali text in the viewer interface, Markdown, text and code previews, Word, OpenDocument, RTF, EPUB and email views, spreadsheet and CSV cells, slides, print and PDF export, and HTML export. The font is declared with a `unicode-range` (the Bengali block, danda, joiners, dotted circle), so Latin text keeps its own fonts. It loads only when a page holds Bengali, with `font-display: swap`. For print, PDF and HTML export the font travels inside the output as a `data:` address, only when the page or file holds Bengali text.
 
-The setting `ultimateViewer.bengaliFont` has two values: `notoSerif` (default, the bundled font) and `editor` (leave Bengali to the editor's own fonts; nothing is embedded in exports). A change applies to open viewers at once.
+The setting `ultimateViewer.contentFont` has two values: `notoSerif` (default, the bundled font) and `editor` (leave Bengali to the editor's own fonts; nothing is embedded in exports). A change applies to open viewers at once.
 
 **Limits.**
 - The Bengali strings were machine-written and have not been read by a native speaker. `documentation/Bengali-Review.csv` lists 1,006 rows for a reviewer (made by `scripts/export-bengali-review.mjs`; a row count taken on 2026-11-10).
@@ -2698,7 +2698,7 @@ The tables in this section were generated from `package.json` (with text from `p
 | `ultimateViewer.pdf.defaultSidebar` | string | `none` | `none`, `thumbnails`, `outline` | Side panel a PDF opens with. |
 | `ultimateViewer.pdf.scrollMode` | string | `vertical` | `vertical`, `horizontal`, `wrapped`, `page` | How the pages of a PDF scroll. |
 | `ultimateViewer.pdf.spreadMode` | string | `none` | `none`, `odd`, `even` | Whether pages sit side by side. |
-| `ultimateViewer.bengaliFont` | string | `notoSerif` | `notoSerif`, `editor` | Font for Bengali text. Bengali letters and conjuncts need a font that has them; the viewer ships one so they look right on every machine. |
+| `ultimateViewer.contentFont` | string | `notoSerif` | `notoSerif`, `editor` | Font for Bengali text. Bengali letters and conjuncts need a font that has them; the viewer ships one so they look right on every machine. |
 | `ultimateViewer.autoRefresh` | string | `unlessEdited` | `always`, `unlessEdited`, `off` | What an open viewer does when its file changes on disk, for example when an AI agent rewrites it. The Refresh button always reloads from disk. |
 | `ultimateViewer.ai.enabled` | boolean | `true` | any | Show the Ask AI toolbar when you select text in a viewer. Nothing is sent until you click a button. |
 | `ultimateViewer.ai.defaultTarget` | string | `empty` | any | The AI agent used last. Set automatically after each send; clear it to start from the first detected agent. |
@@ -2941,7 +2941,7 @@ The published 0.2.0 on Open VSX (`musfiqurtuhin.ultimate-viewer`) is recorded in
 | AI | None | Ask AI toolbar, language model tools, MCP server |
 | Security | Nonce-gated scripts and explicit worker, media and font directives | Sanitised Markdown and exports, validated messages, narrow file access, per-file limits, hash-pinned libraries with an OSV audit, hardened spreadsheet library, pdf.js 6.5.438, update-skew guard |
 | Themes and accessibility | None recorded | Theme-following colours, a 27-pair contrast guard, an automated 26-theme audit, roles and names, reduced motion and forced-colour rules |
-| Languages | English | English and Bengali, with a bundled Bengali font |
+| Languages | English | English interface, with a bundled content font for Bengali text |
 | Editors | VS Code | VS Code 1.75 and later, web build for browser editors, Open VSX and Marketplace builds |
 | Settings, commands | Not counted here | 29 settings, 13 commands, 4 keybindings, 3 language model tools |
 | Licence | Not recorded here | MIT, copyright 2026 HaorGrix |

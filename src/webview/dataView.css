@@ -249,7 +249,7 @@
 
 #data-viewer .dv-k-binary,
 #data-viewer .dv-k-nested {
-    font-family: var(--uv-bn-family), var(--vscode-editor-font-family, monospace);
+    font-family: var(--uv-content-family), var(--vscode-editor-font-family, monospace);
 }
 
 #data-viewer .dv-loading-cell {

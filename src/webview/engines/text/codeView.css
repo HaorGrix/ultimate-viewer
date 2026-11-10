@@ -12,7 +12,7 @@
 .code-issues-list { margin: 4px 0; padding: 0; list-style: none; }
 .code-issue { background: transparent; color: var(--uv-fg); border: 0; padding: 2px 0; min-height: 24px; text-align: left; font: inherit; cursor: pointer; text-decoration: underline; }
 .code-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.code-scroll { flex: 1; min-height: 0; overflow: auto; position: relative; background: var(--uv-bg); color: var(--uv-fg); font-family: var(--uv-bn-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.9rem; }
+.code-scroll { flex: 1; min-height: 0; overflow: auto; position: relative; background: var(--uv-bg); color: var(--uv-fg); font-family: var(--uv-content-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.9rem; }
 .code-scroll:focus-visible, .code-editor:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: -2px; }
 .code-sizer { position: relative; min-width: 100%; }
 .code-rows { position: absolute; left: 0; min-width: 100%; }
@@ -29,7 +29,7 @@
 .code-mark { color: var(--uv-fg-muted); }
 .code-mark-hidden { box-shadow: inset 0 0 0 1px var(--uv-border); }
 .code-cut { color: var(--uv-fg-muted); font-style: italic; }
-.code-editor { flex: 1; min-height: 0; width: 100%; box-sizing: border-box; resize: none; padding: 4px 8px; border: 0; background: var(--uv-input-bg); color: var(--uv-input-fg); font-family: var(--uv-bn-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.9rem; line-height: 1.5; tab-size: 4; }
+.code-editor { flex: 1; min-height: 0; width: 100%; box-sizing: border-box; resize: none; padding: 4px 8px; border: 0; background: var(--uv-input-bg); color: var(--uv-input-fg); font-family: var(--uv-content-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.9rem; line-height: 1.5; tab-size: 4; }
 .code-status, .code-note { margin: 0; padding: 4px 12px; background: var(--uv-surface); color: var(--uv-fg); border-top: 1px solid var(--uv-border); }
 .hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-type, .hljs-doctag, .hljs-name, .hljs-tag { color: var(--uv-link); font-weight: 600; }
 .hljs-string, .hljs-regexp, .hljs-addition, .hljs-symbol, .hljs-bullet, .hljs-template-variable { color: var(--uv-error); }

@@ -65,7 +65,7 @@ describe('apply-brand on a tree whose config equals the current values', () => {
 });
 
 describe('apply-brand renames', () => {
-    const overrides = { productName: 'Nimbus Viewer', documentViewerName: 'Nimbus Document Viewer', displayName: 'Nimbus Viewer: PDF, Spreadsheet, Word & More', displayNameBn: 'Nimbus Viewer: PDF, স্প্রেডশিট', copyrightHolder: 'Example Ltd', license: 'Apache-2.0', securityEmail: 'sec@example.org', publisher: { vscodeMarketplace: 'examplehq', openVsx: 'exampleorg' } };
+    const overrides = { productName: 'Nimbus Viewer', documentViewerName: 'Nimbus Document Viewer', displayName: 'Nimbus Viewer: PDF, Spreadsheet, Word & More', copyrightHolder: 'Example Ltd', license: 'Apache-2.0', securityEmail: 'sec@example.org', publisher: { vscodeMarketplace: 'examplehq', openVsx: 'exampleorg' } };
 
     it('dry run prints a diff-style report and writes nothing', () => {
         const dir = makeFixture(overrides);
@@ -94,8 +94,6 @@ describe('apply-brand renames', () => {
         expect(read(dir, 'README.md').split('\n')[0]).toBe('# Nimbus Viewer');
         expect(read(dir, 'src/logger.ts')).toContain("createOutputChannel('Nimbus Viewer')");
         expect(read(dir, 'src/webview/i18n.js')).not.toContain('Ultimate Viewer');
-        expect(read(dir, 'l10n/bundle.l10n.bn.json')).toContain('Nimbus Viewer ডিস্কে আপডেট হয়েছে');
-        expect(read(dir, 'l10n/bundle.l10n.bn.json')).not.toContain('Ultimate Viewer');
         expect(read(dir, 'documentation/Overview.md').split('\n')[0]).toContain('Nimbus Viewer');
         expect(read(dir, 'LICENSE')).toContain('Apache License');
         expect(read(dir, 'LICENSE')).toContain('2026 Example Ltd');

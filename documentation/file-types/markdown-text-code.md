@@ -101,7 +101,7 @@ Each slide is a section with role description "slide" and the label "Slide N of 
 - **Hidden-content scan.** HTML comments, hidden elements and styles in embedded HTML, white or same-colour text, link text against link target, `data:` and `javascript:` addresses, image alt text, collapsed blocks, unused link definitions, front matter, invisible and direction characters, instruction-like wording. Not covered: colours from style sheets or classes, text hidden by scripts (see src/webview/hidden/markupScan.js).
 - **Headless extraction.** The text as it is (formatting not covered) (see src/extract/extractors/text.ts).
 - **Limits.** The host cap `maxFileSizeMB` (100 MB by default); no separate Markdown size cap.
-- **Languages.** English and Bengali; Bengali text uses the bundled Noto Serif Bengali unless `ultimateViewer.bengaliFont` is `editor`.
+- **Languages.** English and Bengali; Bengali text uses the bundled Noto Serif Bengali unless `ultimateViewer.contentFont` is `editor`.
 - **Known limits.** Local images are not shown (placeholders); no live preview next to the editor; no find box in the preview; no checkboxes for task lists.
 
 ## The preview page: plain text, JSON, HTML and code {#preview}

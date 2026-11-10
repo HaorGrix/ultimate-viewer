@@ -330,9 +330,6 @@
             hideAsk();
             send(action, null);
         }
-
-        const translateLanguage = () => (win.UVI18n && win.UVI18n.pick(getContext().settings.language) === 'bn' ? 'Bengali' : 'English');
-
         function send(action, question) {
             const target = chosen();
             if (!target) { setStatus(t('No target is available.'), 'error'); return; }
@@ -345,7 +342,7 @@
                 return;
             }
             const context = Ai.buildContext(fresh, cfg.maxChars);
-            const detail = action === 'ask' ? question : action === 'translate' ? translateLanguage() : null;
+            const detail = action === 'ask' ? question : action === 'translate' ? 'English' : null;
             const prompt = Ai.buildPrompt(context, Ai.taskFor(action, detail), cfg.relativePath || getFileName());
             const message = { type: 'askAi', action, targetId: target.id, context: { text: context.text, kind: context.kind, location: context.location } };
             if (context.originalChars !== undefined) message.context.originalChars = context.originalChars;

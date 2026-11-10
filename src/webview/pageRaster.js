@@ -130,10 +130,10 @@
      * The page image is a separate document that cannot reach the extension's files, so the font must travel inside it. Pages
      * with no Bengali carry nothing extra.
      */
-    async function bengaliFace(win, clone) {
+    async function contentFontFace(win, clone) {
         if (!/[\u0980-\u09FF]/.test(clone.textContent || '')) return '';
-        if (win.UVSkew) win.UVSkew.need(win, ['UVBengaliFont']);
-        const face = await win.UVBengaliFont.embeddedFontFace(win);
+        if (win.UVSkew) win.UVSkew.need(win, ['UVContentFont']);
+        const face = await win.UVContentFont.embeddedFontFace(win);
         return face ? '\n' + face : '';
     }
 
@@ -150,7 +150,7 @@
         const clone = page.cloneNode(true);
         await embedAssets(win, page, clone);
         const style = doc.createElement('style');
-        style.textContent = await inlineCssUrls(win, options.css) + await bengaliFace(win, clone);
+        style.textContent = await inlineCssUrls(win, options.css) + await contentFontFace(win, clone);
         const holder = doc.createElement('div');
         holder.setAttribute('xmlns', XHTML);
         holder.style.cssText = 'width:' + options.width + 'px;height:' + options.height + 'px;overflow:hidden;background:' + (options.background || '#ffffff') + ';';

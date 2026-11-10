@@ -7,7 +7,6 @@ import { DEFAULT_LIMITS, limitsFromSettings } from '../../src/extract/limits';
 const ROOT = join(__dirname, '..', '..');
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { contributes: { configuration: { properties: Record<string, { default: unknown; description: string; minimum?: number; maximum?: number }> } } };
 const nls = JSON.parse(readFileSync(join(ROOT, 'package.nls.json'), 'utf8')) as Record<string, string>;
-const bn = JSON.parse(readFileSync(join(ROOT, 'package.nls.bn.json'), 'utf8')) as Record<string, string>;
 const props = pkg.contributes.configuration.properties;
 const keys = Object.keys(props).filter((k) => k.startsWith('ultimateViewer.extract.'));
 
@@ -29,12 +28,11 @@ describe('extraction settings', () => {
         expect(limits.timeoutMs).toBe((props['ultimateViewer.extract.timeoutSeconds'].maximum as number) * 1000);
     });
 
-    it.each(keys)('%s has an English and a Bengali description', (key) => {
+    it.each(keys)('%s has an English description', (key) => {
         const ref = /^%(.+)%$/.exec(props[key].description);
         expect(ref, `${key} description must be an nls reference`).not.toBeNull();
         const id = (ref as RegExpExecArray)[1];
         expect(nls[id]).toMatch(/\w{5}/);
-        expect(bn[id]).toMatch(/[ঀ-৿]{3}/);
     });
 });
 

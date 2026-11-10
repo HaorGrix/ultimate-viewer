@@ -6,7 +6,6 @@ import { modelDescription, parseToolInput, SPECS, specById, toolName } from '../
 const ROOT = join(__dirname, '..', '..');
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { contributes: { languageModelTools: Record<string, unknown>[]; commands: { command: string; title: string }[]; mcpServerDefinitionProviders: { id: string; label: string }[] } };
 const nls = JSON.parse(readFileSync(join(ROOT, 'package.nls.json'), 'utf8')) as Record<string, string>;
-const bn = JSON.parse(readFileSync(join(ROOT, 'package.nls.bn.json'), 'utf8')) as Record<string, string>;
 
 describe('tool definitions', () => {
     it('are strict objects with a required path and no unknown fields', () => {
@@ -49,20 +48,16 @@ describe('tool definitions', () => {
             for (const field of ['displayName', 'userDescription'] as const) {
                 const key = String(t[field]).replace(/%/g, '');
                 expect(nls[key]).toMatch(/\w{5}/);
-                expect(bn[key]).toMatch(/[ঀ-৿]{3}/);
             }
         }
     });
 
-    it('register the MCP provider and the two commands with English and Bengali titles', () => {
+    it('register the MCP provider and the two commands', () => {
         expect(pkg.contributes.mcpServerDefinitionProviders).toEqual([{ id: 'ultimateViewer.documentReader', label: '%mcp.provider.label%' }]);
         for (const id of ['ultimateViewer.copyMcpConfig', 'ultimateViewer.showAgentToolsStatus']) {
             const c = pkg.contributes.commands.find((x) => x.command === id);
             expect(c).toBeDefined();
-            const key = String(c?.title).replace(/%/g, '');
-            expect(bn[key]).toMatch(/[ঀ-৿]{3}/);
         }
-        for (const key of ['config.agentTools.enabled', 'config.agentTools.mcpAutoRegister', 'mcp.provider.label']) expect(bn[key]).toMatch(/[ঀ-৿]{3}/);
     });
 
     it('name the tools without the prefix for MCP', () => {

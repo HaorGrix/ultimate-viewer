@@ -1,32 +1,32 @@
-/* Bengali text font.
+/* Content font for document text (the bundled font covers Bengali; every other script falls through to the system stack).
  *
  * FileGrix ships a subset of Noto Serif Bengali (libs/fonts/) so Bengali conjuncts and vowel signs render the same on
- * every machine, including machines with no Bengali font. bengaliFont.css declares it as "UV Noto Serif Bengali" with a
+ * every machine, including machines with no Bengali font. contentFont.css declares it as "UV Content Font" with a
  * unicode-range, so the browser uses it for Bengali characters only. This module covers what CSS alone cannot:
  *
- *   - the setting ultimateViewer.bengaliFont ("notoSerif" or "editor"), applied live;
+ *   - the setting ultimateViewer.contentFont ("notoSerif" or "editor"), applied live;
  *   - documents that name their own fonts inline (Word, ODT, RTF, EPUB, mail, slides, spreadsheet cells): the family is put
  *     in front of the element's own stack, only for elements that hold Bengali text, and taken out again in "editor" mode;
  *   - page images (print and PDF export), which are separate documents: embeddedFontFace() gives the @font-face with the font
  *     inside it as a data: URI, and pageRaster adds it only when the page holds Bengali text.
  *
- * Classic script (window.UVBengaliFont) and CommonJS for the Node tests of the pure parts. */
+ * Classic script (window.UVContentFont) and CommonJS for the Node tests of the pure parts. */
 (function (root, factory) {
     if (typeof module === 'object' && module.exports) module.exports = factory(root);
-    else root.UVBengaliFont = factory(root);
+    else root.UVContentFont = factory(root);
 })(typeof self !== 'undefined' ? self : this, function (root) {
     'use strict';
 
-    const FAMILY = 'UV Noto Serif Bengali';
+    const FAMILY = 'UV Content Font';
     const FONT_FILE = 'fonts/NotoSerifBengali-subset.woff2';
     const UNICODE_RANGE = 'U+0980-09FF,U+0964-0965,U+200C-200D,U+25CC';
     const MODES = ['notoSerif', 'editor'];
     const DEFAULT_MODE = 'notoSerif';
     /** Marks an element whose inline font stack this module changed; holds the original stack. */
-    const ORIGINAL = 'data-uv-bn-orig';
+    const ORIGINAL = 'data-uv-cf-orig';
     /** Text nodes examined per pass, so a huge document cannot freeze the page. */
     const PASS_LIMIT = 20000;
-    const BENGALI = /[ঀ-৿]/;
+    const BUNDLED_SCRIPT = /[ঀ-৿]/;
     const SKIP = /^(?:SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|CANVAS|SVG|NOSCRIPT)$/i;
 
     let mode = DEFAULT_MODE;
@@ -34,8 +34,8 @@
     let loading = null;
 
     /** True when the text holds a Bengali-block character. */
-    function hasBengali(text) {
-        return typeof text === 'string' && BENGALI.test(text);
+    function needsBundledFont(text) {
+        return typeof text === 'string' && BUNDLED_SCRIPT.test(text);
     }
 
     /** Any value the setting can hold, as a valid mode. */
@@ -103,14 +103,14 @@
     }
 
     /** Elements under `scope` that hold Bengali text directly. */
-    function bengaliParents(scope) {
+    function bundledFontParents(scope) {
         const doc = scope.ownerDocument || scope;
         const parents = new Set();
         const walker = doc.createTreeWalker(scope, 4 /* SHOW_TEXT */);
         let seen = 0;
         for (let node = walker.nextNode(); node && seen < PASS_LIMIT; node = walker.nextNode(), seen += 1) {
             const parent = node.parentElement;
-            if (parent && !parents.has(parent) && BENGALI.test(node.nodeValue || '') && !SKIP.test(parent.tagName) && !parent.closest('#loader, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]')) parents.add(parent);
+            if (parent && !parents.has(parent) && BUNDLED_SCRIPT.test(node.nodeValue || '') && !SKIP.test(parent.tagName) && !parent.closest('#loader, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]')) parents.add(parent);
         }
         return parents;
     }
@@ -123,7 +123,7 @@
             target.querySelectorAll('[' + ORIGINAL + ']').forEach((element) => styleElement(element, view));
             return;
         }
-        bengaliParents(target).forEach((element) => styleElement(element, view));
+        bundledFontParents(target).forEach((element) => styleElement(element, view));
     }
 
     /**
@@ -133,7 +133,7 @@
      */
     function setMode(doc, value) {
         mode = normalizeMode(value);
-        doc.documentElement.setAttribute('data-uv-bengali', mode);
+        doc.documentElement.setAttribute('data-uv-content-font', mode);
         apply(doc.body);
     }
 
@@ -150,8 +150,8 @@
         const observer = new root.MutationObserver((records) => {
             if (mode === 'editor') return;
             for (const record of records) {
-                record.addedNodes.forEach((node) => { if (node.nodeType === 1 || (node.nodeType === 3 && BENGALI.test(node.nodeValue || ''))) added.add(node); });
-                if (record.type === 'characterData' && record.target.parentElement && BENGALI.test(record.target.nodeValue || '')) added.add(record.target.parentElement);
+                record.addedNodes.forEach((node) => { if (node.nodeType === 1 || (node.nodeType === 3 && BUNDLED_SCRIPT.test(node.nodeValue || ''))) added.add(node); });
+                if (record.type === 'characterData' && record.target.parentElement && BUNDLED_SCRIPT.test(record.target.nodeValue || '')) added.add(record.target.parentElement);
             }
             if (added.size && !scheduled) {
                 scheduled = true;
@@ -162,5 +162,5 @@
         return observer;
     }
 
-    return { FAMILY, FONT_FILE, UNICODE_RANGE, MODES, hasBengali, normalizeMode, withFamily, fontFaceCss, embeddedFontFace, apply, setMode, observe, bengaliParents };
+    return { FAMILY, FONT_FILE, UNICODE_RANGE, MODES, needsBundledFont, normalizeMode, withFamily, fontFaceCss, embeddedFontFace, apply, setMode, observe, bundledFontParents };
 });

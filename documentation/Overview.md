@@ -19,7 +19,7 @@ It also has a fallback for everything else. A file that no viewer recognises ope
 | Editors verified in a real run | VS Code 1.145.2, VS Code 1.75.0, VS Code in the browser (section 5) |
 | Minimum editor version | VS Code 1.75 (`engines.vscode ^1.75.0`) |
 | Themes tested | 27 colour palettes, 26 in the accessibility audit (section 6) |
-| Interface languages | English and Bengali |
+| Interface languages | English |
 | Settings | 29 (see package.json and the settings tables below) |
 | Commands | 13 (see the commands list below) |
 | Runtime npm dependencies | 0 (browser libraries are vendored, section 9) |
@@ -237,7 +237,7 @@ All of them are read only. Sorting and filtering exist only for files of at most
 | `ultimateViewer.review.maxBaselineMB` | 50 | Memory for earlier versions of all open files |
 | `ultimateViewer.review.autoShowChip` | true | Count chip after a live reload |
 | `ultimateViewer.autoRefresh` | unlessEdited | What an open viewer does when its file changes on disk: `always`, `unlessEdited` or `off` (section 4.1) |
-| `ultimateViewer.bengaliFont` | notoSerif | Font for Bengali text: `notoSerif` (the bundled Noto Serif Bengali) or `editor` (your own fonts). Applies at once, no reload (section 7.1) |
+| `ultimateViewer.contentFont` | notoSerif | Font for Bengali text: `notoSerif` (the bundled Noto Serif Bengali) or `editor` (your own fonts). Applies at once, no reload (section 7.1) |
 | `ultimateViewer.extract.maxCharacters` | 400000 | Most characters of document text one headless extraction returns (for AI tools; section 11) |
 | `ultimateViewer.extract.timeoutSeconds` | 30 | Seconds one extraction may run before it is stopped |
 | `ultimateViewer.extract.includeComments` | true | Include comments and tracked changes in extracted text, marked as such |
@@ -433,7 +433,7 @@ What exists: every control has a name, the spreadsheet is exposed as a grid, foc
 
 ## 7. Languages
 
-English and Bengali (with a bundled Bengali font, section 7.1), for the extension manifest (`package.nls.bn.json`), the extension host messages (`l10n/bundle.l10n.bn.json`) and the viewer interface (`src/webview/i18n.js`). The Bengali text was machine-written and has not been reviewed by a native speaker. It needs a reviewer before release. Right-to-left interface languages are not built. Right-to-left document text (Arabic, Hebrew) displays correctly in Markdown samples.
+English only. Interface strings go through `UVI18n.t` (`src/webview/i18n.js`, empty dictionary) and the editor's l10n bundle. Document text in any script is drawn with the content font and fallback stacks (section 7.1).
 
 ### 7.1 Bengali text font
 
@@ -441,12 +441,12 @@ Bengali letters join into conjuncts (for example ক্ষ, শ্রী, দ্
 
 - **Only Bengali characters use it.** The font is declared with a `unicode-range` (the Bengali block, danda, joiners, dotted circle), so Latin text keeps its own fonts. Documents that name their own fonts (a Word file in Times New Roman) still get it for the Bengali runs: the viewer puts the family in front of the stack of any element that holds Bengali text.
 - **Loaded only when needed.** The browser downloads the file when a page contains Bengali, with `font-display: swap` (text shows at once in a fallback and switches when the font arrives).
-- **Setting `ultimateViewer.bengaliFont`.** `notoSerif` (default) uses the bundled font. `editor` leaves Bengali to the editor's own fonts, for a person who chose their own. A change applies to open viewers at once.
+- **Setting `ultimateViewer.contentFont`.** `notoSerif` (default) uses the bundled font. `editor` leaves Bengali to the editor's own fonts, for a person who chose their own. A change applies to open viewers at once.
 - **Print, PDF and HTML export.** A printed or exported page is a separate document, so the font travels inside it as a `data:` URI, and only when the page or file holds Bengali text. A HTML export stays one self-contained file. In `editor` mode nothing is embedded.
 - **Limits.** Word documents opened for editing keep the document's own font stack while you type (the font is not written into the saved file). The danda (U+0964) is shared with other scripts, so Hindi text also gets this danda glyph. The hex view and the hex ASCII column are not changed, because a proportional font would break the column grid.
 - **Licence.** The font file, its OFL text, source URL, version and hashes are in `src/webview/libs/fonts/` and `THIRD-PARTY-NOTICES.md`.
 
-The Bengali interface strings are still machine-written and need a native reviewer (`documentation/Bengali-Review.csv`, made by `scripts/export-bengali-review.mjs`). This font work added three setting descriptions to that list.
+The interface is English only; the content font applies to document text, not to interface strings.
 
 ## 8. How it is verified
 
@@ -519,8 +519,7 @@ The **Print** button (toolbar), `Ctrl+P` / `Cmd+P` and the command **Ultimate Vi
 ## 10. Open items
 
 1. Owner decisions: licence (MIT, FSL or AGPL, currently MIT under the personal name), the Word (.docx) engine, the DNS TXT record for Open VSX claim #15319, publisher agreements.
-2. Bengali native review.
-3. Test the editors in section 5 that are marked "not tested".
+2. Test the editors in section 5 that are marked "not tested".
 4. Re-run the full accessibility audit and a screen-reader and keyboard pass.
 5. CI cost: the multi-version real-editor matrix should run on pull requests only.
 

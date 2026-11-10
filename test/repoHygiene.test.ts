@@ -40,7 +40,7 @@ describe('repository hygiene files', () => {
     });
     it('PR template carries the required checklist', () => {
         const t = read('.github/PULL_REQUEST_TEMPLATE.md').toLowerCase();
-        for (const word of ['tests', 'accessibility', 'bengali', 'documentation', 'no network calls and no telemetry', 'security', 'signed off']) expect(t).toContain(word);
+        for (const word of ['tests', 'accessibility', 'documentation', 'no network calls and no telemetry', 'security', 'signed off']) expect(t).toContain(word);
     });
     it('dependabot covers actions and npm weekly with groups', () => {
         const t = read('.github/dependabot.yml');

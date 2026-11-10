@@ -51,7 +51,6 @@ export function planBrand(root) {
         }
         if (file === 'package.json') text = structurePackage(text, cfg);
         if (file === 'package.nls.json') text = structureNls(text, { displayName: cfg.displayName, description: cfg.description, category: cfg.productName });
-        if (file === 'package.nls.bn.json') text = structureNls(text, { displayName: cfg.displayNameBn, category: cfg.productName });
         push(file, before, text, count);
     }
 

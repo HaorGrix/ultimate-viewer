@@ -6,7 +6,6 @@ import { Core, H, scanFixture } from './helpers.js';
 
 const require = createRequire(import.meta.url);
 const M = require('../../src/webview/hidden/model.js');
-const i18n = require('../../src/webview/i18n.js');
 const web = join(import.meta.dirname, '..', '..', 'src', 'webview');
 const t = (key, vars) => (vars ? key.replace(/\{(\w+)\}/g, (m, n) => String(vars[n])) : key);
 
@@ -69,29 +68,6 @@ describe('report file name', () => {
         expect(M.reportFileName('')).toBe('document-hidden-content.md');
         expect(M.reportFileName('x'.repeat(300)).length).toBeLessThanOrEqual(130);
         expect(M.reportFileName('বাংলা.docx')).toMatch(/hidden-content\.md$/);
-    });
-});
-
-describe('Bengali strings', () => {
-    it('has a Bengali entry for every category, severity label and every string the panel shows', () => {
-        const bn = i18n.DICTIONARY.bn;
-        for (const label of Object.values(Core.CATEGORIES)) expect(bn[label], label).toBeTruthy();
-        for (const label of Object.values(M.SEVERITY_LABEL)) expect(bn[label], label).toBeTruthy();
-        const keys = new Set();
-        for (const file of ['hiddenUi.js', 'hidden/model.js']) {
-            const source = readFileSync(join(web, file), 'utf8');
-            for (const m of source.matchAll(/\bt\(\s*'((?:[^'\\]|\\.)*)'/g)) keys.add(m[1].replace(/\\'/g, "'"));
-        }
-        expect(keys.size).toBeGreaterThan(30);
-        for (const key of keys) expect(bn[key], key).toBeTruthy();
-    });
-    it('keeps the variables of every translated sentence', () => {
-        const bn = i18n.DICTIONARY.bn;
-        for (const key of Object.keys(bn)) {
-            const wanted = (key.match(/\{\w+\}/g) || []).sort();
-            const got = (bn[key].match(/\{\w+\}/g) || []).sort();
-            expect(got, key).toEqual(wanted);
-        }
     });
 });
 

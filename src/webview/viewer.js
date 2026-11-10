@@ -306,7 +306,7 @@
         ctx.settings.hiddenAutoScan = window.UVHiddenModel ? UVHiddenModel.parseMode(message.hiddenAutoScan) : 'badge';
         setPageAppearance(message.pageAppearance === 'match-theme');
         UVI18n.setLanguage(message.language);
-        UVBengaliFont.setMode(document, message.bengaliFont);
+        UVContentFont.setMode(document, message.contentFont);
         UVSkew.need(window, ['UVEditorName']);
         const switchLabel = UVEditorName.openLabel(message.appName, (key, vars) => UVI18n.t(key, vars));
         btnTextEditor.textContent = switchLabel;
@@ -383,9 +383,9 @@
                 if (message.fileName) { fileData.name = message.fileName; fileNameTitle.textContent = message.fileName; }
                 void showFallback(null, 'binary', { preview: false, reasonText: message.message || UVI18n.t('Failed to load file') });
                 break;
-            case 'bengaliFont':
+            case 'contentFont':
                 // The setting changed in the editor: apply it to the open page at once.
-                UVBengaliFont.setMode(document, message.value);
+                UVContentFont.setMode(document, message.value);
                 break;
             case 'diskStatus':
                 showDiskStatus(message.status);
@@ -679,8 +679,8 @@
     btnGlobalEdit.addEventListener('click', () => { if (active && active.toggleEdit) active.toggleEdit(ctx); });
     btnGlobalPdf.addEventListener('click', () => { if (active && active.exportPdf) active.exportPdf(ctx); });
     // The host reports when the extension's files changed on disk after it started; show the reload bar.
-    UVSkew.need(window, ['UVBengaliFont']);
-    UVBengaliFont.observe(document);
+    UVSkew.need(window, ['UVContentFont']);
+    UVContentFont.observe(document);
     UVSkew.watch(window, (message) => vscode.postMessage(message));
     // Print: a print-ready PDF made here and opened by the host in the system's PDF app (the editor blocks window.print()).
     UVPrintUi.create({

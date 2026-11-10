@@ -144,7 +144,7 @@ describe('PDF rules', () => {
 
 describe('Bengali font in HTML export', () => {
     it('embeds the given font face in the file and in nothing else', () => {
-        const withFont = X.buildHtmlDocument(mount('আমি'), { purifier, title: 't', fontFace: '@font-face{font-family:"UV Noto Serif Bengali";src:url("data:font/woff2;base64,AAAA")}' });
+        const withFont = X.buildHtmlDocument(mount('আমি'), { purifier, title: 't', fontFace: '@font-face{font-family:"UV Content Font";src:url("data:font/woff2;base64,AAAA")}' });
         expect(withFont).toContain('src:url("data:font/woff2;base64,AAAA")');
         expect(withFont).toContain("font-src data:");
         expect(X.buildHtmlDocument(mount('plain'), { purifier, title: 't' })).not.toContain('@font-face');

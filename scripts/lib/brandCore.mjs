@@ -46,7 +46,6 @@ export function detectCurrent(root) {
         productName: nls.category,
         documentViewerName: editors[0]?.displayName ?? '',
         displayName: nls.displayName,
-        displayNameBn: readJson(join(root, 'package.nls.bn.json')).displayName,
         description: nls.description,
     };
 }
@@ -119,7 +118,7 @@ export function checkBrand(root) {
     } catch (e) {
         return [e.message];
     }
-    const required = ['productName', 'documentViewerName', 'extensionId', 'displayName', 'displayNameBn', 'description', 'copyrightHolder', 'copyrightYear', 'license', 'securityEmail', 'conductEmail', 'codeowner', 'repositoryUrl', 'homepage', 'bugsUrl', 'icon', 'minimumEditorVersion'];
+    const required = ['productName', 'documentViewerName', 'extensionId', 'displayName', 'description', 'copyrightHolder', 'copyrightYear', 'license', 'securityEmail', 'conductEmail', 'codeowner', 'repositoryUrl', 'homepage', 'bugsUrl', 'icon', 'minimumEditorVersion'];
     for (const key of required) {
         const value = cfg[key];
         if (typeof value !== 'string' || value.trim() === '') fail(`${key} is empty`);

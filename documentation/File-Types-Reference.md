@@ -208,7 +208,7 @@ The header also holds a polite status (id uv-live-status, role status) that says
 
 ### 4.3 Languages
 
-English and Bengali. The page language is the editor's display language; any language tag that starts with `bn` selects Bengali, every other language shows English (see src/webview/i18n.js, which holds 946 Bengali strings). Host messages (dialogs, status bar text) use the editor's own l10n bundle; the settings text has a Bengali file (package.nls.bn.json). A missing translation falls back to English. Bengali text is drawn in the bundled Noto Serif Bengali unless the setting `ultimateViewer.bengaliFont` is `editor` (the choice is applied to open pages at once) (see src/webview/bengaliFont.js). The Bengali review list is in documentation/Bengali-Review.csv.
+English only. Strings go through `UVI18n.t` (src/webview/i18n.js, which has an empty dictionary and returns the English text); host messages use the editor's l10n bundle (English). Text inside documents in any script is drawn with the bundled content font (Noto Serif Bengali, for Bengali) or the fallback stacks, unless the setting `ultimateViewer.contentFont` is `editor` (applied to open pages at once; see src/webview/contentFont.js).
 
 ### 4.4 Print
 
@@ -336,7 +336,7 @@ The password dialog is a modal (role dialog, aria-modal, labelled and described)
 | ultimateViewer.editWordDocuments | false | Allow editing Word documents. |
 | ultimateViewer.openFromChatsAndAgents | true | Take over files that a chat panel or agent opens as plain text. |
 | ultimateViewer.pageAppearance | original | `original` or `match-theme`. |
-| ultimateViewer.bengaliFont | notoSerif | `notoSerif` or `editor`. |
+| ultimateViewer.contentFont | notoSerif | `notoSerif` or `editor`. |
 | ultimateViewer.autoRefresh | unlessEdited | `always`, `unlessEdited`, `off`. |
 | ultimateViewer.ai.enabled | true | Show the Ask AI bar. |
 | ultimateViewer.ai.defaultTarget | "" | Last used target. |
@@ -405,7 +405,6 @@ Two small throwaway scripts, kept outside the repository, read `package.json` an
 | Patterns in the any-file editor | 1 (`*`) |
 | Table rows that are not in package.json, package.json patterns that are not in the table, duplicates, order differences | 0, 0, 0, 0 (same set, same order) |
 | Commands, keyboard shortcuts, settings, language model tools in package.json | 13, 4, 29, 3 |
-| Bengali strings in `src/webview/i18n.js` | 946 |
 | Links between these pages that were checked (file exists, heading exists) | 136, with two false alarms: the Markdown example `[selection](url)`, which is written as code text in file-types/markdown-text-code.md and quoted again in this section |
 | Em dashes and emoji in these pages | 0 and 0 |
 

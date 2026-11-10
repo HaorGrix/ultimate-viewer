@@ -149,15 +149,6 @@ describe('the notebook viewer', () => {
         expect(doc().getElementById('nb-summary').textContent).toContain('nbformat 3');
     });
 
-    it('translates its labels to Bengali', async () => {
-        current = bootViewer({ libs, beforeViewer: (w) => { w.eval(read('mdToc.js')); w.eval(read('mdRich.js')); } });
-        current.init('sample.ipynb', encode(allOutputsNotebook()), { language: 'bn' });
-        await rendered();
-        expect(doc().querySelector('#nb-cell-2').getAttribute('aria-label')).toBe('কোড সেল 2');
-        expect(doc().querySelector('#nb-cell-2 .nb-toggle').textContent).toBe('আউটপুট লুকান');
-        expect(doc().getElementById('nb-collapse-all').textContent).toBe('সব আউটপুট গুটান');
-    });
-
     it('shows the preview page, with the reason, for a file that is not a notebook', async () => {
         await open('{"hello": "world"}', 'broken.ipynb');
         expect(pane()).toEqual(['fallback-viewer']);

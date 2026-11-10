@@ -31,16 +31,8 @@ describe('i18n', () => {
     it('falls back to English and interpolates', () => {
         i18n.setLanguage('fr');
         expect(i18n.t('Page {n} of {total}', { n: 2, total: 9 })).toBe('Page 2 of 9');
-        i18n.setLanguage('bn-BD');
-        expect(i18n.t('Page {n} of {total}', { n: 2, total: 9 })).toBe('পৃষ্ঠা 2 / 9');
         expect(i18n.t('Not in the dictionary')).toBe('Not in the dictionary');
         i18n.setLanguage('en');
-    });
-    it('covers every placeholder in every language the same way', () => {
-        const tokens = (text) => (text.match(/\{\w+\}/g) || []).sort().join();
-        for (const [key, value] of Object.entries(i18n.DICTIONARY.bn)) {
-            expect(tokens(value), key).toBe(tokens(key));
-        }
     });
 });
 

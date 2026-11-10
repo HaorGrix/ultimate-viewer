@@ -1,0 +1,17 @@
+/* Noto Serif Bengali (SIL OFL 1.1, subset, see libs/fonts/NOTICE-NotoSerifBengali.md), declared as the content font.
+ * The unicode-range keeps the font out of every character it does not cover, so Latin text and other scripts keep their own fonts
+ * (the stacks that follow it carry fallbacks for Arabic, Devanagari, Thai, Chinese, Japanese and Korean). The danda and the joiners
+ * are in the range so a sentence is not split across two fonts. */
+@font-face {
+    font-family: "UV Content Font";
+    src: url("libs/fonts/NotoSerifBengali-subset.woff2") format("woff2");
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0980-09FF, U+0964-0965, U+200C-200D, U+25CC;
+}
+
+/* Every font stack puts this variable first. The setting ultimateViewer.contentFont "editor" points it at a family that does not
+ * exist, so the browser moves on to the editor's own stack. */
+:root { --uv-content-family: "UV Content Font"; }
+:root[data-uv-content-font="editor"] { --uv-content-family: "UV Editor Content Default"; }

@@ -238,10 +238,10 @@
      */
     function pageCss() {
         const c = PALETTE;
-        // The Bengali family comes first; the page image carries the font only when the page holds Bengali text (pageRaster).
-        const bn = 'var(--uv-bn-family,"UV Noto Serif Bengali")';
-        const sans = bn + ',system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Bengali",sans-serif';
-        const mono = bn + ',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+        // The bundled content font comes first; the page image carries it only when the page holds text it covers (pageRaster).
+        const cf = 'var(--uv-content-family,"UV Content Font")';
+        const sans = cf + ',system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Bengali","Noto Sans Arabic","Noto Sans Devanagari","Noto Sans Thai","PingFang SC","Microsoft YaHei","Noto Sans SC","Hiragino Sans","Yu Gothic","Noto Sans JP","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Leelawadee UI",sans-serif';
+        const mono = cf + ',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
         return [
             // Viewers that colour themselves from --uv-* tokens get paper colours.
             '.uv-print-scope{--uv-fg:' + c.text + ';--uv-bg:' + c.paper + ';--uv-fg-muted:' + c.muted + ';--uv-border:' + c.border + ';--uv-surface:' + c.paper + ';--uv-link:' + c.link + ';--uv-code-bg:' + c.codeBg + ';--uv-quote-border:' + c.border + ';--uv-accent:' + c.link + ';--uv-error:' + c.error + ';--uv-gridline:' + c.border + ';--uv-hover:' + c.headBg + ';}',

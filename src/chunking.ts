@@ -7,8 +7,8 @@ export interface InitHeader {
     readonly readOnly: boolean;
     readonly language: string;
     readonly pageAppearance: string;
-    /** The ultimateViewer.bengaliFont setting. Optional so an older host's init still validates; the page then uses the default. */
-    readonly bengaliFont?: string;
+    /** The ultimateViewer.contentFont setting. Optional so an older host's init still validates; the page then uses the default. */
+    readonly contentFont?: string;
     /** The running editor's name for button labels (already cleaned by sanitizeAppName). Optional so an older host's init still validates. */
     readonly appName?: string;
     /** The hidden-content setting: 'off', 'badge' or 'banner'. */

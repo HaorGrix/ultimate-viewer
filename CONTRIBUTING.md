@@ -56,7 +56,7 @@ By signing off you certify the Developer Certificate of Origin 1.1 (https://deve
 - Strict TypeScript, no `any` (document an unavoidable one). No placeholder comments, TODO stubs, dead code or unused imports. Every function that can fail handles the error.
 - Security promises are absolute: no network calls and no telemetry from our code, every file is hostile input (size, time and entry limits), the webview policy stays strict per file type, messages from the webview are validated in `src/messages.ts`, secrets never appear in code or logs. Text from a document goes into the page with `textContent` or the sanitising Markdown renderer, never `innerHTML`.
 - UI is keyboard operable, has accessible names and visible focus, uses colours only from theme tokens (add pairs to `src/webview/theme.js` PAIRS for new colour combinations), has touch targets of at least 24 px, and works from 320 px width up.
-- Every user-visible string has an English and a Bengali entry (`src/webview/i18n.js`, `package.nls.bn.json`, `l10n/bundle.l10n.bn.json`). A unit test enforces it. No emoji.
+- Every user-visible string is English and goes through `UVI18n.t` (`src/webview/i18n.js`), `package.nls.json` or `vscode.l10n.t`. The interface has no other language. No emoji.
 - One responsibility per file. Keep logic pure and unit-tested where possible. Full list: `documentation/Engineering-Standard.md`.
 - Anything that changes behaviour a user can see gets an entry under Unreleased in `CHANGELOG.md`, and updates to `README.md`, `documentation/Overview.md`, `documentation/Architecture.md` and `documentation/Glossary.md` as needed.
 - Do not edit `CHANGELOG.md` history lines, `THIRD-PARTY-NOTICES.md` by hand (run `node scripts/make-notices.mjs`), or the brand files by hand (edit `brand.config.json` and run `node scripts/apply-brand.mjs`).
@@ -64,7 +64,7 @@ By signing off you certify the Developer Certificate of Origin 1.1 (https://deve
 
 ## How to add a viewer
 
-The full steps are in `documentation/Architecture.md`, section "Adding a format". In short: a module under `src/webview/` that registers with `UVRegistry`, its pane in `body.html`, strings with Bengali in `i18n.js`, the script in `src/webview/scripts.json` only (the single script list), the extension in `package.json` selectors, `src/formats.ts` and `src/takeoverRules.ts`, a detect hook if sniffing does not recognise it, then tests: a unit test for the logic, a browser end-to-end test added to the `e2e` script in `package.json`, and a hostile sample.
+The full steps are in `documentation/Architecture.md`, section "Adding a format". In short: a module under `src/webview/` that registers with `UVRegistry`, its pane in `body.html`, strings through `UVI18n.t`, the script in `src/webview/scripts.json` only (the single script list), the extension in `package.json` selectors, `src/formats.ts` and `src/takeoverRules.ts`, a detect hook if sniffing does not recognise it, then tests: a unit test for the logic, a browser end-to-end test added to the `e2e` script in `package.json`, and a hostile sample.
 
 ## How to add an AI agent target
 

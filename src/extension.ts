@@ -73,7 +73,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
             if (!(await provider.requestRefresh())) void vscode.window.showInformationMessage(vscode.l10n.t('Open a file in FileGrix first.'));
         }),
         vscode.workspace.onDidChangeConfiguration((event) => {
-            if (event.affectsConfiguration('ultimateViewer.bengaliFont')) void provider.broadcastBengaliFont();
+            if (event.affectsConfiguration('ultimateViewer.contentFont')) void provider.broadcastContentFont();
         }),
         vscode.commands.registerCommand('ultimateViewer.askAi', async () => {
             if (!(await provider.requestAskAi())) void vscode.window.showInformationMessage(vscode.l10n.t('Open a file in FileGrix first.'));

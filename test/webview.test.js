@@ -59,15 +59,14 @@ describe('viewer.js in a DOM', () => {
         expect(window.document.querySelector('#spreadsheet-toolbar').getAttribute('role')).toBe('toolbar');
     });
 
-    it('translates the interface to Bengali when asked', async () => {
+    it('keeps the interface in English whatever the editor language is', async () => {
         const { window } = boot();
         window.dispatchEvent(new window.MessageEvent('message', {
             data: { type: 'init', fileName: 'b.md', fileExtension: 'md', language: 'bn', fileBytes: new window.Uint8Array(Buffer.from('# x')) },
         }));
         await settle();
-        expect(window.document.documentElement.lang).toBe('bn');
-        expect(window.document.getElementById('global-tb-save').title).toBe('নথি সংরক্ষণ করুন');
-        expect(window.document.getElementById('global-tb-save').textContent).toBe('সংরক্ষণ');
+        expect(window.document.documentElement.lang).toBe('en');
+        expect(window.document.getElementById('global-tb-save').title).not.toMatch(/[\u0980-\u09FF]/);
     });
 
     it('hides edit controls in read-only mode', async () => {

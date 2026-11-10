@@ -1,6 +1,6 @@
 {
   "styles": [
-    "bengaliFont.css",
+    "contentFont.css",
     "viewer.css",
     "hiddenView.css",
     "pptx.css",
@@ -83,7 +83,7 @@
   "scripts": [
     "theme.js",
     "i18n.js",
-    "bengaliFont.js",
+    "contentFont.js",
     "skewGuard.js",
     "editorName.js",
     "location.js",

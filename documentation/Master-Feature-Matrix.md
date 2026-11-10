@@ -6,7 +6,7 @@ Written 2026-11-09 from [File-Types-Reference.md](File-Types-Reference.md), [Ext
 
 - **Refresh and live refresh:** Refresh button and Ctrl+Alt+R (Cmd+Alt+R) for any file on disk; the file is watched, and a changed file reloads and keeps your place. Setting `autoRefresh`: `unlessEdited` (default), `always`, `off`. Banner "This file changed on disk" with Reload from disk or Keep my version. A password-opened file asks for its password again after a reload.
 - **Header:** file name, icon badge, Changes, Copy link (where a place exists), Refresh, Hidden (count badge), Print (where it applies). Status text is announced politely.
-- **Themes:** follows the editor theme; a contrast guard fixes weak pairs (27 palettes tested). **Languages:** English and Bengali (Noto Serif Bengali by default).
+- **Themes:** follows the editor theme; a contrast guard fixes weak pairs (27 palettes tested). **Languages:** English interface; document text in any script (Noto Serif Bengali bundled for Bengali).
 - **Ask AI:** Alt+Shift+A and the selection bar (Explain, Improve, Summarize, Translate, Ask), with the file path and place. Nothing is sent until you click.
 - **Safety:** content decides the viewer, not the name; every file is treated as hostile; size, time and nesting limits; failures end on a preview page with a reason, never an error page. **Update banner** when the extension is updated on disk.
 - **Accessibility:** real buttons, roles and names, visible focus, 24 px targets, 320 px layouts, reduced motion. **Commands:** Open With, Open as Text, Open as Hex, Print, Refresh, Ask AI About Selection, Show AI Targets, Open File at a Place, Copy Link to This Place and more (12).

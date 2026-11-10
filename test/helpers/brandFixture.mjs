@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 export const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const data = JSON.parse(readFileSync(join(repoRoot, 'scripts', 'data', 'brand-files.json'), 'utf8'));
-const EXTRA = ['LICENSE', 'SECURITY.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'CHANGELOG.md', 'icon.png', 'package.nls.json', 'package.nls.bn.json', '.github/CODEOWNERS', '.github/ISSUE_TEMPLATE/config.yml', 'documentation/Competitor-Features.md', 'THIRD-PARTY-NOTICES.md'];
+const EXTRA = ['LICENSE', 'SECURITY.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'CHANGELOG.md', 'icon.png', 'package.nls.json', '.github/CODEOWNERS', '.github/ISSUE_TEMPLATE/config.yml', 'documentation/Competitor-Features.md', 'THIRD-PARTY-NOTICES.md'];
 
 export function copyFiles(to, files) {
     for (const f of files) {

@@ -41,11 +41,11 @@ describe('chunked init in the shell', () => {
         expect(sent).toContainEqual({ type: 'rendered' });
     });
 
-    it('applies the settings carried by initStart', async () => {
+    it('applies the settings carried by initStart (the interface stays English for any editor language)', async () => {
         const { window, post } = bootViewer();
         chunked(post, 'b', 'r.md', new TextEncoder().encode('# x'), 100, { readOnly: true, language: 'bn' });
         await settle();
-        expect(window.document.documentElement.lang).toBe('bn');
+        expect(window.document.documentElement.lang).toBe('en');
         expect(window.document.getElementById('global-tb-save').classList.contains('hidden')).toBe(true);
     });
 

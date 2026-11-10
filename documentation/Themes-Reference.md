@@ -197,7 +197,7 @@ From `src/webview/viewer.css`. "Source" is the editor variable tried first; the 
 | `--uv-shadow` | Drop shadows | fixed `rgba(0,0,0,0.35)` |
 | `--uv-scheme`, `data-uv-scheme` | "light" or "dark", set by the guard | page background luminance above 0.4 is light |
 | `--uv-hl-base`, `-keyword`, `-string`, `-number`, `-comment`, `-title` | Code highlighting colours | built from fg, link, error and muted in `src/webview/mdrich.css` (section 7) |
-| `--uv-bn-family` | Bengali font family | `bengaliFont` setting |
+| `--uv-content-family` | Bengali font family | `contentFont` setting |
 
 Older names (`--ide-*`, `--doc-*`) in `viewer.css` are aliases of these tokens.
 
@@ -249,7 +249,7 @@ Outside this list, other code applies the same 4.5 or 3 limits: code highlightin
 - **PDF annotations.** The highlight swatches are fixed pastel colours (yellow `#FFFF98`, green `#53FFBC`, blue `#80EBFF`, pink `#FFCBE6`, red `#FF6F7B`) because a highlight is saved into the PDF and must look the same everywhere. The swatch ring uses `--uv-border`, `--uv-fg`, `--uv-bg` and `--uv-focus`.
 - **Images.** The transparency checkerboard in the image viewer is drawn from `--uv-bg` and `--uv-gridline`, so it follows the theme. The ZIP preview image and the review canvas use `#808080` and surface/hover tokens respectively (the ZIP preview checkerboard is a fixed grey).
 - **Ask AI, hidden content and review panels.** They use only tokens (76 `var(--uv-...)` references across `aiToolbar.css`, `hiddenView.css` and `reviewView.css`, and no hard-coded hex colours). Pairs 21 to 27 above were added specifically for them.
-- **Bengali font (`ultimateViewer.bengaliFont`).** This setting does not change colours. `notoSerif` (default) uses the bundled Noto Serif Bengali; `editor` uses the editor's own fonts. It is exposed as `--uv-bn-family`.
+- **Bengali font (`ultimateViewer.contentFont`).** This setting does not change colours. `notoSerif` (default) uses the bundled Noto Serif Bengali; `editor` uses the editor's own fonts. It is exposed as `--uv-content-family`.
 
 ## 8. Page appearance modes (`ultimateViewer.pageAppearance`)
 

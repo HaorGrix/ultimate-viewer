@@ -1961,7 +1961,7 @@ FileGrix registers as a VS Code custom editor (`ultimateViewer.preview`, 107 fil
 | Custom viewer themes | NOT PLANNED: viewers follow the editor theme; no separate theme setting | `documentation/Themes-Reference.md` |
 | Configurable layouts, adjustable panels, resizable sections, compact and expanded modes | NOT PLANNED: no setting exists for these | `package.json` (`contributes.configuration`) |
 | Fullscreen viewing | PARTIAL: PDF presentation mode and Markdown slide mode | `src/webview/pdfPresent.js`, `src/webview/mdSlides.js` |
-| Font and typography settings | PARTIAL: `bengaliFont` and `pageAppearance` settings only | `package.json` |
+| Font and typography settings | PARTIAL: `contentFont` and `pageAppearance` settings only | `package.json` |
 | Accessibility-friendly navigation | PARTIAL: automated axe audit green; no human screen-reader or keyboard pass | `documentation/Overview.md` section 6, `documentation/Marketing-Claims.md` section 2 |
 
 ## 16.4 Productivity and Navigation

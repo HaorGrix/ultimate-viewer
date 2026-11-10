@@ -39,8 +39,7 @@ Microsoft's terms allow the Marketplace only for the Visual Studio family, not f
 3. Clean install of the package in a fresh profile works. A smoke test runs in Cursor, Windsurf and Kiro.
 4. Package contains no secrets, test files or review images (current package: 351 files, 7.9 MB); third-party notices and licence file included.
 5. Licence and copyright holder set; `SECURITY.md` with a contact; README states offline use, no telemetry, hostile-file limits and the security policy of the webview.
-6. Bengali either reviewed by a native speaker or labelled "beta". The review sheet is `documentation/Bengali-Review.csv`.
-7. Display name and extension id are unique on both registries.
+6. Display name and extension id are unique on both registries.
 
 ## 6. Steps
 1. Move the repo from `MusfiqurTuhin/ultimate-viewer` into the HaorGrix organisation, public, with issues enabled, issue templates, contributing guide and `SECURITY.md`.
@@ -56,7 +55,6 @@ Build from the real editor, not the test page: about 15 hero screenshots (PDF wi
 
 ## 8. Open work
 - Noto Serif Bengali as the default Bengali font (bundle a Bengali-only subset under the SIL Open Font Licence, setting to turn it off, document the licence).
-- Native Bengali review (send `documentation/Bengali-Review.csv`, 738 strings) and apply corrections.
 - A human screen-reader pass; smoke tests in Cursor, Windsurf, Kiro and Antigravity.
 - Check that the browser build works on vscode.dev and github.dev (tested only in the test browser).
 - Verify what cweijan and Omni Viewer do with passwords, archives, Parquet and security before any "only we" claim.

@@ -23,7 +23,6 @@ Terms: a **VSIX** is the extension package file. A **namespace** (Open VSX) or *
 | Open VSX namespaces | Keep `musfiqurtuhin`, also claim `haorgrix` | Claiming the same name on Open VSX stops name squatting (Publishing-Plan section 3). |
 | Repository publisher in `package.json` | The Marketplace value (`haorgrix`), `repoPublisher` in the config | The Open VSX build overrides it. A repo file must carry one value, and the build never changes the source file. |
 | First release channel | Pre-release 0.3.x on both registries for one week, then 0.4.0 stable | VS Code convention: odd minor for pre-release, even for stable. |
-| Bengali | Label "beta" until a native speaker has reviewed `Bengali-Review.csv` | 738 strings are unreviewed. |
 
 ## 2. One-time manual steps (not on the morning)
 

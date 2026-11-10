@@ -115,7 +115,7 @@ Which formats can be edited and saved is in the sections above; everything not m
 | `ultimateViewer.pdf.defaultSidebar` | none | Starting PDF sidebar. |
 | `ultimateViewer.pdf.scrollMode` | vertical | PDF scroll mode. |
 | `ultimateViewer.pdf.spreadMode` | none | PDF spread mode. |
-| `ultimateViewer.bengaliFont` | notoSerif | Font for Bengali text: `notoSerif` or `editor`. |
+| `ultimateViewer.contentFont` | notoSerif | Font for document text in any script: `notoSerif` (bundled, covers Bengali) or `editor`. |
 | `ultimateViewer.autoRefresh` | unlessEdited | What an open viewer does when its file changes on disk: `always`, `unlessEdited` or `off`. |
 | `ultimateViewer.extract.maxCharacters` | 400000 | Most characters one headless extraction returns. |
 | `ultimateViewer.extract.timeoutSeconds` | 30 | Seconds one extraction may run. |

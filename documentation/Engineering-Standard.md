@@ -22,7 +22,7 @@ Every feature and fix in Ultimate Viewer meets all of this before it is called d
 - Zero axe violations in all 26 themes. Add the new files to `test/e2e/audit-all.mjs` (`EXPECTED_FALLBACK` and `STATES` where relevant).
 
 ## Languages
-- Every visible string goes through `UVI18n` with English and Bengali entries (`src/webview/i18n.js`, `package.nls*.json`, `l10n/`). Bengali is marked as needing native review in `documentation/Overview.md`.
+- Every visible string goes through `UVI18n` in English (`src/webview/i18n.js`, `package.nls*.json`, `l10n/`). The interface has no other language.
 
 ## Compatibility and performance
 - Must work on VS Code 1.75 (Chromium 102), current VS Code and the browser build. No newer browser API without a feature check or shim. No code that needs Node APIs in the webview.

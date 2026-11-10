@@ -118,13 +118,13 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
     }
 
     /** Tells every open viewer the current Bengali font choice, so a change in settings applies without reloading anything. */
-    async broadcastBengaliFont(): Promise<void> {
-        const value = readSettings().bengaliFont;
+    async broadcastContentFont(): Promise<void> {
+        const value = readSettings().contentFont;
         await Promise.all(Array.from(this.panels.values()).map(async (panel) => {
             try {
-                if (await panel.webview.postMessage({ type: 'bengaliFont', value })) {
-                    this.bengaliSent += 1;
-                    this.bengaliLast = value;
+                if (await panel.webview.postMessage({ type: 'contentFont', value })) {
+                    this.contentFontSent += 1;
+                    this.contentFontLast = value;
                 }
             } catch (error) {
                 if (!(error instanceof Error && /disposed/i.test(error.message))) this.logger.warn(`Could not send the Bengali font setting: ${error instanceof Error ? error.message : String(error)}`);
@@ -237,7 +237,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         onDidPrint: this.printEvents.event,
         /** How many live reloads the viewer made for this file, and the size of the bytes of the last one. */
         /** How many viewers received a Bengali font choice, and the last choice sent. */
-        bengaliFontSent: (): { count: number; last: string | undefined } => ({ count: this.bengaliSent, last: this.bengaliLast }),
+        contentFontSent: (): { count: number; last: string | undefined } => ({ count: this.contentFontSent, last: this.contentFontLast }),
         reloads: (uri: vscode.Uri): { size: number; count: number } | undefined => this.reloads.get(documentKey(uri)),
         /** Fires when a viewer answered a request to go to a place: whether it got there and the place it reports it is at. */
         onDidNavigate: this.navigateEvents.event,
@@ -257,8 +257,8 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
     private exportPicker: ExportPicker | undefined;
     private addFilePicker: AddFilePicker | undefined;
     readonly converter: DocumentConverter;
-    private bengaliSent = 0;
-    private bengaliLast: string | undefined;
+    private contentFontSent = 0;
+    private contentFontLast: string | undefined;
     private readonly documents = new Map<string, ViewerDocument>();
     private readonly updates: UpdateGuard;
     private readonly review: ReviewController;
@@ -984,7 +984,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             editLimitMb: plan.editLimitMb,
             language: vscode.env.language,
             pageAppearance: settings.pageAppearance,
-            bengaliFont: settings.bengaliFont,
+            contentFont: settings.contentFont,
             appName: sanitizeAppName(vscode.env.appName),
             hiddenAutoScan: settings.hiddenContentAutoScan,
             sensitiveFile: sensitivePathReason(document.uri.path) !== undefined,

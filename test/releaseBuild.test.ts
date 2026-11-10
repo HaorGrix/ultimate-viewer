@@ -75,7 +75,7 @@ describe('build-release command', { timeout: 60000 }, () => {
         expect([...listed].sort()).toEqual(expected);
         for (const forbidden of ['review-pack', '.env', 'test/', 'scripts/', 'documentation/']) expect(listed.some((f) => f.startsWith(forbidden))).toBe(false);
         for (const f of ['.editorconfig', 'brand.config.json', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', '.github/CODEOWNERS']) expect(listed, f).not.toContain(f);
-        for (const f of ['README.md', 'CHANGELOG.md', 'THIRD-PARTY-NOTICES.md', 'icon.png', 'package.nls.bn.json', 'src/webview/viewer.js', 'src/webview/libs/jszip.min.js']) expect(listed, f).toContain(f);
+        for (const f of ['README.md', 'CHANGELOG.md', 'THIRD-PARTY-NOTICES.md', 'icon.png', 'src/webview/viewer.js', 'src/webview/libs/jszip.min.js']) expect(listed, f).toContain(f);
         expect(listed).toContain('LICENSE');
         expect(listed).toContain('package.json');
     });

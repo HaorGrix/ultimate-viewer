@@ -1,4 +1,4 @@
-/* global NodeFilter, MessageEvent, UVBengaliFont, UVPageRaster */
+/* global NodeFilter, MessageEvent, UVContentFont, UVPageRaster */
 // Bengali text uses the bundled Noto Serif Bengali, Latin text does not, and conjuncts shape into one cluster.
 // Font use is read from Chrome itself (CSS.getPlatformFontsForNode lists the font and glyph count that painted each element),
 // so a fallback to a system font or a missing glyph (tofu) is caught, not guessed at.
@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 const { richDocx, run, para, W, DECL } = require(join(root, 'test', 'helpers', 'docxFixtures.js'));
 
 const BN = 'আমি বাংলায় লিখি: ক্ষমা, শ্রী, বিদ্ধ।';
-const FAMILY = 'UV Noto Serif Bengali';
+const FAMILY = 'UV Content Font';
 
 let env;
 let dir;
@@ -78,7 +78,7 @@ const nonBengali = (text) => Array.from(text).filter((c) => !/[\u0980-\u09FF\u20
 const otherGlyphs = (fonts) => fonts.filter((f) => !(f.custom && /Noto Serif Bengali/i.test(f.family))).reduce((n, f) => n + f.glyphs, 0);
 
 async function loaded(page) {
-  await page.evaluate(() => document.fonts.load('16px "UV Noto Serif Bengali"', 'ক্ষ'));
+  await page.evaluate(() => document.fonts.load('16px "UV Content Font"', 'ক্ষ'));
   await page.evaluate(() => document.fonts.ready);
 }
 
@@ -108,7 +108,7 @@ test('the font is requested once, from the extension origin, with swap', async (
   const { page } = await open('bengali.md');
   await loaded(page);
   const info = await page.evaluate(() => {
-    const rule = Array.from(document.styleSheets).flatMap((s) => Array.from(s.cssRules)).find((r) => r.constructor.name === 'CSSFontFaceRule' && r.style.fontFamily.includes('UV Noto Serif Bengali'));
+    const rule = Array.from(document.styleSheets).flatMap((s) => Array.from(s.cssRules)).find((r) => r.constructor.name === 'CSSFontFaceRule' && r.style.fontFamily.includes('UV Content Font'));
     const entries = performance.getEntriesByType('resource').filter((e) => e.name.includes('NotoSerifBengali'));
     return { display: rule.style.fontDisplay, range: rule.style.getPropertyValue('unicode-range'), loads: entries.length, size: entries[0] && entries[0].encodedBodySize };
   });
@@ -152,34 +152,34 @@ test('Word: a document that names Times New Roman still gets the font for Bengal
   await loaded(page);
   await mark(page, 'আমি বাংলায়', 'bn');
   await mark(page, 'Latin run in Times', 'latin');
-  await page.waitForFunction(() => document.querySelector('[data-bn-probe="bn"]').hasAttribute('data-uv-bn-orig'), null, { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector('[data-bn-probe="bn"]').hasAttribute('data-uv-cf-orig'), null, { timeout: 5000 });
   const bn = await platformFonts(page, 'bn');
   assert.ok(customGlyphs(bn) >= 20 && otherGlyphs(bn) <= nonBengali(BN), JSON.stringify(bn));
   const latin = await platformFonts(page, 'latin');
   assert.equal(customGlyphs(latin), 0, JSON.stringify(latin));
-  assert.equal(await page.evaluate(() => document.querySelector('[data-bn-probe="latin"]').hasAttribute('data-uv-bn-orig')), false);
+  assert.equal(await page.evaluate(() => document.querySelector('[data-bn-probe="latin"]').hasAttribute('data-uv-cf-orig')), false);
   assert.deepEqual(errors, []);
   await page.close();
 });
 
 test('the setting: "editor" at load and a live switch both hand Bengali back to the editor fonts, and back', async () => {
-  const first = await open('bengali.md', '&bengaliFont=editor');
+  const first = await open('bengali.md', '&contentFont=editor');
   await mark(first.page, 'আমি বাংলায়', 'bn');
   assert.equal(customGlyphs(await platformFonts(first.page, 'bn')), 0);
-  assert.equal(await first.page.evaluate(() => document.documentElement.getAttribute('data-uv-bengali')), 'editor');
+  assert.equal(await first.page.evaluate(() => document.documentElement.getAttribute('data-uv-content-font')), 'editor');
   assert.equal(await first.page.evaluate(() => performance.getEntriesByType('resource').filter((e) => e.name.includes('NotoSerifBengali')).length), 0, 'editor mode must not download the font');
   await first.page.close();
 
   const { page } = await open('bengali.docx');
   await loaded(page);
   await mark(page, 'আমি বাংলায়', 'bn');
-  await page.waitForFunction(() => document.querySelector('[data-bn-probe="bn"]').hasAttribute('data-uv-bn-orig'));
-  const send = (value) => page.evaluate((v) => window.dispatchEvent(new MessageEvent('message', { data: { type: 'bengaliFont', value: v } })), value);
+  await page.waitForFunction(() => document.querySelector('[data-bn-probe="bn"]').hasAttribute('data-uv-cf-orig'));
+  const send = (value) => page.evaluate((v) => window.dispatchEvent(new MessageEvent('message', { data: { type: 'contentFont', value: v } })), value);
   await send('editor');
-  assert.equal(await page.evaluate(() => document.querySelector('[data-bn-probe="bn"]').hasAttribute('data-uv-bn-orig')), false, 'the inline stack must be restored');
+  assert.equal(await page.evaluate(() => document.querySelector('[data-bn-probe="bn"]').hasAttribute('data-uv-cf-orig')), false, 'the inline stack must be restored');
   assert.equal(customGlyphs(await platformFonts(page, 'bn')), 0);
   await send('notoSerif');
-  await page.waitForFunction(() => document.querySelector('[data-bn-probe="bn"]').hasAttribute('data-uv-bn-orig'));
+  await page.waitForFunction(() => document.querySelector('[data-bn-probe="bn"]').hasAttribute('data-uv-cf-orig'));
   await loaded(page);
   assert.ok(customGlyphs(await platformFonts(page, 'bn')) >= 20);
   await page.close();
@@ -190,7 +190,7 @@ test('conjuncts shape into one cluster (ক্ষ, শ্রী, দ্ধ) and 
   await loaded(page);
   const result = await page.evaluate(() => {
     const ctx = document.createElement('canvas').getContext('2d');
-    ctx.font = '64px "UV Noto Serif Bengali"';
+    ctx.font = '64px "UV Content Font"';
     const width = (text) => ctx.measureText(text).width;
     const cases = { 'ক্ষ': ['ক', '্', 'ষ'], 'শ্রী': ['শ', '্', 'র', 'ী'], 'দ্ধ': ['দ', '্', 'ধ'] };
     const out = {};
@@ -205,7 +205,7 @@ test('conjuncts shape into one cluster (ক্ষ, শ্রী, দ্ধ) and 
       canvas.width = 400; canvas.height = 120;
       const c = canvas.getContext('2d');
       c.fillStyle = '#fff'; c.fillRect(0, 0, 400, 120);
-      c.fillStyle = '#000'; c.font = '64px "UV Noto Serif Bengali"'; c.fillText('ক্ষ', 10, 80);
+      c.fillStyle = '#000'; c.font = '64px "UV Content Font"'; c.fillText('ক্ষ', 10, 80);
       const data = c.getImageData(0, 0, 400, 120).data;
       let dark = 0;
       for (let i = 0; i < data.length; i += 4) if (data[i] < 128) dark += 1;
@@ -228,7 +228,7 @@ test('page image: the font travels inside the image only for Bengali pages and d
   const result = await page.evaluate(async () => {
     const make = (text) => {
       const el = document.createElement('div');
-      el.style.cssText = 'font:56px "UV Noto Serif Bengali",serif;padding:8px;white-space:nowrap;';
+      el.style.cssText = 'font:56px "UV Content Font",serif;padding:8px;white-space:nowrap;';
       el.textContent = text;
       document.body.appendChild(el);
       return el;
@@ -240,8 +240,8 @@ test('page image: the font travels inside the image only for Bengali pages and d
       return dark;
     };
     const calls = [];
-    const original = UVBengaliFont.embeddedFontFace;
-    UVBengaliFont.embeddedFontFace = async (win) => { const css = await original(win); calls.push(css.length); return css; };
+    const original = UVContentFont.embeddedFontFace;
+    UVContentFont.embeddedFontFace = async (win) => { const css = await original(win); calls.push(css.length); return css; };
     const options = { width: 520, height: 100, scale: 1, css: '' };
     const bn = make('ক্ষ শ্রী দ্ধ');
     const latin = make('Latin only');
@@ -252,12 +252,12 @@ test('page image: the font travels inside the image only for Bengali pages and d
     const ink = darkCount(withFont);
     const latinInk = darkCount(latinCanvas);
     // Same page with the font switched off: the image must then use a system Bengali font, so its pixels differ.
-    UVBengaliFont.setMode(document, 'editor');
+    UVContentFont.setMode(document, 'editor');
     const withoutFont = await UVPageRaster.rasterize(window, bn, options);
     const differs = withFont.toDataURL() !== withoutFont.toDataURL();
     const callsInEditor = calls.length - bengaliCalls - latinCalls;
-    UVBengaliFont.embeddedFontFace = original;
-    UVBengaliFont.setMode(document, 'notoSerif');
+    UVContentFont.embeddedFontFace = original;
+    UVContentFont.setMode(document, 'notoSerif');
     return { bengaliCalls, latinCalls, callsInEditor, ink, latinInk, differs, embeddedBytes: calls[0] };
   });
   assert.equal(result.bengaliCalls, 1, 'a Bengali page asks for the embedded font');
@@ -275,8 +275,8 @@ test('Print of a Bengali Markdown page embeds the font; an English page does not
     await loaded(page);
     await page.evaluate(() => {
       window.__bnFace = [];
-      const original = UVBengaliFont.embeddedFontFace;
-      UVBengaliFont.embeddedFontFace = async (win) => { const css = await original(win); window.__bnFace.push(css.startsWith('@font-face') && css.includes('data:font/woff2;base64,')); return css; };
+      const original = UVContentFont.embeddedFontFace;
+      UVContentFont.embeddedFontFace = async (win) => { const css = await original(win); window.__bnFace.push(css.startsWith('@font-face') && css.includes('data:font/woff2;base64,')); return css; };
       window.__lastPrint = null;
     });
     await page.click('#global-tb-print');
@@ -308,7 +308,7 @@ test('HTML export embeds the font as a data URI only for a document that holds B
     return html;
   };
   const withBengali = await exportHtml('bengali.md');
-  assert.match(withBengali, /@font-face\{font-family:"UV Noto Serif Bengali";src:url\("data:font\/woff2;base64,/);
+  assert.match(withBengali, /@font-face\{font-family:"UV Content Font";src:url\("data:font\/woff2;base64,/);
   assert.ok(!/src="http|href="http|url\(["']?https?:/.test(withBengali), 'the export stays self-contained');
   assert.ok(withBengali.includes("font-src data:"));
   const without = await exportHtml('english.md');
