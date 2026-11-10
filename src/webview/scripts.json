@@ -65,6 +65,7 @@
     "i18n.js",
     "bengaliFont.js",
     "skewGuard.js",
+    "editorName.js",
     "location.js",
     "mdLocate.js",
     "navigation.js",

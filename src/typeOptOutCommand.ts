@@ -4,7 +4,7 @@ import { TYPE_FAMILIES, optedOutFamilies, planOptOut, type Associations } from '
 const FIRST_RUN_KEY = 'ultimateViewer.firstRunShown';
 
 /**
- * Asks which families should use VS Code's own editor, shows the exact setting change and writes
+ * Asks which families should use the normal text editor, shows the exact setting change and writes
  * `workbench.editorAssociations` (user settings) only after the person confirms.
  */
 export async function chooseFileTypes(): Promise<void> {
@@ -20,7 +20,7 @@ export async function chooseFileTypes(): Promise<void> {
     const picked = await vscode.window.showQuickPick(items, {
         canPickMany: true,
         title: vscode.l10n.t('Choose File Types'),
-        placeHolder: vscode.l10n.t('Tick the kinds of file that should open in the normal VS Code editor instead of FileGrix'),
+        placeHolder: vscode.l10n.t('Tick the kinds of file that should open in the normal editor instead of FileGrix'),
     });
     if (!picked) return;
     const plan = planOptOut(current, picked.map((p) => p.id));
@@ -32,16 +32,22 @@ export async function chooseFileTypes(): Promise<void> {
         plan.added.length ? vscode.l10n.t('Open in the normal editor: {0}', plan.added.join(' ')) : '',
         plan.removed.length ? vscode.l10n.t('Open in FileGrix again: {0}', plan.removed.join(' ')) : '',
     ].filter(Boolean).join('\n');
+    await confirmAndWriteAssociations(config, plan.next, detail);
+}
+
+/** Shows the exact change to `workbench.editorAssociations` and writes it (user settings) only after the person confirms. */
+export async function confirmAndWriteAssociations(config: vscode.WorkspaceConfiguration, next: Record<string, string>, detail: string): Promise<boolean> {
     const confirm = vscode.l10n.t('Change Settings');
     const answer = await vscode.window.showInformationMessage(vscode.l10n.t('This changes workbench.editorAssociations in your user settings.'), { modal: true, detail }, confirm);
-    if (answer !== confirm) return;
+    if (answer !== confirm) return false;
     try {
-        await config.update('workbench.editorAssociations', plan.next, vscode.ConfigurationTarget.Global);
+        await config.update('workbench.editorAssociations', next, vscode.ConfigurationTarget.Global);
     } catch (error) {
         void vscode.window.showErrorMessage(vscode.l10n.t('Could not change the settings: {0}', error instanceof Error ? error.message : String(error)));
-        return;
+        return false;
     }
     void vscode.window.showInformationMessage(vscode.l10n.t('Settings changed. Files already open keep their current editor until you reopen them.'));
+    return true;
 }
 
 /** Once per installation: says what the extension opens and how to change it. Never writes a setting. */

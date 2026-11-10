@@ -113,7 +113,7 @@ export async function run(): Promise<void> {
             assert.ok(ext, 'extension is loaded');
             await ext.activate();
             const commands = await vscode.commands.getCommands(true);
-            for (const id of ['ultimateViewer.openWith', 'ultimateViewer.openAsText', 'ultimateViewer.showLog', 'ultimateViewer.chooseFileTypes']) {
+            for (const id of ['ultimateViewer.openWith', 'ultimateViewer.openAsText', 'ultimateViewer.showLog', 'ultimateViewer.chooseFileTypes', 'ultimateViewer.openInTextEditor', 'ultimateViewer.openInFileGrix', 'ultimateViewer.alwaysUseTextEditor', 'ultimateViewer.alwaysUseFileGrix']) {
                 assert.ok(commands.includes(id), `${id} registered`);
             }
         });
@@ -504,6 +504,29 @@ export async function run(): Promise<void> {
                 await vscode.commands.executeCommand('ultimateViewer.openAsText', uri('guide.md'));
                 await new Promise((resolve) => setTimeout(resolve, 2500));
                 assert.strictEqual(tabKind('guide.md'), 'text');
+            });
+
+            g.test('Open in the Text Editor swaps the viewer tab for a text tab, once', async () => {
+                await closeAll();
+                await vscode.commands.executeCommand('vscode.openWith', uri('guide.md'), VIEW_TYPE);
+                assert.strictEqual(await waitForKind('guide.md', 'viewer'), 'viewer');
+                await vscode.commands.executeCommand('ultimateViewer.openInTextEditor', uri('guide.md'));
+                assert.strictEqual(await waitForKind('guide.md', 'text'), 'text');
+                await new Promise((resolve) => setTimeout(resolve, 1500));
+                const tabs = vscode.window.tabGroups.all.flatMap((gr) => gr.tabs).filter((t) => (t.input as { uri?: vscode.Uri } | undefined)?.uri?.fsPath.endsWith('guide.md'));
+                assert.strictEqual(tabs.length, 1, 'one tab for the file');
+                assert.ok(tabs[0].input instanceof vscode.TabInputText, 'and it is the text editor');
+            });
+
+            g.test('Open in FileGrix swaps a text tab for the any-file viewer when the type has no viewer', async () => {
+                await closeAll();
+                const target = uri('../../../package.json');
+                await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(target));
+                await vscode.commands.executeCommand('ultimateViewer.openInFileGrix', target);
+                await new Promise((resolve) => setTimeout(resolve, 2000));
+                const tabs = vscode.window.tabGroups.all.flatMap((gr) => gr.tabs).filter((t) => (t.input as { uri?: vscode.Uri } | undefined)?.uri?.fsPath.endsWith('package.json'));
+                assert.strictEqual(tabs.length, 1, 'one tab for the file');
+                assert.strictEqual((tabs[0].input as { viewType?: string }).viewType, 'ultimateViewer.any');
             });
 
             g.test('Reopen With offers the viewer for any file, for example a .json', async () => {

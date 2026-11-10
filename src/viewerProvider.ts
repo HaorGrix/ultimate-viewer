@@ -18,6 +18,7 @@ import { GoToCoordinator } from './goToCoordinator';
 import { type Location, parseLocation } from './location';
 import { copyPlaceLink } from './copyLink';
 import { PrintCopies } from './printTemp';
+import { sanitizeAppName } from './appName';
 import { SaveCoordinator } from './saveCoordinator';
 import { readSettings } from './settings';
 import { AiBridge } from './ai/bridge';
@@ -442,6 +443,12 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                 case 'openAsText':
                     await vscode.commands.executeCommand('ultimateViewer.openAsText', document.uri);
                     break;
+                case 'openInTextEditor':
+                    await vscode.commands.executeCommand('ultimateViewer.openInTextEditor', document.uri);
+                    break;
+                case 'rememberTextEditor':
+                    await vscode.commands.executeCommand('ultimateViewer.alwaysUseTextEditor', document.uri);
+                    break;
                 case 'openExternal':
                     await vscode.env.openExternal(document.uri);
                     break;
@@ -763,6 +770,46 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         return { done, cancel: finish };
     }
 
+    /**
+     * Before a viewer is swapped for the normal editor: asks what to do with unsaved edits. Save goes through the
+     * normal save path (and the save coordinator), Discard through revert. Returns false when the person cancels or the save fails.
+     */
+    async settleUnsavedEdits(uri: vscode.Uri): Promise<boolean> {
+        const key = documentKey(uri);
+        const document = this.documents.get(key);
+        const panel = this.panels.get(key);
+        if (!document || !panel || !this.isDirty(document)) return true;
+        const fileName = uri.path.split('/').pop() ?? uri.path;
+        const save = vscode.l10n.t('Save');
+        const discard = vscode.l10n.t('Discard Changes');
+        const choice = await vscode.window.showWarningMessage(
+            vscode.l10n.t('{0} has unsaved changes. Save them before opening the file in the text editor?', fileName),
+            { modal: true },
+            save,
+            discard
+        );
+        if (choice === undefined) return false;
+        const useTab = panel.active && this.isTabDirty(uri);
+        try {
+            if (choice === save) {
+                if (useTab) await vscode.commands.executeCommand('workbench.action.files.save');
+                else await this.saveCustomDocument(document);
+            } else if (useTab) {
+                await vscode.commands.executeCommand('workbench.action.files.revert');
+            } else {
+                await this.revertCustomDocument(document);
+            }
+        } catch (error) {
+            if (error instanceof vscode.CancellationError) return false;
+            const reason = error instanceof Error ? error.message : String(error);
+            this.logger.warn(`Could not settle the changes to ${fileName}: ${reason}`);
+            void vscode.window.showErrorMessage(vscode.l10n.t('Could not save {0}: {1}', fileName, reason));
+            return false;
+        }
+        // Saving or reverting through the tab can leave the page's own flag set for a moment; the file is the truth now.
+        return !this.isDirty(document);
+    }
+
     /** The Refresh button, command and shortcut: reload from disk, asking first when edits would be lost. */
     private async manualRefresh(document: ViewerDocument, panel: vscode.WebviewPanel, extension: string, streamed: boolean, discard: boolean): Promise<void> {
         const fileName = document.uri.path.split('/').pop() ?? document.uri.path;
@@ -893,6 +940,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             language: vscode.env.language,
             pageAppearance: settings.pageAppearance,
             bengaliFont: settings.bengaliFont,
+            appName: sanitizeAppName(vscode.env.appName),
             hiddenAutoScan: settings.hiddenContentAutoScan,
             sensitiveFile: sensitivePathReason(document.uri.path) !== undefined,
             ...(extension === 'pdf' ? { pdfView: readPdfViewSettings(document.uri) } : {}),

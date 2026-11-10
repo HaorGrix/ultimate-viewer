@@ -1,5 +1,5 @@
 /* Spreadsheet tools in the page: the "Save a copy as" menu with its loss warning, find and replace, auto-fit, and the
- * "Edit in VS Code" button. The logic is in sheetTools.js; this file only reads the buttons, shows messages and hands
+ * "Edit in the text editor" button. The logic is in sheetTools.js; this file only reads the buttons, shows messages and hands
  * results to the viewer (spreadsheetView.js), which owns the workbook and its undo history.
  * Loaded as a classic script (window.UVSheetToolsUi). */
 (function (root, factory) {
@@ -355,7 +355,7 @@
             autoFit(columns);
         }
 
-        // ---- Edit in VS Code ---------------------------------------------------------------
+        // ---- Edit in the text editor ---------------------------------------------------------------
 
         function openAsText() {
             if (host.isDirty()) say(t('If you changed the grid, save it first: the text editor shows the file on disk.'));

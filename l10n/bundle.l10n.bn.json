@@ -88,7 +88,7 @@
   "None of the selected items can be written safely.": "বাছা কোনো আইটেম নিরাপদে লেখা যায় না।",
   "The request was refused. Select fewer or smaller items and try again.": "অনুরোধ প্রত্যাখ্যাত হয়েছে। কম বা ছোট আইটেম বেছে আবার চেষ্টা করুন।",
   "Choose File Types": "ফাইলের ধরন বাছুন",
-  "Tick the kinds of file that should open in the normal VS Code editor instead of FileGrix": "যে ধরনের ফাইল FileGrix-এর বদলে সাধারণ VS Code এডিটরে খুলবে সেগুলোতে টিক দিন",
+  "Tick the kinds of file that should open in the normal editor instead of FileGrix": "যে ধরনের ফাইল FileGrix-এর বদলে সাধারণ এডিটরে খুলবে সেগুলোতে টিক দিন",
   "No change is needed.": "কোনো পরিবর্তনের দরকার নেই।",
   "Open in the normal editor: {0}": "সাধারণ এডিটরে খুলবে: {0}",
   "Open in FileGrix again: {0}": "আবার FileGrix-এ খুলবে: {0}",

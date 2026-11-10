@@ -796,7 +796,7 @@
             'Read-only: viewing with your format choices. The file is not rewritten.': 'শুধু-পঠনযোগ্য: আপনার ফরম্যাট পছন্দে দেখা হচ্ছে। ফাইল নতুন করে লেখা হয়নি।',
             'Reread with your format choices.': 'আপনার ফরম্যাট পছন্দে আবার পড়া হয়েছে।',
             'The file could not be read with those choices: {reason}': 'এই পছন্দে ফাইল পড়া যায়নি: {reason}',
-            // Spreadsheet tools: save a copy as, find and replace, auto-fit, Edit in VS Code.
+            // Spreadsheet tools: save a copy as, find and replace, auto-fit, Edit in the text editor.
             'Insert Row Above': 'ওপরে সারি যোগ করুন',
             'Insert Column Left': 'বামে কলাম যোগ করুন',
             'Auto-fit column width': 'কলামের প্রস্থ লেখা অনুযায়ী করুন',
@@ -804,8 +804,8 @@
             'Find and replace': 'খুঁজুন ও বদলান',
             'Save a copy as': 'অন্য ফরম্যাটে কপি সংরক্ষণ করুন',
             'Save a copy as...': 'অন্য ফরম্যাটে কপি সংরক্ষণ করুন...',
-            'Open this file in the VS Code text editor': 'এই ফাইল VS Code-এর টেক্সট এডিটরে খুলুন',
-            'Edit in VS Code': 'VS Code-এ সম্পাদনা',
+            'Open this file in the text editor': 'এই ফাইল টেক্সট এডিটরে খুলুন',
+            'Edit in the text editor': 'টেক্সট এডিটরে সম্পাদনা',
             'Choose a file name': 'ফাইলের নাম বাছুন',
             'Find': 'খুঁজুন',
             'Replace with': 'যা দিয়ে বদলাবেন',

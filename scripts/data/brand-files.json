@@ -17,6 +17,8 @@
     "src/html.ts",
     "src/logger.ts",
     "src/mcp/protocol.ts",
+    "src/switchCommand.ts",
+    "src/typeOptOut.ts",
     "src/typeOptOutCommand.ts",
     "src/updateGuard.ts",
     "src/viewerProvider.ts",

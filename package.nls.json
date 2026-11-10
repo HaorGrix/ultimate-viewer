@@ -89,5 +89,9 @@
   "walkthrough.text.title": "Open a file as text",
   "walkthrough.text.description": "Use Open as Text or Open as Hex on any file.",
   "walkthrough.types.title": "Choose which file types it opens",
-  "walkthrough.types.description": "Keep the normal editor for the kinds of file you prefer."
+  "walkthrough.types.description": "Keep the normal editor for the kinds of file you prefer.",
+  "ultimateViewer.openInTextEditor.title": "Open in the Text Editor",
+  "ultimateViewer.openInFileGrix.title": "Open in FileGrix",
+  "ultimateViewer.alwaysUseTextEditor.title": "Always Open This File Type in the Text Editor",
+  "ultimateViewer.alwaysUseFileGrix.title": "Always Open This File Type in FileGrix"
 }

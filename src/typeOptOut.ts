@@ -28,7 +28,7 @@ export const TYPE_FAMILIES: readonly TypeFamily[] = [
     { id: 'diagrams-notebooks', label: 'Diagrams and notebooks', extensions: ['drawio', 'dio', 'drawio.xml', 'ipynb'] },
 ];
 
-/** The editor id VS Code uses for its own text editor. */
+/** The editor id the host uses for its own text editor. */
 export const TEXT_EDITOR_ID = 'default';
 
 export type Associations = Readonly<Record<string, string>>;
@@ -74,4 +74,32 @@ export function planOptOut(current: Associations, wanted: readonly string[]): Op
         }
     }
     return { next, added, removed };
+}
+
+export type EditorChoice = 'text' | 'filegrix';
+
+export interface ChoicePlan {
+    next: Record<string, string>;
+    pattern: string;
+    /** The editor the pattern was sent to before, or undefined when there was no entry. */
+    before: string | undefined;
+    /** The editor the pattern is sent to afterwards, or undefined when the entry is removed. */
+    after: string | undefined;
+}
+
+/**
+ * What `workbench.editorAssociations` must become so that one extension always opens in the text editor or in FileGrix.
+ * This is an explicit choice for one pattern, so an existing entry for it is replaced (the confirmation shows before and after).
+ * For an extension FileGrix registers as its default, "FileGrix" removes the entry; for any other extension it names the "any file" editor.
+ */
+export function planExtensionChoice(current: Associations, extension: string, choice: EditorChoice, registered: readonly string[], anyViewType: string): ChoicePlan {
+    const pattern = patternOf(extension);
+    const next: Record<string, string> = { ...current };
+    const before = current[pattern];
+    let after: string | undefined;
+    if (choice === 'text') after = TEXT_EDITOR_ID;
+    else if (!registered.includes(extension)) after = anyViewType;
+    if (after === undefined) delete next[pattern];
+    else next[pattern] = after;
+    return { next, pattern, before, after };
 }

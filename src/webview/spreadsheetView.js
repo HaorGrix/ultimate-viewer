@@ -320,6 +320,8 @@
 
         function onKeyDown(e) {
             if (document.getElementById('spreadsheet-viewer').classList.contains('hidden')) return;
+            // Enter and Space on a focused toolbar or header button press that button; the grid must not take them.
+            if ((e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.tagName === 'BUTTON') return;
             const isEditing = document.querySelector('#spreadsheet-table textarea') !== null;
             const isFormulaBarFocused = document.activeElement === formulaInput;
             const isSearchFocused = document.activeElement === $('sheet-search-input');
@@ -580,7 +582,7 @@
             autoFit: (column) => tools.autoFit([column]),
         });
 
-        // ---- spreadsheet tools: save a copy as, find and replace, auto-fit, Edit in VS Code -----------
+        // ---- spreadsheet tools: save a copy as, find and replace, auto-fit, Edit in the text editor -----------
 
         /** Selects a cell given by sheet index and source row, switching sheet first. */
         function showCell(sheetIndex, row, col) {

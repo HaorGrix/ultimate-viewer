@@ -9,6 +9,8 @@ export interface InitHeader {
     readonly pageAppearance: string;
     /** The ultimateViewer.bengaliFont setting. Optional so an older host's init still validates; the page then uses the default. */
     readonly bengaliFont?: string;
+    /** The running editor's name for button labels (already cleaned by sanitizeAppName). Optional so an older host's init still validates. */
+    readonly appName?: string;
     /** The hidden-content setting: 'off', 'badge' or 'banner'. */
     readonly hiddenAutoScan?: string;
     /** True when the file looks like it holds secrets (see agent/sensitiveFiles.ts); Ask AI and the hidden-content summary warn. */

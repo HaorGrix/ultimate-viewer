@@ -10,6 +10,8 @@ export type WebviewMessage =
     | { type: 'saveRequested' }
     | { type: 'rendered' }
     | { type: 'openAsText' }
+    | { type: 'openInTextEditor' }
+    | { type: 'rememberTextEditor' }
     | { type: 'openExternal' }
     | { type: 'reveal' }
     | { type: 'reloadWindow' }
@@ -127,6 +129,8 @@ export function parseWebviewMessage(raw: unknown, maxBytes: number): WebviewMess
         case 'saveRequested':
         case 'rendered':
         case 'openAsText':
+        case 'openInTextEditor':
+        case 'rememberTextEditor':
         case 'openExternal':
         case 'reveal':
         case 'reloadWindow':
