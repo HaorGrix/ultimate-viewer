@@ -58,7 +58,7 @@ describe('officeXml', () => {
     });
     it('escapes markup and strips characters XML cannot hold', () => {
         expect(X.escapeText('a<b>&c\u0000\u0001\ud800d')).toBe('a&lt;b&gt;&amp;cd');
-        expect(X.decode('&lt;&amp;&#65;&#x42;&bogus;&#99999999;')).toBe('<&AB&bogus;');
+        expect(X.decode('&lt;&amp;&#65;&#x42;&bogus;&#1114112;')).toBe('<&AB&bogus;');
     });
     it('finds nested same-name elements and does not match longer names', () => {
         const xml = '<a:p><a:pPr/><a:p>inner</a:p></a:p><a:p/>';

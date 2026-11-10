@@ -1,0 +1,34 @@
+/* Office copy editors (Word-family text, slide text, spreadsheet copy). Theme tokens only; layouts start at the smallest width. */
+.office-edit { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; gap: 8px; padding: 12px; overflow: hidden; background: var(--uv-surface); color: var(--uv-fg); font-size: 0.9rem; }
+.office-edit.hidden, .office-edit-confirm.hidden { display: none; }
+.office-edit-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.office-edit-title { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+.office-edit-note, .office-edit-status { margin: 0; overflow-wrap: anywhere; }
+.office-edit-note { color: var(--uv-fg-muted); }
+.office-edit-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.office-edit .tb-btn, .office-edit-confirm .tb-btn { min-height: 28px; min-width: 28px; }
+.office-edit-body { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.office-edit-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.office-edit-row, .office-edit-slide { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--uv-border); border-radius: 3px; }
+.office-edit-slide h3 { margin: 0; font-size: 0.95rem; }
+.office-edit-main, .office-edit-shape { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.office-edit-shape-name { margin: 0; color: var(--uv-fg-muted); font-size: 0.8rem; overflow-wrap: anywhere; }
+.office-edit-row-tools, .office-edit-style { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.office-edit-style label { display: inline-flex; align-items: center; gap: 4px; }
+.office-edit-text, .office-edit-kind, .office-edit-table input { box-sizing: border-box; width: 100%; min-height: 28px; padding: 4px 6px; background: var(--uv-input-bg); color: var(--uv-input-fg); border: 1px solid var(--uv-input-border); border-radius: 3px; font: inherit; }
+.office-edit-kind { width: auto; max-width: 100%; }
+.office-edit-text { resize: vertical; }
+.office-edit-table { display: flex; flex-direction: column; gap: 4px; overflow-x: auto; }
+.office-edit-table-row { display: flex; gap: 4px; }
+.office-edit-table-row input { min-width: 8em; }
+.office-edit-layer .office-edit-confirm { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 10px; padding: 16px; overflow: auto; background: var(--uv-surface); color: var(--uv-fg); }
+.office-edit-confirm h2 { margin: 0; font-size: 1rem; }
+.office-edit-changes { margin: 0; padding: 6px 6px 6px 24px; overflow: auto; max-height: 40vh; overflow-wrap: anywhere; border: 1px solid var(--uv-border); border-radius: 3px; }
+.office-edit-notes { margin: 0; padding-left: 24px; font-size: 0.85rem; overflow-wrap: anywhere; }
+.office-edit-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.office-edit :focus-visible, .office-edit-confirm :focus-visible { outline: 2px solid var(--uv-focus); outline-offset: 1px; }
+@media (min-width: 640px) {
+    .office-edit-row { flex-direction: row; align-items: flex-start; }
+    .office-edit-main { flex: 1 1 auto; }
+    .office-edit-text { min-width: 0; }
+}

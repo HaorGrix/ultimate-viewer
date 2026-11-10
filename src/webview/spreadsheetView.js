@@ -54,7 +54,9 @@
         const $ = (id) => document.getElementById(id);
         const sheet = () => S.currentWorkbook.worksheets[S.currentSheetIndex];
         const isText = () => S.table !== null;
-        const isReadOnly = () => Boolean(fileData.readOnly) || fileData.ext === 'xlsb' || S.truncated || (isDelimited() && dialectActive());
+        /** True for xlsm, xltx, xltm, xls, xlsb and ods when the copy editors are on: cells are edited here and the result is saved as a new .xlsx (engines/editorsOffice/officeEditUi.js). The file itself is never written. */
+        const copyMode = () => fileData.copyEditing === true && Boolean(win().UVSheetCopyCore) && win().UVSheetCopyCore.isCopySheet(fileData.originalExt);
+        const isReadOnly = () => (Boolean(fileData.readOnly) && !copyMode()) || (fileData.ext === 'xlsb' && !copyMode()) || S.truncated || (isDelimited() && dialectActive());
         const isDelimited = () => fileData.ext === 'csv' || fileData.ext === 'tsv';
         const hasDocument = () => isText() || S.currentWorkbook !== null;
         const currentSource = () => (isText() ? textSource : SheetGrid.sheetSource(sheet()));
@@ -69,6 +71,7 @@
         let savedCache = null;
         const markWorkbookDirty = () => {
             revision += 1;
+            if (copyMode()) return;
             ctx.postMessage({ type: 'contentChanged' });
         };
 
@@ -711,13 +714,14 @@
             grid.setupViewTools();
             tools.bind();
             ctx.showPane('spreadsheet-viewer');
+            if (copyMode()) document.body.classList.remove('read-only');
             onSelectionChanged();
         }
 
         /** Writes the document: CSV or TSV as text, workbooks as xlsx. See SheetIO.planSave for the .csv-named spreadsheet case. */
         function save() {
             return history.exec(async () => {
-                if (!hasDocument() || (isDelimited() && dialectActive())) return;
+                if (!hasDocument() || copyMode() || (isDelimited() && dialectActive())) return;
                 // Saving twice without an edit in between (the host asks again for hot exit or Save As) reuses the bytes.
                 if (savedCache && savedCache.revision === revision) {
                     ctx.postSave(savedCache.bytes);
@@ -740,6 +744,14 @@
                 }
                 savedCache = { revision, bytes };
                 ctx.postSave(bytes);
+            });
+        }
+
+        /** The workbook as it is now, as .xlsx bytes, for the copy editors. Runs in order with edits and undo. */
+        function copyBytes() {
+            return history.exec(async () => {
+                if (!copyMode() || !S.currentWorkbook) throw new Error('This file is not open for editing a copy.');
+                return new Uint8Array(await S.currentWorkbook.xlsx.writeBuffer());
             });
         }
 
@@ -926,7 +938,7 @@
         }
 
         return {
-            render, save, captureState, restoreState, destroy, printData, getAiSelection, goTo, currentLocation,
+            render, save, copyBytes, captureState, restoreState, destroy, printData, getAiSelection, goTo, currentLocation,
             reset: () => history.clear(),
             undoRedo: (kind) => (kind === 'undo' ? performUndo() : performRedo()),
             themeChanged: () => grid.paintCellColors(),
@@ -955,6 +967,7 @@
             },
             render: (ctx) => get(ctx).render(),
             save: (ctx) => get(ctx).save(),
+            copyBytes: (ctx) => get(ctx).copyBytes(),
             printData: (ctx, limits) => get(ctx).printData(limits),
             getAiSelection: (ctx, options) => (view ? view.getAiSelection(options) : null),
             locations: ['sheet', 'csv'],
