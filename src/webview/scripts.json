@@ -404,7 +404,9 @@
     "engines/editmedia/subtitleEditCore.js",
     "engines/editmedia/subtitleEditUi.js",
     "engines/editmedia/svgEditCore.js",
-    "engines/editmedia/svgEditView.js"
+    "engines/editmedia/svgEditView.js",
+    "engines/convert/excalidrawSvg.js",
+    "engines/convert/diagramConvert.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"
