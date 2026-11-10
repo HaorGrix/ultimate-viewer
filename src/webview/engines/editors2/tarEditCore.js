@@ -204,16 +204,35 @@
 
     const namesOf = (entries) => entries.map((entry) => entry.name);
 
+    /** Adds an explicit folder entry for every parent folder of `moved` names that the list does not have yet, before the first entry that needs it. */
+    function withParents(entries, moved, mtime) {
+        const have = new Set(entries.map((entry) => entry.name));
+        const out = entries.slice();
+        moved.forEach((name) => {
+            const parts = name.replace(/\/$/, '').split('/');
+            for (let i = 1; i < parts.length; i++) {
+                const folder = parts.slice(0, i).join('/') + '/';
+                if (have.has(folder)) continue;
+                have.add(folder);
+                const at = out.findIndex((entry) => entry.name === name);
+                out.splice(Math.max(0, at), 0, { name: folder, type: 'dir', mode: 0o755, uid: 0, gid: 0, uname: '', gname: '', mtime, linkname: '', data: new Uint8Array(0) });
+            }
+        });
+        return out;
+    }
+
     /** Renames one item or a folder with everything inside it. Returns the new list; throws EditError. */
     function renameEntry(entries, from, to) {
         const moves = new Map(A.planRename(namesOf(entries), from, to, MAX_NAME_BYTES));
         const target = A.cleanName(to, MAX_NAME_BYTES);
+        const renamed = entries.map((entry) => {
+            if (!moves.has(entry.name)) return entry;
+            const next = moves.get(entry.name);
+            return Object.assign({}, entry, { name: entry.type === 'dir' && !next.endsWith('/') ? next + '/' : next });
+        });
+        const newNames = renamed.filter((entry, i) => entry !== entries[i]).map((entry) => entry.name);
         return {
-            entries: entries.map((entry) => {
-                if (!moves.has(entry.name)) return entry;
-                const next = moves.get(entry.name);
-                return Object.assign({}, entry, { name: entry.type === 'dir' && !next.endsWith('/') ? next + '/' : next });
-            }),
+            entries: withParents(renamed, newNames, Math.floor(Date.now() / 1000)),
             change: { kind: 'rename', from: from.replace(/\/$/, ''), to: target },
         };
     }
@@ -232,7 +251,7 @@
         const total = entries.reduce((sum, entry) => sum + entry.data.length, 0);
         const path = A.planAdd(namesOf(entries), name, data.length, { totalBytes: total }, MAX_NAME_BYTES);
         return {
-            entries: entries.concat([{ name: path, type: 'file', mode: 0o644, uid: 0, gid: 0, uname: '', gname: '', mtime: nowSeconds, linkname: '', data }]),
+            entries: withParents(entries.concat([{ name: path, type: 'file', mode: 0o644, uid: 0, gid: 0, uname: '', gname: '', mtime: nowSeconds, linkname: '', data }]), [path], nowSeconds),
             change: { kind: 'add', name: path, size: data.length },
         };
     }

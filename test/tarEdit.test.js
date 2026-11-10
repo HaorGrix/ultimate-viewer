@@ -167,8 +167,10 @@ describe('edit plans', () => {
 
     it('renames a folder with its contents and keeps metadata', () => {
         const { entries, change } = T.renameEntry(base(), 'd/', 'e/f');
-        expect(entries.map((e) => e.name)).toEqual(['e/f/', 'e/f/a.txt', 'b.txt']);
-        expect(entries[1].uid).toBe(1000);
+        expect(entries.map((e) => e.name)).toEqual(['e/', 'e/f/', 'e/f/a.txt', 'b.txt']);
+        const into = T.renameEntry(base(), 'b.txt', 'x/y/b.txt').entries.map((e) => e.name);
+        expect(into).toEqual(['d/', 'd/a.txt', 'x/', 'x/y/', 'x/y/b.txt']);
+        expect(entries[2].uid).toBe(1000);
         expect(change).toEqual({ kind: 'rename', from: 'd', to: 'e/f' });
     });
 
@@ -184,8 +186,8 @@ describe('edit plans', () => {
         expect(removed.entries.map((e) => e.name)).toEqual(['b.txt']);
         expect(removed.change.name).toBe('d (2 items)');
         const added = T.addEntry(removed.entries, 'n/new.bin', enc('1234'), 42);
-        expect(added.entries[1]).toMatchObject({ name: 'n/new.bin', mode: 0o644, mtime: 42 });
-        expect(F.listTar(T.writeTar(added.entries)).map((e) => e.name)).toEqual(['b.txt', 'n/new.bin']);
+        expect(added.entries[2]).toMatchObject({ name: 'n/new.bin', mode: 0o644, mtime: 42 });
+        expect(F.listTar(T.writeTar(added.entries)).map((e) => e.name)).toEqual(['b.txt', 'n/', 'n/new.bin']);
     });
 });
 
