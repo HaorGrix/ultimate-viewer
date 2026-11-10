@@ -2,14 +2,16 @@
  * of treeCore.js. parseTree never throws: a file that cannot be read in full returns the tree built so far plus a problem message.
  * Pure functions, no DOM. Loaded as a classic script (window.UVTreeParse) and in Node tests through module.exports. */
 (function (root, factory) {
-    if (typeof module === 'object' && module.exports) module.exports = factory(require('./treeCore.js'), require('./treeFormats.js'), require('./treeSpecial.js'));
-    else root.UVTreeParse = factory(root.UVTreeCore, root.UVTreeFormats, root.UVTreeSpecial);
-})(typeof self !== 'undefined' ? self : this, function (Core, Formats, Special) {
+    if (typeof module === 'object' && module.exports) module.exports = factory(require('./treeCore.js'), require('./treeFormats.js'), require('./treeSpecial.js'), require('./treeKeyValue.js'));
+    else root.UVTreeParse = factory(root.UVTreeCore, root.UVTreeFormats, root.UVTreeSpecial, root.UVTreeKeyValue);
+})(typeof self !== 'undefined' ? self : this, function (Core, Formats, Special, KeyValue) {
     'use strict';
 
     const EXT_KIND = {
         json: 'json', jsonc: 'jsonc', json5: 'json5', jsonl: 'jsonl', yaml: 'yaml', yml: 'yaml', toml: 'toml', xml: 'xml', ini: 'ini', plist: 'plist',
         geojson: 'json', topojson: 'json', map: 'json', lock: null,
+        xsd: 'xml', xsl: 'xml', xslt: 'xml', rdf: 'xml', owl: 'xml', xliff: 'xml', resx: 'xml', opml: 'xml', wsdl: 'xml', bpmn: 'xml',
+        env: 'env', properties: 'properties', har: 'json',
         csproj: 'xml', vcxproj: 'xml', fsproj: 'xml', vbproj: 'xml', props: 'xml', targets: 'xml', xaml: 'xml', axaml: 'xml', tmx: 'xml', dtsx: 'xml', sdf: 'xml',
         lottie: 'json', babylon: 'json',
         tsbuildinfo: 'json',
@@ -20,7 +22,7 @@
      * Which tree view a file gets.
      * @param {string} name file name
      * @param {string} ext lower case extension without the dot
-     * @returns {{kind: string, special: string}|null} kind is the reader ('json', 'jsonc', 'json5', 'jsonl', 'yaml', 'toml', 'xml', 'ini', 'plist'),
+     * @returns {{kind: string, special: string}|null} kind is the reader ('json', 'jsonc', 'json5', 'jsonl', 'yaml', 'toml', 'xml', 'ini', 'plist', 'env', 'properties'),
      *   special is '' or 'sourcemap', 'npm', 'pnpm', 'yarn', 'geojson', 'topojson'
      */
     function kindFor(name, ext) {
@@ -64,6 +66,7 @@
                 case 'yaml': Formats.readYaml(text, b); break;
                 case 'toml': Formats.readToml(text, b); break;
                 case 'ini': problem = Formats.readIni(text, b); break;
+                case 'env': case 'properties': problem = KeyValue.readKeyValue(text, info.kind, b); break;
                 case 'xml': problem = Formats.readXml(text, b); result.style = 'xml'; break;
                 case 'plist': {
                     const r = Formats.readPlist(text, b);
