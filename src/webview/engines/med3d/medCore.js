@@ -63,7 +63,7 @@
         try {
             for (let i = 0; i < data.length && !failure; i += slice) stream.push(data.subarray(i, Math.min(data.length, i + slice)), i + slice >= data.length);
         } catch (error) {
-            throw new Error('The gzip data is damaged: ' + (error && error.message ? error.message : String(error)));
+            throw new Error('The gzip data is damaged: ' + (error && error.message ? error.message : String(error)), { cause: error });
         }
         if (failure) throw failure;
         const out = new Uint8Array(total);

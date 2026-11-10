@@ -21,6 +21,7 @@ export const BINARY_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'sst', 'db-wal', 'db-shm', 'pfb', 'eot', 'icc', 'bcmap', 'dia', 'ani', 'torrent', 'lnk', 'jfif',
     'stl', 'obj', 'ply', 'pcd', 'gltf', 'glb', '3mf', 'dae', 'fbx', 'usd', 'usda', 'usdz', 'las', 'dxf', 'step', 'stp', 'iges', 'igs', 'dwg', 'blend', 'kml', 'gpx', 'shp', 'dbf', 'mbtiles',
     'tga', 'dds', 'ppm', 'pgm', 'pnm', 'hdr', 'exr', 'heic', 'heif', 'jxl', 'jp2', 'xcf', 'dng', 'raw', 'cr2', 'nef', 'arw', 'svgz', 'sketch', 'fig', 'xd', 'ai', 'eps', 'ps', 'mkv', 'avi', 'flv', 'm4v', '3gp', 'wmv', 'wma', 'mpeg', 'mpg', 'opus', 'midi', 'mid',
+    'dcm', 'nii', 'nii.gz', 'tck', 'splat', 'gsplat', 'babylon', 'bbmodel',
 ]);
 
 /** Text formats the viewer renders nicely. Handed over only when the setting allows it. */
@@ -82,8 +83,9 @@ export function shouldTakeOver(ctx: TakeoverContext): boolean {
     if (!ctx.enabled || ctx.exempt) return false;
     if (TEXT_ENGINE_EXTENSIONS.has(ctx.extension)) return false;
     if (!ALLOWED_SCHEMES.has(ctx.scheme)) return false;
-    // A draw.io file saved as name.drawio.xml has the extension xml, so the compound name decides.
-    const extension = ctx.fileName.toLowerCase().endsWith('.drawio.xml') ? 'drawio.xml' : ctx.extension;
+    // A draw.io file saved as name.drawio.xml has the extension xml, and name.nii.gz has gz, so the compound name decides.
+    const lowerName = ctx.fileName.toLowerCase();
+    const extension = lowerName.endsWith('.drawio.xml') ? 'drawio.xml' : lowerName.endsWith('.nii.gz') ? 'nii.gz' : ctx.extension;
     const supported = BINARY_VIEWER_EXTENSIONS.has(extension) || TEXT_VIEWER_EXTENSIONS.has(extension);
     if (!supported) return false;
     // A deliberate choice in the user's settings always wins over this convenience.
