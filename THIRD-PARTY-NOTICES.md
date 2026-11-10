@@ -12,6 +12,7 @@ Ultimate Viewer ships these libraries in `src/webview/libs/`. Each file is pinne
 | dompurify | 3.4.17 | Apache-2.0 OR MPL-2.0 | `purify.min.js` | https://www.npmjs.com/package/dompurify |
 | SheetJS CE | 0.20.3 | Apache-2.0 | `xlsx.full.min.js` | https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js |
 | highlight.js (common languages build, @highlightjs/cdn-assets) | 11.12.0 | BSD-3-Clause | `highlight.min.js` | https://www.npmjs.com/package/@highlightjs/cdn-assets |
+| highlight.js extra languages (powershell, dockerfile, protobuf, cmake, latex, asciidoc, handlebars, django, http, properties, dos, coffeescript, gcode, smali, thrift, bnf, ebnf, applescript, fortran, erb, nginx; unmodified languages/*.min.js files joined in one file) | 11.12.0 | BSD-3-Clause | `highlight-extra.min.js` | https://www.npmjs.com/package/@highlightjs/cdn-assets |
 | KaTeX | 0.19.1 | MIT | `katex.min.js` | https://www.npmjs.com/package/katex |
 | mermaid | 12.3.0 | MIT | `mermaid.min.js` | https://www.npmjs.com/package/mermaid |
 | pdfjs-dist (legacy build, ES module) | 6.5.438 | Apache-2.0 | `pdf.esm.min.js` | https://github.com/mozilla/pdf.js |

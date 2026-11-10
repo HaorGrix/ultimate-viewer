@@ -20,6 +20,7 @@ const NPM_NAMES = {
     'purify.min.js': 'dompurify',
     'xlsx.full.min.js': 'xlsx',
     'highlight.min.js': 'highlight.js',
+    'highlight-extra.min.js': 'highlight.js',
     'katex.min.js': 'katex',
     'mermaid.min.js': 'mermaid',
     'docx.iife.js': 'docx',
