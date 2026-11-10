@@ -7,11 +7,12 @@
  * CommonJS for the Node tests. */
 (function (root, factory) {
     if (typeof module === 'object' && module.exports) {
-        module.exports = factory(require('./reportCore.js'), require('../ml/mlBytes.js'), require('../ml/mlZip.js'), require('../ml/mlNumpy.js'), require('../streams/streamMsgpack.js'), require('../streams/streamProtobuf.js'), require('../misc/miscDocs.js'), require('../sci/sciBytes.js'), require('../sci/sciCore.js'), root, '');
+        const paths = { UVMlBytes: '../ml/mlBytes.js', UVMlZip: '../ml/mlZip.js', UVMlNumpy: '../ml/mlNumpy.js', UVStreamMsgpack: '../streams/streamMsgpack.js', UVStreamProtobuf: '../streams/streamProtobuf.js', UVMiscDocs: '../misc/miscDocs.js', UVSciBytes: '../sci/sciBytes.js', UVSciCore: '../sci/sciCore.js' };
+        module.exports = factory(require('./reportCore.js'), (name) => require(paths[name]), root, '');
     } else {
-        root.UVReportArrays = factory(root.UVReportCore, root.UVMlBytes, root.UVMlZip, root.UVMlNumpy, root.UVStreamMsgpack, root.UVStreamProtobuf, root.UVMiscDocs, root.UVSciBytes, root.UVSciCore, root, document.currentScript ? document.currentScript.src : '');
+        root.UVReportArrays = factory(root.UVReportCore, (name) => root[name], root, document.currentScript ? document.currentScript.src : '');
     }
-})(typeof self !== 'undefined' ? self : this, function (C, MB, Z, Np, Mp, Pb, Docs, SB, Sci, root, scriptUrl) {
+})(typeof self !== 'undefined' ? self : this, function (C, get, root, scriptUrl) {
     'use strict';
 
     const MAX_ELEMENTS = 2000000;
@@ -20,6 +21,10 @@
     const MAX_TILE_BYTES = 128 * 1024 * 1024;
     const MAX_VARIABLES = 200;
     const { fail } = C;
+    /** The viewer modules load in another order than this file, so each is looked up on first use (the skew guard pattern). */
+    const lazy = (name) => new Proxy({}, { get: (_, key) => { const m = get(name); if (!m) fail('FileGrix was updated and this window still has the old version. Reload the window and try again.', 'stale-window'); return m[key]; } });
+    const MB = lazy('UVMlBytes'); const Z = lazy('UVMlZip'); const Np = lazy('UVMlNumpy'); const Mp = lazy('UVStreamMsgpack'); const Pb = lazy('UVStreamProtobuf');
+    const Docs = lazy('UVMiscDocs'); const SB = lazy('UVSciBytes'); const Sci = lazy('UVSciCore');
 
     const injected = {};
     let sqlPromise = null;
