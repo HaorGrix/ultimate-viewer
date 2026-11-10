@@ -227,7 +227,7 @@
         else if (slice[0] === 0xff && slice[1] === 0xfe) text = Core.decode(slice.subarray(2).filter((b) => b !== 0), 'windows-1252');
         else if (slice.length % 2 === 0) text = Core.decode(slice, 'utf-16le');
         else return null;
-        return /^[^\u0000-\u001f�]{1,64}$/.test(text) ? text : null;
+        return text.length >= 1 && text.length <= 64 && Array.from(text).every((ch) => ch.charCodeAt(0) >= 0x20 && ch.charCodeAt(0) !== 0xfffd) ? text : null;
     }
 
     function jetParse(bytes) {

@@ -47,6 +47,13 @@
         return s.length > limit ? s.slice(0, limit) + '...' : s;
     };
 
+    /** The text without trailing spaces and NUL characters. */
+    function trimTail(text) {
+        let end = text.length;
+        while (end > 0 && (text.charCodeAt(end - 1) === 0x20 || text.charCodeAt(end - 1) === 0)) end--;
+        return text.slice(0, end);
+    }
+
     /** Decodes bytes with a named encoding, falling back to Latin-1 when the name is not known. */
     function decode(bytes, encoding) {
         try {
@@ -60,7 +67,7 @@
     function cstring(bytes, encoding) {
         let end = bytes.length;
         for (let i = 0; i < bytes.length; i++) if (bytes[i] === 0) { end = i; break; }
-        return clip(decode(bytes.subarray(0, end), encoding).replace(/[ \u0000]+$/, ''));
+        return clip(trimTail(decode(bytes.subarray(0, end), encoding)));
     }
 
     /** A cursor over a Uint8Array. Every read is bounds checked and throws a StatError('truncated') past the end. */
@@ -177,8 +184,16 @@
         return out;
     }
 
+    /** First and last index of the fixed-size items visible in a scroll window, with one item of margin each side. */
+    function windowRange(scroll, viewport, size, count) {
+        if (count <= 0) return { first: 0, last: -1 };
+        const first = Math.max(0, Math.floor(scroll / size) - 1);
+        const last = Math.min(count - 1, Math.ceil((scroll + viewport) / size) + 1);
+        return { first, last };
+    }
+
     const hex = (n, w) => '0x' + (n >>> 0).toString(16).toUpperCase().padStart(w || 2, '0');
     const sizeText = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : n >= 1024 ? (n / 1024).toFixed(1) + ' KB' : n + ' bytes');
 
-    return { LIMITS, StatError, ByteReader, clip, decode, cstring, emptyTable, formatNumber, dateFromDays, dateTimeFromSeconds, inflate, hex, sizeText };
+    return { LIMITS, StatError, ByteReader, clip, trimTail, decode, cstring, emptyTable, formatNumber, dateFromDays, dateTimeFromSeconds, inflate, windowRange, hex, sizeText };
 });

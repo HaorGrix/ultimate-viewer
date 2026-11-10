@@ -15,7 +15,8 @@
     "aiToolbar.css",
     "convertUi.css",
     "reviewView.css",
-    "engines/text/codeView.css"
+    "engines/text/codeView.css",
+    "engines/statdb/statView.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -130,6 +131,16 @@
     "rasterView.js",
     "fontCore.js",
     "fontView.js",
+    "engines/statdb/statCore.js",
+    "engines/statdb/bzip2.js",
+    "engines/statdb/dtaReader.js",
+    "engines/statdb/savReader.js",
+    "engines/statdb/sasReader.js",
+    "engines/statdb/xptReader.js",
+    "engines/statdb/rReader.js",
+    "engines/statdb/dbReaders.js",
+    "engines/statdb/statParse.js",
+    "engines/statdb/statView.js",
     "drawioCore.js",
     "drawioView.js",
     "dataFormat.js",

@@ -6,12 +6,12 @@
     else root.UVXptReader = factory(root.UVStatCore);
 })(typeof self !== 'undefined' ? self : this, function (Core) {
     'use strict';
-    const { LIMITS, StatError, ByteReader, clip } = Core;
+    const { LIMITS, StatError, ByteReader, clip, trimTail } = Core;
 
     const REC = 80;
     const NAMESTR = 140;
 
-    const text = (bytes, start, end) => clip(String.fromCharCode.apply(null, bytes.subarray(start, Math.min(end, bytes.length))).replace(/[ \u0000]+$/, ''));
+    const text = (bytes, start, end) => clip(trimTail(String.fromCharCode.apply(null, bytes.subarray(start, Math.min(end, bytes.length)))));
 
     function detect(bytes) {
         if (bytes.length < REC) return false;
@@ -43,9 +43,9 @@
         const v8 = text(bytes, 0, 28).startsWith('HEADER RECORD*******LIBV8');
         const r = new ByteReader(bytes, false);
         const notes = [];
-        const created = text(bytes, 3 * REC + 64, 3 * REC + 80);
-        const os = text(bytes, 3 * REC + 32, 3 * REC + 40);
-        const modified = text(bytes, 4 * REC, 4 * REC + 16);
+        const created = text(bytes, REC + 64, REC + 80);
+        const os = text(bytes, REC + 32, REC + 40);
+        const modified = text(bytes, 2 * REC, 2 * REC + 16);
         let pos = 5 * REC;
         let datasetName = '';
         let label = '';
@@ -58,7 +58,7 @@
                 cursor += REC;
                 break;
             }
-            if (line.startsWith('SAS     ') && !datasetName && i >= 2) {
+            if (line.startsWith('SAS     ') && !datasetName) {
                 datasetName = text(bytes, cursor + 8, cursor + 16);
                 const next = cursor + REC;
                 label = text(bytes, next + 32, next + 72);
@@ -89,7 +89,7 @@
         const rows = [];
         let total = null;
         const rowLen = vars.reduce((s, v) => s + v.length, 0);
-        if (obsStart + REC <= bytes.length && text(bytes, obsStart, obsStart + 22).startsWith('HEADER RECORD*******OBS') && rowLen > 0) {
+        if (obsStart + REC <= bytes.length && text(bytes, obsStart, obsStart + REC).startsWith('HEADER RECORD*******OBS') && rowLen > 0) {
             const dataStart = obsStart + REC;
             total = Math.floor((bytes.length - dataStart) / rowLen);
             while (total > 0 && isBlank(bytes, dataStart + (total - 1) * rowLen, rowLen)) total--;
