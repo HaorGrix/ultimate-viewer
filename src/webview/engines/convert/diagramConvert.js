@@ -1,9 +1,9 @@
 /* Diagram export for the Convert menu: Mermaid (.mmd, .mermaid), draw.io (.drawio, .dio, drawio .xml) and Excalidraw (.excalidraw)
  * files become SVG or PNG (1x, 2x, 3x). Mermaid is drawn by the Mermaid library the Markdown viewer loads, draw.io by the draw.io
- * viewer's own renderer (UVDrawioCore), Excalidraw by excalidrawSvg.js; all of it runs in the page, nothing is fetched.
+ * viewer's own renderer (UVDrawio), Excalidraw by excalidrawSvg.js; all of it runs in the page, nothing is fetched.
  * Graphviz (.gv, .dot) and PlantUML (.puml, .plantuml) are not offered: the page has no renderer for them when those files are open.
  * The page-side renderers are reached through window.UVDiagramRender ({ mermaid(source), drawio(text) } each resolving to SVG text);
- * this file installs a default that uses window.mermaid, window.DOMPurify and UVDrawioCore, and keeps one that is already present.
+ * this file installs a default that uses window.mermaid, window.DOMPurify and UVDrawio, and keeps one that is already present.
  * Every SVG is sanitised and then checked again by assertSafeSvg: no script, event handler, style import or external reference.
  * PNG is drawn on a canvas under the 50-megapixel cap of the picture converter. Registers itself in window.UVConvertGroups.
  * Classic script (window.UVDiagramConvert) and CommonJS for the Node tests. */
@@ -167,7 +167,7 @@
         },
         /** draw.io text to sanitised SVG text of the first page, plus the page count. */
         async drawio(text) {
-            const D = root.UVDrawioCore;
+            const D = root.UVDrawio;
             if (!D || !root.DOMPurify) fail('The draw.io renderer is not loaded in this view.', 'render');
             let file;
             try { file = D.openDrawio(text, (xml) => new root.DOMParser().parseFromString(xml, 'application/xml'), root.fflate); } catch (error) { fail('The diagram could not be opened: ' + error.message, 'invalid'); }

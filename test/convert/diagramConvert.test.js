@@ -166,9 +166,9 @@ describe('convert()', () => {
 
 // The draw.io renderer needs the DOM parser and a purifier, which the page provides.
 async function withBrowserGlobals(fn) {
-    const saved = ['DOMParser', 'DOMPurify', 'UVDrawioCore'].map((k) => [k, globalThis[k]]);
+    const saved = ['DOMParser', 'DOMPurify', 'UVDrawio'].map((k) => [k, globalThis[k]]);
     globalThis.DOMParser = win.DOMParser;
     globalThis.DOMPurify = purify;
-    globalThis.UVDrawioCore = req('../../src/webview/drawioCore.js');
+    globalThis.UVDrawio = req('../../src/webview/drawioCore.js');
     try { return await fn(); } finally { for (const [k, v] of saved) { if (v === undefined) delete globalThis[k]; else globalThis[k] = v; } }
 }
