@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] - 2026-11-10 (gap package A: archives, CSV, JSON Lines, profile)
 
+- Text and code engine: one viewer and light editor for 184 text, code and configuration types, opened on request through "FileGrix Text and Code". See documentation/engines/text.md.
+
 ### Added
 - Archive viewer: search box, per-row checkboxes, Extract selected and Extract all. One file uses a Save dialog; several go to a folder named after the archive with a Merge or Replace confirm when it exists. Unsafe names, symbolic links and repeated names are never written; limits 5,000 entries, 64 MB each, 256 MB in all.
 - Zip aliases registered: `.ear`, `.aar`, `.crx` (with its Cr24 header), `.cbz`, `.kmz`, `.ipa`, `.appx`, `.msix`.
