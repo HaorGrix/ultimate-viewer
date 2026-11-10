@@ -13,6 +13,7 @@
     "sheetTools.css",
     "hexNotebook.css",
     "aiToolbar.css",
+    "convertUi.css",
     "reviewView.css"
   ],
   "richStyles": [
@@ -145,6 +146,8 @@
     "pageRaster.js",
     "printCore.js",
     "printUi.js",
+    "convert.js",
+    "convertUi.js",
     "printProviders.js",
     "hidden/core.js",
     "hidden/instructionPatterns.js",

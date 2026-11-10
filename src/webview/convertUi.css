@@ -1,0 +1,14 @@
+/* The Convert menu reuses the Export menu's look (.uv-menu in mdrich.css, which is loaded only with rich pages), so the
+ * base rules are repeated here for pages that do not load it. Colours come from theme tokens only. */
+.uv-convert-menu {
+    position: fixed; z-index: 60; min-width: 220px; max-width: calc(100vw - 8px); padding: 4px;
+    background: var(--uv-surface); color: var(--uv-fg); border: 1px solid var(--uv-border); border-radius: 6px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+.uv-convert-menu.hidden { display: none; }
+.uv-convert-menu .uv-menu-item {
+    display: block; width: 100%; min-height: 24px; text-align: left; padding: 8px 12px; border: 0; border-radius: 4px; cursor: pointer;
+    background: transparent; color: inherit; font: inherit;
+}
+.uv-convert-menu .uv-menu-item:hover { background: var(--uv-border); }
+.uv-convert-menu .uv-menu-item:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: -2px; }

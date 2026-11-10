@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { chunkedInitMessages, fitsSingleInit } from './chunking';
 import { toBase64 } from './encoding';
 import { saveExport, type ExportPicker } from './exportFile';
+import { DocumentConverter, type ConvertOutcome } from './convertDocument';
 import { type ExtractOutcome, type ExtractUi, defaultExtractUi, extractArchive, extractRefused } from './archiveExtract';
 import { readPdfViewSettings } from './pdfSettings';
 import { statStamp, watchDocument } from './documentWatcher';
@@ -132,6 +133,26 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         return panel.webview.postMessage({ type: 'print' });
     }
 
+    /** Converts the document in the viewer in front to Markdown or plain text. Returns undefined when no viewer is in front. */
+    async convertActive(target: 'md' | 'txt', destination: 'save' | 'open'): Promise<ConvertOutcome | undefined> {
+        for (const [key, panel] of this.panels) {
+            if (!panel.active) continue;
+            const document = this.documents.get(key);
+            return document ? this.runConvert(document.uri, panel, target, destination) : undefined;
+        }
+        return undefined;
+    }
+
+    private async runConvert(uri: vscode.Uri, panel: vscode.WebviewPanel, target: 'md' | 'txt', destination: 'save' | 'open'): Promise<ConvertOutcome> {
+        const outcome = await this.converter.convert(uri, target, destination);
+        if (outcome.type === 'convertFailed') {
+            this.logger.error(`${uri.path.split('/').pop() ?? uri.path}: conversion failed: ${outcome.message}`);
+            void vscode.window.showErrorMessage(`Conversion failed: ${outcome.message}`);
+        }
+        await panel.webview.postMessage(outcome);
+        return outcome;
+    }
+
     /** Asks the viewer in front to open its Ask AI toolbar for the current selection. Returns false when no viewer is in front. */
     async requestAskAi(): Promise<boolean> {
         const panel = Array.from(this.panels.values()).find((candidate) => candidate.active);
@@ -227,6 +248,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         },
     };
     private exportPicker: ExportPicker | undefined;
+    readonly converter: DocumentConverter;
     private bengaliSent = 0;
     private bengaliLast: string | undefined;
     private readonly documents = new Map<string, ViewerDocument>();
@@ -248,6 +270,8 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             maxFileBytes: () => readSettings().maxFileBytes,
         });
         context.subscriptions.push(this.review, { dispose: () => { void port.dispose(); } });
+        this.converter = new DocumentConverter(context.extensionUri, logger);
+        context.subscriptions.push({ dispose: () => { void this.converter.dispose(); } });
     }
 
     async openCustomDocument(
@@ -382,6 +406,9 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                         this.logger.error(`${fileName}: export failed: ${reason}`);
                         void vscode.window.showErrorMessage(`Export failed: ${reason}`);
                     }
+                    break;
+                case 'convertDocument':
+                    await this.runConvert(document.uri, panel, message.target, message.destination);
                     break;
                 case 'extractArchive':
                     try {
