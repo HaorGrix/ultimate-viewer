@@ -30,6 +30,7 @@
     "engines/media/infoView.css",
     "engines/med3d/med3d.css",
     "engines/editors2/editorsEdit.css",
+    "engines/editorsOffice/officeEdit.css",
     "engines/streams/streamView.css"
   ],
   "richStyles": [
@@ -361,7 +362,16 @@
     "engines/convert/docZip.js",
     "engines/convert/docOffice.js",
     "engines/convert/docData.js",
-    "engines/convert/docConvert.js"
+    "engines/convert/docConvert.js",
+    "engines/editorsOffice/officeXml.js",
+    "engines/editorsOffice/sheetCopyCore.js",
+    "engines/editorsOffice/pptxEditCore.js",
+    "engines/editorsOffice/wordEditCore.js",
+    "engines/editorsOffice/docxWriteCore.js",
+    "engines/editorsOffice/officeShell.js",
+    "engines/editorsOffice/wordEditUi.js",
+    "engines/editorsOffice/pptxEditUi.js",
+    "engines/editorsOffice/officeEditUi.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"

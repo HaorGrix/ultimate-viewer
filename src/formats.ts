@@ -41,6 +41,10 @@ export const COPY_EDIT_EXTENSIONS: ReadonlySet<string> = new Set([
     'png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif',
     'parquet', 'parq', 'pq', 'arrow', 'feather', 'arrows', 'avro', 'jsonl', 'ndjson',
     'orc', 'dta', 'sav', 'rds',
+    // Office editors: spreadsheet cells, Word-family text and slide text. Each saves a new .xlsx, .docx or .pptx.
+    'xlsm', 'xltx', 'xltm', 'xls', 'xlsb', 'ods',
+    'dotx', 'dotm', 'docm', 'odt', 'rtf', 'doc', 'wps', 'epub',
+    'pptx', 'pptm', 'ppsx', 'potx',
 ]);
 
 /** True when the editors that save a new copy may be offered for this extension. */

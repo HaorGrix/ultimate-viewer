@@ -18,6 +18,9 @@ New Convert menu items: archive repack (zip, jar, 7z, rar, cab, tar, tgz and mor
 ## [2026-11-10] — text and code types open in FileGrix by default
 The "Text and Code" editor now has priority default, so its 204 types open in FileGrix when double-clicked. The header button, the Always commands and the title-bar "Open in FileGrix" button cover them, and the switch rule documents it.
 
+## [Unreleased] - 2026-11-10 (Office copy editors)
+Spreadsheet cells (xlsm, xltx, xltm, xls, xlsb, ods), Word-family text (dotx, dotm, docm, odt, rtf, doc, wps, epub) and slide text (pptx, pptm, ppsx, potx) can be edited and saved as a new .xlsx, .docx or .pptx through the Save dialog, with a confirmation that lists the changes and what is lost. Off unless allowEditing is on; the opened file is never written. See documentation/engines/editors-office.md.
+
 ## [Unreleased] - 2026-11-10 (binary streams)
 
 - Added document converters in the Convert menu: Markdown to HTML, Word, text and RTF; HTML to Markdown and text; Word, OpenDocument, RTF and EPUB to text, Markdown and HTML; notebooks to Markdown, Python and HTML; mail to text, HTML, Markdown, CSV and JSON; calendar and contact files to CSV and JSON; CSV, TSV and JSON to Markdown and HTML tables. Scripts, entities and zip bombs are refused or inert, and each conversion lists what it loses (documentation/engines/convert-docs.md).
