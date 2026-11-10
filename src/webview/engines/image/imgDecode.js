@@ -157,7 +157,7 @@
         const problem = checkSize(width, height);
         if (problem) return fail(problem);
         let pos = 128;
-        let mode = null;
+        let mode;
         let label = fourcc;
         if (pfFlags & 4) {
             if (fourcc === 'DX10') {

@@ -88,6 +88,7 @@
         }
 
         function preparePane() {
+            win.UVSkew.need(win, ['UVImgDecode', 'UVImage']);
             ctx.showPane('image-viewer');
             const img = $('image-preview');
             img.removeAttribute('src');

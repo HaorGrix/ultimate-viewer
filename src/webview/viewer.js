@@ -434,6 +434,8 @@
         if (!fileData.bytes) return KIND_EXTENSION[ext] || ext;
         const sniffed = (await UVFormats.sniff(fileData.bytes, fileData.name, JSZip)).kind;
         const kind = KIND_EXTENSION[sniffed] || sniffed;
+        const claimed = await claimByViewers();
+        if (claimed) return claimed;
         if (TEXT_KINDS.has(kind) || kind === 'svg') {
             UVSkew.need(window, ['UVDiagramFile']);
             if (['md', 'markdown'].includes(ext) || UVDiagramFile.isDiagramExtension(ext)) return 'md';
@@ -445,6 +447,16 @@
         if (kind === 'ole' && (ext === 'xls' || ext === 'xlsx')) return 'xls';
         if (kind === 'binary') return (await detectByViewers()) || kind;
         return kind;
+    }
+
+    /** A viewer for a format whose name decides the kind (a Sketch file is a zip, a .wma is ASF) claims the file before the content kind is used (see registry.js). */
+    async function claimByViewers() {
+        for (const entry of UVRegistry.all()) {
+            if (!entry.claim) continue;
+            const kind = await entry.claim(ctx);
+            if (kind) return kind;
+        }
+        return null;
     }
 
     /** A viewer for a format that UVFormats.sniff does not know can recognise its own files (see registry.js). */

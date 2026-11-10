@@ -22,7 +22,7 @@
     const be16 = (b, o) => (o + 2 <= b.length ? (b[o] << 8) | b[o + 1] : 0);
     const le32 = (b, o) => (o + 4 <= b.length ? (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0 : 0);
     const le16 = (b, o) => (o + 2 <= b.length ? b[o] | (b[o + 1] << 8) : 0);
-    const clean = (s) => String(s).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 300);
+    const clean = (s) => { let out = ''; for (const ch of String(s)) { const c = ch.charCodeAt(0); out += c < 32 || c === 127 ? ' ' : ch; } return out.trim().slice(0, 300); };
     const utf8 = (b, s, e) => clean(new TextDecoder('utf-8', { fatal: false }).decode(b.subarray(s, Math.min(e, b.length))));
     const utf16 = (b, s, e) => clean(new TextDecoder('utf-16le', { fatal: false }).decode(b.subarray(s, Math.min(e, b.length))));
     const fail = (error) => ({ ok: false, error, rows: [], tracks: [], tags: [], duration: null });

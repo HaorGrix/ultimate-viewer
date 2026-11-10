@@ -23,7 +23,7 @@
     const ascii = (b, s, e) => { let out = ''; for (let i = s; i < e && i < b.length; i++) out += String.fromCharCode(b[i]); return out; };
     const be32 = (b, o) => (o + 4 <= b.length ? ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0 : 0);
     const be16 = (b, o) => (o + 2 <= b.length ? (b[o] << 8) | b[o + 1] : 0);
-    const clean = (s) => String(s).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 300);
+    const clean = (s) => { let out = ''; for (const ch of String(s)) { const c = ch.charCodeAt(0); out += c < 32 || c === 127 ? ' ' : ch; } return out.trim().slice(0, 300); };
     const formatBytes = (n) => (n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB');
 
     // ---- ISO base media boxes (HEIC, HEIF, JPEG 2000 boxes) ---------------------------------------------
@@ -85,7 +85,7 @@
         return items;
     }
 
-    function parseInfe(b, s, e) {
+    function parseInfe(b, s) {
         const version = b[s];
         if (version < 2) return null;
         let p = s + 4;
@@ -115,7 +115,7 @@
                     if (t2 === 'pitm') primary = b[s2] === 0 ? be16(b, s2 + 4) : be32(b, s2 + 4);
                     else if (t2 === 'iinf') {
                         const first = b[s2] === 0 ? s2 + 6 : s2 + 8;
-                        eachBox(b, first, e2, (t3, s3, e3) => { if (t3 === 'infe') { const it = parseInfe(b, s3, e3); if (it) itemTypes.set(it.id, it.type); } });
+                        eachBox(b, first, e2, (t3, s3, e3) => { if (t3 === 'infe') { const it = parseInfe(b, s3); if (it) itemTypes.set(it.id, it.type); } });
                     } else if (t2 === 'iloc') iloc = parseIloc(b, s2, e2);
                     else if (t2 === 'iprp') {
                         eachBox(b, s2, e2, (t3, s3, e3) => {

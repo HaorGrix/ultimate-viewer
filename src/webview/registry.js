@@ -11,6 +11,7 @@
  *     save?(ctx):           produces the bytes and calls ctx.postSave(bytes); only for editable formats
  *     destroy?():           releases object URLs, observers, listeners and workers. Called before every render and on re-init
  *     reset?():             forgets edit history (called on every init, so a revert never undoes into old content)
+ *     claim?(ctx): for a format the file name decides (a Sketch file is a zip, a .wma is ASF): returns one of its kinds when the extension and the content agree, otherwise null. Asked before the content kind is used, for every file
  *     detect?(ctx): for a format that UVFormats.sniff does not recognise: returns one of its kinds for the file in ctx.fileData, or null. Only asked when the content is otherwise unknown
  *     detectText?(ctx): like detect, for a format stored as XML text (for example draw.io): asked for plain text files, returns one of its kinds or null
  *     extensionFor?(kind, currentExt): the file extension to record for a detected kind (default: the kind)
