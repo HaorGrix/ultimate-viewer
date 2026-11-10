@@ -1,0 +1,33 @@
+/* Styles for the package and disk image viewer. Colours are --uv-* tokens only; layout starts at 320 px and grows. */
+#pkg-viewer { overflow: auto; }
+#pkg-root { padding: 12px; color: var(--uv-fg); background: var(--uv-bg); box-sizing: border-box; min-height: 100%; }
+.pkg-title { margin: 0 0 2px; font-size: 1.2rem; overflow-wrap: anywhere; }
+.pkg-format { margin: 0 0 12px; color: var(--uv-fg-muted); }
+.pkg-dl { display: grid; grid-template-columns: 1fr; gap: 2px 16px; margin: 0 0 16px; }
+.pkg-dl dt { color: var(--uv-fg-muted); margin-top: 6px; }
+.pkg-dl dd { margin: 0; overflow-wrap: anywhere; }
+.pkg-section { margin: 0 0 20px; }
+.pkg-heading { margin: 0 0 6px; font-size: 1rem; }
+.pkg-filter {
+    display: block; width: 100%; max-width: 360px; box-sizing: border-box; min-height: 28px; margin: 0 0 6px; padding: 3px 8px;
+    background: var(--uv-input-bg); color: var(--uv-input-fg); border: 1px solid var(--uv-input-border); border-radius: 4px; font: inherit;
+}
+.pkg-scroll { max-height: 60vh; overflow: auto; border: 1px solid var(--uv-border); border-radius: 4px; }
+.pkg-table { border-collapse: collapse; width: 100%; font-size: 0.9em; }
+.pkg-table th, .pkg-table td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--uv-border); overflow-wrap: anywhere; vertical-align: top; }
+.pkg-table th { position: sticky; top: 0; background: var(--uv-header-bg); color: var(--uv-header-fg); }
+.pkg-table tbody tr:hover { background: var(--uv-hover); }
+.pkg-status, .pkg-empty { margin: 4px 0; color: var(--uv-fg-muted); }
+.pkg-more { min-height: 28px; min-width: 24px; padding: 3px 12px; margin: 4px 0; }
+.pkg-more[hidden] { display: none; }
+.pkg-preview { margin: 0 0 6px; }
+.pkg-preview summary { cursor: pointer; min-height: 24px; overflow-wrap: anywhere; }
+.pkg-pre { margin: 4px 0; padding: 8px; max-height: 40vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--uv-code-bg); color: var(--uv-fg); border-radius: 4px; font-size: 12px; }
+.pkg-notes { margin: 0; padding: 8px 12px 8px 28px; background: var(--uv-surface); color: var(--uv-fg); border: 1px solid var(--uv-border); border-left: 4px solid var(--uv-focus); border-radius: 4px; }
+.pkg-error { margin: 12px 0; padding: 12px 16px; background: var(--uv-surface); color: var(--uv-fg); border: 1px solid var(--uv-border); border-left: 4px solid var(--uv-error); border-radius: 4px; }
+.pkg-scroll:focus-visible, .pkg-filter:focus-visible, .pkg-more:focus-visible, .pkg-preview summary:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: -2px; }
+.pkg-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (min-width: 600px) {
+    .pkg-dl { grid-template-columns: max-content 1fr; }
+    .pkg-dl dt { margin-top: 0; }
+}

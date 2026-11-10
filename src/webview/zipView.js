@@ -406,7 +406,7 @@
         };
         return registry.register({
             id: 'archive',
-            extensions: ['zip', 'tar', 'gz', 'tgz', '7z', 'rar', 'cab', 'xz', 'txz', 'bz2', 'tbz2', 'tbz', 'zst', 'tzst', 'jar', 'war', 'apk', 'vsix', 'whl', 'nupkg', 'xpi', 'ear', 'aar', 'crx', 'cbz', 'kmz', 'ipa', 'appx', 'msix'],
+            extensions: ['zip', 'tar', 'gz', 'tgz', '7z', 'rar', 'cab', 'xz', 'txz', 'bz2', 'tbz2', 'tbz', 'zst', 'tzst', 'jar', 'war', 'apk', 'vsix', 'whl', 'nupkg', 'xpi', 'ear', 'aar', 'crx', 'cbz', 'kmz', 'ipa', 'appx', 'msix', 'aab', 'egg'],
             kinds: ['zip', 'tar', 'gzip', '7z', 'rar', 'cab', 'xz', 'bzip2', 'zstd'],
             paneId: 'zip-viewer',
             extensionFor: (kind) => ({ gzip: 'gz', bzip2: 'bz2', zstd: 'zst' }[kind] || kind),

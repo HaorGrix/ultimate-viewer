@@ -15,7 +15,8 @@
     "aiToolbar.css",
     "convertUi.css",
     "reviewView.css",
-    "engines/text/codeView.css"
+    "engines/text/codeView.css",
+    "engines/packages/pkgView.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -179,7 +180,15 @@
     "engines/text/textCodec.js",
     "engines/text/textLines.js",
     "engines/text/textValidate.js",
-    "engines/text/codeView.js"
+    "engines/text/codeView.js",
+    "engines/packages/pkgUtil.js",
+    "engines/packages/pkgDisk.js",
+    "engines/packages/pkgLinux.js",
+    "engines/packages/pkgMsi.js",
+    "engines/packages/pkgData.js",
+    "engines/packages/pkgMac.js",
+    "engines/packages/pkgCore.js",
+    "engines/packages/pkgView.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"
