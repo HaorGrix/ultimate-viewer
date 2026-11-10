@@ -170,7 +170,7 @@ describe('xlsb, xltx and xltm', () => {
     function workbook() {
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['a', 'b'], [1, 'x,"y"'], ['=evil', 2]]), 'Data');
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['k'], [true]]), 'a/b');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['k'], [true]]), '.Q1 data');
         return new Uint8Array(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }));
     }
 
@@ -179,7 +179,7 @@ describe('xlsb, xltx and xltm', () => {
         expect(r.ok).toBe(true);
         expect(r.ext).toBe('zip');
         const z = await JSZip.loadAsync(r.data);
-        expect(Object.keys(z.files)).toEqual(['01-Data.csv', '02-a_b.csv']);
+        expect(Object.keys(z.files)).toEqual(['01-Data.csv', '02-Q1 data.csv']);
         const csv = await z.file('01-Data.csv').async('string');
         expect(csv).toContain('1,"x,""y"""');
         expect(csv).toContain("'=evil");
@@ -187,7 +187,7 @@ describe('xlsb, xltx and xltm', () => {
 
     it('writes JSON and refuses damaged workbooks', async () => {
         const j = JSON.parse(await text('xltm', 'json', workbook()));
-        expect(j.sheets.map((s) => s.name)).toEqual(['Data', 'a/b']);
+        expect(j.sheets.map((s) => s.name)).toEqual(['Data', '.Q1 data']);
         const wb = workbook();
         expect((await C.convert('xlsb', 'json', wb.subarray(0, 60))).ok).toBe(false);
         expect((await C.convert('xlsb', 'json', B.ascii('plain text, not a workbook'))).ok).toBe(false);

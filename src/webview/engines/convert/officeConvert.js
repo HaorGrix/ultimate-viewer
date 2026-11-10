@@ -343,6 +343,7 @@
             const zip = new JSZip();
             const seen = new Set();
             doc.sheets.forEach((s, i) => {
+                // eslint-disable-next-line no-control-regex -- control characters are exactly what is being removed
                 let base = s.name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+/, '').trim().slice(0, 80) || 'Sheet';
                 base = String(i + 1).padStart(2, '0') + '-' + base;
                 let name = base;

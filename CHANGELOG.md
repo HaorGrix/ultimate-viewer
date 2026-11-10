@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-11-10] — office converters
+The Convert menu now extracts text, Markdown, HTML, CSV and JSON from ppt, pps, pptx, pptm, ppsx, potx, odp, key, pages, numbers, doc, dot, wps, xlsb, xltx, xltm, vsdx, fb2, mobi, azw3 and msg. See documentation/engines/convert-office.md.
 ## [2026-11-10] — data editor
 Edit cells, rows and columns of parquet, arrow, avro, JSON Lines, Stata, SPSS, R and ORC tables (first 100,000 rows) and save a CSV or JSON Lines copy after a confirmation; see documentation/engines/editors-data.md.
 ## [2026-11-10] — media converters
