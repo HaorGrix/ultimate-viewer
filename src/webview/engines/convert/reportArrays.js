@@ -413,5 +413,5 @@
         }
     }
 
-    return { MAX_ELEMENTS, MAX_TILES, configure, decodeNpy, convertNumpy, convertMsgpack, convertWire, convertTorrent, convertSci, convertMbtiles, msgpackTree, zipOf };
+    return { MAX_ELEMENTS, MAX_TILES, configure, inflateRaw, decodeNpy, convertNumpy, convertMsgpack, convertWire, convertTorrent, convertSci, convertMbtiles, msgpackTree, zipOf };
 });
