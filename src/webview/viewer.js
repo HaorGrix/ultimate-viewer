@@ -151,6 +151,7 @@
     function releaseActive() {
         const entry = active;
         active = null;
+        if (window.UVTextGeoEdit) window.UVTextGeoEdit.detach();
         if (!entry || !entry.destroy) return;
         try {
             entry.destroy();
@@ -426,7 +427,8 @@
             return;
         }
         try {
-            if (active && active.save) await active.save(ctx);
+            if (window.UVTextGeoEdit && window.UVTextGeoEdit.dirty()) await window.UVTextGeoEdit.save();
+            else if (active && active.save) await active.save(ctx);
             // pdf / zip / media / image are read-only: nothing to save.
         } catch (err) {
             console.error('Save error:', err);
@@ -584,6 +586,7 @@
             }
             kind = forcedKind || await detectKind();
             await renderKind(kind);
+            if (window.UVTextGeoEdit) window.UVTextGeoEdit.attach(ctx);
             restoreSession();
             if (note && !note.wasDecrypted) announceUpdate(false);
             vscode.postMessage({ type: 'rendered' });

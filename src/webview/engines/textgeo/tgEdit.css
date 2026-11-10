@@ -1,0 +1,29 @@
+/* Text and geo editor panel. Colours are the shared tokens only; layouts start at the smallest width. */
+.tge { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; padding: 8px 12px; overflow: auto; background: var(--uv-bg); color: var(--uv-fg); font-size: 0.85rem; text-align: left; }
+.tge.hidden { display: none; }
+.tge-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tge-bar .tb-btn, .tge .tb-btn { min-height: 28px; min-width: 28px; }
+.tge-title { margin: 0; font-size: 1rem; font-weight: 600; flex: 1 1 8rem; }
+.tge-status, .tge-note { margin: 0; overflow-wrap: anywhere; }
+.tge-note { color: var(--uv-fg-muted); }
+.tge-warn { color: var(--uv-fg); border-left: 3px solid var(--uv-focus); padding-left: 6px; }
+.tge-item { margin: 0 0 8px; padding: 6px 8px; border: 1px solid var(--uv-border); border-radius: 3px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.tge-item legend { padding: 0 4px; font-weight: 600; }
+.tge-field { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tge-field label { font-weight: 600; }
+.tge input[type="text"], .tge input[type="number"], .tge select, .tge textarea { box-sizing: border-box; width: 100%; min-height: 28px; padding: 2px 6px; background: var(--uv-input-bg); color: var(--uv-input-fg); border: 1px solid var(--uv-input-border); border-radius: 3px; font: inherit; }
+.tge textarea { min-height: 5rem; resize: vertical; }
+.tge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tge-row input[type="text"] { width: 8rem; }
+.tge-diff { margin: 0; max-height: 14rem; overflow: auto; padding: 6px 8px; border: 1px solid var(--uv-border); border-radius: 3px; font-family: var(--vscode-editor-font-family, monospace); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tge-add { background: var(--uv-surface); }
+.tge-del { text-decoration: line-through; color: var(--uv-fg-muted); }
+.tge-code { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.tge-code-wrap { display: flex; min-width: 0; border: 1px solid var(--uv-input-border); border-radius: 3px; }
+.tge-gutter { margin: 0; padding: 4px 6px; text-align: right; color: var(--uv-fg-muted); background: var(--uv-surface); font: 0.85rem/1.4 var(--vscode-editor-font-family, monospace); overflow: hidden; user-select: none; min-width: 3ch; }
+.tge-code textarea { flex: 1; min-height: 14rem; border: 0; font: 0.85rem/1.4 var(--vscode-editor-font-family, monospace); white-space: pre; overflow: auto; }
+.tge-diag { margin: 0; padding-left: 20px; max-height: 8rem; overflow: auto; overflow-wrap: anywhere; }
+.tge-preview { min-height: 6rem; overflow: auto; border: 1px solid var(--uv-border); border-radius: 3px; padding: 6px; background: #fff; color: #000; }
+.tge :focus-visible { outline: 2px solid var(--uv-focus); outline-offset: 1px; }
+#tge-toggle { align-self: center; }
+@media (min-width: 640px) { .tge-code-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; } }
