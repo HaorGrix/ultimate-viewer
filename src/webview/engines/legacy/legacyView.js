@@ -188,6 +188,7 @@
             id: 'legacy',
             extensions: getWin().UVLegacyDetect ? getWin().UVLegacyDetect.EXTENSIONS : [],
             kinds: ['legacy'],
+            extensionFor: (kind, currentExt) => (getWin().UVLegacyDetect && getWin().UVLegacyDetect.EXTENSIONS.includes(kind) ? kind : currentExt),
             paneId: 'legacy-viewer',
             render: (ctx) => get(ctx).render(),
             destroy: () => view && view.destroy(),
