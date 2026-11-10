@@ -387,6 +387,81 @@
           },
           {
             "filenamePattern": "*.ndjson"
+          },
+          {
+            "filenamePattern": "*.stl"
+          },
+          {
+            "filenamePattern": "*.obj"
+          },
+          {
+            "filenamePattern": "*.ply"
+          },
+          {
+            "filenamePattern": "*.pcd"
+          },
+          {
+            "filenamePattern": "*.gltf"
+          },
+          {
+            "filenamePattern": "*.glb"
+          },
+          {
+            "filenamePattern": "*.3mf"
+          },
+          {
+            "filenamePattern": "*.dae"
+          },
+          {
+            "filenamePattern": "*.fbx"
+          },
+          {
+            "filenamePattern": "*.usd"
+          },
+          {
+            "filenamePattern": "*.usda"
+          },
+          {
+            "filenamePattern": "*.usdz"
+          },
+          {
+            "filenamePattern": "*.las"
+          },
+          {
+            "filenamePattern": "*.dxf"
+          },
+          {
+            "filenamePattern": "*.step"
+          },
+          {
+            "filenamePattern": "*.stp"
+          },
+          {
+            "filenamePattern": "*.iges"
+          },
+          {
+            "filenamePattern": "*.igs"
+          },
+          {
+            "filenamePattern": "*.dwg"
+          },
+          {
+            "filenamePattern": "*.blend"
+          },
+          {
+            "filenamePattern": "*.kml"
+          },
+          {
+            "filenamePattern": "*.gpx"
+          },
+          {
+            "filenamePattern": "*.shp"
+          },
+          {
+            "filenamePattern": "*.dbf"
+          },
+          {
+            "filenamePattern": "*.mbtiles"
           }
         ],
         "priority": "default"
@@ -1098,7 +1173,7 @@
         {
           "command": "ultimateViewer.openInFileGrix",
           "group": "navigation@2",
-          "when": "activeEditor == 'workbench.editors.files.textFileEditor' && resourceFilename =~ /\\.(7z|aac|aar|aiff|amr|apk|apng|appx|arrow|arrows|avif|avro|bmp|bz2|cab|cbz|crx|csv|cur|db|db3|dio|docm|docx|dotm|dotx|drawio|drawio\\.xml|ear|eml|epub|feather|flac|gif|gpkg|gz|icns|ico|ipa|ipynb|jar|jpeg|jpg|jsonl|kmz|m4a|markdown|md|mermaid|mmd|mov|mp3|mp4|msix|ndjson|nupkg|odp|ods|odt|ogg|otf|parq|parquet|pdf|png|potx|ppsx|pptm|pptx|pq|psd|rar|rtf|s3db|sdb|sl3|sqlite|sqlite3|svg|tar|tbz|tbz2|tgz|tif|tiff|tsv|ttc|ttf|txz|tzst|vsix|war|wav|webm|webp|whl|woff|woff2|xls|xlsm|xlsx|xltm|xltx|xpi|xz|zip|zst)$/i"
+          "when": "activeEditor == 'workbench.editors.files.textFileEditor' && resourceFilename =~ /\\.(3mf|7z|aac|aar|aiff|amr|apk|apng|appx|arrow|arrows|avif|avro|blend|bmp|bz2|cab|cbz|crx|csv|cur|dae|db|db3|dbf|dio|docm|docx|dotm|dotx|drawio|drawio\\.xml|dwg|dxf|ear|eml|epub|fbx|feather|flac|gif|glb|gltf|gpkg|gpx|gz|icns|ico|iges|igs|ipa|ipynb|jar|jpeg|jpg|jsonl|kml|kmz|las|m4a|markdown|mbtiles|md|mermaid|mmd|mov|mp3|mp4|msix|ndjson|nupkg|obj|odp|ods|odt|ogg|otf|parq|parquet|pcd|pdf|ply|png|potx|ppsx|pptm|pptx|pq|psd|rar|rtf|s3db|sdb|shp|sl3|sqlite|sqlite3|step|stl|stp|svg|tar|tbz|tbz2|tgz|tif|tiff|tsv|ttc|ttf|txz|tzst|usd|usda|usdz|vsix|war|wav|webm|webp|whl|woff|woff2|xls|xlsm|xlsx|xltm|xltx|xpi|xz|zip|zst)$/i"
         }
       ],
       "explorer/context": [
@@ -1115,12 +1190,12 @@
         {
           "command": "ultimateViewer.openInFileGrix",
           "group": "1_switch@1",
-          "when": "activeEditor == 'workbench.editors.files.textFileEditor' && resourceFilename =~ /\\.(7z|aac|aar|aiff|amr|apk|apng|appx|arrow|arrows|avif|avro|bmp|bz2|cab|cbz|crx|csv|cur|db|db3|dio|docm|docx|dotm|dotx|drawio|drawio\\.xml|ear|eml|epub|feather|flac|gif|gpkg|gz|icns|ico|ipa|ipynb|jar|jpeg|jpg|jsonl|kmz|m4a|markdown|md|mermaid|mmd|mov|mp3|mp4|msix|ndjson|nupkg|odp|ods|odt|ogg|otf|parq|parquet|pdf|png|potx|ppsx|pptm|pptx|pq|psd|rar|rtf|s3db|sdb|sl3|sqlite|sqlite3|svg|tar|tbz|tbz2|tgz|tif|tiff|tsv|ttc|ttf|txz|tzst|vsix|war|wav|webm|webp|whl|woff|woff2|xls|xlsm|xlsx|xltm|xltx|xpi|xz|zip|zst)$/i"
+          "when": "activeEditor == 'workbench.editors.files.textFileEditor' && resourceFilename =~ /\\.(3mf|7z|aac|aar|aiff|amr|apk|apng|appx|arrow|arrows|avif|avro|blend|bmp|bz2|cab|cbz|crx|csv|cur|dae|db|db3|dbf|dio|docm|docx|dotm|dotx|drawio|drawio\\.xml|dwg|dxf|ear|eml|epub|fbx|feather|flac|gif|glb|gltf|gpkg|gpx|gz|icns|ico|iges|igs|ipa|ipynb|jar|jpeg|jpg|jsonl|kml|kmz|las|m4a|markdown|mbtiles|md|mermaid|mmd|mov|mp3|mp4|msix|ndjson|nupkg|obj|odp|ods|odt|ogg|otf|parq|parquet|pcd|pdf|ply|png|potx|ppsx|pptm|pptx|pq|psd|rar|rtf|s3db|sdb|shp|sl3|sqlite|sqlite3|step|stl|stp|svg|tar|tbz|tbz2|tgz|tif|tiff|tsv|ttc|ttf|txz|tzst|usd|usda|usdz|vsix|war|wav|webm|webp|whl|woff|woff2|xls|xlsm|xlsx|xltm|xltx|xpi|xz|zip|zst)$/i"
         },
         {
           "command": "ultimateViewer.alwaysUseFileGrix",
           "group": "1_switch@2",
-          "when": "activeEditor == 'workbench.editors.files.textFileEditor' && resourceFilename =~ /\\.(7z|aac|aar|aiff|amr|apk|apng|appx|arrow|arrows|avif|avro|bmp|bz2|cab|cbz|crx|csv|cur|db|db3|dio|docm|docx|dotm|dotx|drawio|drawio\\.xml|ear|eml|epub|feather|flac|gif|gpkg|gz|icns|ico|ipa|ipynb|jar|jpeg|jpg|jsonl|kmz|m4a|markdown|md|mermaid|mmd|mov|mp3|mp4|msix|ndjson|nupkg|odp|ods|odt|ogg|otf|parq|parquet|pdf|png|potx|ppsx|pptm|pptx|pq|psd|rar|rtf|s3db|sdb|sl3|sqlite|sqlite3|svg|tar|tbz|tbz2|tgz|tif|tiff|tsv|ttc|ttf|txz|tzst|vsix|war|wav|webm|webp|whl|woff|woff2|xls|xlsm|xlsx|xltm|xltx|xpi|xz|zip|zst)$/i"
+          "when": "activeEditor == 'workbench.editors.files.textFileEditor' && resourceFilename =~ /\\.(3mf|7z|aac|aar|aiff|amr|apk|apng|appx|arrow|arrows|avif|avro|blend|bmp|bz2|cab|cbz|crx|csv|cur|dae|db|db3|dbf|dio|docm|docx|dotm|dotx|drawio|drawio\\.xml|dwg|dxf|ear|eml|epub|fbx|feather|flac|gif|glb|gltf|gpkg|gpx|gz|icns|ico|iges|igs|ipa|ipynb|jar|jpeg|jpg|jsonl|kml|kmz|las|m4a|markdown|mbtiles|md|mermaid|mmd|mov|mp3|mp4|msix|ndjson|nupkg|obj|odp|ods|odt|ogg|otf|parq|parquet|pcd|pdf|ply|png|potx|ppsx|pptm|pptx|pq|psd|rar|rtf|s3db|sdb|shp|sl3|sqlite|sqlite3|step|stl|stp|svg|tar|tbz|tbz2|tgz|tif|tiff|tsv|ttc|ttf|txz|tzst|usd|usda|usdz|vsix|war|wav|webm|webp|whl|woff|woff2|xls|xlsm|xlsx|xltm|xltx|xpi|xz|zip|zst)$/i"
         },
         {
           "command": "ultimateViewer.openInTextEditor",
@@ -1625,7 +1700,7 @@
     "libs:update": "node scripts/verify-libs.mjs --write",
     "package": "vsce package --no-dependencies",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run libs:verify && pnpm run compile",
-    "e2e": "node --test test/e2e/viewer.e2e.mjs test/e2e/themes.e2e.mjs test/e2e/formats.e2e.mjs test/e2e/pptx.e2e.mjs test/e2e/mdrich.e2e.mjs test/e2e/md-export.e2e.mjs test/e2e/edit.e2e.mjs test/e2e/session.e2e.mjs test/e2e/pdf-annotate.e2e.mjs test/e2e/pdf-annotate-existing.e2e.mjs test/e2e/sqlite.e2e.mjs test/e2e/archives.e2e.mjs test/e2e/images-fonts.e2e.mjs test/e2e/drawio.e2e.mjs test/e2e/word-edit.e2e.mjs test/e2e/data.e2e.mjs test/e2e/sheet-virtual.e2e.mjs test/e2e/hex.e2e.mjs test/e2e/notebook.e2e.mjs test/e2e/edge-cases.e2e.mjs test/e2e/print.e2e.mjs test/e2e/passwords.e2e.mjs test/e2e/md-long-pdf.e2e.mjs test/e2e/raster.e2e.mjs test/e2e/refresh.e2e.mjs test/e2e/bengali-font.e2e.mjs test/e2e/ask-ai.e2e.mjs test/e2e/citations.e2e.mjs test/e2e/hidden.e2e.mjs test/e2e/review.e2e.mjs test/e2e/gap-a.e2e.mjs test/e2e/sheet-tools.e2e.mjs test/e2e/pdf-markup.e2e.mjs test/e2e/pdf-view.e2e.mjs test/e2e/sqlite-info.e2e.mjs test/e2e/word-view.e2e.mjs test/e2e/switch.e2e.mjs test/e2e/convert.e2e.mjs",
+    "e2e": "node --test test/e2e/models3d.e2e.mjs test/e2e/viewer.e2e.mjs test/e2e/themes.e2e.mjs test/e2e/formats.e2e.mjs test/e2e/pptx.e2e.mjs test/e2e/mdrich.e2e.mjs test/e2e/md-export.e2e.mjs test/e2e/edit.e2e.mjs test/e2e/session.e2e.mjs test/e2e/pdf-annotate.e2e.mjs test/e2e/pdf-annotate-existing.e2e.mjs test/e2e/sqlite.e2e.mjs test/e2e/archives.e2e.mjs test/e2e/images-fonts.e2e.mjs test/e2e/drawio.e2e.mjs test/e2e/word-edit.e2e.mjs test/e2e/data.e2e.mjs test/e2e/sheet-virtual.e2e.mjs test/e2e/hex.e2e.mjs test/e2e/notebook.e2e.mjs test/e2e/edge-cases.e2e.mjs test/e2e/print.e2e.mjs test/e2e/passwords.e2e.mjs test/e2e/md-long-pdf.e2e.mjs test/e2e/raster.e2e.mjs test/e2e/refresh.e2e.mjs test/e2e/bengali-font.e2e.mjs test/e2e/ask-ai.e2e.mjs test/e2e/citations.e2e.mjs test/e2e/hidden.e2e.mjs test/e2e/review.e2e.mjs test/e2e/gap-a.e2e.mjs test/e2e/sheet-tools.e2e.mjs test/e2e/pdf-markup.e2e.mjs test/e2e/pdf-view.e2e.mjs test/e2e/sqlite-info.e2e.mjs test/e2e/word-view.e2e.mjs test/e2e/switch.e2e.mjs test/e2e/convert.e2e.mjs",
     "test:integration": "tsc -p tsconfig.integration.json && node dist-test/integration/runTest.js",
     "test:integration:old": "ULTIMATE_VIEWER_TEST_VSCODE=1.75.0 pnpm run test:integration",
     "test:web": "node -e \"require('esbuild').buildSync({entryPoints:['test/web/suite.ts'],bundle:true,outfile:'dist-test/web/suite.js',platform:'browser',format:'cjs',external:['vscode'],target:'es2020'})\" && vscode-test-web --browser=chromium --headless --quality=stable --extensionDevelopmentPath=. --extensionTestsPath=dist-test/web/suite.js test/e2e/samples",

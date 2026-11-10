@@ -25,6 +25,8 @@ export const TYPE_FAMILIES: readonly TypeFamily[] = [
     { id: 'databases', label: 'SQLite databases', extensions: ['db', 'sqlite', 'sqlite3', 'db3', 's3db', 'sl3', 'gpkg', 'sdb'] },
     { id: 'columnar', label: 'Columnar and line data (Parquet, Arrow, Avro, JSONL)', extensions: ['parquet', 'parq', 'pq', 'arrow', 'feather', 'arrows', 'avro', 'jsonl', 'ndjson'] },
     { id: 'fonts', label: 'Fonts', extensions: ['ttf', 'otf', 'woff', 'woff2', 'ttc'] },
+    { id: 'models-3d', label: '3D models, point clouds and CAD', extensions: ['stl', 'obj', 'ply', 'pcd', 'gltf', 'glb', '3mf', 'dae', 'fbx', 'usd', 'usda', 'usdz', 'las', 'dxf', 'step', 'stp', 'iges', 'igs', 'dwg', 'blend'] },
+    { id: 'maps', label: 'Maps and GIS (KML, GPX, Shapefile, MBTiles)', extensions: ['kml', 'gpx', 'shp', 'dbf', 'mbtiles'] },
     { id: 'diagrams-notebooks', label: 'Diagrams and notebooks', extensions: ['drawio', 'dio', 'drawio.xml', 'ipynb'] },
 ];
 

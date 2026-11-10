@@ -42,7 +42,7 @@
         }
 
         const cssVar = (name, fallback) => (win.getComputedStyle(doc.body).getPropertyValue(name).trim() || fallback);
-        const decode = (bytes) => new win.TextDecoder('utf-8').decode(bytes).replace(/^﻿/, '');
+        const decode = (bytes) => new win.TextDecoder('utf-8').decode(bytes).replace(/^\uFEFF/, '');
 
         function featureTable(features, onSelect) {
             const keys = [];

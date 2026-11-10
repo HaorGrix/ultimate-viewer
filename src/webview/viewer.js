@@ -432,6 +432,8 @@
     async function detectKind() {
         const ext = fileData.ext;
         if (!fileData.bytes) return KIND_EXTENSION[ext] || ext;
+        const claimed = await claimByViewers();
+        if (claimed) return claimed;
         const sniffed = (await UVFormats.sniff(fileData.bytes, fileData.name, JSZip)).kind;
         const kind = KIND_EXTENSION[sniffed] || sniffed;
         if (TEXT_KINDS.has(kind) || kind === 'svg') {
@@ -445,6 +447,16 @@
         if (kind === 'ole' && (ext === 'xls' || ext === 'xlsx')) return 'xls';
         if (kind === 'binary') return (await detectByViewers()) || kind;
         return kind;
+    }
+
+    /** A viewer may claim a file by its extension before the content is sniffed (see registry.js): for formats stored inside a container that sniffing would name instead, such as a zip or a database. */
+    async function claimByViewers() {
+        for (const entry of UVRegistry.all()) {
+            if (!entry.claim) continue;
+            const kind = await entry.claim(ctx);
+            if (kind) return kind;
+        }
+        return null;
     }
 
     /** A viewer for a format that UVFormats.sniff does not know can recognise its own files (see registry.js). */
