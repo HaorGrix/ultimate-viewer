@@ -37,7 +37,7 @@
     };
     async function zipOf(files) {
         const zip = new (jszip())();
-        for (const [name, data] of files) zip.file(name, data);
+        for (const [name, data] of files) zip.file(name, data, { createFolders: false });
         return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 6 } });
     }
     const safeName = (s) => String(s).replace(/^\/+/, '').replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^\.+/, '_').slice(0, 80) || 'item';
@@ -337,14 +337,15 @@
                 const v = node.preview.values;
                 const total = node.preview.total;
                 let csv;
-                if (dims.length === 2 && v.length === dims[0] * dims[1]) {
+                if (dims.length === 2 && v.length >= dims[1]) {
+                    const whole = Math.floor(v.length / dims[1]);
                     const rows = [];
-                    for (let r = 0; r < dims[0]; r++) rows.push(v.slice(r * dims[1], (r + 1) * dims[1]));
+                    for (let r = 0; r < whole; r++) rows.push(v.slice(r * dims[1], (r + 1) * dims[1]));
                     csv = C.toCsv(Array.from({ length: dims[1] }, (_, i) => 'c' + i), rows);
+                    if (whole < dims[0]) warnings.push(node.path + ': the reader decodes only the first ' + v.length + ' of ' + total + ' values, so only the first ' + whole + ' of ' + dims[0] + ' rows are in the CSV.');
                 } else {
                     csv = C.toCsv(['value'], v.map((x) => [x]));
                     if (v.length < total) warnings.push(node.path + ': the reader decodes only the first ' + v.length + ' of ' + total + ' values; the rest are not in the CSV.');
-                    else if (dims.length === 2) warnings.push(node.path + ': the values are written as one column.');
                 }
                 files.push([safeName(node.path) + '.csv', C.utf8(csv)]);
             }
