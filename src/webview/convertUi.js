@@ -142,7 +142,9 @@
 
         function openMenu() {
             const box = button.getBoundingClientRect();
-            menu.style.top = Math.round(box.bottom + 2) + 'px';
+            const top = Math.round(box.bottom + 2);
+            menu.style.top = top + 'px';
+            menu.style.maxHeight = Math.max(120, root.innerHeight - top - 8) + 'px';
             menu.style.left = Math.max(4, Math.round(Math.min(box.left, root.innerWidth - 240))) + 'px';
             menu.classList.remove('hidden');
             button.setAttribute('aria-expanded', 'true');
