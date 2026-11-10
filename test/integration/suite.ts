@@ -521,7 +521,7 @@ export async function run(): Promise<void> {
                 assert.ok(tabs[0].input instanceof vscode.TabInputText, 'and it is the text editor');
             });
 
-            g.test('Open in FileGrix swaps a text tab for the any-file viewer when the type has no viewer', async () => {
+            g.test('Open in FileGrix swaps a text tab for the FileGrix text view of the same type', async () => {
                 await closeAll();
                 const target = uri('../../../package.json');
                 await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(target));
@@ -529,7 +529,7 @@ export async function run(): Promise<void> {
                 await new Promise((resolve) => setTimeout(resolve, 2000));
                 const tabs = vscode.window.tabGroups.all.flatMap((gr) => gr.tabs).filter((t) => (t.input as { uri?: vscode.Uri } | undefined)?.uri?.fsPath.endsWith('package.json'));
                 assert.strictEqual(tabs.length, 1, 'one tab for the file');
-                assert.strictEqual((tabs[0].input as { viewType?: string }).viewType, 'ultimateViewer.any');
+                assert.strictEqual((tabs[0].input as { viewType?: string }).viewType, 'ultimateViewer.text');
             });
 
             g.test('Reopen With offers the viewer for any file, for example a .json', async () => {
