@@ -59,7 +59,7 @@ test('the Export menu replaces the PDF button, opens by keyboard and closes with
   await page.keyboard.press('Escape');
   assert.equal(await page.getAttribute('#global-tb-pdf', 'aria-expanded'), 'false');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'global-tb-pdf');
-  assert.equal(await page.locator('.uv-menu [role=menuitem]').count(), 3);
+  assert.equal(await page.locator('.uv-menu:not(.uv-convert-menu) [role=menuitem]').count(), 3);
   assert.deepEqual(errors, []);
   await page.close();
 });
