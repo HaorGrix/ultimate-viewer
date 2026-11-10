@@ -41,6 +41,7 @@ export const TYPE_FAMILIES: readonly TypeFamily[] = [
     { id: 'certificates-keys', label: 'Certificates and keys', extensions: ['pem', 'crt', 'cer', 'csr', 'der', 'p12', 'pfx', 'jks', 'pub', 'gpg', 'pgp', 'asc', 'sops', 'age', 'jwt'] },
     { id: 'machine-learning', label: 'Machine-learning files (NumPy, ONNX, GGUF, safetensors, pickle, PyTorch)', extensions: ['npy', 'npz', 'safetensors', 'gguf', 'onnx', 'tflite', 'mlmodel', 'pkl', 'pickle', 'joblib', 'pth', 'pt', 'ckpt'] },
     { id: 'bin6-formats', label: 'Animation, build log, game and snapshot files', extensions: ['riv', 'binlog', 'ytd', 'nex', 'sna', 's7dcl', 'udt'] },
+    { id: 'streams', label: 'Binary streams (raw binary, Intel HEX, MessagePack, Protobuf, packet captures, raw PCM, compressed streams)', extensions: ['bin', 'dat', 'hex', 'msgpack', 'pb', 'pcap', 'pcapng', 'pcm', 'deflate', 'gzip', 'lzma', 'dic', 'dump'] },
     { id: 'small-formats', label: 'Small formats (fonts, profiles, logs, shortcuts, feeds)', extensions: ['sst', 'db-wal', 'db-shm', 'pfb', 'afm', 'eot', 'icc', 'bcmap', 'dia', 'ani', 'tiktoken', 'gcode', 'torrent', 'lnk', 'url', 'atom', 'rss'] },
     { id: 'models-3d', label: '3D models, point clouds and CAD', extensions: ['stl', 'obj', 'ply', 'pcd', 'gltf', 'glb', '3mf', 'dae', 'fbx', 'usd', 'usda', 'usdz', 'las', 'dxf', 'step', 'stp', 'iges', 'igs', 'dwg', 'blend'] },
     { id: 'maps', label: 'Maps and GIS (KML, GPX, Shapefile, MBTiles)', extensions: ['kml', 'gpx', 'shp', 'dbf', 'mbtiles'] },
