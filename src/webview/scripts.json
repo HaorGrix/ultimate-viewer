@@ -29,7 +29,8 @@
     "engines/3d/modelView.css",
     "engines/media/infoView.css",
     "engines/med3d/med3d.css",
-    "engines/editors2/editorsEdit.css"
+    "engines/editors2/editorsEdit.css",
+    "engines/streams/streamView.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -326,7 +327,6 @@
     "engines/editors2/archiveEditUi.js",
     "engines/editors2/imageEditCore.js",
     "engines/editors2/imageEditUi.js",
-    "engines/streams/streamView.css",
     "engines/streams/streamInspect.js",
     "engines/streams/streamRecords.js",
     "engines/streams/streamMsgpack.js",

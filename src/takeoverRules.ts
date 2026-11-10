@@ -55,9 +55,9 @@ export const TEXT_ENGINE_EXTENSIONS: ReadonlySet<string> = new Set([
     'ps1xml', 'psd1', 'psm1', 'ptx', 'puml', 'pxd', 'pxi', 'py', 'pyf', 'pyi', 'pyx', 'qmd', 'rb', 'rdf', 'rels', 'renv', 'rest',
     'resx', 'rmd', 'rockspec', 'rs', 'rst', 'scad', 'scss', 'sdf', 'sh', 'sha256', 'sln', 'smali', 'sql', 'srt', 'strings',
     'sub', 'svelte', 'swagger', 'swift', 'sysml', 'targets', 'tex', 'textile', 'thrift', 'tmlanguage', 'tmpl', 'tmx', 'toml',
-    'topojson', 'tpl', 'trace', 'ts', 'tsx', 'ttl', 'ttx', 'txt', 'vbproj', 'vcxproj', 'vtt', 'vue', 'webmanifest', 'wsdl',
-    'xaml', 'xcconfig', 'xcscheme', 'xib', 'xliff', 'xml', 'xrc', 'xsd', 'xsh', 'xsl', 'xslt', 'yaml', 'yml', 'zsh',
-    'tsbuildinfo',
+    'topojson', 'tpl', 'trace', 'ts', 'tsbuildinfo', 'tsx', 'ttl', 'ttx', 'txt', 'vbproj', 'vcxproj', 'vtt', 'vue',
+    'webmanifest', 'wsdl', 'xaml', 'xcconfig', 'xcscheme', 'xib', 'xliff', 'xml', 'xrc', 'xsd', 'xsh', 'xsl', 'xslt', 'yaml',
+    'yml', 'zsh',
 ]);
 
 const ALLOWED_SCHEMES: ReadonlySet<string> = new Set(['file', 'vscode-remote', 'vscode-vfs', 'vscode-test-web', 'vscode-userdata']);

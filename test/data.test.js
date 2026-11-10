@@ -416,7 +416,7 @@ describe('the data viewer in the page', () => {
 
     it('recognises the formats by content when the extension is wrong', async () => {
         const { window, init } = boot();
-        init('renamed.dat', parquetBytes(10));
+        init('renamed.xyz', parquetBytes(10));
         await settle(400);
         expect(visiblePane(window)).toEqual(['data-viewer']);
     });

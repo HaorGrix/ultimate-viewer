@@ -6,7 +6,7 @@ const doc = () => current.window.document;
 const pane = () => [...doc().querySelectorAll('.viewer-pane')].filter((p) => !p.classList.contains('hidden')).map((p) => p.id);
 const sample = () => Uint8Array.from({ length: 5000 }, (_, i) => (i * 7 + (i >> 4)) % 256);
 
-async function openBinary(name = 'blob.bin', extra = {}) {
+async function openBinary(name = 'blob.xyz', extra = {}) {
     current = bootViewer();
     current.init(name, sample(), extra);
     await settle(150);
@@ -121,7 +121,7 @@ describe('the hex view', () => {
     });
 
     it('copies the selection as hex, text and a C array', async () => {
-        await openBinary('data.bin');
+        await openBinary('data.xyz');
         const written = [];
         current.window.navigator.clipboard = { writeText: async (text) => { written.push(text); } };
         doc().getElementById('fb-open-hex').click();
@@ -140,7 +140,7 @@ describe('the hex view', () => {
     });
 
     it('copies the selection in the extra formats and says which one', async () => {
-        await openBinary('data.bin');
+        await openBinary('data.xyz');
         const written = [];
         current.window.navigator.clipboard = { writeText: async (text) => { written.push(text); } };
         doc().getElementById('fb-open-hex').click();
@@ -164,7 +164,7 @@ describe('the hex view', () => {
     });
 
     it('shows the wider data inspector rows for the cursor', async () => {
-        await openBinary('data.bin');
+        await openBinary('data.xyz');
         doc().getElementById('fb-open-hex').click();
         await settle(100);
         const labels = [...doc().querySelectorAll('#hex-inspector-table tbody th')].map((th) => th.textContent);
@@ -197,17 +197,17 @@ describe('the hex view', () => {
 
     it('is not offered when there are no bytes to show, and not selected by extension', async () => {
         current = bootViewer();
-        current.init('data.hex', new TextEncoder().encode('0102'));
+        current.init('data.hexdump', new TextEncoder().encode('0102'));
         await settle(150);
         expect(pane()).toEqual(['fallback-viewer']);
         expect(current.window.UVRegistry.get('hex').extensions).toEqual([]);
-        expect(current.window.UVRegistry.forExtension('hex')).toBeNull();
+        expect(current.window.UVRegistry.forExtension('hexdump')).toBeNull();
         expect(current.window.UVRegistry.forKind('hex').id).toBe('hex');
     });
 
     it('opens an empty file with a clear message', async () => {
         current = bootViewer();
-        current.init('empty.dat', new Uint8Array(0), { viewer: 'hex' });
+        current.init('empty.xyz', new Uint8Array(0), { viewer: 'hex' });
         await settle(150);
         // An empty file carries no bytes, so the page shows its normal message.
         expect(pane().length).toBe(1);

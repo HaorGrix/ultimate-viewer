@@ -20,9 +20,9 @@
         'props', 'proto', 'ps1', 'ps1xml', 'psd1', 'psm1', 'ptx', 'puml', 'pxd', 'pxi', 'py', 'pyf', 'pyi', 'pyx', 'qmd', 'rb',
         'rdf', 'rels', 'renv', 'resx', 'rmd', 'rockspec', 'rs', 'rst', 'scad', 'scss', 'sdf', 'sh', 'sha256', 'sln', 'smali',
         'sql', 'strings', 'svelte', 'swagger', 'swift', 'sysml', 'targets', 'tex', 'textile', 'thrift', 'tmlanguage', 'tmpl',
-        'tmx', 'toml', 'topojson', 'tpl', 'ts', 'tsx', 'ttl', 'ttx', 'txt', 'vbproj', 'vcxproj', 'vue', 'webmanifest', 'wsdl',
-        'xaml', 'xcconfig', 'xcscheme', 'xib', 'xliff', 'xml', 'xrc', 'xsd', 'xsh', 'xsl', 'xslt', 'yaml', 'yml', 'zsh',
-        'tsbuildinfo',
+        'tmx', 'toml', 'topojson', 'tpl', 'ts', 'tsbuildinfo', 'tsx', 'ttl', 'ttx', 'txt', 'vbproj', 'vcxproj', 'vue',
+        'webmanifest', 'wsdl', 'xaml', 'xcconfig', 'xcscheme', 'xib', 'xliff', 'xml', 'xrc', 'xsd', 'xsh', 'xsl', 'xslt', 'yaml',
+        'yml', 'zsh',
     ];
 
     /** highlight.js language per group of extensions. Anything not listed is drawn as plain text. */
