@@ -15,6 +15,7 @@ export const BINARY_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'exe', 'dll', 'so', 'elf', 'o', 'dylib', 'a', 'lib', 'pdb', 'class', 'dex', 'wasm', 'pyc', 'core',
     'crdownload', 'crf', 'del', 'len', 'priors', 'stat', 'tab_i', 'nbc', 'nbi', 'keystream', 'ap_',
     'hdf5', 'h5', 'hdf', 'nc', 'netcdf', 'mat', 'fits',
+    'der', 'p12', 'pfx', 'jks', 'gpg', 'pgp',
 ]);
 
 /** Text formats the viewer renders nicely. Handed over only when the setting allows it. */
@@ -22,6 +23,7 @@ export const TEXT_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'md', 'markdown', 'csv', 'tsv', 'jsonl', 'ndjson', 'svg', 'rtf', 'eml', 'drawio', 'dio', 'drawio.xml',
     'md', 'markdown', 'csv', 'tsv', 'svg', 'rtf', 'eml', 'ipynb', 'mmd', 'mermaid',
     'ics', 'vcf', 'mbox',
+    'pem', 'crt', 'cer', 'csr', 'pub', 'asc', 'sops', 'age', 'jwt',
 ]);
 
 /**

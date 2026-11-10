@@ -21,7 +21,8 @@
     "engines/legacy/legacyView.css",
     "engines/binaries/binView.css",
     "engines/sci/sciView.css",
-    "engines/views/views.css"
+    "engines/views/views.css",
+    "engines/crypto/cryptoView.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -240,7 +241,17 @@
     "engines/views/httpCore.js",
     "engines/views/httpView.js",
     "engines/views/profileCore.js",
-    "engines/views/profileView.js"
+    "engines/views/profileView.js",
+    "engines/crypto/asn1.js",
+    "engines/crypto/oids.js",
+    "engines/crypto/pem.js",
+    "engines/crypto/x509.js",
+    "engines/crypto/keystores.js",
+    "engines/crypto/pgp.js",
+    "engines/crypto/sops.js",
+    "engines/crypto/keyText.js",
+    "engines/crypto/analyze.js",
+    "engines/crypto/cryptoView.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"

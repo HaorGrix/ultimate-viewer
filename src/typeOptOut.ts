@@ -39,6 +39,9 @@ export const TYPE_FAMILIES: readonly TypeFamily[] = [
     },
     {
     { id: 'scientific', label: 'Scientific arrays (HDF5, NetCDF, MATLAB, FITS)', extensions: ['hdf5', 'h5', 'hdf', 'nc', 'netcdf', 'mat', 'fits'] },
+    },
+    {
+    { id: 'certificates-keys', label: 'Certificates and keys', extensions: ['pem', 'crt', 'cer', 'csr', 'der', 'p12', 'pfx', 'jks', 'pub', 'gpg', 'pgp', 'asc', 'sops', 'age', 'jwt'] },
     { id: 'diagrams-notebooks', label: 'Diagrams and notebooks', extensions: ['drawio', 'dio', 'drawio.xml', 'ipynb'] },
 ];
 

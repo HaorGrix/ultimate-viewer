@@ -1,0 +1,28 @@
+/* Certificates and keys viewer. Colours come only from the --uv-* tokens; state is also written in words, never by colour alone. */
+#crypto-viewer { overflow: hidden; padding: 0; }
+#crypto-root { display: flex; flex-direction: column; height: 100%; min-height: 0; color: var(--uv-fg); background: var(--uv-bg); }
+.crypto-head { padding: 12px 16px 4px; }
+.crypto-title { margin: 0 0 4px; font-size: 1.15rem; }
+.crypto-body { flex: 1; min-height: 0; overflow: auto; padding: 8px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+.crypto-body:focus-visible { outline: 2px solid var(--uv-focus); outline-offset: -2px; }
+.crypto-item { background: var(--uv-surface); color: var(--uv-fg); border: 1px solid var(--uv-border); border-radius: 4px; padding: 10px 14px; min-width: 0; }
+.crypto-item.crypto-tone-warn { border-left: 4px solid var(--uv-accent); }
+.crypto-item.crypto-tone-bad { border-left: 4px solid var(--uv-error); }
+.crypto-h { margin: 0 0 6px; font-size: 1rem; overflow-wrap: anywhere; }
+.crypto-status { margin: 0 0 8px; font-weight: 600; overflow-wrap: anywhere; }
+.crypto-tone-bad .crypto-status { color: var(--uv-error); }
+.crypto-note { margin: 4px 0; color: var(--uv-fg-muted); overflow-wrap: anywhere; }
+.crypto-head .crypto-note { padding: 0; }
+.crypto-error { margin: 8px 16px; font-weight: 600; color: var(--uv-error); overflow-wrap: anywhere; }
+.crypto-dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 12px; margin: 0; }
+.crypto-dl dt { font-weight: 600; margin-top: 6px; overflow-wrap: anywhere; }
+.crypto-dl dd { margin: 0; overflow-wrap: anywhere; }
+.crypto-dl dt:empty { display: none; }
+.crypto-mono { font-family: var(--vscode-editor-font-family, monospace); font-size: 0.9em; word-break: break-all; }
+.crypto-lines { margin: 4px 0; padding-left: 20px; font-family: var(--vscode-editor-font-family, monospace); font-size: 0.9em; }
+.crypto-lines li { overflow-wrap: anywhere; white-space: pre-wrap; }
+@media (min-width: 640px) {
+    .crypto-dl { grid-template-columns: minmax(160px, 28%) minmax(0, 1fr); }
+    .crypto-dl dt { margin-top: 4px; }
+    .crypto-dl dt:empty { display: block; }
+}

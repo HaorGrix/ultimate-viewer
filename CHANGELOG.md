@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased] - 2026-11-10 (scientific arrays)
 
 - Scientific array engine: `.hdf5`, `.h5`, `.hdf`, `.nc`, `.netcdf`, `.mat` and `.fits` open in a structure tree with types, dimensions, attributes and a short value preview. HDF5 (also NetCDF-4 and MATLAB 7.3), NetCDF classic, MATLAB Level 4 and 5 and FITS are read by small bounded parsers; what is not decoded is named in the viewer. See documentation/engines/sci-arrays.md.
+## [Unreleased] - 2026-11-10 (certificates and keys)
+
+- Certificates and keys viewer for pem, crt, cer, csr, der, p12, pfx, jks, pub, gpg, pgp, asc, sops, age and JWT text: X.509 fields with expiry warning and SHA-1/SHA-256 fingerprints, CSRs, public keys, PEM block list, PKCS#12 and Java key store structure, OpenPGP packets, SOPS metadata, age headers. Read only; private keys are never shown. See documentation/engines/crypto.md.
 
 ## [Unreleased] - 2026-11-10 (switch rule)
 
