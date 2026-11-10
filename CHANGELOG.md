@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-11-10] — binary editors
+Zip-family cbz, kmz, ipa, appx, msix, egg and aab open in the archive editor and gem in the tar editor; ico, cur, icns, tif, pgm, ppm, pnm, apng, avif and psd open in the image editor (saved as PNG, JPEG, WebP or BMP); mid and midi get a note editor; the hex editor's types are listed in HEX_EDIT_EXTENSIONS. See documentation/engines/editors-binary.md.
 ## [2026-11-10] — data editor
 Edit cells, rows and columns of parquet, arrow, avro, JSON Lines, Stata, SPSS, R and ORC tables (first 100,000 rows) and save a CSV or JSON Lines copy after a confirmation; see documentation/engines/editors-data.md.
 ## [2026-11-10] — media converters
