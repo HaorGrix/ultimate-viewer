@@ -49,6 +49,7 @@
     const btnGlobalSave = document.getElementById('global-tb-save');
     const btnGlobalPdf = document.getElementById('global-tb-pdf');
     const btnGlobalPrint = document.getElementById('global-tb-print');
+    const btnConvert = document.getElementById('global-tb-convert');
     const btnRefresh = document.getElementById('global-tb-refresh');
     const btnCopyLink = document.getElementById('global-tb-copylink');
     const btnTextEditor = document.getElementById('global-tb-texteditor');
@@ -120,11 +121,23 @@
         fallback: UVFallback,
     });
     btnCopyLink.addEventListener('click', () => navigation.requestCopy());
+<<<<<<< HEAD
     // The switch to the normal editor. The host settles unsaved edits first. The context menu (right click, Shift+F10 or the menu key) offers to remember the choice.
     btnTextEditor.addEventListener('click', () => vscode.postMessage({ type: 'openInTextEditor' }));
     btnTextEditor.addEventListener('contextmenu', (event) => {
         event.preventDefault();
         vscode.postMessage({ type: 'rememberTextEditor' });
+=======
+    // Convert: the menu of conversions this file offers (convert.js, convertUi.js). The extension host writes every result through the Save dialog.
+    UVSkew.need(window, ['UVConvert', 'UVConvertUi']);
+    const convertUi = UVConvertUi.create({
+        button: btnConvert,
+        getExt: () => String(fileData.originalExt || fileData.ext || '').toLowerCase(),
+        getFile: () => ({ name: fileData.originalName, bytes: fileData.bytes }),
+        post: (message, transfer) => ctx.postMessage(message, transfer),
+        t: (key, vars) => UVI18n.t(key, vars),
+        say: (message) => navigation.say(message, false),
+>>>>>>> agent9/w4-convert
     });
 
     function releaseActive() {
@@ -174,6 +187,7 @@
         // Only PDF and Word pages have a fixed (white) page colour that can be matched to the theme.
         if (entry && entry.appearance) btnAppearance.classList.remove('hidden');
         btnGlobalPrint.classList.toggle('hidden', !printSource(paneEl));
+        convertUi.refresh();
         if (fileData.readOnly) {
             btnGlobalEdit.classList.add('hidden');
             btnGlobalSave.classList.add('hidden');
@@ -347,6 +361,11 @@
                 if (fileData.resourceUri || (fileData.bytes && fileData.bytes.byteLength > 0)) void loadDocument();
                 // A viewer can take the bytes away (pdf.js transfers them to its worker): ask the host for the file again.
                 else if (fileData.bytes) vscode.postMessage({ type: 'ready' });
+                break;
+            case 'convertDone':
+            case 'convertFailed':
+            case 'convertCancelled':
+                convertUi.onHostMessage(message);
                 break;
             case 'loadError':
                 showError(new Error(message.message || 'Failed to load file'));

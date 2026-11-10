@@ -11,6 +11,16 @@ const FILTER_LABELS: Record<ExportFormat, string> = {
     svg: 'SVG image',
     json: 'JSON file',
     md: 'Markdown file',
+    txt: 'Text file',
+    jsonl: 'JSON Lines file',
+    yaml: 'YAML file',
+    toml: 'TOML file',
+    xml: 'XML file',
+    png: 'PNG image',
+    jpg: 'JPEG image',
+    webp: 'WebP image',
+    avif: 'AVIF image',
+    bmp: 'BMP image',
 };
 
 /** Chooses where an export goes. The editor's Save dialog by default; the real-editor tests replace it because they cannot click a dialog. */

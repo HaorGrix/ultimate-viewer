@@ -5,6 +5,7 @@
   "ultimateViewer.openWith.title": "FileGrix দিয়ে খুলুন",
   "ultimateViewer.openAsText.title": "টেক্সট হিসেবে খুলুন",
   "ultimateViewer.openAsHex.title": "হেক্স হিসেবে খুলুন",
+  "ultimateViewer.convertToMarkdown.title": "ডকুমেন্ট মার্কডাউনে রূপান্তর করুন",
   "ultimateViewer.print.title": "প্রিন্ট",
   "ultimateViewer.showLog.title": "লগ দেখান",
   "config.maxFileSizeMB": "ভিউয়ার সর্বোচ্চ যত MB-এর নথি লোড করবে। এর চেয়ে বড় ফাইলে বার্তা দেখাবে। অডিও, ভিডিও ও ছবি স্ট্রিম হয়, তাই সীমা নেই।",

@@ -12,7 +12,7 @@ import { RenderResult, UltimateViewerProvider, VIEW_TYPE, VIEW_TYPES } from './v
 export interface ExtensionApi {
     onDidRender: vscode.Event<RenderResult>;
     /** Present only when the test runner sets ULTIMATE_VIEWER_TESTING=1, so other extensions cannot inject messages. */
-    testing?: UltimateViewerProvider['testing'] & { ai: UltimateViewerProvider['ai']; citations: CitationService['testing']; agentTools?: AgentToolsHandle['tools'] };
+    testing?: UltimateViewerProvider['testing'] & { converter: UltimateViewerProvider['converter']['testing']; ai: UltimateViewerProvider['ai']; citations: CitationService['testing']; agentTools?: AgentToolsHandle['tools'] };
 }
 
 function activeUri(): vscode.Uri | undefined {
@@ -63,6 +63,9 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
         vscode.commands.registerCommand('ultimateViewer.print', async () => {
             if (!(await provider.requestPrint())) void vscode.window.showInformationMessage(vscode.l10n.t('Open a file in FileGrix first.'));
         }),
+        vscode.commands.registerCommand('ultimateViewer.convertToMarkdown', async () => {
+            if (!(await provider.convertActive('md', 'save'))) void vscode.window.showInformationMessage(vscode.l10n.t('Open a document in FileGrix first.'));
+        }),
         vscode.commands.registerCommand('ultimateViewer.refresh', async () => {
             if (!(await provider.requestRefresh())) void vscode.window.showInformationMessage(vscode.l10n.t('Open a file in FileGrix first.'));
         }),
@@ -80,7 +83,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
     const agentTools = loadAgentTools(context, logger);
     logger.info(`FileGrix activated on editor ${vscode.version}.`);
     void notifyIfEditorIsOld(context);
-    return { onDidRender: provider.onDidRender, ...(typeof process !== 'undefined' && process.env.ULTIMATE_VIEWER_TESTING === '1' ? { testing: { ...provider.testing, ai: provider.ai, citations: citations.testing, agentTools: agentTools?.tools } } : {}) };
+    return { onDidRender: provider.onDidRender, ...(typeof process !== 'undefined' && process.env.ULTIMATE_VIEWER_TESTING === '1' ? { testing: { ...provider.testing, converter: provider.converter.testing, ai: provider.ai, citations: citations.testing, agentTools: agentTools?.tools } } : {}) };
 }
 
 /** Removes the temporary print copies; VS Code waits for the promise. */
