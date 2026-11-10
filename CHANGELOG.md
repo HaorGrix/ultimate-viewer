@@ -5,6 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-10 (hex and tar editors)
+Opt-in under `allowEditing`, both save a new file and never change the original. The hex view gains an Edit switch (overwrite by hex digit or text, insert, delete, fill, paste hex, 100-step undo, a change list, Save as a new file with the original extension, files up to 64 MB). Tar, tgz and the other tarballs gain rename, delete, add and Save as a new tar or tgz. Details in `documentation/engines/editors-hex-tar.md`.
+
 ## [2026-11-10] — text and code types open in FileGrix by default
 The "Text and Code" editor now has priority default, so its 204 types open in FileGrix when double-clicked. The header button, the Always commands and the title-bar "Open in FileGrix" button cover them, and the switch rule documents it.
 
