@@ -348,7 +348,12 @@
     "engines/convert/packText.js",
     "engines/convert/packKeys.js",
     "engines/convert/packLogs.js",
-    "engines/convert/packConvert.js"
+    "engines/convert/packConvert.js",
+    "engines/convert/tableModel.js",
+    "engines/convert/tableSources.js",
+    "engines/convert/tableSqlite.js",
+    "engines/convert/tableSchema.js",
+    "engines/convert/tableConvert.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"

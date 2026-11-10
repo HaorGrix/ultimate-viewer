@@ -11,6 +11,9 @@ Edit cells, rows and columns of parquet, arrow, avro, JSON Lines, Stata, SPSS, R
 The Convert menu now turns audio into WAV or AIFF (mono, sample rate and trim options), pictures into ICO, GIF, BMP, TIFF and PDF, subtitles between SRT, VTT, LRC, ASS and MicroDVD, and 3D models between glTF, GLB, OBJ, STL and PLY. See documentation/engines/convert-media.md.
 ## [Unreleased] - 2026-11-10 (pack converters)
 New Convert menu items: archive repack (zip, jar, 7z, rar, cab, tar, tgz and more to zip, tar or tgz) and single-file decompress, text encoding and line endings, Base64, hex dump, Intel HEX and S-record, OpenSSH key to PEM and back, certificate bundle split, JWT decode, and log, HAR and pcap to CSV. See documentation/engines/convert-pack.md.
+## [Unreleased] - 2026-11-10 (table converters)
+
+- Convert menu: Parquet, Arrow, Avro, spreadsheets, JSON, JSON Lines, CSV and TSV to CSV, TSV, JSON, JSON Lines, SQL, Markdown, HTML, JSON Schema, XLSX and ODS; SQLite tables and whole-database SQL dump; GeoPackage to GeoJSON and CSV. See documentation/engines/convert-tables.md.
 
 ## [2026-11-10] — text and code types open in FileGrix by default
 The "Text and Code" editor now has priority default, so its 204 types open in FileGrix when double-clicked. The header button, the Always commands and the title-bar "Open in FileGrix" button cover them, and the switch rule documents it.
