@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2026-11-10] — diagram export
 Mermaid, draw.io and Excalidraw files convert to SVG or PNG (1x, 2x, 3x) from the Convert menu; see documentation/engines/convert-diagrams.md.
+## [2026-11-10] — office converters
+The Convert menu now extracts text, Markdown, HTML, CSV and JSON from ppt, pps, pptx, pptm, ppsx, potx, odp, key, pages, numbers, doc, dot, wps, xlsb, xltx, xltm, vsdx, fb2, mobi, azw3 and msg. See documentation/engines/convert-office.md.
 ## [2026-11-10] — data editor
 Edit cells, rows and columns of parquet, arrow, avro, JSON Lines, Stata, SPSS, R and ORC tables (first 100,000 rows) and save a CSV or JSON Lines copy after a confirmation; see documentation/engines/editors-data.md.
 ## [2026-11-10] — media converters
