@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-10 (media converters)
+
+### Added
+- Convert menu for pictures (png, jpg, webp, bmp, gif first frame, tga, ppm, pgm, svg, svgz, ico to PNG, JPEG or WebP with a quality setting and a 50 megapixel cap), PDF pages (current page or a range as PNG or JPEG at 1x to 3x, several pages as one zip) and fonts (TTF or OTF to WOFF and back). See documentation/engines/convert.md.
+
 ## [Unreleased] - 2026-11-10 (tree views)
 
 ### Added

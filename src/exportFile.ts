@@ -21,6 +21,10 @@ const FILTER_LABELS: Record<ExportFormat, string> = {
     webp: 'WebP image',
     avif: 'AVIF image',
     bmp: 'BMP image',
+    zip: 'Zip archive',
+    woff: 'WOFF font',
+    ttf: 'TrueType font',
+    otf: 'OpenType font',
 };
 
 /** Chooses where an export goes. The editor's Save dialog by default; the real-editor tests replace it because they cannot click a dialog. */

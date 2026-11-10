@@ -43,7 +43,7 @@ test('the menu opens by keyboard, each item posts the right request, and Escape 
   assert.equal(await page.getAttribute('#global-tb-convert', 'aria-expanded'), 'true');
   assert.equal(await page.evaluate(() => document.activeElement.getAttribute('role')), 'menuitem');
   const labels = await page.$$eval('.uv-convert-menu [role="menuitem"]', (els) => els.map((e) => e.textContent));
-  assert.equal(labels.length, 3);
+  assert.equal(labels.length, 5);
   await page.keyboard.press('Escape');
   assert.equal(await page.getAttribute('#global-tb-convert', 'aria-expanded'), 'false');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'global-tb-convert');

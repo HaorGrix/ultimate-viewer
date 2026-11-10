@@ -91,9 +91,14 @@
             if (!result.ok) { o.say(t('The conversion failed: {reason}', { reason: result.error.message })); return; }
             const notes = result.warnings.map((w) => t(w));
             if (notes.length && !(await confirm(t('Convert to {format}? Some things change.', { format: option.label }), notes, t('Save...')))) { o.say(t('The conversion was cancelled.')); return; }
-            const data = new TextEncoder().encode(result.text);
+            exportBytes(baseName(file.name) + '.' + result.ext, result.ext, new TextEncoder().encode(result.text));
+        }
+
+        /** Sends converted bytes to the host's Save dialog; the status line reports the answer. Other scripts (convertMedia.js) use this. */
+        function exportBytes(name, format, bytes) {
+            const data = bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength ? bytes : bytes.slice();
             exporting = true;
-            o.post({ type: 'exportFile', name: baseName(file.name) + '.' + result.ext, format: result.ext, data: data.buffer }, [data.buffer]);
+            o.post({ type: 'exportFile', name, format, data: data.buffer }, [data.buffer]);
         }
 
         function itemsFor(ext) {
@@ -179,7 +184,7 @@
             o.say(message.type === 'exportSaved' ? t('Saved {name}', { name: String(message.name || '') }) : t('The conversion was cancelled.'));
         });
 
-        return { refresh, onHostMessage };
+        return { refresh, onHostMessage, confirm, exportBytes };
     }
 
     root.UVConvertUi = { create };
