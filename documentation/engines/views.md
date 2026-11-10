@@ -30,7 +30,7 @@ The cores are plain functions with unit tests (`test/viewsCore.test.js`). The vi
 ## Log
 - A windowed list. Level detection reads the first 160 characters of a line (after any timestamp) for FATAL, ERROR, WARN, INFO, DEBUG, TRACE and common synonyms; a line without a level that continues an earlier one (indented, `at ...`, `Caused by:`) takes that level. Toggle buttons show or hide Error, Warn, Info, Debug and Other lines, each with its count.
 - Search narrows the list to lines that contain the text (not case sensitive). Next error and Previous error (also F8 and Shift+F8 inside the viewer) jump between error lines in the current view and wrap round.
-- Timestamps: ISO 8601, `YYYY/MM/DD hh:mm:ss`, syslog (`May  1 10:00:09`), a clock at the line start and 10 or 13 digit epoch values. The time is highlighted, the dominant format and the covered span are reported. Syslog and clock times have no date or year, so they are listed but do not count toward the span.
+- Timestamps: ISO 8601, `YYYY/MM/DD hh:mm:ss`, syslog (`May  1 10:00:09`), a clock at the line start and 10 or 13 digit epoch values. The time is highlighted, the dominant format and the covered span are reported. Syslog times have no year, so they are listed but do not count toward the span; a clock time without a date counts as a time of day.
 - Limits: 2,000,000 lines indexed, 2,000 characters shown per line. The file size limit `ultimateViewer.maxFileSizeMB` applies.
 
 ## Subtitles
