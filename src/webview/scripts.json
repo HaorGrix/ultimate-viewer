@@ -26,7 +26,8 @@
     "engines/ml/mlView.css",
     "engines/statdb/statView.css",
     "engines/misc/miscView.css",
-    "engines/3d/modelView.css"
+    "engines/3d/modelView.css",
+    "engines/media/infoView.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -291,7 +292,12 @@
     "engines/3d/geoCore.js",
     "engines/3d/structCore.js",
     "engines/3d/modelView.js",
-    "engines/3d/mapView.js"
+    "engines/3d/mapView.js",
+    "engines/image/imgDecode.js",
+    "engines/image/imgMeta.js",
+    "engines/media/mediaMeta.js",
+    "engines/image/extraImageView.js",
+    "engines/media/infoView.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"

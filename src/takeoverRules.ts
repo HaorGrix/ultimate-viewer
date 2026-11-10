@@ -20,6 +20,7 @@ export const BINARY_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
     'dta', 'sav', 'sas7bdat', 'xpt', 'rds', 'rdata', 'rda', 'orc', 'duckdb', 'accdb', 'mdb',
     'sst', 'db-wal', 'db-shm', 'pfb', 'eot', 'icc', 'bcmap', 'dia', 'ani', 'torrent', 'lnk', 'jfif',
     'stl', 'obj', 'ply', 'pcd', 'gltf', 'glb', '3mf', 'dae', 'fbx', 'usd', 'usda', 'usdz', 'las', 'dxf', 'step', 'stp', 'iges', 'igs', 'dwg', 'blend', 'kml', 'gpx', 'shp', 'dbf', 'mbtiles',
+    'tga', 'dds', 'ppm', 'pgm', 'pnm', 'hdr', 'exr', 'heic', 'heif', 'jxl', 'jp2', 'xcf', 'dng', 'raw', 'cr2', 'nef', 'arw', 'svgz', 'sketch', 'fig', 'xd', 'ai', 'eps', 'ps', 'mkv', 'avi', 'flv', 'm4v', '3gp', 'wmv', 'wma', 'mpeg', 'mpg', 'opus', 'midi', 'mid',
 ]);
 
 /** Text formats the viewer renders nicely. Handed over only when the setting allows it. */

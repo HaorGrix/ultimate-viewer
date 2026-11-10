@@ -55,6 +55,11 @@ export const TYPE_FAMILIES: readonly TypeFamily[] = [
     {
     { id: 'models-3d', label: '3D models, point clouds and CAD', extensions: ['stl', 'obj', 'ply', 'pcd', 'gltf', 'glb', '3mf', 'dae', 'fbx', 'usd', 'usda', 'usdz', 'las', 'dxf', 'step', 'stp', 'iges', 'igs', 'dwg', 'blend'] },
     { id: 'maps', label: 'Maps and GIS (KML, GPX, Shapefile, MBTiles)', extensions: ['kml', 'gpx', 'shp', 'dbf', 'mbtiles'] },
+    },
+    {
+    { id: 'images-extra', label: 'More image formats (TGA, DDS, HDR, EXR, HEIC, camera RAW)', extensions: ['tga', 'dds', 'ppm', 'pgm', 'pnm', 'hdr', 'exr', 'heic', 'heif', 'jxl', 'jp2', 'xcf', 'dng', 'raw', 'cr2', 'nef', 'arw', 'svgz'] },
+    { id: 'design-files', label: 'Design files (Sketch, Figma, XD, Illustrator, EPS)', extensions: ['sketch', 'fig', 'xd', 'ai', 'eps', 'ps'] },
+    { id: 'media-containers', label: 'More audio and video containers', extensions: ['mkv', 'avi', 'flv', 'm4v', '3gp', 'wmv', 'wma', 'mpeg', 'mpg', 'opus', 'midi', 'mid'] },
     { id: 'diagrams-notebooks', label: 'Diagrams and notebooks', extensions: ['drawio', 'dio', 'drawio.xml', 'ipynb'] },
 ];
 

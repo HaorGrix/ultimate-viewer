@@ -26,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased] - 2026-11-10 (small formats)
 
 - Viewers for 17 small formats: LevelDB tables (sst), SQLite write-ahead logs and shared-memory indexes (db-wal, db-shm), Type 1 fonts (pfb), font metrics (afm), embedded OpenType (eot, shown through the font viewer when stored uncompressed), ICC colour profiles, PDF binary CMaps (bcmap), clang serialized diagnostics (dia), animated cursors (ani), tiktoken rank tables, G-code, torrents, Windows and Internet shortcuts and RSS and Atom feeds; jfif opens in the image viewer. The plain-text types url, atom, rss and gcode moved from the text engine to these viewers. Nothing is fetched, opened or launched. See documentation/engines/misc-formats.md.
+## [Unreleased] - 2026-11-10 (extra image and media formats)
+
+### Added
+- 40 more types open by default: TGA, DDS, PNM, HDR and EXR are drawn; svgz is unzipped and drawn; HEIC, HEIF, JPEG XL, JPEG 2000, XCF, camera RAW, EPS, Sketch, XD and Figma show their details and embedded preview; mkv, avi, flv, wmv, wma, m4v, 3gp, mpeg, opus and MIDI show container details, with playback only where the browser can play. See documentation/engines/images-media.md.
 
 ## [Unreleased] - 2026-11-10 (switch rule)
 
