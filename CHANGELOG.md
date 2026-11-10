@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2026-11-10] — text and code types open in FileGrix by default
 The "Text and Code" editor now has priority default, so its 204 types open in FileGrix when double-clicked. The header button, the Always commands and the title-bar "Open in FileGrix" button cover them, and the switch rule documents it.
 
+## [Unreleased] - 2026-11-10 (Office copy editors)
+Spreadsheet cells (xlsm, xltx, xltm, xls, xlsb, ods), Word-family text (dotx, dotm, docm, odt, rtf, doc, wps, epub) and slide text (pptx, pptm, ppsx, potx) can be edited and saved as a new .xlsx, .docx or .pptx through the Save dialog, with a confirmation that lists the changes and what is lost. Off unless allowEditing is on; the opened file is never written. See documentation/engines/editors-office.md.
+
 ## [Unreleased] - 2026-11-10 (binary streams)
 
 - Added default viewers for bin, dat, dic, dump, hex, msgpack, pb, pcap, pcapng, pcm, gzip, deflate and lzma: signature, entropy and strings; Intel HEX and S-record ranges and checksums; MessagePack and Protocol Buffers trees; packet capture tables; raw PCM with changeable settings, waveform and player; gzip header and CRC check with a decompressed preview (see documentation/engines/streams.md).
