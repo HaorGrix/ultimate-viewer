@@ -327,6 +327,7 @@
     "engines/convert/mediaSubtitleCore.js",
     "engines/convert/mediaGltfCore.js",
     "engines/convert/mediaConvert.js",
+    "engines/convert/rasterConvert.js",
     "engines/convert/convertExtras.js",
     "engines/image/imgDecode.js",
     "engines/image/imgMeta.js",
