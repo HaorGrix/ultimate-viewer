@@ -1,3 +1,4 @@
+/* global MessageEvent */
 // The Convert button and menu: shown for the files that can be converted, keyboard operable, and each item asks the
 // extension host for the right conversion. Host answers are shown calmly under the header.
 import { test, before, after } from 'node:test';
