@@ -32,7 +32,8 @@
     "engines/editors2/editorsEdit.css",
     "engines/editorsOffice/officeEdit.css",
     "engines/streams/streamView.css",
-    "engines/editmedia/editmedia.css"
+    "engines/editmedia/editmedia.css",
+    "engines/textgeo/tgEdit.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -399,7 +400,17 @@
     "engines/editmedia/subtitleEditCore.js",
     "engines/editmedia/subtitleEditUi.js",
     "engines/editmedia/svgEditCore.js",
-    "engines/editmedia/svgEditView.js"
+    "engines/editmedia/svgEditView.js",
+    "engines/textgeo/tgKit.js",
+    "engines/textgeo/tgXml.js",
+    "engines/textgeo/tgNotebook.js",
+    "engines/textgeo/tgCal.js",
+    "engines/textgeo/tgMail.js",
+    "engines/textgeo/tgFeed.js",
+    "engines/textgeo/tgGeo.js",
+    "engines/textgeo/tgCode.js",
+    "engines/textgeo/tgMesh.js",
+    "engines/textgeo/tgEdit.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"
