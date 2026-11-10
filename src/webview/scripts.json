@@ -15,7 +15,8 @@
     "aiToolbar.css",
     "convertUi.css",
     "reviewView.css",
-    "engines/text/codeView.css"
+    "engines/text/codeView.css",
+    "engines/ml/mlView.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -179,7 +180,21 @@
     "engines/text/textCodec.js",
     "engines/text/textLines.js",
     "engines/text/textValidate.js",
-    "engines/text/codeView.js"
+    "engines/text/codeView.js",
+    "engines/ml/mlBytes.js",
+    "engines/ml/mlZip.js",
+    "engines/ml/mlProto.js",
+    "engines/ml/mlNumpy.js",
+    "engines/ml/mlSafetensors.js",
+    "engines/ml/mlGguf.js",
+    "engines/ml/mlOnnx.js",
+    "engines/ml/mlCoreml.js",
+    "engines/ml/mlTflite.js",
+    "engines/ml/mlPickle.js",
+    "engines/ml/mlTorch.js",
+    "engines/ml/mlPickleDescribe.js",
+    "engines/ml/mlDetect.js",
+    "engines/ml/mlView.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"

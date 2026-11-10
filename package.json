@@ -387,6 +387,45 @@
           },
           {
             "filenamePattern": "*.ndjson"
+          },
+          {
+            "filenamePattern": "*.npy"
+          },
+          {
+            "filenamePattern": "*.npz"
+          },
+          {
+            "filenamePattern": "*.safetensors"
+          },
+          {
+            "filenamePattern": "*.gguf"
+          },
+          {
+            "filenamePattern": "*.onnx"
+          },
+          {
+            "filenamePattern": "*.tflite"
+          },
+          {
+            "filenamePattern": "*.mlmodel"
+          },
+          {
+            "filenamePattern": "*.pkl"
+          },
+          {
+            "filenamePattern": "*.pickle"
+          },
+          {
+            "filenamePattern": "*.joblib"
+          },
+          {
+            "filenamePattern": "*.pth"
+          },
+          {
+            "filenamePattern": "*.pt"
+          },
+          {
+            "filenamePattern": "*.ckpt"
           }
         ],
         "priority": "default"
@@ -1098,7 +1137,7 @@
         {
           "command": "ultimateViewer.openInFileGrix",
           "group": "navigation@2",
-          "when": "activeEditor == 'workbench.editors.files.textFileEditor' && resourceFilename =~ /\\.(7z|aac|aar|aiff|amr|apk|apng|appx|arrow|arrows|avif|avro|bmp|bz2|cab|cbz|crx|csv|cur|db|db3|dio|docm|docx|dotm|dotx|drawio|drawio\\.xml|ear|eml|epub|feather|flac|gif|gpkg|gz|icns|ico|ipa|ipynb|jar|jpeg|jpg|jsonl|kmz|m4a|markdown|md|mermaid|mmd|mov|mp3|mp4|msix|ndjson|nupkg|odp|ods|odt|ogg|otf|parq|parquet|pdf|png|potx|ppsx|pptm|pptx|pq|psd|rar|rtf|s3db|sdb|sl3|sqlite|sqlite3|svg|tar|tbz|tbz2|tgz|tif|tiff|tsv|ttc|ttf|txz|tzst|vsix|war|wav|webm|webp|whl|woff|woff2|xls|xlsm|xlsx|xltm|xltx|xpi|xz|zip|zst)$/i"
+          "when": "activeEditor == 'workbench.editors.files.textFileEditor' && resourceFilename =~ /\\.(7z|aac|aar|aiff|amr|apk|apng|appx|arrow|arrows|avif|avro|bmp|bz2|cab|cbz|ckpt|crx|csv|cur|db|db3|dio|docm|docx|dotm|dotx|drawio|drawio\\.xml|ear|eml|epub|feather|flac|gguf|gif|gpkg|gz|icns|ico|ipa|ipynb|jar|joblib|jpeg|jpg|jsonl|kmz|m4a|markdown|md|mermaid|mlmodel|mmd|mov|mp3|mp4|msix|ndjson|npy|npz|nupkg|odp|ods|odt|ogg|onnx|otf|parq|parquet|pdf|pickle|pkl|png|potx|ppsx|pptm|pptx|pq|psd|pt|pth|rar|rtf|s3db|safetensors|sdb|sl3|sqlite|sqlite3|svg|tar|tbz|tbz2|tflite|tgz|tif|tiff|tsv|ttc|ttf|txz|tzst|vsix|war|wav|webm|webp|whl|woff|woff2|xls|xlsm|xlsx|xltm|xltx|xpi|xz|zip|zst)$/i"
         }
       ],
       "explorer/context": [
@@ -1115,12 +1154,12 @@
         {
           "command": "ultimateViewer.openInFileGrix",
           "group": "1_switch@1",
-          "when": "activeEditor == 'workbench.editors.files.textFileEditor' && resourceFilename =~ /\\.(7z|aac|aar|aiff|amr|apk|apng|appx|arrow|arrows|avif|avro|bmp|bz2|cab|cbz|crx|csv|cur|db|db3|dio|docm|docx|dotm|dotx|drawio|drawio\\.xml|ear|eml|epub|feather|flac|gif|gpkg|gz|icns|ico|ipa|ipynb|jar|jpeg|jpg|jsonl|kmz|m4a|markdown|md|mermaid|mmd|mov|mp3|mp4|msix|ndjson|nupkg|odp|ods|odt|ogg|otf|parq|parquet|pdf|png|potx|ppsx|pptm|pptx|pq|psd|rar|rtf|s3db|sdb|sl3|sqlite|sqlite3|svg|tar|tbz|tbz2|tgz|tif|tiff|tsv|ttc|ttf|txz|tzst|vsix|war|wav|webm|webp|whl|woff|woff2|xls|xlsm|xlsx|xltm|xltx|xpi|xz|zip|zst)$/i"
+          "when": "activeEditor == 'workbench.editors.files.textFileEditor' && resourceFilename =~ /\\.(7z|aac|aar|aiff|amr|apk|apng|appx|arrow|arrows|avif|avro|bmp|bz2|cab|cbz|ckpt|crx|csv|cur|db|db3|dio|docm|docx|dotm|dotx|drawio|drawio\\.xml|ear|eml|epub|feather|flac|gguf|gif|gpkg|gz|icns|ico|ipa|ipynb|jar|joblib|jpeg|jpg|jsonl|kmz|m4a|markdown|md|mermaid|mlmodel|mmd|mov|mp3|mp4|msix|ndjson|npy|npz|nupkg|odp|ods|odt|ogg|onnx|otf|parq|parquet|pdf|pickle|pkl|png|potx|ppsx|pptm|pptx|pq|psd|pt|pth|rar|rtf|s3db|safetensors|sdb|sl3|sqlite|sqlite3|svg|tar|tbz|tbz2|tflite|tgz|tif|tiff|tsv|ttc|ttf|txz|tzst|vsix|war|wav|webm|webp|whl|woff|woff2|xls|xlsm|xlsx|xltm|xltx|xpi|xz|zip|zst)$/i"
         },
         {
           "command": "ultimateViewer.alwaysUseFileGrix",
           "group": "1_switch@2",
-          "when": "activeEditor == 'workbench.editors.files.textFileEditor' && resourceFilename =~ /\\.(7z|aac|aar|aiff|amr|apk|apng|appx|arrow|arrows|avif|avro|bmp|bz2|cab|cbz|crx|csv|cur|db|db3|dio|docm|docx|dotm|dotx|drawio|drawio\\.xml|ear|eml|epub|feather|flac|gif|gpkg|gz|icns|ico|ipa|ipynb|jar|jpeg|jpg|jsonl|kmz|m4a|markdown|md|mermaid|mmd|mov|mp3|mp4|msix|ndjson|nupkg|odp|ods|odt|ogg|otf|parq|parquet|pdf|png|potx|ppsx|pptm|pptx|pq|psd|rar|rtf|s3db|sdb|sl3|sqlite|sqlite3|svg|tar|tbz|tbz2|tgz|tif|tiff|tsv|ttc|ttf|txz|tzst|vsix|war|wav|webm|webp|whl|woff|woff2|xls|xlsm|xlsx|xltm|xltx|xpi|xz|zip|zst)$/i"
+          "when": "activeEditor == 'workbench.editors.files.textFileEditor' && resourceFilename =~ /\\.(7z|aac|aar|aiff|amr|apk|apng|appx|arrow|arrows|avif|avro|bmp|bz2|cab|cbz|ckpt|crx|csv|cur|db|db3|dio|docm|docx|dotm|dotx|drawio|drawio\\.xml|ear|eml|epub|feather|flac|gguf|gif|gpkg|gz|icns|ico|ipa|ipynb|jar|joblib|jpeg|jpg|jsonl|kmz|m4a|markdown|md|mermaid|mlmodel|mmd|mov|mp3|mp4|msix|ndjson|npy|npz|nupkg|odp|ods|odt|ogg|onnx|otf|parq|parquet|pdf|pickle|pkl|png|potx|ppsx|pptm|pptx|pq|psd|pt|pth|rar|rtf|s3db|safetensors|sdb|sl3|sqlite|sqlite3|svg|tar|tbz|tbz2|tflite|tgz|tif|tiff|tsv|ttc|ttf|txz|tzst|vsix|war|wav|webm|webp|whl|woff|woff2|xls|xlsm|xlsx|xltm|xltx|xpi|xz|zip|zst)$/i"
         },
         {
           "command": "ultimateViewer.openInTextEditor",
