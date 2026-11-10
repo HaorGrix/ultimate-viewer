@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2026-11-10] — text and code types open in FileGrix by default
 The "Text and Code" editor now has priority default, so its 204 types open in FileGrix when double-clicked. The header button, the Always commands and the title-bar "Open in FileGrix" button cover them, and the switch rule documents it.
 
+## [Unreleased] - 2026-11-10 (media metadata editors)
+
+- Added editors that save a copy or write the text file: audio tags and cover picture for mp3, flac, m4a, ogg, opus, wav and aiff (audio bytes unchanged); JPEG EXIF editing with GPS and all-metadata removal (pixels not re-encoded); PNG text chunk editing; WebP EXIF and XMP removal; a subtitle timing editor (shift, scale, edit, delete, renumber) for srt, vtt, ass, lrc and sub; and an SVG source editor with live preview. See documentation/engines/editors-media.md.
+
 ## [Unreleased] - 2026-11-10 (binary streams)
 
 - Added default viewers for bin, dat, dic, dump, hex, msgpack, pb, pcap, pcapng, pcm, gzip, deflate and lzma: signature, entropy and strings; Intel HEX and S-record ranges and checksums; MessagePack and Protocol Buffers trees; packet capture tables; raw PCM with changeable settings, waveform and player; gzip header and CRC check with a decompressed preview (see documentation/engines/streams.md).
