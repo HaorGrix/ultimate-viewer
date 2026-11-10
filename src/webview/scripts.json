@@ -27,7 +27,8 @@
     "engines/statdb/statView.css",
     "engines/misc/miscView.css",
     "engines/3d/modelView.css",
-    "engines/media/infoView.css"
+    "engines/media/infoView.css",
+    "engines/editors2/editorsEdit.css"
   ],
   "richStyles": [
     "libs/katex/katex.min.css",
@@ -297,7 +298,11 @@
     "engines/image/imgMeta.js",
     "engines/media/mediaMeta.js",
     "engines/image/extraImageView.js",
-    "engines/media/infoView.js"
+    "engines/media/infoView.js",
+    "engines/editors2/archiveEditCore.js",
+    "engines/editors2/archiveEditUi.js",
+    "engines/editors2/imageEditCore.js",
+    "engines/editors2/imageEditUi.js"
   ],
   "tailLibs": [
     "libs/html2pdf.bundle.min.js"

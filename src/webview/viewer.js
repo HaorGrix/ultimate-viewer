@@ -64,6 +64,7 @@
         bytes: null,
         resourceUri: null, // set for streamed media/image instead of bytes
         readOnly: false,
+        copyEditing: false,
         /** True when the bytes were decrypted here with a password. Such a document is read-only and is never written back. */
         decrypted: false,
         textFormat: null,
@@ -275,6 +276,7 @@
         fileData.originalExt = String(message.fileExtension || '').toLowerCase();
         fileData.bytes = null;
         fileData.readOnly = Boolean(message.readOnly);
+        fileData.copyEditing = message.copyEditing === true;
         fileData.decrypted = false;
         removeProtectedNote();
         fileData.editBlocked = message.editBlocked || null;
