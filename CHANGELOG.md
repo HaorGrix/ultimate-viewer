@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-10 (binary streams)
+
+- Added default viewers for bin, dat, dic, dump, hex, msgpack, pb, pcap, pcapng, pcm, gzip, deflate and lzma: signature, entropy and strings; Intel HEX and S-record ranges and checksums; MessagePack and Protocol Buffers trees; packet capture tables; raw PCM with changeable settings, waveform and player; gzip header and CRC check with a decompressed preview (see documentation/engines/streams.md).
+
 ## [Unreleased] - 2026-11-10 (binary and special types)
 
 - Added default viewers for riv, binlog, ytd, nex, sna, s7dcl and udt that show header and structure only and say what is not decoded (see documentation/engines/bin6.md).
