@@ -201,6 +201,13 @@
                 if (!bytes || !w.UVSciCore) return null;
                 return w.UVSciCore.detect(bytes, String(ctx.fileData.originalExt || '').toLowerCase()) ? 'sci' : null;
             },
+            // A FITS file whose header is all ASCII (no image data) reads as text, so the text pass must offer it too.
+            detectText: (ctx) => {
+                const w = getWin();
+                const bytes = ctx.fileData.bytes;
+                if (!bytes || !w.UVSciCore) return null;
+                return w.UVSciCore.detect(bytes, String(ctx.fileData.originalExt || '').toLowerCase()) === 'fits' ? 'sci' : null;
+            },
             extensionFor: (kind, current) => current,
             render: (ctx) => get(ctx).render(),
             destroy: () => view && view.destroy(),

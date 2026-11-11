@@ -166,7 +166,7 @@
      */
     function plainReason(message, t) {
         const text = String(message == null ? '' : message).trim();
-        const internal = /^(TypeError|RangeError|ReferenceError|SyntaxError|URIError)\b|Cannot read propert|Cannot set propert|is not a function|is not defined|is not iterable|undefined|Unexpected (token|end)|Invalid (array|string) length|out of memory|Maximum call stack|NaN\b|\[object /i.test(text);
+        const internal = /^(TypeError|RangeError|ReferenceError|SyntaxError|URIError)\b|Cannot read propert|Cannot set propert|is not a function|is not defined|is not iterable|undefined|Unexpected (token|end)|Invalid (array|string) length|out of memory|Maximum call stack|NaN\b|\[object |typed array length|outside the bounds|out of bounds|^THREE\.|Record 0x|\b0x[0-9a-f]+\b|JSON at position|after JSON|after property|end of central directory|Unexpected non-whitespace/i.test(text);
         if (!text) return t('The file could not be read.');
         if (internal) return t('The contents are not what this type of file should hold, or are damaged. Check that the file is complete.');
         return text;

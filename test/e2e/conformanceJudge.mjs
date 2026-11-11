@@ -1,6 +1,6 @@
 // Pass or fail rules for one conformance case. Pure, so the rules can be unit tested.
 
-const BAD_REASON = /undefined|\[object|\bnull\b|\bNaN\b|\bat\s+\S+\s*\(|\.js:\d+|\w*Error\b|Exception|\bERR_\w+|\bE[A-Z]{3,}\b|0x[0-9a-f]{3,}|stack trace|Unknown file/;
+const BAD_REASON = /undefined|\[object|\bnull\b|\bNaN\b|\bat\s+\S+\s*\(|\.js:\d+|\w*Error\b|Exception|\bERR_\w+|\bE(NOENT|ACCES|PERM|INVAL|ISDIR|EXIST|NOMEM|PIPE)\b|0x[0-9a-f]+|typed array|outside the bounds|out of bounds|JSON at position|THREE\.|stack trace|Unknown file/;
 
 /** The problems found for a case; an empty list means it passed. */
 export function judge(job, r) {

@@ -248,6 +248,10 @@ describe('detection', () => {
         expect(Core.detect(fx('v5-zlib.mat'), 'bin')).toBe('mat5');
         expect(Core.detect(fx('v4.mat'), 'mat')).toBe('mat4');
         expect(Core.detect(fx('v4.mat'), 'txt')).toBeNull();
+        const card = (text) => text.padEnd(80, ' ');
+        const asciiFits = new TextEncoder().encode([card('SIMPLE  =                    T'), card('BITPIX  =                    8'), card('NAXIS   =                    0'), card('END')].join('').padEnd(2880, ' '));
+        // A header-only FITS file is pure ASCII, which the viewer sniffs as text: it must still be recognised.
+        expect(Core.detect(asciiFits, 'fits')).toBe('fits');
         expect(Core.detect(u8(buildOldStyle()), 'nc')).toBe('netcdf4');
         expect(Core.detect(u8(buildOldStyle()), 'h5')).toBe('hdf5');
         expect(Core.detect(u8(fitsFile()), 'fits')).toBe('fits');

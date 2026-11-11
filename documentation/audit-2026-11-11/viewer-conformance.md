@@ -1,6 +1,6 @@
 # Viewer conformance
 
-779 cases run (171 extensions), 682 passed, 97 failed.
+2443 cases run (527 extensions), 2340 passed, 103 failed.
 
 Each valid file must open in the viewer its registry entry names, render without console errors, show content and pass axe (no critical or serious findings, dark theme). Damaged files (empty, truncated, corrupt) must never be blank or spin forever: they render what they can or end on the preview page with a plain reason. Hostile files must run no script, send no request out of the page and not navigate.
 
@@ -10,11 +10,11 @@ Each valid file must open in the viewer its registry entry names, render without
 
 | Source | Extensions | Valid pass |
 |---|---|---|
-| real (existing or generated) | 110 | 109/110 |
-| synthetic (hand built) | 40 | 40/40 |
-| no real sample (only the empty file was run) | 21 | n/a |
+| real (existing or generated) | 259 | 256/259 |
+| synthetic (hand built) | 207 | 206/207 |
+| no real sample (only the empty file was run) | 61 | n/a |
 
-No real sample: accdb, amr, blend, dll, duckdb, dwg, eot, fbx, gem, img, mdb, msg, msi, orc, pak, pdb, rdb, rpm, snap, sst, wps.
+No real sample: accdb, amr, ap_, arw, azw3, bcmap, binlog, blend, ckpt, cr2, crdownload, crf, del, dll, dng, duckdb, dwg, eot, exr, fbx, gem, h5, hdf, hdf5, img, jp2, jxl, keystream, las, mdb, mlmodel, mobi, msg, msi, nbc, nbi, nef, orc, ott, pak, pdb, pt, pth, ptx, raw, rda, rdata, rdb, riv, rpm, rsc, sas7bdat, sav, snap, sst, tflite, wps, xcf, xlsb, xpt, ytd.
 
 ## By family
 
@@ -28,18 +28,24 @@ No real sample: accdb, amr, blend, dll, duckdb, dwg, eot, fbx, gem, img, mdb, ms
 | database | 12/12 | 26/40 | 3/12 |
 | executable | 11/11 | 35/35 | 11/11 |
 | font | 7/7 | 19/22 | 7/7 |
+| image-raster | 27/27 | 86/86 | 27/27 |
 | image-vector | 5/5 | 14/15 | 5/5 |
 | json | 20/20 | 49/60 | 18/20 |
 | legacy-office | 4/4 | 8/13 | 4/4 |
 | mail-calendar | 7/7 | 19/21 | 7/7 |
 | markdown | 2/2 | 4/6 | 2/2 |
+| markup-xml | 38/38 | 114/114 | 38/38 |
+| ml-data | 19/20 | 70/70 | 20/20 |
 | model-3d | 14/14 | 35/45 | 12/14 |
+| office-zip | 23/23 | 68/69 | 22/23 |
+| other-binary-or-text | 195/197 | 605/605 | 197/197 |
 | pdf | 1/1 | 3/3 | 1/1 |
 | rtf | 1/1 | 3/3 | 1/1 |
 | tabular-text | 2/2 | 4/6 | 0/2 |
 | tar | 1/1 | 3/3 | 1/1 |
 | video | 11/11 | 25/33 | 9/11 |
-| **All** | 151/152 | 400/475 | 131/152 |
+| zip-container | 22/22 | 65/66 | 22/22 |
+| **All** | 475/479 | 1408/1485 | 457/479 |
 
 ## Failing cases
 
@@ -142,6 +148,12 @@ No real sample: accdb, amr, blend, dll, duckdb, dwg, eot, fbx, gem, img, mdb, ms
 | stl | corrupt | handbuilt | reason is not plain: "This file could not be opened as Unknown file: Invalid typed array length: 16824371166. Here is a pr" |
 | stl | truncated | handbuilt | reason is not plain: "This file could not be opened as Unknown file: Offset is outside the bounds of the DataView. Here is" |
 | usda | corrupt | handbuilt | reason is not plain: "This file could not be opened as Unknown file: This is not a text USD (usda) file; it does not start" |
+| 3mf | truncated | handbuilt | reason is not plain: "This file could not be opened as Unknown file: THREE.ThreeMFLoader: Cannot find relationship file `r" |
+| fits | valid | handbuilt | valid file shows the preview page: "There is no dedicated viewer for this kind of file, so here is a preview." |
+| xlsb | hostile | handbuilt | reason is not plain: "This file could not be opened as XLS file: Unexpected record 0x0. Here is a preview instead." |
+| xlsb | truncated | handbuilt | runner error: page.reload: Timeout 30000ms exceeded. |
+| plist | valid | real-existing | valid file shows the preview page: "There is no dedicated viewer for this kind of file, so here is a preview." |
+| dbf | valid | real-existing | axe scrollable-region-focusable (serious): .m3-main |
 
 ## Allowed by design
 
@@ -149,3 +161,9 @@ No real sample: accdb, amr, blend, dll, duckdb, dwg, eot, fbx, gem, img, mdb, ms
 |---|---|---|
 | aiff | valid | The editor's media player cannot decode AIFF audio. The viewer ends on the preview page with a plain reason, which is the intended result (the same file is on the expected-preview list of test/e2e/audit-all.mjs). |
 | gz | valid | A single gzip stream that holds one plain file is not an archive. The preview page with the unpacked text is the intended result (same list in test/e2e/audit-all.mjs). |
+| nib | valid | Registered so the file opens in the preview page (text or hex view) with the plain sentence that there is no dedicated viewer; the feature matrix lists no viewer for it. |
+| scpt | valid | Registered so the file opens in the preview page (text or hex view) with the plain sentence that there is no dedicated viewer; the feature matrix lists no viewer for it. |
+| stat | valid | Registered so the file opens in the preview page (text or hex view) with the plain sentence that there is no dedicated viewer; the feature matrix lists no viewer for it. |
+| len | valid | Registered so the file opens in the preview page (text or hex view) with the plain sentence that there is no dedicated viewer; the feature matrix lists no viewer for it. |
+| priors | valid | Registered so the file opens in the preview page (text or hex view) with the plain sentence that there is no dedicated viewer; the feature matrix lists no viewer for it. |
+| tab_i | valid | Registered so the file opens in the preview page (text or hex view) with the plain sentence that there is no dedicated viewer; the feature matrix lists no viewer for it. |

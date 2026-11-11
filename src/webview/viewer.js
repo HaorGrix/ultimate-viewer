@@ -507,7 +507,7 @@
             // The extension names a format the viewer knows, but the bytes are not that format: say so instead of "no viewer".
             const expected = kind === 'binary' ? UVFormats.describe(KIND_EXTENSION[fileData.ext] || fileData.ext) : null;
             if (expected && expected.label !== 'Unknown file' && expected.label !== 'Binary file' && expected.label !== 'Text file') {
-                return showFallback(null, kind, { reasonText: UVI18n.t('The contents do not look like a {type} file. It may be damaged, or have the wrong extension. Here is a preview instead.', { type: UVI18n.t(expected.label) }) });
+                return showFallback(null, kind, { reasonText: UVI18n.t('The contents are not in the {type} format. The file may be damaged or have the wrong extension. Here is a preview instead.', { type: UVI18n.t(expected.label) }) });
             }
             return showFallback(null, kind);
         }
