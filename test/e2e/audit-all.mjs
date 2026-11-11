@@ -74,7 +74,7 @@ const STATES = {
   'many-tables.db': [['object search', async (p) => { await p.fill('#sq-object-filter', 't0100'); await p.waitForTimeout(300); }]],
   'damaged-pages.sqlite': [['damage reported in the grid', async (p) => { await p.waitForSelector('#sq-data-note:not(.hidden)'); }]],
   'pages.tiff': [['page 4 and details panel', async (p) => { await p.selectOption('#raster-picker', '3'); await p.click('#img-details-toggle'); await p.waitForTimeout(600); }]],
-  'layers.psd': [['layer list', async (p) => { await p.click('#img-details-toggle'); await p.waitForSelector('.raster-layers'); }]],
+  'layers.psd': [['layer list', async (p) => { await p.click('#img-details-toggle'); await p.waitForSelector('.raster-layers'); await p.waitForTimeout(400); }]],
   'app.icns': [['unsupported size message', async (p) => { await p.selectOption('#raster-picker', '0'); await p.waitForSelector('#raster-message'); }]],
   'sample.otf': [['glyph grid', async (p) => { await p.click('#font-tab-glyphs'); await p.waitForTimeout(400); }], ['character map', async (p) => { await p.click('#font-tab-characters'); await p.waitForTimeout(400); }], ['details', async (p) => { await p.click('#font-tab-details'); }]],
   'katex-main.woff2': [['character map by block', async (p) => { await p.click('#font-tab-characters'); await p.waitForTimeout(400); }]],
