@@ -53,3 +53,9 @@ CI: `.github/workflows/ci.yml` gained the job `editor-matrix` (ubuntu, windows, 
 First 1.104.0 real-editor run (package built earlier from an older tree): 83 passing, 3 failing. All three failures are `api.testing.save` / `setOverwriteConfirm is not a function`: the suite already had test seams from another agent's newer work that the older package lacked. Re-run against a fresh package is queued (see report).
 
 Fresh 1.104.0 real-editor run (package built from the current tree with `scripts/build-release.mjs --pre-release --allow-dirty`): 86 passing, 0 failing, exit 0. This replaces the earlier 83 and 3 result, whose failures came from the older package lacking test seams.
+
+## CPU profiles for the three long tasks (self time, sampled during open)
+- XLSX: spread over ExcelJS (`getCode10` 454 ms, `reconcile` 202 ms, other ExcelJS 350 ms), JSZip inflate (about 340 ms), the hidden-content scan `streamSheet` in `excelScan.js` (179 ms) and 1050 ms of garbage collection. No single function to chunk; the fix is to parse in a worker or skip ExcelJS for large sheets.
+- Log: the hidden-content text scan (`homoglyphs` in `textScan.js` 360 ms plus several prompt-injection regexes about 400 ms) and the log analysis (`findTime` 339 ms, `findLevel` 114 ms, `analyse` 79 ms in `logCore.js`). Fix: run the scan and `analyse` in time slices that yield to the page.
+- GLB: one function in the bundled three.js (`M`, 425 ms), the geometry build for 250,000 vertices. Fix: build in steps with yielding, or cap the mesh drawn at open.
+These three are still in `EXCEPTIONS`; the profiles are the starting point for fixing them.
