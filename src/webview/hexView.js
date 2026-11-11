@@ -650,7 +650,10 @@
             listen($('hex-copy-more'), 'click', () => { void copyExtra($('hex-copy-as').value); });
             listen($('hex-normal'), 'click', async () => {
                 ctx.postMessage({ type: 'viewMode', mode: 'auto' });
-                await ctx.renderAs(await ctx.detectKind());
+                try { await ctx.renderAs(await ctx.detectKind()); } catch (error) {
+                    ctx.postMessage({ type: 'viewMode', mode: 'hex' });
+                    ctx.say(t('This file cannot be shown in the normal view: {reason}', { reason: String((error && error.message) || error) }));
+                }
             });
             if (typeof win.ResizeObserver === 'function') {
                 observer = new win.ResizeObserver(() => { if (bytes.length && lay) { measure(); render(); } });

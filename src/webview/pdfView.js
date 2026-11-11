@@ -183,7 +183,8 @@
                 const textLayer = new pdfjsLib.TextLayer({ textContentSource: page.streamTextContent(), container: layer, viewport });
                 await textLayer.render();
                 entry.textDivs = textLayer.textDivs;
-                if (annotate) {
+                // The page may have been cleared and redrawn (presentation mode, zoom) while its text was being laid out.
+                if (annotate && layer.parentNode === entry.wrap) {
                     try { await annotate.attachPage(entry, page, viewport, layer); } catch (error) { console.error('[UltimateViewer] PDF annotation layer failed:', error); }
                 }
                 entry.rendered = true;

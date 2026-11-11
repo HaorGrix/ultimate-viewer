@@ -44,6 +44,9 @@
             const count = selectionCount();
             selected.disabled = busy || count === 0;
             all.disabled = busy;
+            selected.title = selected.disabled ? (busy ? t('An extraction is already running.') : t('Tick the files to extract, or select one in the tree.')) : '';
+            const hint = $('zip-extract-hint');
+            if (hint) { hint.textContent = selected.disabled && !busy ? t('Tick files in the tree to extract them.') : ''; hint.classList.toggle('hidden', !hint.textContent); }
             selected.textContent = count > 0 ? t('Extract selected ({count})', { count }) : t('Extract selected');
             if (cancel) cancel.classList.toggle('hidden', !busy);
         }

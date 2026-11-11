@@ -1,7 +1,7 @@
 /* Hidden-content inspector: the toolbar badge, the banner and the side panel. Colours come only from the --uv-* tokens. */
 
 /* Toolbar button and its count */
-#global-tb-hidden { gap: 6px; }
+#global-tb-hidden { flex-direction: row; gap: 6px; }
 .uv-hidden-badge {
   display: inline-block; min-width: 1.4em; padding: 0 5px; border-radius: 999px; border: 2px solid var(--uv-border);
   font-size: 0.7rem; line-height: 1.3; font-weight: 700; text-align: center; color: var(--uv-header-fg); background: transparent;

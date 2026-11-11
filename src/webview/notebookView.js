@@ -421,6 +421,7 @@
             toggle.type = 'button';
             toggle.setAttribute('aria-expanded', 'true');
             toggle.setAttribute('aria-controls', id);
+            toggle.setAttribute('aria-label', t('Hide output of cell {n}', { n: number }));
             const body = el('div', 'nb-outs-body');
             body.id = id;
             body.setAttribute('role', 'group');
@@ -429,6 +430,7 @@
                 body.classList.toggle('hidden', !open);
                 toggle.setAttribute('aria-expanded', String(open));
                 toggle.textContent = open ? t('Hide output') : t('Show output');
+                toggle.setAttribute('aria-label', open ? t('Hide output of cell {n}', { n: number }) : t('Show output of cell {n}', { n: number }));
             };
             toggle.addEventListener('click', () => apply(toggle.getAttribute('aria-expanded') !== 'true'));
             toggles.push(apply);

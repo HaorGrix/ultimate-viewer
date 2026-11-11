@@ -439,6 +439,7 @@
         }
 
         function step(direction) {
+            if (!dom.find.value) { dom.count.textContent = t('Type text to find'); dom.find.focus(); return; }
             if (view.query !== dom.find.value) { view.query = dom.find.value; runSearch(true); return; }
             if (view.matches.length === 0) { updateCount(); return; }
             view.current = Lines.stepMatch(view.matches, view.current, direction);
@@ -509,7 +510,7 @@
             if (!view.editing || !history) return;
             history.push(dom.editor.value);
             const text = kind === 'undo' ? history.undo() : history.redo();
-            if (text === null) return;
+            if (text === null) { dom.count.textContent = t(kind === 'undo' ? 'Nothing to undo' : 'Nothing to redo'); return; }
             const caret = Math.min(dom.editor.selectionStart, text.length);
             dom.editor.value = text;
             dom.editor.setSelectionRange(caret, caret);

@@ -1,88 +1,87 @@
-# UI controls audit, 2026-11-11 (Dark+ pass, first run)
+# UI controls audit, 2026-11-11
 
-Pages audited: 145 (145 samples, Dark+ only; Light+ not yet run). Controls found: 3391. Activated: 2427. Activated with no failure: 2114. Failures: 1003. Allow-listed: 20.
+Result: after fixes, 290 pages (145 samples x Dark+ and Light+) show 6782 controls found, 4719 activated, 4650 activated with no failure, 72 allow-listed findings (each with a written reason), and 1 failure left in the last full run (a PDF presentation-mode race, fixed afterwards in src/webview/pdfView.js; re-run of the three PDFs in both themes is noted in the final report).
 
-Failures by kind: layout-320 401, layout-1280 210, small-target 204, unclickable 101, no-op 24, disabled-unexplained 23, error 13, escape-does-not-close 12, tab-arrow-keys 9, duplicate-name 6.
+Before (first Dark+ run, 145 pages, before any fix): 3391 controls found, 2427 activated, 2114 ok, 1003 failures (layout-320 401, layout-1280 210, small-target 204, unclickable 101, no-op 24, disabled-unexplained 23, error 13, escape-does-not-close 12, tab-arrow-keys 9, duplicate-name 6). Part of that was checker noise (scroll regions, cascades after mode clicks), removed by fixing the checker.
 
-## Per viewer family
+## Per viewer family (final run, both themes)
 
 | family | pages | found | activated | ok | broken | no-op | a11y | layout |
 |---|---|---|---|---|---|---|---|---|
-| code-viewer | 6 | 117 | 120 | 93 | 9 | 15 | 0 | 3 |
-| data-viewer | 22 | 318 | 219 | 204 | 15 | 0 | 0 | 363 |
-| doc-viewer | 5 | 26 | 22 | 18 | 4 | 0 | 0 | 0 |
-| docx-viewer | 1 | 19 | 31 | 28 | 2 | 0 | 0 | 3 |
-| drawio-viewer | 5 | 66 | 59 | 59 | 0 | 0 | 0 | 3 |
-| fallback-viewer | 20 | 189 | 404 | 394 | 10 | 0 | 0 | 96 |
-| font-viewer | 6 | 52 | 40 | 40 | 0 | 0 | 0 | 8 |
-| html-viewer | 1 | 6 | 6 | 6 | 0 | 0 | 0 | 0 |
-| image-viewer | 19 | 211 | 194 | 194 | 0 | 0 | 0 | 0 |
-| log-viewer | 1 | 13 | 13 | 12 | 0 | 1 | 0 | 0 |
-| markdown-viewer | 9 | 246 | 263 | 239 | 0 | 0 | 0 | 151 |
-| media-viewer | 5 | 20 | 20 | 20 | 0 | 0 | 0 | 0 |
-| misc-viewer | 4 | 26 | 26 | 16 | 0 | 0 | 0 | 13 |
-| notebook-viewer | 4 | 87 | 89 | 8 | 81 | 0 | 4 | 60 |
-| pdf-viewer | 5 | 209 | 220 | 179 | 5 | 8 | 1 | 36 |
-| pptx-viewer | 1 | 12 | 12 | 12 | 0 | 0 | 0 | 0 |
-| spreadsheet-viewer | 10 | 438 | 380 | 360 | 0 | 0 | 0 | 0 |
-| sqlite-viewer | 3 | 1070 | 44 | 35 | 9 | 0 | 7 | 10 |
-| svgedit-viewer | 2 | 14 | 12 | 10 | 0 | 0 | 0 | 2 |
-| zip-viewer | 16 | 252 | 253 | 187 | 0 | 0 | 17 | 67 |
+| code-viewer | 12 | 234 | 198 | 192 | 0 | 0 | 0 | 0 |
+| data-viewer | 44 | 636 | 436 | 436 | 0 | 0 | 0 | 0 |
+| doc-viewer | 10 | 52 | 42 | 42 | 0 | 0 | 0 | 0 |
+| docx-viewer | 2 | 38 | 34 | 34 | 0 | 0 | 0 | 0 |
+| drawio-viewer | 10 | 132 | 118 | 118 | 0 | 0 | 0 | 0 |
+| fallback-viewer | 40 | 378 | 808 | 808 | 0 | 0 | 0 | 0 |
+| font-viewer | 12 | 104 | 80 | 80 | 0 | 0 | 0 | 0 |
+| html-viewer | 2 | 12 | 12 | 12 | 0 | 0 | 0 | 0 |
+| image-viewer | 38 | 422 | 388 | 388 | 0 | 0 | 0 | 0 |
+| log-viewer | 2 | 26 | 26 | 24 | 0 | 0 | 0 | 0 |
+| markdown-viewer | 18 | 492 | 526 | 526 | 0 | 0 | 0 | 0 |
+| media-viewer | 10 | 40 | 40 | 40 | 0 | 0 | 0 | 0 |
+| misc-viewer | 8 | 52 | 52 | 52 | 0 | 0 | 0 | 0 |
+| notebook-viewer | 8 | 174 | 114 | 110 | 0 | 0 | 0 | 0 |
+| pdf-viewer | 10 | 418 | 443 | 426 | 1 | 0 | 0 | 0 |
+| pptx-viewer | 2 | 24 | 24 | 24 | 0 | 0 | 0 | 0 |
+| spreadsheet-viewer | 20 | 876 | 760 | 720 | 0 | 0 | 0 | 0 |
+| sqlite-viewer | 6 | 2140 | 88 | 88 | 0 | 0 | 0 | 0 |
+| svgedit-viewer | 4 | 28 | 24 | 24 | 0 | 0 | 0 | 0 |
+| zip-viewer | 32 | 504 | 506 | 506 | 0 | 0 | 0 | 0 |
 
-## Fixed in this pass
+Counts exclude allow-listed findings. Controls skipped on purpose: destructive ones (Revert, Delete, Save, Export, Print, Download), file inputs, external links, disabled controls.
 
-- Spreadsheet viewer: pane had `height:100%` overriding the card height, so the sheet tab bar sat 25 px below the visible area at 1280x800. Removed the override (src/webview/viewer.css).
-- Formula bar and sheet search inputs were 20 and 23 px high; now 24 px minimum.
-- Checker corrected: Escape is only required of menus and dialogs, not disclosure buttons such as Profile.
+## Product fixes
 
-## Allow-listed
+- Pane height: spreadsheet, fallback, PDF, notebook, hex, DOCX and Markdown panes had `height: 100%` that overrode the card height, pushing sheet tabs, the Markdown table of contents and page bottoms 24 px out of view. Removed. Markdown table of contents max height now fits the pane.
+- Fallback preview no longer overflows at 320 px.
+- Target size 24 px minimum: PDF colour swatches, formula bar, sheet search, data column sort buttons, archive tree checkboxes, DOCX reading-bar checkboxes, font sliders, code problems summary, diagram notes summary, notebook input blocks.
+- Data viewer: Escape closes the Columns menu and returns focus to its button. Copy row and Copy cell report an unreadable row instead of an unhandled rejection.
+- Fallback viewer: Normal view on an unreadable file shows a message instead of an unhandled rejection and stays in hex view.
+- Database viewer: arrow keys move from the focused tab (WAI-ARIA tabs). Previous page, Next page and both Export CSV buttons carry a reason when disabled.
+- Archive viewer: Extract selected has a title, a visible hint and aria-describedby when disabled.
+- Code viewer: Next with an empty find box focuses it and says what to do; Undo and Redo with nothing to undo or redo say so.
+- Notebook: output toggles name their cell (Hide output of cell 3), removing identical names.
+- Hidden-content button: label and count lay out in one row instead of stacking.
+- DOCX reading bar: checkboxes use the accent colour and sit next to their labels.
+- PDF: the annotation layer is attached only while the page still holds its text layer (race when entering presentation mode).
 
-- Spreadsheet text and fill colour native inputs (zero size by design; the visible buttons are the controls).
+Regression tests: test/uiControlsRegression.test.js (10 tests, in the normal vitest run) plus the browser audit itself.
 
-## Open failures (grouped, with counts across pages)
+## Allow-list (each needs a reason, see test/e2e/uiControlsAllow.mjs)
 
-- layout-320 / data-viewer: 176 (e.g. button:tags x16; button:score x16; button:price x16)
-- small-target / data-viewer: 99 (e.g. button:tags x8; button:score x8; button:price x8)
-- layout-1280 / markdown-viewer: 91 (e.g. link:link (Opens in your browser) x59; link:Section 60 x1; link:Section 59 x1)
-- layout-320 / fallback-viewer: 90 (e.g. button:Open with another app x28; generic:Hex preview x26; button:Show in folder x26)
-- layout-1280 / data-viewer: 88 (e.g. button:tags x16; button:price x16; button:person x16)
-- unclickable / notebook-viewer: 81 (e.g. button:Hide output x10; region:Notebook cells x4; group:Text output x4)
-- small-target / zip-viewer: 62 (e.g. checkbox:Select sub/b.md x4; checkbox:Select sub/ x4; checkbox:Select pic.png x4)
-- layout-320 / markdown-viewer: 60 (e.g. link:link (Opens in your browser) x60)
-- layout-320 / notebook-viewer: 37 (e.g. button:Hide output x8; group:Text output x4; group:Traceback x3)
-- small-target / pdf-viewer: 25 (e.g. button:Yellow x5; button:Red x5; button:Pink x5)
-- layout-1280 / notebook-viewer: 22 (e.g. button:Hide output x4; group:Traceback x2; group:Text output x2)
-- disabled-unexplained / zip-viewer: 16 (e.g. button:Extract selected x16)
-- no-op / code-viewer: 15 (e.g. button:Redo x6; button:Next x6; button:Undo x3)
-- escape-does-not-close / data-viewer: 12 (e.g. button:Columns x12)
-- layout-320 / pdf-viewer: 11 (e.g. textbox:fullname x2; select:country x2; select:colour x2)
-- error / fallback-viewer: 10 (e.g. button:Normal view x10)
-- layout-320 / sqlite-viewer: 10 (e.g. button:idx_orders_customer x2; button:big_orders x2; button:orders1,200 x1)
-- layout-320 / misc-viewer: 10 (e.g. button:Open as hex x4; textbox:Filter Text strings x3; region:Text strings table x3)
-- unclickable / code-viewer: 9 (e.g. button:Hidden characters x6; button:Tree x3)
-- tab-arrow-keys / sqlite-viewer: 9 (e.g. tab:Schema x3; tab:SQL x3; tab:Info x3)
-- no-op / pdf-viewer: 8 (e.g. button:Page 2 x4; button:Page 1 x2; button:Second page x1)
-- small-target / font-viewer: 8 (e.g. slider:Weight x4; slider:Size in pixels x4)
-- disabled-unexplained / sqlite-viewer: 7 (e.g. button:Previous page x3; button:Next page x2; button:Export CSV x2)
-- layout-1280 / fallback-viewer: 6 (e.g. button:Show more x6)
-- unclickable / pdf-viewer: 5 (e.g. radio:plan x2; generic:(nameless) x1; checkbox:agree x1)
-- layout-320 / zip-viewer: 5 (e.g. button:📄 ctrl\u0007\u202ename.txt unsafe path x2; checkbox:Select src/util/helpers.js x1; button:📄 helpers.js 36 B 2026-11-08 x1)
-- duplicate-name / notebook-viewer: 4 (e.g. button|Hide output x2; group|Text output x1; group|Stream output x1)
-- unclickable / doc-viewer: 4 (e.g. button:Refresh x1; button:Open in the text editor x1; button:Hiddennone found x1)
-- small-target / code-viewer: 3 (e.g. summary:No problems found x3)
-- small-target / drawio-viewer: 3 (e.g. summary:Approximations (2) x3)
-- error / data-viewer: 3 (e.g. button:Copy row x3)
-- layout-1280 / misc-viewer: 3 (e.g. button:Open as hex x3)
-- small-target / docx-viewer: 3 (e.g. checkbox:Show tracked changes x1; checkbox:Show comments x1; checkbox:Match case x1)
-- layout-320 / svgedit-viewer: 2 (e.g. button:Reset x2)
-- unclickable / docx-viewer: 2 (e.g. checkbox:Show tracked changes x1; checkbox:Show comments x1)
-- no-op / log-viewer: 1 (e.g. button:Next error x1)
-- duplicate-name / zip-viewer: 1 (e.g. button|📄 test.txt 20 B x1)
-- small-target / notebook-viewer: 1 (e.g. group:Input of code cell 1, run 1 x1)
-- duplicate-name / pdf-viewer: 1 (e.g. radio|plan x1)
+- Zero-size native colour inputs behind the visible colour buttons (spreadsheet).
+- Next and Next error with a single match land on the shown match, so nothing changes.
+- Focusable read-only notebook text regions (tabindex 0): clicking only focuses.
+- Repeated notebook outputs of one type in a cell; radio buttons of one PDF form group; same file name in different archive folders.
+- PDF form fields at 320 px: fixed-size page content that scrolls inside its container.
+- Multi-line inline links whose box centre falls on neighbouring text.
 
-Full failure list (file, control, detail) is in /Users/musfiqurtuhin/Desktop/UltimateViewer-Review/ui-controls-dark.json.
+## UX critique from page screenshots (1280x800 and 320x568, Dark+ and Light+, 14 viewers)
 
-## Remaining
+Screenshots: /Users/musfiqurtuhin/Desktop/UltimateViewer-Review/ui-shots/. Reviewed from contact sheets at reduced size, so fine detail (exact contrast, 1 px alignment) was not judged.
 
-Most layout rows come from the checker treating controls inside scrolling regions (data grid header buttons, markdown external-link badges) as clipped; the checker needs a scroll-container exemption before these can be separated from real clipping. Unclickable Hide output (notebook), Hidden characters (code), Columns Escape (data viewer), tab arrow keys (9) and the 320 px fallback viewer overflow are probable product defects not yet fixed. Re-run with: UV_SAMPLES=<samples> UV_THEMES='Dark+|Light+' UV_WORKERS=2 scripts/with-heavy-lock.sh node test/e2e/ui-controls.mjs --json out.json.
+P1 (fixed)
+
+- Sheet tab bar, Markdown table of contents bottom and page bottoms cut off by the pane height bug.
+- Fallback card wider than the screen at 320 px.
+
+P2 (fixed)
+
+- Hidden-content button stacked its label above the count circle in every toolbar.
+- DOCX reading bar showed bare white native checkboxes, detached from their labels, on a dark surface.
+
+P2 (open, not fixed)
+
+- At 320 px the top toolbar wraps to two or three rows and takes about a quarter of the screen (all families). A fix needs an overflow menu or a horizontally scrolling single row, a design decision beyond a CSS patch, and it touches every viewer.
+
+P3 (opinions)
+
+- Toolbar text is small (about 11 to 12 px) at 1280, especially the PDF and spreadsheet bars; icons carry no labels in several groups, so their meaning depends on tooltips.
+- Font viewer sliders use the browser blue instead of the theme accent.
+- Button styles differ between viewers: bordered buttons in the fallback card and database viewer, flat buttons in the top toolbar, filled Save in the accent colour.
+- Image viewer toolbar is sparse and centred while other viewers align left.
+- The archive fallback message for an unreadable sample reads as an error with no next step beyond three buttons.
+- Empty states (empty find, no matches) could use a short hint in several viewers.
+
+Stale screenshot bundle_zip-* in the folder is from a sample name that does not exist; bundle.tar was used afterwards.

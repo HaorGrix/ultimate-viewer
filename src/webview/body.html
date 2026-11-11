@@ -333,7 +333,8 @@
                         <div class="zip-tools" role="group" aria-label="Archive tools">
                             <input id="zip-search" type="search" class="zip-search" placeholder="Search files" aria-label="Search files in the archive" autocomplete="off">
                             <div class="zip-tool-buttons">
-                                <button id="zip-extract-selected" type="button" class="tb-btn" disabled>Extract selected</button>
+                                <button id="zip-extract-selected" type="button" class="tb-btn" aria-describedby="zip-extract-hint" disabled>Extract selected</button>
+                                <span id="zip-extract-hint" class="zip-extract-hint hidden"></span>
                                 <button id="zip-extract-all" type="button" class="tb-btn">Extract all</button>
                                 <button id="zip-extract-cancel" type="button" class="tb-btn hidden">Cancel</button>
                             </div>

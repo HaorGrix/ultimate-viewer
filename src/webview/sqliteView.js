@@ -391,11 +391,22 @@
             return t('Rows {from} to {to}', { from: num(from), to: num(to) });
         }
 
+        /** A disabled button says why, so keyboard and screen reader users are not left guessing. */
+        function syncReasons() {
+            const reasons = [[ui.prev, t('You are on the first page.')], [ui.next, t('There are no more rows after this page.')], [ui.exportData, t('There are no rows to export.')], [ui.exportSql, t('Run a query that returns rows first.')]];
+            for (const [button, reason] of reasons) {
+                if (!button) continue;
+                if (button.disabled) button.setAttribute('title', reason); else button.removeAttribute('title');
+            }
+        }
+
         function updatePager(rowsOnPage) {
             ui.range.textContent = pagerText(rowsOnPage);
             const pages = state.total ? core.pageCount(state.total.n, state.pageSize) : null;
             ui.prev.disabled = state.page <= 1;
+            syncReasons();
             ui.next.disabled = pages !== null ? state.page >= pages && !state.total.capped : rowsOnPage < state.pageSize;
+            syncReasons();
         }
 
         function showDataError(message) {
@@ -410,6 +421,7 @@
             ui.dataNote.classList.add('hidden');
             ui.dataBusy.classList.remove('hidden');
             ui.exportData.disabled = true;
+            syncReasons();
             const request = { table: object.name, sort: state.sort, filter: state.filter, limit: state.pageSize, offset: core.offsetFor(state.page, state.pageSize), withRowid: Boolean(editUi && editUi.isOn()) };
             let result;
             try {
@@ -420,7 +432,9 @@
                 dataGrid.setData({ columns: [], rows: [], startNumber: 1 });
                 ui.range.textContent = '';
                 ui.prev.disabled = true;
+                syncReasons();
                 ui.next.disabled = true;
+                syncReasons();
                 showDataError(describeError(error));
                 announce(describeError(error));
                 return;
@@ -432,6 +446,7 @@
             dataGrid.setData({ columns: result.columns, rows: result.rows, startNumber: core.offsetFor(state.page, state.pageSize) + 1, totalRows: state.total ? state.total.n : -1, sort: sortIndex >= 0 ? { column: sortIndex, dir: state.sort.dir } : null });
             if (result.columnCount > result.columns.length) showDataError(t('Showing the first {n} of {total} columns. Use the SQL tab to see the rest.', { n: result.columns.length, total: num(result.columnCount) }));
             ui.exportData.disabled = result.rows.length === 0;
+            syncReasons();
             updatePager(result.rows.length);
             announce(pagerText(result.rows.length));
             void loadCount(object, token);
@@ -564,6 +579,7 @@
             }
             setRunning(true);
             ui.exportSql.disabled = true;
+            syncReasons();
             try {
                 const result = await client.call('sql', { sql }, { timeoutMs: timeLimit() });
                 if (destroyed) return;
@@ -571,6 +587,7 @@
                 state.lastSql = sql;
                 sqlGrid.setData({ columns: result.columns, rows: result.rows, startNumber: 1, totalRows: result.truncated ? -1 : result.rows.length });
                 ui.exportSql.disabled = false;
+                syncReasons();
                 let message = t('{n} rows in {ms} ms', { n: num(result.rows.length), ms: num(result.elapsedMs) });
                 if (result.truncated) message += '. ' + t('Showing the first {n} rows; the query has more.', { n: num(result.rows.length) });
                 if (result.columnCount > result.columns.length) message += ' ' + t('Showing the first {n} of {total} columns.', { n: result.columns.length, total: num(result.columnCount) });
@@ -784,7 +801,8 @@
             for (const [key, tab] of Object.entries(tabs)) tab.addEventListener('click', () => showTab(key));
             tabList.addEventListener('keydown', (event) => {
                 const keys = Object.keys(tabs);
-                const at = keys.indexOf(state.tab);
+                const focused = keys.findIndex((k) => tabs[k] === event.target);
+                const at = focused >= 0 ? focused : keys.indexOf(state.tab);
                 let target = -1;
                 if (event.key === 'ArrowRight') target = (at + 1) % keys.length;
                 else if (event.key === 'ArrowLeft') target = (at - 1 + keys.length) % keys.length;

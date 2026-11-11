@@ -2,7 +2,7 @@
  * readable, and the notebook viewer moves its ANSI colours until they pass 4.5:1 on the page colour. */
 
 /* ---- hex view ---- */
-#hex-viewer { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+#hex-viewer { display: flex; flex-direction: column; min-height: 0; }
 .hex-toolbar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 6px 12px; background: var(--uv-surface); color: var(--uv-fg); border-bottom: 1px solid var(--uv-border); }
 .hex-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .hex-check { display: inline-flex; align-items: center; gap: 4px; }
@@ -41,7 +41,7 @@
 }
 
 /* ---- notebook ---- */
-#notebook-viewer { display: flex; flex-direction: column; height: 100%; min-height: 0; color: var(--uv-fg); }
+#notebook-viewer { display: flex; flex-direction: column; min-height: 0; color: var(--uv-fg); }
 .nb-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 12px; background: var(--uv-surface); color: var(--uv-fg); border-bottom: 1px solid var(--uv-border); }
 .nb-summary { margin-left: auto; color: var(--uv-fg); }
 #nb-layout { flex: 1; display: flex; min-height: 0; }
@@ -65,7 +65,7 @@
 .nb-out-content { flex: 1; min-width: 0; }
 .nb-out .nb-prompt { flex-basis: 72px; margin-left: -80px; }
 .nb-textwrap { min-width: 0; flex: 1; }
-.nb-text { margin: 0; padding: 4px 6px; overflow: auto; max-height: 60vh; font-family: var(--uv-content-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.88rem; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--uv-fg); }
+.nb-text { margin: 0; min-height: 24px; box-sizing: border-box; padding: 4px 6px; overflow: auto; max-height: 60vh; font-family: var(--uv-content-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.88rem; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--uv-fg); }
 .nb-stderr .nb-text, .nb-error { border-left: 4px solid var(--uv-error); padding-left: 8px; }
 .nb-error { flex-direction: column; gap: 2px; display: flex; align-items: stretch; }
 .nb-error-title { margin: 0; font-weight: 700; color: var(--uv-fg); }

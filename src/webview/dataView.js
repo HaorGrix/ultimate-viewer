@@ -145,6 +145,9 @@
                 toolbar.append(ui.filter);
             }
             ui.menu = el('div', { id: 'dv-columns-menu', class: 'dv-menu hidden', role: 'group', 'aria-label': t('Visible columns') });
+            const escapeMenu = (e) => { if (e.key === 'Escape' && !ui.menu.classList.contains('hidden')) { e.preventDefault(); e.stopPropagation(); closeColumnsMenu(); } };
+            on(ui.menu, 'keydown', escapeMenu);
+            on(ui.columnsBtn, 'keydown', escapeMenu);
             ui.notice = el('p', { class: 'dv-notice', role: 'note' });
             ui.notice.textContent = sortable
                 ? t('Click a column title to sort. Sorting and filtering read every row, so they are available only up to {n} rows.', { n: LIMITS.SORT_ROWS.toLocaleString('en-US') })
@@ -230,6 +233,12 @@
             pool = [];
             rowsLayer.innerHTML = '';
             updateSpacer();
+        }
+
+        function closeColumnsMenu() {
+            ui.menu.classList.add('hidden');
+            ui.columnsBtn.setAttribute('aria-expanded', 'false');
+            ui.columnsBtn.focus();
         }
 
         function toggleColumnsMenu() {
@@ -742,15 +751,24 @@
             return row;
         }
 
+        async function readActiveRow() {
+            try { return await activeRowValues(); } catch (error) {
+                announce(t('Could not read this row: {reason}', { reason: String((error && error.message) || error) }));
+                return null;
+            }
+        }
+
         async function copyActiveCell() {
-            const row = await activeRowValues();
+            const row = await readActiveRow();
+            if (!row) return;
             const c = visible[state.activeCol];
             const f = Fmt.formatScalar(row[c], source.columns[c].hints);
             await copyText(f.kind === 'null' ? '' : f.text, t('Cell copied'));
         }
 
         async function copyActiveRow() {
-            const row = await activeRowValues();
+            const row = await readActiveRow();
+            if (!row) return;
             await copyText(Fmt.toJsonRows(source.columns, [row]), t('Row copied'));
         }
 

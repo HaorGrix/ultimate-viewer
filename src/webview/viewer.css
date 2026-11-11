@@ -637,7 +637,6 @@ body {
     background-color: var(--header-bg);
     display: flex;
     flex-direction: column;
-    height: 100%;
     overflow: hidden;
 }
 
@@ -858,7 +857,6 @@ body {
     background-color: var(--bg-color);
     display: flex;
     flex-direction: column;
-    height: 100%;
     overflow: hidden;
 }
 #markdown-body-wrapper {
@@ -1027,7 +1025,7 @@ body.read-only #formula-input { pointer-events: none; }
 .pdf-total { padding: 0 6px; font-variant-numeric: tabular-nums; }
 
 /* PDF */
-#pdf-viewer { display: flex; flex-direction: column; height: 100%; }
+#pdf-viewer { display: flex; flex-direction: column; }
 .pdf-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 12px; background: var(--header-bg); border-bottom: 1px solid var(--border-color); }
 #pdf-body { display: flex; flex: 1; min-height: 0; }
 #pdf-thumbs { width: 148px; flex-shrink: 0; overflow-y: auto; padding: 8px; border-right: 1px solid var(--border-color); background: var(--header-bg); display: flex; flex-direction: column; gap: 10px; }
@@ -1117,7 +1115,7 @@ input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 
 .doc-mail-body { white-space: pre-wrap; font: inherit; background: var(--uv-code-bg); padding: 12px; border-radius: 6px; }
 .doc-image-placeholder { color: var(--uv-fg-muted); }
 #doc-body a { color: var(--uv-link); }
-#fallback-viewer { overflow: auto; height: 100%; }
+#fallback-viewer { overflow: auto; }
 #fallback-card { max-width: 900px; margin: 0 auto; padding: 24px 28px 48px; color: var(--uv-fg); }
 #fallback-card h2 { margin: 0 0 8px; overflow-wrap: anywhere; }
 #fallback-message { margin: 0 0 14px; color: var(--uv-fg); }
@@ -1127,7 +1125,7 @@ input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 
 #fallback-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 #fallback-actions .tb-btn, #fallback-more { padding: 4px 12px; border: 1px solid var(--uv-border); background: transparent; color: var(--uv-fg); border-radius: 4px; }
 #fallback-actions .tb-btn:hover, #fallback-more:hover { background: var(--uv-hover); }
-#fallback-preview { margin: 0 0 12px; padding: 12px; max-height: 60vh; overflow: auto; background: var(--uv-code-bg); color: var(--uv-fg); border: 1px solid var(--uv-border); border-radius: 6px; font-family: var(--uv-content-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.85rem; line-height: 1.5; white-space: pre; }
+#fallback-preview { max-width: 100%; box-sizing: border-box; margin: 0 0 12px; padding: 12px; max-height: 60vh; overflow: auto; background: var(--uv-code-bg); color: var(--uv-fg); border: 1px solid var(--uv-border); border-radius: 6px; font-family: var(--uv-content-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.85rem; line-height: 1.5; white-space: pre; }
 
 /* The Markdown page is wider when the contents sidebar is shown. */
 #markdown-body-wrapper .uv-md-layout { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 16px; box-sizing: border-box; }
@@ -1204,7 +1202,7 @@ input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 
 .zip-tool-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
 .zip-extract-status { margin: 0; font-size: 0.8rem; overflow-wrap: anywhere; }
 .zip-extract-status.hidden, .tree-view li.hidden, .zip-tool-buttons .hidden { display: none; }
-.tree-check { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: var(--uv-accent); cursor: pointer; }
+.tree-check { flex: 0 0 auto; width: 24px; height: 24px; margin: 0; accent-color: var(--uv-accent); cursor: pointer; }
 .tree-view li:focus-within { outline: 2px solid var(--uv-focus); outline-offset: -2px; }
 @media (max-width: 480px) { #zip-sidebar { width: 100%; } .zip-layout { flex-direction: column; } }
 
@@ -1227,3 +1225,12 @@ input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 
 .st-select, .st-input { min-height: 28px; background: var(--uv-input-bg); color: var(--uv-input-fg); border: 1px solid var(--uv-border); border-radius: 3px; font: inherit; }
 .st-input { width: 3em; }
 .st-live { font-size: 0.8rem; color: var(--uv-fg-muted); }
+
+.zip-extract-hint { align-self: center; font-size: 0.8rem; color: var(--fg-color); }
+#font-viewer input[type="range"], #drawio-viewer summary, .code-issues-summary { min-height: 24px; }
+#drawio-viewer summary, .code-issues-summary { display: flex; align-items: center; }
+#fallback-card { min-width: 0; max-width: 100%; box-sizing: border-box; }
+#fallback-viewer { min-width: 0; }
+.nb-code { min-height: 24px; box-sizing: border-box; }
+#docx-viewer input[type="checkbox"] { width: 24px; height: 24px; margin: 0 -4px 0 0; accent-color: var(--uv-accent); }
+#docx-viewer .docx-reading-bar label { margin-right: 8px; }

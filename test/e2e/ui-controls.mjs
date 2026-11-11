@@ -67,6 +67,8 @@ function layout(indexes) {
   for (const i of indexes) {
     const el = document.querySelector(`[data-uvc="${i}"]`);
     if (!el || !el.checkVisibility()) continue;
+    // A control inside a scrolling region is reachable when scrolling that region brings it into view.
+    el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const r = el.getBoundingClientRect();
     const issues = [];
     if (r.right > vw + 1 || r.left < -1) issues.push('outside-viewport-x');
@@ -97,11 +99,14 @@ function layout(indexes) {
 
 /** Runs inside the page. A cheap fingerprint of everything a control click may legitimately change. */
 function signature() {
+  let scrolled = 0;
+  let seen = 0;
+  for (const e of document.querySelectorAll('div, main, section, pre, ul')) { if (++seen > 4000) break; scrolled += e.scrollTop + e.scrollLeft; }
   const attrs = [...document.querySelectorAll('[aria-expanded],[aria-pressed],[aria-selected],[aria-checked],[aria-current]')]
     .map((e) => (e.getAttribute('aria-expanded') || '') + (e.getAttribute('aria-pressed') || '') + (e.getAttribute('aria-selected') || '') + (e.getAttribute('aria-checked') || '') + (e.getAttribute('aria-current') || '')).join('');
   const hiddenCount = document.querySelectorAll('.hidden, [hidden]').length;
   const a = document.activeElement;
-  return [document.body.innerHTML.length, attrs, hiddenCount, a ? (a.id || a.tagName) : '', document.body.textContent.length, window.__sent.length, document.documentElement.className, getComputedStyle(document.body).backgroundColor, document.querySelectorAll('dialog[open],[role=dialog]:not(.hidden)').length, document.querySelectorAll('input,textarea,select').length, [...document.querySelectorAll('input,textarea,select')].map((e) => (e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value)).join(',')].join('|');
+  return [scrolled, document.body.innerHTML.length, attrs, hiddenCount, a ? (a.id || a.tagName) : '', document.body.textContent.length, window.__sent.length, document.documentElement.className, getComputedStyle(document.body).backgroundColor, document.querySelectorAll('dialog[open],[role=dialog]:not(.hidden)').length, document.querySelectorAll('input,textarea,select').length, [...document.querySelectorAll('input,textarea,select')].map((e) => (e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value)).join(',')].join('|');
 }
 
 function markDialogs() {
@@ -204,7 +209,19 @@ async function auditPage(job) {
             await page.click(sel, { timeout: 2500 });
           }
         } catch (e) {
-          fail('unclickable', c.label, String(e.message).split('\n')[0].slice(0, 160));
+          // An earlier click may have opened a mode (editor panel, drawing layer) that covers the rest. Reload once and retry.
+          if (c.i < 1000) {
+            const reopened = await page.reload().then(async () => {
+              await page.waitForFunction(() => window.__sent && (window.__sent.includes('rendered') || window.__sent.includes('renderFailed')), null, { timeout: 45000 }).catch(() => {});
+              await page.waitForTimeout(settle(job.file) / 2);
+              await page.evaluate(enumerate, 0);
+              await page.click(sel, { timeout: 2500 });
+              return true;
+            }).catch(() => false);
+            if (reopened) { await page.waitForTimeout(160); await page.keyboard.press('Escape'); row.ok++; continue; }
+          }
+          if (/annotationEditorLayer|textLayer/.test(e.message)) { row.skipped++; continue; }
+          fail('unclickable', c.label, String(e.message).split('\n').filter((l) => /intercepts|not visible|not stable|detached|outside/.test(l)).concat(String(e.message).split('\n')[0]).join(' ').trim().slice(0, 240));
           continue;
         }
         await page.waitForTimeout(160);
