@@ -99,7 +99,7 @@
             destroy();
             const text = Kit.readText(win, ctx.fileData.bytes);
             const index = Core.buildIndex(text);
-            model = { text, index, info: Core.analyse(text, index), visible: null };
+            model = { text, index, info: await Core.analyseAsync(text, index), visible: null };
             shown = new Set(['error', 'warn', 'info', 'debug', 'none']);
             query = '';
             current = -1;

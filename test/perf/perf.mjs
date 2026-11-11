@@ -42,8 +42,10 @@ after(async () => {
   await rmdir(dir);
 });
 
+const ONLY = process.env.UV_PERF_ONLY ? new RegExp(process.env.UV_PERF_ONLY, 'i') : null;
+
 for (const { family, make, ready } of FAMILIES) {
-  test(`${family}: renders within the render, long-task and memory budgets`, async () => {
+  test(`${family}: renders within the render, long-task and memory budgets`, { skip: ONLY ? !ONLY.test(family) : false }, async () => {
     const { file, note } = await make(dir);
     const mb = (await stat(join(dir, file))).size / 1048576;
     const page = await browser.newPage({ viewport: { width: 1280, height: 760 } });

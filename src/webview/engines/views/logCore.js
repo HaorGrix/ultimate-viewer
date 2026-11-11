@@ -98,7 +98,7 @@
      * Reads every line once. Typed arrays keep memory small: levels (Uint8Array of level codes) and times (Float64Array of
      * milliseconds, NaN when a line has none), plus counts per level and the first and last time found.
      */
-    function analyse(text, index) {
+    function createAnalyser(text, index) {
         const { starts, count } = index;
         const levels = new Uint8Array(count);
         const times = new Float64Array(count).fill(NaN);
@@ -108,27 +108,65 @@
         let first = NaN;
         let last = NaN;
         let stamped = 0;
-        for (let i = 0; i < count; i++) {
-            const line = lineAt(text, starts, i);
-            const level = findLevel(line);
-            let code = level ? CODE[level] : 0;
-            if (!code && previous && isContinuation(line)) code = previous;
-            levels[i] = code;
-            if (code) counts[LEVELS[code - 1]]++; else counts.none++;
-            if (level || !isContinuation(line)) previous = code;
-            const time = findTime(line);
-            if (time) {
-                stamped++;
-                kinds[time.kind] = (kinds[time.kind] || 0) + 1;
-                if (time.ms !== null) {
-                    times[i] = time.ms;
-                    if (Number.isNaN(first) || time.ms < first) first = time.ms;
-                    if (Number.isNaN(last) || time.ms > last) last = time.ms;
+        const step = (from, to) => {
+            for (let i = from; i < to; i++) {
+                const line = lineAt(text, starts, i);
+                const level = findLevel(line);
+                let code = level ? CODE[level] : 0;
+                if (!code && previous && isContinuation(line)) code = previous;
+                levels[i] = code;
+                if (code) counts[LEVELS[code - 1]]++; else counts.none++;
+                if (level || !isContinuation(line)) previous = code;
+                const time = findTime(line);
+                if (time) {
+                    stamped++;
+                    kinds[time.kind] = (kinds[time.kind] || 0) + 1;
+                    if (time.ms !== null) {
+                        times[i] = time.ms;
+                        if (Number.isNaN(first) || time.ms < first) first = time.ms;
+                        if (Number.isNaN(last) || time.ms > last) last = time.ms;
+                    }
                 }
             }
+        };
+        const finish = () => {
+            const timeKind = Object.keys(kinds).sort((a, b) => kinds[b] - kinds[a])[0] || '';
+            return { levels, times, counts, timeKind, stamped, first, last };
+        };
+        return { count, step, finish };
+    }
+
+    function analyse(text, index) {
+        const analyser = createAnalyser(text, index);
+        analyser.step(0, analyser.count);
+        return analyser.finish();
+    }
+
+    /** Hands the thread back to the page without the 4 ms floor that nested timers get. */
+    function nextTurn() {
+        return new Promise((resolve) => {
+            const channel = new MessageChannel();
+            channel.port1.onmessage = () => { channel.port1.close(); resolve(); };
+            channel.port2.postMessage(0);
+        });
+    }
+
+    /** Same result as analyse, but works in slices of about 20 ms and lets the page breathe between them, so a huge log never blocks input. */
+    async function analyseAsync(text, index) {
+        const analyser = createAnalyser(text, index);
+        const SLICE_MS = 20;
+        const LINES_PER_CHECK = 256;
+        let from = 0;
+        while (from < analyser.count) {
+            const sliceStart = performance.now();
+            while (from < analyser.count && performance.now() - sliceStart < SLICE_MS) {
+                const to = Math.min(analyser.count, from + LINES_PER_CHECK);
+                analyser.step(from, to);
+                from = to;
+            }
+            if (from < analyser.count) await nextTurn();
         }
-        const timeKind = Object.keys(kinds).sort((a, b) => kinds[b] - kinds[a])[0] || '';
-        return { levels, times, counts, timeKind, stamped, first, last };
+        return analyser.finish();
     }
 
     /**
@@ -163,5 +201,5 @@
         return -1;
     }
 
-    return { MAX_LINES, MAX_LINE_CHARS, LEVELS, CODE, buildIndex, lineAt, findTime, findLevel, analyse, filterLines, nextWithLevel };
+    return { MAX_LINES, MAX_LINE_CHARS, LEVELS, CODE, buildIndex, lineAt, findTime, findLevel, analyse, analyseAsync, filterLines, nextWithLevel };
 });

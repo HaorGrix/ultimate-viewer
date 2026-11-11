@@ -264,3 +264,17 @@ describe('view kit', () => {
         expect(Kit.formatBytes(-1)).toBe('');
     });
 });
+
+describe('log analysis in slices', () => {
+    it('gives the same result as the one-piece analysis, also over several slices', async () => {
+        const lines = [];
+        for (let i = 0; i < 20000; i++) lines.push(`2026-11-11 10:00:${String(i % 60).padStart(2, '0')}.000 ${['INFO', 'WARN', 'ERROR', 'DEBUG'][i % 4]} request ${i}`, i % 7 === 0 ? '    at Foo.bar (file.js:1)' : `plain ${i}`);
+        const text = lines.join('\n');
+        const index = Log.buildIndex(text);
+        const whole = Log.analyse(text, index);
+        const sliced = await Log.analyseAsync(text, index);
+        expect(sliced.counts).toEqual(whole.counts);
+        expect(Array.from(sliced.levels)).toEqual(Array.from(whole.levels));
+        expect([sliced.first, sliced.last, sliced.stamped, sliced.timeKind]).toEqual([whole.first, whole.last, whole.stamped, whole.timeKind]);
+    });
+});
