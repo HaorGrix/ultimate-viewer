@@ -310,6 +310,7 @@
         zip.file('word/numbering.xml', numbering(orderedRuns));
         zip.file('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>'
             + rels.map((h, i) => '<Relationship Id="rId' + (i + 11) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="' + xesc(h) + '" TargetMode="External"/>').join('') + '</Relationships>');
+        zip.forEach((_path, entry) => { entry.date = new Date(Date.UTC(2000, 0, 1)); }); // a fixed entry date, so the same input gives the same bytes
         return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
     }
 

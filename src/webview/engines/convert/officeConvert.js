@@ -351,6 +351,7 @@
                 seen.add(name.toLowerCase());
                 zip.file(name + '.csv', M.encode('﻿' + csvText(s.rows, ctx)));
             });
+            zip.forEach((_path, entry) => { entry.date = new Date(Date.UTC(2000, 0, 1)); }); // a fixed entry date, so the same input gives the same bytes
             return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
         }
         if (format === 'json') return M.encode(JSON.stringify(jsonOf(doc), null, 2) + '\n');

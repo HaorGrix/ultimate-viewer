@@ -175,7 +175,10 @@
 
     function baseName(name) {
         // eslint-disable-next-line no-control-regex -- control characters are removed from the suggested file name on purpose
-        return String(name || '').replace(/\.[^./\\]*$/, '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+/, '').slice(0, 120) || 'converted';
+        const clean = String(name || '').replace(/\.[^./\\]*$/, '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+/, '');
+        let cut = '';
+        for (const ch of clean) { if (cut.length + ch.length > 120) break; cut += ch; }
+        return cut.replace(/[ .]+$/, '') || 'converted';
     }
 
     /** Name of one page image: report-page-03.png, padded to the width of the last page number. */

@@ -75,8 +75,14 @@
             });
         }
 
-        // eslint-disable-next-line no-control-regex -- control characters are removed from the suggested file name on purpose
-        function baseName(name) { return String(name).replace(/\.[^./\\]*$/, '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+/, '') || 'converted'; }
+        // The host refuses an export whose whole name is over 200 characters and says nothing, so the base name is cut at 150 UTF-16 units without splitting a pair.
+        function baseName(name) {
+            // eslint-disable-next-line no-control-regex -- control characters are removed from the suggested file name on purpose
+            const clean = String(name).replace(/\.[^./\\]*$/, '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+/, '');
+            let cut = '';
+            for (const ch of clean) { if (cut.length + ch.length > 150) break; cut += ch; }
+            return cut.replace(/[ .]+$/, '') || 'converted';
+        }
 
         /** Converts the open file's text and sends the result to the Save dialog, after showing any loss. */
         async function runData(ext, option) {

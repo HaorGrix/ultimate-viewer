@@ -244,6 +244,7 @@
         certs.forEach((der, i) => zip.file('certificate-' + String(i + 1).padStart(width, '0') + '.pem', armour('CERTIFICATE', der), { date }));
         const warnings = ['Each certificate is rewritten as its own PEM file named certificate-01.pem and so on, in the order of the bundle.'];
         if (skipped) warnings.push(skipped + ' block(s) that are not certificates (keys, requests, parameters) were left out.');
+        zip.forEach((_path, entry) => { entry.date = new Date(Date.UTC(2000, 0, 1)); }); // a fixed entry date, so the same input gives the same bytes
         return { data: await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }), ext: 'zip', warnings };
     }
 

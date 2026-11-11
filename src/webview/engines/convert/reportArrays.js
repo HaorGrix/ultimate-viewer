@@ -38,6 +38,7 @@
     async function zipOf(files) {
         const zip = new (jszip())();
         for (const [name, data] of files) zip.file(name, data, { createFolders: false });
+        zip.forEach((_path, entry) => { entry.date = new Date(Date.UTC(2000, 0, 1)); }); // a fixed entry date, so the same input gives the same bytes
         return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 6 } });
     }
     const safeName = (s) => String(s).replace(/^\/+/, '').replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^\.+/, '_').slice(0, 80) || 'item';
