@@ -10,7 +10,7 @@ async function main(): Promise<void> {
     await runTests({
         ...(version ? { version } : {}),
         // The second path is a stand-in AI agent extension, used only by the Ask AI tests.
-        extensionDevelopmentPath: [root, path.resolve(root, 'test', 'integration', 'fixtures', 'fake-agent')],
+        extensionDevelopmentPath: [process.env.ULTIMATE_VIEWER_PACKAGE_DIR ? path.resolve(process.env.ULTIMATE_VIEWER_PACKAGE_DIR) : root, path.resolve(root, 'test', 'integration', 'fixtures', 'fake-agent')],
         extensionTestsPath: path.resolve(root, 'dist-test', 'integration', allSamples ? 'allSamples.js' : 'suite.js'),
         extensionTestsEnv: { ULTIMATE_VIEWER_TESTING: '1' },
         // A short user-data-dir keeps VS Code's IPC socket path under the 103 character limit.

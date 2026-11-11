@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-11-11] — test(integration): ULTIMATE_VIEWER_PACKAGE_DIR runs the real-editor suite against an unpacked .vsix. The packaged openvsx build passes 83 of 83 in a real VS Code 1.145.3 window.
+
 ## [2026-11-11] — test(integration): fix state leaking between suites. Tests that open a file through the tab takeover now wait for the viewer to render before ending, so the next test's closeAll no longer interrupts a starting viewer (which stopped later viewers rendering); renamed the stale content font test title.
 
 ## [2026-11-11] — test(integration): reopen after close during startup. New regression test closes a viewer immediately after opening it, three rounds over sales.xlsx, report.pdf and people.csv, and checks each reopen renders within 20 s. No product bug found.
