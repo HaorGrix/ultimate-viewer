@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { extensionOf } from './formats';
 import { Logger } from './logger';
+import { closeTabIfOpen } from './tabs';
 import { TakeoverContext, shouldTakeOver } from './takeoverRules';
 
 const EXEMPT_MS = 10_000;
@@ -66,7 +67,7 @@ export class TabTakeover implements vscode.Disposable {
                 preview: tab.isPreview,
                 preserveFocus: !tab.isActive,
             });
-            await vscode.window.tabGroups.close(tab);
+            await closeTabIfOpen(tab);
             this.logger.info(`Opened ${fileName} in the viewer instead of the text editor.`);
         } catch (error) {
             this.logger.warn(`Could not hand ${fileName} to the viewer: ${String(error)}`);

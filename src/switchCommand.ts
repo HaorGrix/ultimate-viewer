@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { extensionOf } from './formats';
 import { type EditorChoice, type Associations, TEXT_EDITOR_ID, TYPE_FAMILIES, planExtensionChoice } from './typeOptOut';
 import { confirmAndWriteAssociations } from './typeOptOutCommand';
+import { closeTabIfOpen } from './tabs';
 import type { TabTakeover } from './takeover';
 import type { UltimateViewerProvider } from './viewerProvider';
 import { ANY_VIEW_TYPE, TEXT_VIEW_TYPE, VIEW_TYPE } from './viewerProvider';
@@ -44,7 +45,7 @@ async function reopenInPlace(uri: vscode.Uri, viewType: string): Promise<void> {
     await vscode.commands.executeCommand('vscode.openWith', uri, viewType, column);
     if (old && !old.isDirty) {
         try {
-            await vscode.window.tabGroups.close(old);
+            await closeTabIfOpen(old);
         } catch {
             // The tab is already gone (for example the editor replaced it itself). Nothing is lost.
         }
