@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { writeLocalOrRemote } from './writeTarget';
 import type { ExportFormat } from './messages';
 
 const FILTER_LABELS: Record<ExportFormat, string> = {
@@ -92,7 +93,7 @@ export type ExportOutcome = { type: 'exportSaved'; name: string } | { type: 'exp
 export async function saveExport(source: vscode.Uri, name: string, format: ExportFormat, data: Uint8Array, pick: ExportPicker = showSaveDialogFor): Promise<ExportOutcome> {
     const target = await pick(vscode.Uri.joinPath(source, '..', name), format);
     if (!target) return { type: 'exportCancelled' };
-    await vscode.workspace.fs.writeFile(target, data);
+    await writeLocalOrRemote(target, data);
     const saved = target.path.split('/').pop() ?? name;
     return { type: 'exportSaved', name: saved };
 }

@@ -6,6 +6,7 @@ import { pickFileToAdd, type AddFilePicker } from './pickFileToAdd';
 import { DocumentConverter, type ConvertOutcome } from './convertDocument';
 import { type ExtractOutcome, type ExtractUi, defaultExtractUi, extractArchive, extractRefused } from './archiveExtract';
 import { readPdfViewSettings } from './pdfSettings';
+import { writeLocalOrRemote } from './writeTarget';
 import { statStamp, watchDocument } from './documentWatcher';
 import { buildWebviewHtml } from './html';
 import { LOSSY_EXTENSIONS, MAX_PDF_EDIT_BYTES, STREAMED_EXTENSIONS, canEditAsCopy, canHexEdit, canStream, extensionOf, isEditable } from './formats';
@@ -927,7 +928,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
 
         const revision = document.pending.revision;
         const bytes = await this.currentBytes(document);
-        await vscode.workspace.fs.writeFile(target, bytes);
+        await writeLocalOrRemote(target, bytes);
         if (inPlace) {
             document.restoredFrom = undefined;
             document.pending.clear(revision);
