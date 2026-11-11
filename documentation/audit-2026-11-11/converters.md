@@ -1,4 +1,35 @@
-# Converters audit, 2026-11-11
+# Converters audit, 2026-11-11 (final)
+
+## Final numbers
+
+- Node groups (12 registry groups plus struct and font), real files from Review/samples, test/fixtures and the conformance corpus (real-existing and real-generated entries only), builders only for gaps: 4,247 conversions, 4,247 passed an independent tool (soffice, pdfinfo, pdftotext, magick, sqlite3, openssl, tar, unzip, Python parsers, PyYAML). 1,846 of 1,846 fidelity checks passed (row counts, and Bengali, Arabic, Hindi, Chinese, Japanese and emoji text in the output).
+- Browser groups (media, raster, diagram), run in the real viewer page through Playwright and the heavy lock: 243 conversions validated by ffprobe, magick identify and pdfinfo, 243 passed; after the draw.io fix the packed .dio file adds 16 more (svg, png 1x/2x/3x for two files), 16 of 16 passed. Total 4,506 conversions, 4,506 passed.
+- Bad input (empty, truncated, corrupt fixtures from the conformance corpus, up to 4 targets each): 2,049 node conversions plus 238 browser conversions. Every one ended in a plain refusal sentence or in an output the independent validator accepts. 0 hangs, 0 stack traces, 0 garbage files, 0 empty-file outputs. 72 re-encodings of non-UTF-8 corrupt text have no independent validator (the source cannot be decoded).
+- Tests: 55 in test/converters (loss dialog, cancel, export names, collisions, read-only folder, round trips, locked and junk files, determinism), 390 in test/convert, all passing; tsc and eslint clean.
+
+## Fixed in this pass
+
+1. Long source file names made the host drop the export silently (earlier pass).
+2. Zip outputs differed on every run (earlier pass).
+3. A 5-byte junk or text file named .xlsx, .xlsm or .ods is refused before conversion ("not a valid .xlsx file").
+4. Password protected ODS, ODT, DOCX and XLSX say so and tell the user to open the file in the viewer and enter its password.
+5. An empty CSV, TSV, YAML or JSON no longer converts to "[]" or "{}"; it is refused as empty.
+6. A cut-off gzip, zlib or deflate file is refused instead of saved short.
+7. A packed (compressed) draw.io file failed with "Cannot read properties of undefined (reading 'Inflate')" because fflate was not loaded; it is now loaded on demand.
+8. Name collision: the Save dialog opens on the next free name ("name (2).ext"), so nothing is replaced unless the person picks that name and confirms the dialog's own replace question.
+9. A read-only or full target folder gives a plain message ("Nothing was written. Choose another folder"), nothing is left behind, and the page is told (new exportFailed outcome).
+10. Cancel: registry conversions show a Cancel box after 0.3 s; Cancel or Escape answers at once (test: under 1 s), drops the result, and nothing reaches the Save dialog.
+
+## What remains
+
+- Cancel drops the result and sends an abort signal, but no converter reads the signal yet, so heavy synchronous work still finishes in the background. The picture and PDF-page flows in convertMedia.js are not wrapped.
+- Honest refusals, not defects: wma audio and a MicroDVD .sub sample the browser cannot decode or read; an EXR sample with an invalid header; rar, 7z, cab, xz, bzip2 need the page backend (refused in node).
+- Source types still without a real or real-generated sample: see the per-group lists below (hand-built conformance files were excluded by instruction).
+- Real-editor checks of the Save dialog itself (overwrite prompt, read-only folder through the dialog) are covered by unit tests with a fake picker, not by the editor suite.
+
+---
+
+# Earlier pass (first run, kept for the per-group tables)
 
 Result in numbers: 3,484 conversions on real or built sample files were opened by independent tools; 3,483 passed, 1 has no independent validator (a raw `.bin` from a gzip decompress). 43 fidelity checks passed. 41 new unit tests in test/converters/converterAudit.test.ts pass. Two product defects were found and fixed (below). The three browser-only groups (media, raster, diagram) could not be run end to end in this pass; see the honest list.
 

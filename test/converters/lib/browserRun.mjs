@@ -7,6 +7,7 @@ import { start } from '../../e2e/helpers.mjs';
 
 const out = process.argv[2];
 const BAD = process.argv[3] === 'bad';
+const ONLY = process.argv[4] ? new Set(process.argv[4].split(',')) : null;
 if (!out) throw new Error('usage: browserRun.mjs <outDir> [bad]');
 mkdirSync(out, { recursive: true });
 const CONF = '/Users/musfiqurtuhin/Desktop/UltimateViewer-Review/conformance';
@@ -57,7 +58,7 @@ const convertInPage = (args) => page.evaluate(async ({ g, ext, format, data }) =
 for (const g of GROUPS) {
     for (const ext of allExts) {
         const targets = await page.evaluate(({ g, ext }) => (window[g].targetsFor(ext, new Uint8Array(0)) || []).map((t) => ({ format: t.format || t.target, ext: t.ext })), { g, ext });
-        if (!targets.length) continue;
+        if (!targets.length || (ONLY && !ONLY.has(ext))) continue;
         const jobs = BAD
             ? ['empty', 'truncated', 'corrupt'].map((kind) => ({ kind, file: confFile(ext, kind) })).filter((j) => j.file)
             : (samples.get(ext) || []).slice(0, 2).map((file) => ({ kind: 'valid', file }));

@@ -169,6 +169,15 @@
         async drawio(text) {
             const D = root.UVDrawio;
             if (!D || !root.DOMPurify) fail('The draw.io renderer is not loaded in this view.', 'render');
+            if (!root.fflate && root.document) {
+                // A packed (compressed) draw.io file needs fflate, which the viewer loads only when it opens such a file.
+                await new Promise((resolve) => {
+                    const el = root.document.createElement('script');
+                    el.src = new root.URL((root.__uvLibBase || 'libs/') + 'fflate.min.js', root.location.href).href;
+                    el.onload = resolve; el.onerror = resolve;
+                    root.document.head.appendChild(el);
+                });
+            }
             let file;
             try { file = D.openDrawio(text, (xml) => new root.DOMParser().parseFromString(xml, 'application/xml'), root.fflate); } catch (error) { fail('The diagram could not be opened: ' + error.message, 'invalid'); }
             if (!file.pages.length) fail('The diagram has no pages.', 'invalid');
