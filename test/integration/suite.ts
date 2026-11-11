@@ -540,6 +540,20 @@ export async function run(): Promise<void> {
                 assert.ok(tabs[0].input instanceof vscode.TabInputText, 'and it is the text editor');
             });
 
+            g.test('reopening a file right after closing it mid-startup still renders', async () => {
+                const names = ['sales.xlsx', 'report.pdf', 'people.csv'];
+                for (let round = 0; round < 3; round++) {
+                    for (const name of names) {
+                        await vscode.commands.executeCommand('vscode.openWith', uri(name), VIEW_TYPE);
+                        await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+                    }
+                    for (const name of names) {
+                        await closeAll();
+                        await openedAndRendered(name, () => vscode.commands.executeCommand('vscode.openWith', uri(name), VIEW_TYPE));
+                    }
+                }
+            });
+
             g.test('Open in FileGrix swaps a text tab for the FileGrix text view of the same type', async () => {
                 await closeAll();
                 const target = uri('../../../package.json');
