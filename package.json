@@ -2326,6 +2326,7 @@
     "vscode:prepublish": "node esbuild.js --minify",
     "compile": "node esbuild.js",
     "watch": "node esbuild.js --watch",
+    "coverage:counts": "node scripts/coverage-counts.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint src test scripts",
     "test": "vitest run",

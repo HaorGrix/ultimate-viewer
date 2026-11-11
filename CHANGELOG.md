@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-11-11] — docs(coverage): scripts/coverage-counts.mjs derives viewer, converter and editor counts from the code and writes documentation/Coverage-Counts.md (pnpm run coverage:counts), with test/coverageCounts.test.ts.
+
 ## [2026-11-11] — fix(viewer): tab takeover and the Open in Text Editor / Open in FileGrix swap on VS Code 1.104 (Antigravity). VS Code 1.104 replaces Tab objects when an editor takes over a tab, so the captured tab was stale and closing it failed; the tab is now looked up again by what it shows (src/tabs.ts) before it is closed.
 
 ## [2026-11-11] — test(integration): ULTIMATE_VIEWER_PACKAGE_DIR runs the real-editor suite against an unpacked .vsix. The packaged openvsx build passes 83 of 83 in a real VS Code 1.145.3 window.
