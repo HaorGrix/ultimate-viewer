@@ -95,14 +95,15 @@ describe('Slides (copy): edit slide text', () => {
 const make = (name, args) => { const f = join(work, name); run('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=0.6', ...args, f]); return f; };
 const audioHash = (f) => run('ffmpeg', ['-v', 'error', '-i', f, '-map', '0:a:0', '-c', 'copy', '-f', 'md5', '-']).trim();
 describe('Audio tags (copy)', () => {
-    for (const [ext, args] of [['mp3', ['-c:a', 'libmp3lame']], ['wav', []], ['flac', ['-c:a', 'flac']], ['m4a', ['-c:a', 'aac']]]) {
+    for (const [ext, args] of [['mp3', ['-c:a', 'libmp3lame']], ['wav', []], ['flac', ['-c:a', 'flac']], ['m4a', ['-c:a', 'aac']], ['ogg', ['-c:a', 'vorbis', '-strict', '-2', '-ac', '2', '-ar', '44100']], ['opus', ['-c:a', 'libopus']]]) {
         it(`${ext}: tags read back through ffprobe in every script and the audio stream is unchanged`, () => {
             if (!need('ffmpeg', 'ffprobe')) return;
             const src = make(`tone.${ext}`, args);
             const bytes = new Uint8Array(readFileSync(src));
             const out = audio.write(ext, bytes, { tags: { title: SCRIPTS.bengali, artist: SCRIPTS.arabic, album: SCRIPTS.cjk } });
             const f = put(`tagged.${ext}`, out);
-            const tags = JSON.parse(run('ffprobe', ['-v', 'error', '-show_entries', 'format_tags', '-of', 'json', f])).format.tags || {};
+            const probe = JSON.parse(run('ffprobe', ['-v', 'error', '-show_entries', 'format_tags:stream_tags', '-of', 'json', f]));
+            const tags = { ...(probe.format && probe.format.tags), ...(probe.streams && probe.streams[0] && probe.streams[0].tags) };
             const lower = Object.fromEntries(Object.entries(tags).map(([k, v]) => [k.toLowerCase(), v]));
             expect(lower.title).toBe(SCRIPTS.bengali);
             expect(lower.artist).toBe(SCRIPTS.arabic);

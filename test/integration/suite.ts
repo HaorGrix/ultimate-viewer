@@ -33,6 +33,8 @@ interface Api {
         onDidExtract: vscode.Event<{ uri: vscode.Uri; outcome: { status: string; written: number; skipped: number; skippedDetail: { path: string; reason: string }[]; destination?: string; message?: string } }>;
         onDidPrint: vscode.Event<{ uri: vscode.Uri; outcome: { type: string; message?: string; name?: string }; file?: string }>;
         reloads(uri: vscode.Uri): { size: number; count: number } | undefined;
+        setOverwriteConfirm(confirm: ((fileName: string) => Promise<boolean>) | undefined): void;
+        save(uri: vscode.Uri): Promise<void>;
         contentFontSent(): { count: number; last: string | undefined };
         review: {
             last(uri: vscode.Uri): ReviewState | undefined;
@@ -481,6 +483,67 @@ export async function run(): Promise<void> {
                 fs.writeFileSync(file, '# Theirs, written by an agent\n');
                 await wait(3000);
                 assert.strictEqual(api.testing.reloads(uri)?.count ?? 0, before, 'no automatic reload over unsaved edits');
+            });
+
+            g.test('saving over a file that changed on disk asks first and never overwrites silently', async () => {
+                await closeAll();
+                const api = await activateApi();
+                const file = path.join(folder, 'conflict.md');
+                fs.writeFileSync(file, '# Mine\n');
+                await openWithViewer('conflict.md', folder);
+                const uri = vscode.Uri.file(file);
+                await api.testing.dispatch(uri, { type: 'contentChanged' });
+                await api.testing.flushPending(uri);
+                fs.writeFileSync(file, '# Theirs, written by someone else while I was editing\n');
+                const asked: string[] = [];
+                try {
+                    api.testing.setOverwriteConfirm(async (name) => { asked.push(name); return false; });
+                    await assert.rejects(api.testing.save(uri), (error: Error) => error instanceof vscode.CancellationError);
+                    assert.deepStrictEqual(asked, ['conflict.md'], 'the person was asked once, naming the file');
+                    assert.strictEqual(fs.readFileSync(file, 'utf8'), '# Theirs, written by someone else while I was editing\n', 'declining writes nothing');
+                    api.testing.setOverwriteConfirm(async () => true);
+                    await api.testing.save(uri);
+                    assert.strictEqual(fs.readFileSync(file, 'utf8'), '# Mine\n', 'accepting writes the editor version');
+                    assert.deepStrictEqual(fs.readdirSync(folder).filter((n) => n.endsWith('.tmp')), [], 'no temporary file is left behind');
+                } finally {
+                    api.testing.setOverwriteConfirm(undefined);
+                }
+            });
+
+            g.test('a read-only file gives a plain message and nothing is written', async () => {
+                await closeAll();
+                const api = await activateApi();
+                const file = path.join(folder, 'locked.md');
+                fs.writeFileSync(file, '# Locked\n');
+                await openWithViewer('locked.md', folder);
+                const uri = vscode.Uri.file(file);
+                await api.testing.dispatch(uri, { type: 'contentChanged' });
+                await api.testing.flushPending(uri);
+                fs.chmodSync(file, 0o444);
+                try {
+                    await assert.rejects(api.testing.save(uri), /read-only or you do not have permission[\s\S]*still open here/);
+                    assert.strictEqual(fs.readFileSync(file, 'utf8'), '# Locked\n');
+                    assert.deepStrictEqual(fs.readdirSync(folder).filter((n) => n.endsWith('.tmp')), []);
+                    assert.ok(api.testing.pendingBytes(uri), 'the unsaved edit is still held');
+                } finally {
+                    fs.chmodSync(file, 0o644);
+                }
+            });
+
+            g.test('a normal save replaces the file whole, keeps its mode and leaves no temporary file', async () => {
+                await closeAll();
+                const api = await activateApi();
+                const file = path.join(folder, 'plain-save.md');
+                fs.writeFileSync(file, '# Plain\n');
+                fs.chmodSync(file, 0o640);
+                await openWithViewer('plain-save.md', folder);
+                const uri = vscode.Uri.file(file);
+                await api.testing.dispatch(uri, { type: 'contentChanged' });
+                await api.testing.flushPending(uri);
+                await api.testing.save(uri);
+                assert.strictEqual(fs.readFileSync(file, 'utf8'), '# Plain\n');
+                assert.strictEqual(fs.statSync(file).mode & 0o777, 0o640);
+                assert.deepStrictEqual(fs.readdirSync(folder).filter((n) => n.endsWith('.tmp')), []);
             });
 
             g.test('deleting the open file does not break the viewer', async () => {

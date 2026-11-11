@@ -245,6 +245,14 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         /** Replaces the Save dialog of exports (undefined puts the real dialog back), so a test can pick the target file. */
         setExportPicker: (picker: ExportPicker | undefined): void => { this.exportPicker = picker; },
         setAddFilePicker: (picker: AddFilePicker | undefined): void => { this.addFilePicker = picker; },
+        /** Answers the "changed on disk, overwrite?" question without a dialog; undefined puts the real dialog back. */
+        setOverwriteConfirm: (confirm: ((fileName: string) => Promise<boolean>) | undefined): void => { this.overwriteConfirm = confirm; },
+        /** Runs the same in-place save as the Save command, for a document that has a viewer. */
+        save: async (uri: vscode.Uri): Promise<void> => {
+            const document = this.documents.get(documentKey(uri));
+            if (!document) throw new Error('No viewer is open for this file.');
+            await this.saveCustomDocument(document);
+        },
         /** How many documents the host currently has a viewer panel for, whatever the fragments of the URIs that opened them. */
         openPanels: (): number => this.panels.size,
         /** The last review state posted to the page of this file, the event that fires with each one, and the kept versions. */
@@ -256,6 +264,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         },
     };
     private exportPicker: ExportPicker | undefined;
+    private overwriteConfirm: ((fileName: string) => Promise<boolean>) | undefined;
     private addFilePicker: AddFilePicker | undefined;
     readonly converter: DocumentConverter;
     private contentFontSent = 0;
@@ -902,6 +911,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
 
     /** Asks before saving over a file that changed on disk after this viewer loaded it. Never overwrites silently. */
     private async confirmOverwriteNewer(fileName: string): Promise<boolean> {
+        if (this.overwriteConfirm) return this.overwriteConfirm(fileName);
         const label = vscode.l10n.t('Overwrite');
         const choice = await vscode.window.showWarningMessage(
             vscode.l10n.t('{0} changed on disk after you opened it. Overwrite it with your version?', fileName),
