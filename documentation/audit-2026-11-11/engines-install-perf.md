@@ -59,3 +59,10 @@ Fresh 1.104.0 real-editor run (package built from the current tree with `scripts
 - Log: the hidden-content text scan (`homoglyphs` in `textScan.js` 360 ms plus several prompt-injection regexes about 400 ms) and the log analysis (`findTime` 339 ms, `findLevel` 114 ms, `analyse` 79 ms in `logCore.js`). Fix: run the scan and `analyse` in time slices that yield to the page.
 - GLB: one function in the bundled three.js (`M`, 425 ms), the geometry build for 250,000 vertices. Fix: build in steps with yielding, or cap the mesh drawn at open.
 These three are still in `EXCEPTIONS`; the profiles are the starting point for fixing them.
+
+## Perf fixes, result
+| Family | Longest task before | After | Status |
+|---|---|---|---|
+| Log (260k lines) | 409 ms | 177 ms | Fixed: `analyseAsync` in `logCore.js` works in 20 ms slices and yields; render 947 ms to 7863 ms (still under 10 s). Exception removed, budget strict. Unit test checks it equals the one-piece result. |
+| GLB (498k triangles) | 371 ms | 313 ms | Improved only: `modelView.js` now yields between parse, mesh collection and statistics. The rest is one block inside bundled three.js (likely the first GPU upload under the software renderer). Still an exception, ceiling 600 ms. |
+| XLSX (100k rows) | 991 ms | 991 ms | Not fixed. The block is ExcelJS `workbook.xlsx.load` (sax parse and row reconcile in the vendored library, about 1.3 s of busy time with JSZip inflate). The hidden-content scan already yields every 12 ms. Real fix needs a worker plus a cheaper way to hand the workbook back (rebuilding ExcelJS's model on the main thread is itself synchronous), or a values-only path for big files that would drop styles on save. That is a design decision for the owner. Still an exception, ceiling 1500 ms. |

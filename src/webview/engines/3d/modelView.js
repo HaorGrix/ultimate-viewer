@@ -110,6 +110,9 @@
             }
         }
 
+        /** Lets the page handle input and paint between the heavy steps of opening a large model. */
+        const breathe = () => new Promise((resolve) => win.setTimeout(resolve, 0));
+
         function partsOf(object) {
             const parts = [];
             object.traverse((o) => {
@@ -310,11 +313,14 @@
                         notes.push(t('The scene could not be drawn: {reason}', { reason: error.message }));
                     }
                     if (my !== epoch) return;
+                    await breathe();
                     parts = object ? partsOf(object) : [];
+                    await breathe();
                     if (object && !parts.length) notes.push(t('The file holds no mesh or point geometry.'));
                 }
                 if (object && parts.length) {
                     const stats = S.modelStats(parts);
+                    await breathe();
                     let box = stats.bounds;
                     if (!box) notes.push(t('The file holds no geometry.'));
                     else if (!webglAvailable()) notes.push(t('WebGL is not available in this window, so only the statistics are shown.'));

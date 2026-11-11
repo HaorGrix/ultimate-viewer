@@ -19,8 +19,7 @@ const HEAP_BUDGET_MB = 500;
 /** family -> { longTaskMs?, heapMb?, renderMs?, reason }. Empty means every family meets the standard budgets. */
 const EXCEPTIONS = {
   XLSX: { longTaskMs: 1500, reason: 'the workbook is unzipped and its 100,000 rows parsed on the main thread in one block (measured 991 ms); moving the parse into a worker is open work' },
-  GLB: { longTaskMs: 600, reason: 'one block uploads 250,000 vertices to the software renderer used in headless Chrome (measured 371 ms); a real GPU is faster' },
-  Log: { longTaskMs: 600, reason: 'the 27 MB text is split and its line index built in one block (measured 409 ms); chunked indexing is open work' },
+  GLB: { longTaskMs: 600, reason: 'one block inside the bundled three.js (measured 313 ms after yielding between the load steps); most likely the first upload of 250,000 vertices to the software renderer used in headless Chrome, which a real GPU does faster' },
 };
 
 let env;
