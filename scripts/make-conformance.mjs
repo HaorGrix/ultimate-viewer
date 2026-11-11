@@ -81,7 +81,7 @@ const MAGIC = {
     sqlite3: [0, '53514c69746520666f726d6174203300'], webp: [8, '57454250'], mp3: null, wav: [0, '52494646'], woff: [0, '774f4646'],
     woff2: [0, '774f4632'], ico: [0, '00000100'], psd: [0, '38425053'], '7z': [0, '377abcaf271c'], rar: [0, '526172211a07'],
     xz: [0, 'fd377a585a00'], bz2: [0, '425a68'], zst: [0, '28b52ffd'], tif: [0, '49492a00|4d4d002a'], tiff: [0, '49492a00|4d4d002a'],
-    msg: [0, 'd0cf11e0a1b11ae1'], rdb: [0, '5245444953'],
+    msg: [0, 'd0cf11e0a1b11ae1'], rdb: [0, '5245444953'], pth: [0, '504b0304|80'], pt: [0, '504b0304|80'],
     parquet: [0, '50415231'], avro: [0, '4f626a01'], epub: [0, '504b0304'], odt: [0, '504b0304'], ods: [0, '504b0304'], odp: [0, '504b0304'],
 };
 const magicOk = (ext, buf) => {
@@ -89,6 +89,8 @@ const magicOk = (ext, buf) => {
     if (!m) return true;
     return m[1].split('|').some((h) => buf.subarray(m[0], m[0] + h.length / 2).toString('hex') === h);
 };
+// Files with these names exist on this Mac but are not the format (a styles-only template, a firmware blob); the generator makes the real thing.
+const NO_LOCAL = new Set(['ott', 'ptx']);
 const PRIVATE = /PRIVATE KEY|AGE-SECRET-KEY|BEGIN PGP PRIVATE/;
 const CRYPTO_LIKE = new Set(['pem', 'key', 'der', 'p12', 'pfx', 'jks', 'pub', 'gpg', 'pgp', 'asc', 'sops', 'age', 'jwt', 'crt', 'cer', 'csr']);
 const UNSAFE_PATH = /(^|[\/._-])(env|secret|secrets|credential|credentials|password|passwd|token|id_rsa|id_ed25519|keychain)([\/._-]|$)/i;
@@ -134,6 +136,7 @@ function buildIndex() {
 }
 
 function pickLocal(index, ext) {
+    if (NO_LOCAL.has(ext)) return undefined;
     const list = (index.get(ext) ?? []).slice().sort((a, b) => a.tier - b.tier || a.name.localeCompare(b.name) || a.file.localeCompare(b.file));
     const minSize = isTextExt(ext) ? 16 : 64;
     for (const c of list) {
@@ -179,7 +182,7 @@ function base(kind) {
 }
 
 const OFFICE_CONVERT = {
-    docx: ['writer', 'docx:MS Word 2007 XML'], doc: ['writer', 'doc:MS Word 97'], odt: ['writer', 'odt'], ott: ['writer', 'ott'], rtf: ['writer', 'rtf'],
+    docx: ['writer', 'docx:MS Word 2007 XML'], doc: ['writer', 'doc:MS Word 97'], odt: ['writer', 'odt'], ott: ['writer', 'ott:writer8_template'], rtf: ['writer', 'rtf'],
     xlsx: ['calc', 'xlsx:Calc MS Excel 2007 XML'], xls: ['calc', 'xls:MS Excel 97'], ods: ['calc', 'ods'],
     odp: ['impress', 'odp'], pptx: ['impress', 'pptx:Impress MS PowerPoint 2007 XML'], ppt: ['impress', 'ppt:MS PowerPoint 97'],
     pdf: ['writer', 'pdf:writer_pdf_Export'], epub: ['writer', 'epub:EPUB'],
@@ -205,14 +208,15 @@ function officeBase(ext) {
 const FFMPEG_AUDIO = { mp3: [], wav: [], ogg: [], flac: [], m4a: [], aac: [], aiff: [], amr: ['-ar', '8000', '-ac', '1'], opus: [], wma: [] };
 const FFMPEG_VIDEO = ['mp4', 'mov', 'webm', 'mkv', 'avi', 'flv', 'm4v', '3gp', 'wmv', 'mpg'];
 const MAGICK = {
-    png: [], jpg: [], gif: [], webp: [], bmp: [], avif: [], tif: [], psd: [], tga: [], dds: [], ppm: [], pgm: [], hdr: [], exr: [], jp2: [], jxl: [], heic: [],
-    ico: ['-resize', '64x64!'], cur: ['-resize', '32x32!'], icns: ['-resize', '64x64!'], xcf: [],
+    png: [], jpg: [], gif: [], webp: [], bmp: [], avif: [], tif: [], psd: [], tga: [], dds: [], ppm: [], pgm: [], hdr: [], heic: [],
+    ico: ['-resize', '64x64!'], cur: ['-resize', '32x32!'], icns: ['-resize', '64x64!'],
 };
 const SQLITE_FAMILY = new Set(['db', 'sqlite']);
 const SQL = 'create table items(id integer primary key, name text not null, qty integer); insert into items(name, qty) values (\'widget\', 3), (\'gadget\', 5); create index idx_items_name on items(name);';
 
 const enc = (s) => Buffer.from(s, 'utf8');
 const TEXT_VALID = {
+    ptx: '.version 7.0\n.target sm_50\n.address_size 64\n\n.visible .entry conformance()\n{\n\tret;\n}\n',
     md: '# Conformance sample\n\nA paragraph with **bold**, *italic* and a [link](https://example.com).\n\n- one\n- two\n\n| a | b |\n|---|---|\n| 1 | 2 |\n',
     csv: 'name,qty,price\nwidget,3,4.50\ngadget,5,9.25\n',
     tsv: 'name\tqty\tprice\nwidget\t3\t4.50\ngadget\t5\t9.25\n',
@@ -363,7 +367,6 @@ const ZIP_BUILDERS = {
     sketch: ['handbuilt', () => [['meta.json', '{"version":136,"app":"com.bohemiancoding.sketch3"}'], ['document.json', '{"_class":"document","pages":[]}'], ['pages/p1.json', '{"_class":"page","layers":[]}']]],
     fig: ['handbuilt', () => [['canvas.fig', 'fig-kiwi'], ['meta.json', '{"version":1}']]],
     xd: ['handbuilt', () => [['manifest', '{"children":[]}'], ['mimetype', 'application/vnd.adobe.xd']]],
-    xlsb: ['handbuilt', () => [['[Content_Types].xml', xml('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="bin" ContentType="application/vnd.ms-excel.sheet.binary.macroEnabled.main"/></Types>')], ['xl/workbook.bin', Buffer.alloc(8)]]],
 };
 
 const PY = {
@@ -400,6 +403,7 @@ async function generate(ext, dest) {
         return ['real-generated', 'ffmpeg test pattern'];
     }
     if (ext === 'apng') { run('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc=duration=1:size=64x48:rate=5', '-f', 'apng', dest]); return ['real-generated', 'ffmpeg']; }
+    if (ext === 'exr' || ext === 'jp2') { run('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc=size=64x48:rate=1', '-frames:v', '1', '-c:v', ext === 'exr' ? 'exr' : 'jpeg2000', dest]); return ['real-generated', 'ffmpeg test pattern']; }
     if (ext in MAGICK) { run('magick', ['rose:', ...MAGICK[ext], ...(ext === 'jpg' ? ['-quality', '80'] : []), dest]); return ['real-generated', 'magick rose:']; }
     if (ext === 'svgz') { writeFileSync(dest, gzipSync(enc(TEXT_VALID.svg), { level: 9 })); return ['real-generated', 'gzip of the svg sample']; }
     if (SQLITE_FAMILY.has(ext)) { run('sqlite3', [dest, SQL]); return ['real-generated', 'sqlite3']; }
@@ -476,14 +480,13 @@ const HANDBUILT_BIN = {
     lnk: () => { const b = Buffer.alloc(76); b.writeUInt32LE(0x4c, 0); Buffer.from('0114020000000000c000000000000046', 'hex').copy(b, 4); return b; },
     ani: () => Buffer.concat([enc('RIFF'), le32(4 + 8 + 36), enc('ACON'), enc('anih'), le32(36), le32(36), Buffer.alloc(32)]),
     shp: () => { const b = Buffer.alloc(100); b.writeInt32BE(9994, 0); b.writeInt32BE(50, 24); b.writeInt32LE(1000, 28); b.writeInt32LE(1, 32); return b; },
-    las: () => { const b = Buffer.alloc(227); b.write('LASF', 0, 'latin1'); b[24] = 1; b[25] = 2; b.writeUInt16LE(227, 94); b.writeUInt32LE(227, 96); b[104] = 0; b.writeUInt16LE(20, 105); return b; },
+    las: () => { const b = Buffer.alloc(247); b.write('LASF', 0, 'latin1'); b[24] = 1; b[25] = 2; b.writeUInt16LE(227, 94); b.writeUInt32LE(227, 96); b[104] = 0; b.writeUInt16LE(20, 105); b.writeUInt32LE(1, 107); for (const at of [131, 139, 147]) b.writeDoubleLE(0.01, at); b.writeInt32LE(100, 227); b.writeInt32LE(200, 231); b.writeInt32LE(300, 235); return b; },
     splat: () => Buffer.alloc(32), gsplat: () => Buffer.alloc(32),
     rds: () => gzipSync(Buffer.concat([enc('X\n'), be32(2), be32(0x030500), be32(0x020300), be32(254)])),
     safetensors: () => { const h = enc('{"w":{"dtype":"F32","shape":[2,3],"data_offsets":[0,24]}}'); const pad = (8 - (h.length % 8)) % 8; return Buffer.concat([Buffer.concat([le32(h.length + pad), le32(0)]), h, enc(' '.repeat(pad)), Buffer.alloc(24)]); },
     wasm: () => Buffer.from('0061736d01000000', 'hex'),
     gguf: () => Buffer.concat([enc('GGUF'), le32(3), Buffer.alloc(16)]),
     onnx: () => Buffer.from('08083a00', 'hex'),
-    mlmodel: () => Buffer.from('0801', 'hex'),
     nc: () => Buffer.concat([enc('CDF\x01'), Buffer.alloc(28)]),
     mat: () => { const b = Buffer.alloc(128); b.write('MATLAB 5.0 MAT-file, conformance sample', 0, 'latin1'); b.fill(0x20, 39, 116); b.writeUInt16LE(0x0100, 124); b.write('IM', 126, 'latin1'); return b; },
     mid: () => Buffer.concat([enc('MThd'), be32(6), Buffer.from('000000010060', 'hex'), enc('MTrk'), be32(12), Buffer.from('00903c40', 'hex'), Buffer.from('60803c40', 'hex'), Buffer.from('00ff2f00', 'hex')]),

@@ -54,6 +54,7 @@
         const urls = [];
         let controls = null;
         let pendingZoom = null;
+        let aiffEpoch = 0;
         /** Rotate, crop, resize and save-as-new-file controls; absent when the editor scripts are not loaded (older cached pages). */
         const imageEdit = win.UVImageEditUi && win.UVImageEditCore ? win.UVImageEditUi.create(ctx, win) : null;
         /** Tag and metadata editor for audio files and pictures; absent when its scripts are not loaded. */
@@ -78,6 +79,7 @@
         }
 
         function destroy() {
+            aiffEpoch++;
             stopPlayers();
             if (controls) {
                 controls.destroy();
@@ -107,11 +109,19 @@
             let mediaUrl = fileData.resourceUri;
             if (!mediaUrl) {
                 if (!fileData.bytes) throw new Error('No file content loaded');
-                mediaUrl = blobUrl(fileData.bytes, mediaMimeType(fileData.ext));
+                mediaUrl = fileData.ext === 'aiff' ? null : blobUrl(fileData.bytes, mediaMimeType(fileData.ext));
             }
             const player = doc.createElement(isVideo(fileData.ext) ? 'video' : 'audio');
             player.addEventListener('error', () => fail('The player could not play this file.'));
-            player.src = mediaUrl;
+            if (fileData.ext === 'aiff' && win.UVAiffCore) {
+                // The player does not decode AIFF: the sound is copied into a WAV first.
+                const epoch = ++aiffEpoch;
+                (async () => {
+                    const source = fileData.bytes || new Uint8Array(await (await win.fetch(fileData.resourceUri)).arrayBuffer());
+                    if (epoch !== aiffEpoch) return;
+                    player.src = blobUrl(win.UVAiffCore.toWav(source), 'audio/wav');
+                })().catch((error) => { if (epoch === aiffEpoch) fail(error && error.message ? error.message : 'The player could not play this file.'); });
+            } else player.src = mediaUrl;
             player.controls = true;
             player.autoplay = false;
             container.appendChild(player);

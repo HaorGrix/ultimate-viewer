@@ -163,7 +163,7 @@
             r.textContent = '';
             const notes = [];
             const side = el('div', { class: 'm3-side' });
-            const main = el('div', { class: 'm3-main m3-map' });
+            const main = el('div', { class: 'm3-main m3-map', tabindex: '0', role: 'region', 'aria-label': t('Map and tables') });
             const body = el('div', { class: 'm3-body' }, main, side);
             const toolbar = el('div', { class: 'm3-bar', role: 'toolbar', 'aria-label': t('Map controls') });
             r.append(el('h2', { class: 'm3-title', text: fileData.name || ext }), toolbar, body);

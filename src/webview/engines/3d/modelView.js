@@ -267,12 +267,12 @@
             if (family === 'structure') {
                 const info = ext === 'dwg' ? S.parseDwg(bytes) : ext === 'blend' ? S.parseBlend(bytes) : (ext === 'step' || ext === 'stp') ? S.parseStep(S.asText(bytes)) : S.parseIges(S.asText(bytes));
                 if (info.compressed) notes.push(t('This Blender file is {kind} compressed. The header is not read.', { kind: info.compressed }));
-                body.prepend(el('div', { class: 'm3-main' }, structureBlock(info)));
+                body.prepend(el('div', { class: 'm3-main', tabindex: '0', role: 'region', 'aria-label': t('File structure') }, structureBlock(info)));
                 notes.push(t(NOTES[ext === 'stp' ? 'step' : ext === 'igs' ? 'iges' : ext]));
             } else if (family === 'dxf') {
                 const model = S.parseDxf(S.asText(bytes));
                 const svg = S.dxfToSvg(model, { width: 1000, height: 700, stroke: cssVar('--uv-fg', '#888888') });
-                const main = el('div', { class: 'm3-main m3-drawing' });
+                const main = el('div', { class: 'm3-main m3-drawing', tabindex: '0', role: 'region', 'aria-label': t('Drawing') });
                 if (svg) {
                     blobUrl = win.URL.createObjectURL(new win.Blob([svg], { type: 'image/svg+xml' }));
                     main.append(el('img', { src: blobUrl, alt: t('Drawing with {n} entities', { n: model.total }), class: 'm3-svg' }));
@@ -286,7 +286,7 @@
             } else {
                 const T = await loadThree();
                 if (my !== epoch) return;
-                const main = el('div', { class: 'm3-main' });
+                const main = el('div', { class: 'm3-main', tabindex: '0', role: 'region', 'aria-label': t('3D view') });
                 body.prepend(main);
                 let object; let parts;
                 if (family === 'cloud') {

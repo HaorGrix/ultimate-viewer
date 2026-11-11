@@ -791,7 +791,7 @@
                 language: Types.languageFor(ext, split.text.slice(0, 200)),
                 validator: Types.validatorFor(ext, split.text.slice(0, 200)),
                 treeInfo: Tree.kindFor(fileData.originalName, ext), tree: null,
-                readOnlyReason: '', colourNote: '', savedText: split.text,
+                readOnlyReason: fileData.readOnlyReason || '', colourNote: '', savedText: split.text,
             };
             indexText(split.text);
             view.editable = !fileData.readOnly;
@@ -925,6 +925,33 @@
             locations: ['line'],
             goTo: (ctx, location) => get(ctx).goTo(location),
             currentLocation: () => (view ? view.currentLocation() : null),
+            captureState: () => (view ? view.capture() : null),
+            restoreState: (state) => view && view.restore(state),
+            reset: () => view && view.reset(),
+            themeChanged: () => view && view.themeChanged(),
+            destroy: () => view && view.destroy(),
+        });
+        // A binary property list (bplist00, usually a .plist) is shown as the equivalent XML property list, read-only, so the tree and colours work.
+        // A refusal is thrown as a plain sentence and ends on the preview page.
+        registry.register({
+            id: 'bplist',
+            extensions: [],
+            kinds: ['bplist'],
+            paneId: 'code-viewer',
+            detect: (ctx) => {
+                const win = getWin();
+                return win.UVBplist && ctx.fileData.bytes && win.UVBplist.isBplist(ctx.fileData.bytes) ? 'bplist' : null;
+            },
+            extensionFor: () => 'plist',
+            render: (ctx) => {
+                const win = getWin();
+                const xml = win.UVBplist.toXmlText(ctx.fileData.bytes);
+                ctx.fileData.bytes = new TextEncoder().encode(xml);
+                ctx.fileData.readOnly = true;
+                ctx.fileData.readOnlyReason = ctx.t('Opened read-only: this binary property list is shown as XML.');
+                win.document.body.classList.add('read-only');
+                return get(ctx).render();
+            },
             captureState: () => (view ? view.capture() : null),
             restoreState: (state) => view && view.restore(state),
             reset: () => view && view.reset(),

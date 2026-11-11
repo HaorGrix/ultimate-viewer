@@ -168,6 +168,8 @@
         const text = String(message == null ? '' : message).trim();
         const internal = /^(TypeError|RangeError|ReferenceError|SyntaxError|URIError)\b|Cannot read propert|Cannot set propert|is not a function|is not defined|is not iterable|undefined|Unexpected (token|end)|Invalid (array|string) length|out of memory|Maximum call stack|NaN\b|\[object |typed array length|outside the bounds|out of bounds|^THREE\.|Record 0x|\b0x[0-9a-f]+\b|JSON at position|after JSON|after property|end of central directory|Unexpected non-whitespace/i.test(text);
         if (!text) return t('The file could not be read.');
+        if (/disk image is malformed|not a readable SQLite database|file is not a database|database or disk is full/i.test(text)) return t('The database is damaged or incomplete, so its tables cannot be read.');
+        if (/Corrupted zip|central dir|end of central directory|invalid block type|unexpected EOF|incorrect header check|invalid (distance|code|stored)/i.test(text)) return t('The compressed data is damaged or incomplete.');
         if (internal) return t('The contents are not what this type of file should hold, or are damaged. Check that the file is complete.');
         return text;
     }

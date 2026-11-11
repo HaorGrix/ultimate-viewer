@@ -464,7 +464,7 @@
             if (ext === 'ipynb') return 'ipynb';
             if (ext === 'csv' || ext === 'tsv') return ext;
             if (ext === 'svg') return 'svg';
-            return (await detectTextByViewers()) || 'text';
+            return (await detectTextByViewers()) || (await detectByExtension()) || 'text';
         }
         if (kind === 'ole' && (ext === 'xls' || ext === 'xlsx')) return 'xls';
         if (kind === 'binary') return (await detectByViewers()) || kind;
@@ -479,6 +479,15 @@
             if (kind) return kind;
         }
         return null;
+    }
+
+    /**
+     * A file whose bytes read as text but whose extension belongs to a viewer for binary formats (a hand-written .stat or .len, a text .nib)
+     * still goes to that viewer; its own parser then opens it or ends on the preview page with a reason.
+     */
+    async function detectByExtension() {
+        const entry = UVRegistry.forExtension(fileData.ext);
+        return entry && entry.detect ? entry.detect(ctx) : null;
     }
 
     /** A viewer for a format that UVFormats.sniff does not know can recognise its own files (see registry.js). */
