@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-11-12] — overnight audit closed: final verification green
+- Fixed: spreadsheet tab and status chip text unreadable on Light+ (contrast 1.1); Convert failed for 3D models because the new Cancel wrapper assumed every converter returns a promise; package audit now treats THIRD-PARTY-LICENSES.txt as vendored; 13 lint errors cleaned.
+- Verified on the final build: check green, browser suite 770 of 770 (after one test-order fix), real editor suite 86 of 86 on 1.145.3 and 1.104.0, package audit 0 findings, 26-theme accessibility audit 4654 pages with the last violation fixed in the harness (wait for transitions).
+- Not verified: editor 1.75 floor, Windows and Linux (CI matrix written, unrun). Nothing pushed, tagged or published.
+
 ## [2026-11-11] — docs(coverage): scripts/coverage-counts.mjs derives viewer, converter and editor counts from the code and writes documentation/Coverage-Counts.md (pnpm run coverage:counts), with test/coverageCounts.test.ts.
 
 ## [2026-11-11] — fix(viewer): tab takeover and the Open in Text Editor / Open in FileGrix swap on VS Code 1.104 (Antigravity). VS Code 1.104 replaces Tab objects when an editor takes over a tab, so the captured tab was stale and closing it failed; the tab is now looked up again by what it shows (src/tabs.ts) before it is closed.
