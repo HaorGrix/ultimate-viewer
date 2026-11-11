@@ -32,3 +32,22 @@ Render and memory pass everywhere. Three families exceed the 200 ms task budget 
 ## Remaining
 - Run the real-editor suite on 1.75 on a machine where it starts; the 1.104 run was queued behind the lock and its result is not recorded here.
 - Fix the three long tasks (worker parse for XLSX, chunked index for logs).
+
+## Follow-up: compile floor, CI matrix, 1.104 run
+
+Compile floor (scratch install of each `@types/vscode`, repo pin untouched, whole `src` and `test` type-checked with `paths` pointing at the scratch copy):
+
+| @types/vscode | tsc errors |
+|---|---|
+| 1.75.0 | 0 |
+| 1.80.0 | 0 |
+| 1.85.0 | 0 |
+| 1.90.0 | 0 |
+| 1.95.0 | 0 |
+| 1.100.0 | 0 |
+
+All six compile cleanly, so the lowest version checked, 1.75, is the compile floor and `engines.vscode` stays `^1.75.0`. This proves only that no API missing from the 1.75 typings is called; it does not prove runtime behaviour on 1.75.
+
+CI: `.github/workflows/ci.yml` gained the job `editor-matrix` (ubuntu, windows, macos by editor stable, 1.104.0, 1.75.0; fail-fast off; corepack plus pnpm/action-setup; frozen lockfile; fast check; browser smoke subset on the stable cell; real-editor suite under xvfb on Linux with `ULTIMATE_VIEWER_TEST_VSCODE` per cell; editor download cached; logs uploaded on failure). `actionlint` and a YAML parse pass, and `scripts/pin-actions.mjs` reports every action pinned. It cannot run until the branch is pushed. UNVERIFIED until it has run green once: the 1.75 floor at runtime, Windows, and Linux. The test runner's `--user-data-dir=/tmp/uv-ud-<pid>` may need a Windows-safe path on the first Windows run.
+
+First 1.104.0 real-editor run (package built earlier from an older tree): 83 passing, 3 failing. All three failures are `api.testing.save` / `setOverwriteConfirm is not a function`: the suite already had test seams from another agent's newer work that the older package lacked. Re-run against a fresh package is queued (see report).

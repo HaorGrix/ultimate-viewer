@@ -80,3 +80,71 @@ jobs:
           path: "*.vsix"
           if-no-files-found: error
           retention-days: 7
+
+  editor-matrix:
+    name: Editor ${{ matrix.editor }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        editor: [stable, 1.104.0, 1.75.0]
+    defaults:
+      run:
+        shell: bash
+    env:
+      ULTIMATE_VIEWER_TEST_VSCODE: ${{ matrix.editor }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: corepack enable
+      - uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Fast check
+        run: |
+          pnpm run typecheck
+          pnpm run lint
+          pnpm run test
+      - run: pnpm run compile
+      - name: Cache the editor download
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: .vscode-test
+          key: editor-${{ runner.os }}-${{ matrix.editor }}
+      - name: Browser smoke tests (real viewer in Google Chrome)
+        if: matrix.editor == 'stable'
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run -a node --test test/e2e/viewer.e2e.mjs test/e2e/formats.e2e.mjs test/e2e/edit.e2e.mjs test/e2e/sheet-virtual.e2e.mjs test/e2e/sqlite.e2e.mjs
+          else
+            node --test test/e2e/viewer.e2e.mjs test/e2e/formats.e2e.mjs test/e2e/edit.e2e.mjs test/e2e/sheet-virtual.e2e.mjs test/e2e/sqlite.e2e.mjs
+          fi
+      - name: Real editor suite
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run -a env -u ELECTRON_RUN_AS_NODE pnpm run test:integration 2>&1 | tee integration.log
+          else
+            env -u ELECTRON_RUN_AS_NODE pnpm run test:integration 2>&1 | tee integration.log
+          fi
+          exit "${PIPESTATUS[0]}"
+      - name: Collect editor logs
+        if: failure()
+        run: |
+          mkdir -p failure-logs
+          cp -R "${RUNNER_TEMP}"/uv-ud-*/logs failure-logs/ 2>/dev/null || true
+          cp -R /tmp/uv-ud-*/logs failure-logs/ 2>/dev/null || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: failure-${{ matrix.os }}-${{ matrix.editor }}
+          path: |
+            integration.log
+            failure-logs
+          if-no-files-found: ignore
+          retention-days: 7
