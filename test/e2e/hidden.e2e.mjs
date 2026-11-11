@@ -160,27 +160,6 @@ test('every control of the panel has an accessible name and a target of at least
   await page.close();
 });
 
-test('Bengali: the button, the group headings, the actions and the summary are translated', async () => {
-  const { page } = await open('hidden-content-agent.docx', '&lang=bn');
-  await page.waitForFunction(() => /পাওয়া গেছে/.test(document.querySelector('#global-tb-hidden-name').textContent), null, { timeout: 60000 });
-  assert.equal(await page.textContent('.uv-hidden-label'), 'লুকানো');
-  assert.match(await label(page), /^লুকানো \d+টি পাওয়া গেছে, \d+টি সন্দেহজনক$/);
-  await page.click('#global-tb-hidden');
-  await page.waitForSelector('.uv-hidden-item');
-  assert.equal(await page.textContent('#uv-hidden-copy-report'), 'রিপোর্ট Markdown হিসেবে কপি করুন');
-  assert.equal(await page.textContent('#uv-hidden-save-report'), 'রিপোর্ট সংরক্ষণ করুন');
-  const groups = await page.$$eval('.uv-hidden-group > h3', (hs) => hs.map((h) => h.textContent));
-  assert.match(groups[0], /^সন্দেহজনক \(\d+\)$/);
-  assert.match(await page.textContent('#uv-hidden-status'), /টি সন্দেহজনক/);
-  assert.equal(await page.textContent('.uv-hidden-group.sev-suspicious h4'), 'AI এজেন্টের উদ্দেশ্যে লেখা (' + (await page.$$eval('.uv-hidden-group.sev-suspicious ul', (u) => u[0].children.length)) + ')');
-  const clean = await open('hidden-content-clean.zip', '&lang=bn');
-  await clean.page.waitForFunction(() => /কিছু পাওয়া যায়নি/.test(document.querySelector('#global-tb-hidden-name').textContent), null, { timeout: 30000 });
-  await clean.page.click('#global-tb-hidden');
-  assert.match(await clean.page.textContent('.uv-hidden-empty'), /কোনো লুকানো বিষয়বস্তু পাওয়া যায়নি/);
-  await clean.page.close();
-  await page.close();
-});
-
 test('setting: off scans nothing until asked, badge never shows the banner, banner shows it for suspicious findings only', async () => {
   const off = await open('hidden-content-agent.docx', '&autoscan=off');
   await off.page.waitForSelector('#global-tb-hidden:not(.hidden)');

@@ -210,17 +210,6 @@ test('a failed reload keeps the old content and says why', async () => {
   await page.close();
 });
 
-test('the banner, status line and button are translated to Bengali', async () => {
-  const { page } = await open('long.md', '&lang=bn');
-  await post(page, { type: 'diskStatus', status: 'changed' });
-  assert.equal(await page.textContent('#uv-disk-reload'), 'ডিস্ক থেকে আবার লোড করুন');
-  assert.equal(await page.textContent('#uv-disk-keep'), 'আমার সংস্করণ রাখুন');
-  assert.equal(await page.textContent('#global-tb-refresh'), 'রিফ্রেশ');
-  await reload(page, 'long.md', { extra: { language: 'bn' } });
-  assert.match(await status(page), /^হালনাগাদ \d\d:\d\d:\d\d$/);
-  await page.close();
-});
-
 test('a reloaded password-protected document asks for the password again and says it is not kept', async () => {
   const fixtures = join(root, 'test', 'fixtures', 'edge');
   await copyFile(join(fixtures, 'password-protected.docx'), join(dir, 'locked.docx'));

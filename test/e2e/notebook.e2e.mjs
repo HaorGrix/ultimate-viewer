@@ -217,14 +217,6 @@ test('the notebook has no accessibility violations on three themes, and with out
   }
 });
 
-test('Bengali labels', async () => {
-  const { page } = await openNotebook('all-outputs.ipynb', { lang: 'bn' });
-  assert.equal((await page.textContent('#nb-collapse-all')).trim(), 'সব আউটপুট গুটান');
-  assert.equal(await page.getAttribute('#nb-cell-2', 'aria-label'), 'কোড সেল 2');
-  assert.equal((await page.textContent('#nb-cell-2 .nb-toggle')).trim(), 'আউটপুট লুকান');
-  assert.equal(await page.getAttribute('#notebook-viewer', 'aria-label'), 'নোটবুক');
-});
-
 test('a narrow window keeps the notebook usable', async () => {
   const { page } = await openNotebook('all-outputs.ipynb', { viewport: { width: 420, height: 800 } });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

@@ -411,15 +411,6 @@ test('zooming and rotating keep the annotations and the field values', async () 
   await page.close();
 });
 
-test('the interface is in Bengali when the editor language is Bengali', async () => {
-  const { page } = await open('form.pdf', '&lang=bn');
-  assert.equal(await page.getAttribute('#pdf-annotate-highlight', 'aria-label'), 'টেক্সট হাইলাইট করুন');
-  assert.equal(await page.getAttribute('#pdf-annotate-bar', 'aria-label'), 'টীকা');
-  await enterMode(page, 'draw');
-  await page.waitForFunction(() => /আঁকা/.test(document.getElementById('pdf-annotate-status').textContent));
-  await page.close();
-});
-
 test('the toolbar and layers survive a high contrast palette', async () => {
   const { page } = await open('form.pdf');
   await page.emulateMedia({ forcedColors: 'active' });

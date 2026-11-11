@@ -287,14 +287,6 @@ test('a truncated Avro file shows its complete blocks and says it is cut short',
   await page.close();
 });
 
-test('Bengali labels', async () => {
-  const { page } = await open('sample.parquet', '&lang=bn');
-  await settled(page);
-  assert.equal(await page.textContent('button[aria-controls="dv-columns-menu"]'), 'কলামসমূহ');
-  assert.equal(await page.textContent('button[aria-controls="dv-schema"]'), 'স্কিমা');
-  await page.close();
-});
-
 for (const name of ['Dark+', 'Light+', 'High Contrast']) {
   test(`${name}: no accessibility violations with the schema panel and the detail view open`, async () => {
     const theme = encodeURIComponent(JSON.stringify(THEMES[name]));

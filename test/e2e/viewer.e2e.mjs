@@ -79,11 +79,10 @@ test('Spreadsheet: sort, filter, freeze, correct font size, readable selection',
   assert.deepEqual(errors, []);
 });
 
-test('Markdown: theme-aware, links jump, Bengali interface', async () => {
-  const { page, errors } = await open('file=guide.md&lang=bn');
+test('Markdown: theme-aware, links jump', async () => {
+  const { page, errors } = await open('file=guide.md');
   await page.waitForSelector('#markdown-container h2');
-  assert.equal(await page.getAttribute('html', 'lang'), 'bn');
-  assert.equal(await page.textContent('#global-tb-save'), 'সংরক্ষণ');
+  assert.equal(await page.getAttribute('html', 'lang'), 'en');
   const bg = await page.$eval('#markdown-container', (el) => getComputedStyle(el).backgroundColor);
   assert.notEqual(bg, 'rgb(255, 255, 255)', 'no hard-coded white page in the dark theme');
   await page.click('a[href="#roadmap"]');

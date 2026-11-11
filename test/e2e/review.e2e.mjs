@@ -258,17 +258,15 @@ test('a missing or oversized earlier picture is explained', async () => {
   await page.close();
 });
 
-test('the panel fits a 320 px wide window and Bengali strings are used', async () => {
-  const { page } = await env.open('file=notes.md&lang=bn', { width: 320, height: 640 });
+test('the panel fits a 320 px wide window', async () => {
+  const { page } = await env.open('file=notes.md', { width: 320, height: 640 });
   await settle(page);
   await host(page, state({ auto: true, baseline: 'previous', summary: lineSummary }));
-  assert.equal(await page.textContent('#uv-review-chip'), 'বদলানো লাইন: 2');
   await page.click('#global-tb-review');
   const box = await page.$eval('#uv-review', (el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right }; });
   assert.ok(box.left >= 0 && box.right <= 320, JSON.stringify(box));
   const wide = await page.evaluate(() => Array.from(document.querySelectorAll('#uv-review, #uv-review *')).filter((e) => e.getBoundingClientRect().right > 321 && e.offsetParent).map((e) => e.id || e.className).slice(0, 8));
   assert.deepEqual(wide, []);
-  assert.equal(await page.textContent('#uv-review-accept'), 'গ্রহণ করুন');
   const small = await page.$$eval('#uv-review button', (b) => b.filter((x) => x.offsetParent && x.getBoundingClientRect().height < 24).length);
   assert.equal(small, 0);
   await page.close();

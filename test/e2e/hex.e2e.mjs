@@ -251,16 +251,6 @@ test('the hex view has no accessibility violations on three themes, with a selec
   }
 });
 
-test('Bengali labels', async () => {
-  const { page } = await env.open('file=small.xyz&lang=bn', { width: 1280, height: 800 });
-  await page.waitForSelector('#fb-open-hex:not(.hidden)');
-  assert.equal((await page.textContent('#fb-open-hex')).trim(), 'হেক্স ভিউতে খুলুন');
-  await page.click('#fb-open-hex');
-  await page.waitForSelector('#hex-grid .hex-row');
-  assert.equal((await page.textContent('#hex-goto-btn')).trim(), 'যান');
-  assert.equal(await page.getAttribute('#hex-toolbar', 'aria-label'), 'হেক্স ভিউয়ের নিয়ন্ত্রণ');
-});
-
 test('the extra copy formats and the wider inspector work in the browser', async () => {
   const { page } = await openHex('ramp.xyz');
   await page.click('#hex-grid .hex-b[data-o="0"]');

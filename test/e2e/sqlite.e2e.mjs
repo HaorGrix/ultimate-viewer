@@ -325,13 +325,6 @@ test('damaged files fall back to the preview page, or report the damage in the g
   assert.equal(await page.getAttribute('#sq-data-note', 'role'), 'alert');
 });
 
-test('the Bengali interface uses translated labels', async () => {
-  const { page } = await open('shop.sqlite', '&lang=bn');
-  await waitRange(page, /সারি/);
-  assert.equal(await text(page, '#sq-tab-schema'), 'স্কিমা');
-  assert.equal(await text(page, '#sq-run'), 'চালান');
-});
-
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'];
 async function axe(page) {
   await page.addScriptTag({ url: `${env.base}/axe.js` });

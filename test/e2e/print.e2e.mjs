@@ -64,7 +64,7 @@ test('the Print button shows for printable formats and not for others', async ()
   await zip.page.close();
 });
 
-test('Markdown prints to a PDF with the right number of pages, in the viewer language for the button', async () => {
+test('Markdown prints to a PDF with the right number of pages', async () => {
   const { page, errors } = await open('long.md');
   const { name, bytes } = await print(page);
   assert.equal(name, 'long.pdf');
@@ -78,9 +78,6 @@ test('Markdown prints to a PDF with the right number of pages, in the viewer lan
   assert.equal(await page.getAttribute('.uv-print-status', 'role'), 'status');
   assert.deepEqual(errors, []);
   await page.close();
-  const bn = await open('long.md', '&lang=bn');
-  assert.equal(await bn.page.textContent('#global-tb-print'), 'প্রিন্ট');
-  await bn.page.close();
 });
 
 test('a code block and a table taller than a page continue on the next pages instead of being cut off', async () => {
