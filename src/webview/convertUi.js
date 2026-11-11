@@ -111,7 +111,7 @@
                 stop.focus();
             }, 300);
             try {
-                const outcome = await Promise.race([work(controller.signal).then((value) => ({ value })), cancelled.then(() => ({ cancelled: true }))]);
+                const outcome = await Promise.race([Promise.resolve().then(() => work(controller.signal)).then((value) => ({ value })), cancelled.then(() => ({ cancelled: true }))]);
                 if (outcome.cancelled) { controller.abort(); o.say(t('The conversion was cancelled.')); return { cancelled: true }; }
                 return { cancelled: false, value: outcome.value };
             } finally {

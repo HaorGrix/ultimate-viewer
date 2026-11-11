@@ -576,6 +576,7 @@ body {
 
 .status-stat-item {
     background-color: var(--bg-color);
+    color: var(--uv-fg);
     border: 1px solid var(--border-color);
     border-radius: 3px;
     padding: 2px 6px;
