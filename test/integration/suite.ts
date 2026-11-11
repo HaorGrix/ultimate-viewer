@@ -101,6 +101,25 @@ async function closeAll(): Promise<void> {
     }
 }
 
+/**
+ * Runs an action that makes the viewer open a file and waits until the page has rendered it. A test that ends while the viewer
+ * is still starting has its tab closed by the next test mid-initialisation, and the next viewer of that file never renders.
+ */
+async function openedAndRendered(name: string, action: () => Thenable<unknown>): Promise<void> {
+    const api = await activateApi();
+    const rendered = new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error(`${name} did not render within 20s`)), 20000);
+        const sub = api.onDidRender((r) => {
+            if (!r.uri.fsPath.endsWith(name)) return;
+            clearTimeout(timer);
+            sub.dispose();
+            resolve();
+        });
+    });
+    await action();
+    await rendered;
+}
+
 export async function run(): Promise<void> {
     // ULTIMATE_VIEWER_TEST_GREP=<text> runs only the tests whose full title matches the regular expression (to isolate one suite).
     const grep = process.env.ULTIMATE_VIEWER_TEST_GREP;
@@ -429,7 +448,7 @@ export async function run(): Promise<void> {
                 }
             });
 
-            g.test('a change to the Bengali font setting reaches the open viewer without a reload', async () => {
+            g.test('a change to the content font setting reaches the open viewer without a reload', async () => {
                 await closeAll();
                 const api = await activateApi();
                 const file = path.join(folder, 'bengali-setting.md');
@@ -484,13 +503,13 @@ export async function run(): Promise<void> {
 
             g.test('vscode.open lands in the viewer', async () => {
                 await closeAll();
-                await vscode.commands.executeCommand('vscode.open', uri('sales.xlsx'));
+                await openedAndRendered('sales.xlsx', () => vscode.commands.executeCommand('vscode.open', uri('sales.xlsx')));
                 assert.strictEqual(await waitForKind('sales.xlsx', 'viewer'), 'viewer');
             });
 
             g.test('a binary file forced into a text tab is handed to the viewer', async () => {
                 await closeAll();
-                await vscode.commands.executeCommand('vscode.openWith', uri('report.pdf'), 'default');
+                await openedAndRendered('report.pdf', () => vscode.commands.executeCommand('vscode.openWith', uri('report.pdf'), 'default'));
                 assert.strictEqual(await waitForKind('report.pdf', 'viewer'), 'viewer');
                 assert.notStrictEqual(tabKind('report.pdf'), 'text');
             });
@@ -498,7 +517,7 @@ export async function run(): Promise<void> {
             g.test('Markdown opened through the text API is handed to the viewer', async () => {
                 await closeAll();
                 const doc = await vscode.workspace.openTextDocument(uri('guide.md'));
-                await vscode.window.showTextDocument(doc);
+                await openedAndRendered('guide.md', () => vscode.window.showTextDocument(doc));
                 assert.strictEqual(await waitForKind('guide.md', 'viewer'), 'viewer');
             });
 
@@ -541,16 +560,6 @@ export async function run(): Promise<void> {
         });
 
         registerCitationTests(g as unknown as Parameters<typeof registerCitationTests>[0], activateApi as unknown as Parameters<typeof registerCitationTests>[1]);
-        // The Ask AI suite runs last: after its task-starting test the next viewer opened in the same test window never reports ready
-        // (reproduced with that one test followed by any viewer; every other Ask AI test is fine and each suite passes alone). The
-        // cause is not found yet and is tracked in documentation/Learnings.md, so nothing may be opened after it.
-        registerAskAiSuite(g as unknown as Tdd, {
-            activateApi: async () => (await activateApi()) as unknown as AiApi,
-            openWithViewer: (name) => openWithViewer(name),
-            closeAll,
-            uri: (name) => vscode.Uri.file(path.join(SAMPLES, name)),
-        });
-
         registerConvertSuite(g as unknown as Tdd, {
             activateApi: async () => (await activateApi()) as unknown as Parameters<typeof registerConvertSuite>[1] extends { activateApi: () => Promise<infer A> } ? A : never,
             openWithViewer: (name) => openWithViewer(name),
@@ -566,6 +575,16 @@ export async function run(): Promise<void> {
         });
 
         registerAgentToolsSuite(g as unknown as Tdd);
+
+        // The Ask AI suite runs last: after its task-starting test the next viewer opened in the same test window never reports ready
+        // (reproduced with that one test followed by any viewer; every other Ask AI test is fine and each suite passes alone). The
+        // cause is not found yet and is tracked in documentation/Learnings.md, so nothing may be opened after it.
+        registerAskAiSuite(g as unknown as Tdd, {
+            activateApi: async () => (await activateApi()) as unknown as AiApi,
+            openWithViewer: (name) => openWithViewer(name),
+            closeAll,
+            uri: (name) => vscode.Uri.file(path.join(SAMPLES, name)),
+        });
 
         g.test('exposes its settings with the documented defaults', () => {
             const config = vscode.workspace.getConfiguration('ultimateViewer');

@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-11-11] — test(integration): fix state leaking between suites. Tests that open a file through the tab takeover now wait for the viewer to render before ending, so the next test's closeAll no longer interrupts a starting viewer (which stopped later viewers rendering); renamed the stale content font test title.
+
 ## [2026-11-11] — English-only interface
 The interface is English only. The Bengali translation is removed: the `bn` dictionary in `src/webview/i18n.js`, `package.nls.bn.json`, `l10n/bundle.l10n.bn.json`, `documentation/Bengali-Review.csv` and its export script, and the tests that checked it. The e2e tests that asserted Bengali UI text are dropped or reduced to their English, layout and accessibility checks. The i18n mechanism stays, with an empty dictionary. The bundled Noto Serif Bengali stays as a content font for document text: `ultimateViewer.bengaliFont` is now `ultimateViewer.contentFont`, `UVBengaliFont` is `UVContentFont`, and the print, export and viewer font stacks now fall back for Arabic, Hindi, Chinese, Japanese, Korean and Thai.
 ## [2026-11-11] — plain error messages
