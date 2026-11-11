@@ -4,6 +4,7 @@ import { notifyIfEditorIsOld } from './compat';
 import { CitationService } from './citations';
 import type { AgentToolsHandle } from './agent/vscode/entry';
 import { Logger } from './logger';
+import { migrateRenamedSettings } from './settingsMigration';
 import { registerSwitchCommands } from './switchCommand';
 import { TabTakeover } from './takeover';
 import { chooseFileTypes, showFirstRun } from './typeOptOutCommand';
@@ -83,6 +84,10 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
         vscode.commands.registerCommand('ultimateViewer.chooseFileTypes', () => chooseFileTypes())
     );
     void showFirstRun(context);
+    migrateRenamedSettings(vscode.workspace.getConfiguration('ultimateViewer')).then(
+        (copied) => { if (copied > 0) logger.info(`Moved ${copied} saved setting value(s) to their new names.`); },
+        (error: unknown) => logger.error('Could not move saved settings to their new names.', error)
+    );
     const agentTools = loadAgentTools(context, logger);
     logger.info(`FileGrix activated on editor ${vscode.version}.`);
     void notifyIfEditorIsOld(context);
