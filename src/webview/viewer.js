@@ -632,7 +632,9 @@
      */
     async function showFallback(err, kind, options) {
         const t = UVI18n.t;
-        const info = UVFormats.describe(kind);
+        const described = UVFormats.describe(kind);
+        // A viewer kind the format table does not list would read "Unknown file"; the extension names it better.
+        const info = described.label === 'Unknown file' && fileData.ext ? { ...described, label: `${fileData.ext.toUpperCase()} file` } : described;
         const bytes = (options && options.preview === false) ? null : await bytesForPreview();
         const sniffed = bytes ? (await UVFormats.sniff(bytes, fileData.name, JSZip)).kind : 'binary';
         const asText = bytes && (TEXT_KINDS.has(sniffed) || sniffed === 'svg');

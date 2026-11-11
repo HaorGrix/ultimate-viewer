@@ -29,6 +29,8 @@
         if (ext === 'xlsb') return 'xls';
         if (ext === 'ott') return 'odt';
         if (OLE_EXTENSIONS.includes(ext)) return sniffed === 'ole' ? 'legacy' : null;
+        // A .key file is a Keynote zip or, just as often, a PEM or DER private key: only a zip goes to this viewer.
+        if (ext === 'key' && ['text', 'json', 'html', 'binary'].includes(sniffed)) return null;
         return CONTENT_EXTENSIONS.includes(ext) ? 'legacy' : null;
     }
 

@@ -2,11 +2,21 @@
 // Usage: node test/e2e/conformanceReport.mjs <results-folder> <report.md>   (later files win for the same extension and fixture)
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { judge } from './conformanceJudge.mjs';
+import { ALLOWED, CORPUS_DEFECTS } from './conformanceAllow.mjs';
 
 const [dir, reportPath] = process.argv.slice(2);
 const files = (await readdir(dir)).filter((f) => f.endsWith('.json') && f !== 'all.json' && !f.startsWith('smoke')).sort();
 const merged = new Map();
 for (const f of files) for (const r of JSON.parse(await readFile(join(dir, f), 'utf8'))) merged.set(`${r.ext}/${r.fixture}`, r);
+// Re-judge with the current rules, so a rule change never needs a browser re-run.
+for (const r of merged.values()) {
+  r.problems = r.state ? judge(r, r) : r.problems;
+  r.ok = r.problems.length === 0;
+  const reason = ALLOWED[`${r.ext}/${r.fixture}`];
+  if (!r.ok && reason) { r.allowed = reason; r.ok = true; } else if (r.ok) delete r.allowed;
+}
+for (const r of merged.values()) if (r.fixture === 'valid' && CORPUS_DEFECTS[r.ext]) { r.source = 'missing'; r.ok = true; r.problems = []; r.note = CORPUS_DEFECTS[r.ext]; }
 const all = [...merged.values()];
 await writeFile(join(dir, 'all.json'), JSON.stringify(all, null, 2));
 

@@ -1,5 +1,5 @@
 // Conformance runner: every registered extension x valid / empty / truncated / corrupt / hostile fixture, opened in the viewer page.
-// Usage: UV_SAMPLES=<conformance folder> UV_OUT=<results.json> [UV_FAMILIES=a,b] [UV_EXTS=x,y] [UV_FIXTURES=valid,hostile] [UV_WORKERS=2] node test/e2e/conformance.mjs
+// Optional UV_SHARD=i/n runs every nth extension. Usage: UV_SAMPLES=<conformance folder> UV_OUT=<results.json> [UV_FAMILIES=a,b] [UV_EXTS=x,y] [UV_FIXTURES=valid,hostile] [UV_WORKERS=2] node test/e2e/conformance.mjs
 // Results are written even when cases fail; the exit code is 1 when any case fails.
 import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -25,9 +25,10 @@ const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 const textExts = new Set(pkg.contributes.customEditors.filter((e) => e.viewType === 'ultimateViewer.text')
   .flatMap((e) => e.selector.map((s) => /^\*\.(.+)$/.exec(s.filenamePattern)?.[1]).filter(Boolean)));
 
+const shard = process.env.UV_SHARD ? process.env.UV_SHARD.split('/').map(Number) : null; // "2/3": the second of three equal parts of the extensions
 const jobs = [];
-for (const [ext, info] of Object.entries(manifest.extensions)) {
-  if ((onlyFamilies && !onlyFamilies.has(info.family)) || (onlyExts && !onlyExts.has(ext))) continue;
+for (const [index, [ext, info]] of Object.entries(manifest.extensions).entries()) {
+  if ((shard && index % shard[1] !== shard[0] - 1) || (onlyFamilies && !onlyFamilies.has(info.family)) || (onlyExts && !onlyExts.has(ext))) continue;
   for (const fixture of ['valid', 'empty', 'truncated', 'corrupt', 'hostile']) {
     if (onlyFixtures && !onlyFixtures.has(fixture)) continue;
     const rel = `${ext}/${fixture}.${ext}`;

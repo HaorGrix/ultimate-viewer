@@ -20,6 +20,7 @@ describe('conformance judge', () => {
     it('accepts a plain reason and rejects a stack trace, undefined and raw codes', () => {
         const fb = (reason: string) => judge(job('corrupt'), { ...base, state: { ...ok, onFallback: true, textLength: 0, reason } });
         expect(fb('The contents do not look like a PDF document file. It may be damaged, or have the wrong extension.')).toEqual([]);
+        expect(fb('This file could not be opened as Unknown file: x.')).toHaveLength(1);
         expect(fb('TypeError: x is undefined at foo (viewer.js:12)')).toHaveLength(1);
         expect(fb('Failed with ERR_INVALID_ARG and code 0x80070005.')).toHaveLength(1);
     });

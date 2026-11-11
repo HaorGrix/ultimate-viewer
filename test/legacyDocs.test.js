@@ -283,6 +283,9 @@ describe('dispatcher', () => {
         expect(Legacy.kindFor('doc', 'ole')).toBe('legacy');
         expect(Legacy.kindFor('dot', 'text')).toBeNull();
         expect(Legacy.kindFor('xlsb', 'zip')).toBe('xls');
+        expect(Legacy.kindFor('key', 'zip')).toBe('legacy');
+        expect(Legacy.kindFor('key', 'text')).toBeNull();
+        expect(Legacy.kindFor('key', 'binary')).toBeNull();
         expect(Legacy.kindFor('ott', 'zip')).toBe('odt');
         expect(Legacy.kindFor('mbox', 'text')).toBe('legacy');
         expect(Legacy.kindFor('pdf', 'pdf')).toBeNull();
