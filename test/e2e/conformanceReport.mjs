@@ -1,14 +1,17 @@
 // Merges conformance result files into documentation/audit-2026-11-11/viewer-conformance.md.
-// Usage: node test/e2e/conformanceReport.mjs <results-folder> <report.md>   (later files win for the same extension and fixture)
+// Usage: node test/e2e/conformanceReport.mjs <results-folder> <report.md> [corpus-folder]   (later files win for the same extension and fixture)
 import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { judge } from './conformanceJudge.mjs';
 import { ALLOWED, CORPUS_DEFECTS } from './conformanceAllow.mjs';
 
-const [dir, reportPath] = process.argv.slice(2);
+const [dir, reportPath, corpus] = process.argv.slice(2);
 const files = (await readdir(dir)).filter((f) => f.endsWith('.json') && f !== 'all.json' && !f.startsWith('smoke')).sort();
 const merged = new Map();
 for (const f of files) for (const r of JSON.parse(await readFile(join(dir, f), 'utf8'))) merged.set(`${r.ext}/${r.fixture}`, r);
+// A result for a fixture that no longer exists in the corpus (it was rebuilt) is dropped.
+if (corpus) for (const [key, r] of merged) if (!existsSync(join(corpus, r.ext, `${r.fixture}.${r.ext}`))) merged.delete(key);
 // Re-judge with the current rules, so a rule change never needs a browser re-run.
 for (const r of merged.values()) {
   r.problems = r.state ? judge(r, r) : r.problems;

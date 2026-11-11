@@ -105,7 +105,10 @@
     /** Looks for the content when the extension is the only clue: PEM and text keys sniff as text, DER and key stores as binary. */
     function claims(ctx) {
         const ext = String(ctx.fileData.ext || ctx.fileData.originalExt || '').toLowerCase();
-        return EXTENSIONS.includes(ext) && Boolean(ctx.fileData.bytes) ? 'crypto' : null;
+        const bytes = ctx.fileData.bytes;
+        // .key is also Keynote, a zip: only a file that is not a zip is a key here.
+        const keyFile = ext === 'key' && Boolean(bytes) && !(bytes[0] === 0x50 && bytes[1] === 0x4b);
+        return (EXTENSIONS.includes(ext) || keyFile) && Boolean(bytes) ? 'crypto' : null;
     }
 
     function registerWith(registry, getWin) {
