@@ -302,7 +302,8 @@ test('CSV: selecting cells shows the bar and the message carries the range, rows
   assert.equal(message.context.kind, 'csv');
   assert.deepEqual(message.context.location, { range: 'A1:B3', firstRow: 1, lastRow: 3, firstColumn: 'A', lastColumn: 'B' });
   assert.equal(message.context.text, 'name\tcity\nAnn\tOslo\nBob\tRome');
-  // The keyboard command also sends a lone cell.
+  // The keyboard command also sends a lone cell. The bar still waits for a reply and sits over the data, so Escape dismisses it first.
+  await page.keyboard.press('Escape');
   await page.click('#cell-2-3');
   await hostOpenCommand(page);
   await toolbar(page).waitFor();
