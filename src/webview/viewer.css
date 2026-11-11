@@ -550,7 +550,7 @@ body {
     border-top-left-radius: 4px;
     border-top-right-radius: 4px;
     background-color: var(--header-bg);
-    color: var(--uv-fg-muted);
+    color: var(--uv-header-fg);
     user-select: none;
     height: 18px;
     display: flex;
@@ -1064,7 +1064,6 @@ body.read-only #formula-input { pointer-events: none; }
 #viewer-header .file-info h3, #viewer-header .tb-btn:not(.tb-primary) { color: var(--uv-header-fg); }
 #viewer-header .tb-btn:not(.tb-primary) { border: 1px solid var(--uv-border); background: transparent; }
 #viewer-header .tb-btn:not(.tb-primary):hover { background: var(--uv-hover); }
-#spreadsheet-bottom-bar .tab { color: var(--uv-footer-fg); }
 .pdf-thumb[aria-current="page"] { border-color: var(--uv-accent); }
 
 /* Page appearance. PDF and Word pages are white by design; "match theme" recolours them to suit a dark theme. */

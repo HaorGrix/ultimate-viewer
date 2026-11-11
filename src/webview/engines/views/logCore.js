@@ -1,3 +1,4 @@
+/* global MessageChannel, performance */
 /* Log analysis: line index, level and timestamp detection, filtering and search. Pure functions over typed arrays so a
  * log of millions of lines stays cheap. A line with no level of its own that continues an earlier one (a stack trace
  * line, an indented line) takes that line's level. Loaded as a classic script (window.UVLogCore) and in Node tests. */

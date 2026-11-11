@@ -1,3 +1,4 @@
+/* global Buffer */
 /* Binary property list (bplist00) reader. Parses the trailer, offset table and every object type (null, bool, int, real, date, data,
  * ASCII and UTF-16 strings, UID, array, set, dict) and writes the same document as an XML property list, so the text viewer's tree and
  * highlighting show it. Hostile input is bounded: every offset and length is checked against the file, nesting is limited, a reference

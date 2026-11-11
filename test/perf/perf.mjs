@@ -1,3 +1,4 @@
+/* global setInterval, clearInterval */
 /* global PerformanceObserver */
 // Performance budgets in the browser harness: one large file per heavy family must render in under 10 seconds,
 // never block the page for 200 ms or more in one task, and keep the JS heap (peak, including the bytes of the file)

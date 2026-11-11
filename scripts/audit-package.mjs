@@ -22,7 +22,7 @@ const RULES = [
     ['bearer or API secret literal', /\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{16,}\b|\bsk-[A-Za-z0-9]{32,}\b/],
     ['npm or open-vsx token', /\bnpm_[A-Za-z0-9]{36}\b/],
 ];
-const VENDORED = /\/src\/webview\/libs\//;
+const VENDORED = /\/src\/webview\/libs\/|\/THIRD-PARTY-LICENSES\.txt$/;
 const EMAIL = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/g;
 /** Placeholder and example domains that appear in documentation and test strings, and are not personal data. */
 const EXAMPLE_DOMAIN = /@(?:example\.(?:com|org|net)|test\.invalid|localhost|[a-z0-9.-]*\.invalid)$/i;

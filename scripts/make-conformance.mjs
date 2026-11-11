@@ -13,7 +13,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdir
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { deflateRawSync, deflateSync, gzipSync, crc32 } from 'node:zlib';
+import { deflateRawSync, gzipSync, crc32 } from 'node:zlib';
 import JSZip from 'jszip';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -66,7 +66,6 @@ const familyOf = (ext) => Object.entries(FAMILIES).find(([, s]) => s.has(ext))?.
 const sha = (buf) => createHash('sha256').update(buf).digest('hex');
 const run = (cmd, argv, o = {}) => execFileSync(cmd, argv, { stdio: 'pipe', timeout: 180000, maxBuffer: 256 * 1024 * 1024, ...o });
 const py = (code, ...argv) => run('python3', ['-I', '-c', code, ...argv]);
-const has = (cmd) => { try { run('which', [cmd]); return true; } catch { return false; } };
 const work = mkdtempSync(join(tmpdir(), 'uv-conformance-'));
 const wfile = (name) => join(work, name);
 const isText = (buf) => { for (const b of buf.subarray(0, 2048)) if (b === 0 || (b < 9) || (b > 13 && b < 32)) return false; return true; };
@@ -93,7 +92,7 @@ const magicOk = (ext, buf) => {
 const NO_LOCAL = new Set(['ott', 'ptx']);
 const PRIVATE = /PRIVATE KEY|AGE-SECRET-KEY|BEGIN PGP PRIVATE/;
 const CRYPTO_LIKE = new Set(['pem', 'key', 'der', 'p12', 'pfx', 'jks', 'pub', 'gpg', 'pgp', 'asc', 'sops', 'age', 'jwt', 'crt', 'cer', 'csr']);
-const UNSAFE_PATH = /(^|[\/._-])(env|secret|secrets|credential|credentials|password|passwd|token|id_rsa|id_ed25519|keychain)([\/._-]|$)/i;
+const UNSAFE_PATH = /(^|[/._-])(env|secret|secrets|credential|credentials|password|passwd|token|id_rsa|id_ed25519|keychain)([/._-]|$)/i;
 const NOT_VALID_NAME = /hostile|broken|corrupt|truncat|bad-?magic|fake|renamed|header-only|damaged|garbage|bomb|empty|random|unknown|invalid|malformed|too-many|(^|[._-])bad([._-]|$)|(^|[._-])err(or)?([._-]|$)|zero/i;
 
 // ---------- local file index ----------
@@ -110,7 +109,7 @@ function buildIndex() {
     const index = new Map();
     for (const [dir, tier, depth] of roots) {
         if (!existsSync(dir)) continue;
-        let listing = '';
+        let listing;
         try {
             listing = run('find', [dir, ...(depth ? ['-maxdepth', String(depth)] : []), '-type', 'f', '-size', '-2048k', '-size', '+0'], { timeout: 300000 }).toString();
         } catch (e) { listing = e.stdout?.toString() ?? ''; }
@@ -424,7 +423,7 @@ async function generate(ext, dest) {
     }
     if (ext === 'deflate') { writeFileSync(dest, deflateRawSync(enc('conformance stream\n'.repeat(40)))); return ['real-generated', 'node zlib raw deflate']; }
     if (ext in ZIP_BUILDERS && ZIP_BUILDERS[ext][1]) {
-        const [kind, build, stored] = ZIP_BUILDERS[ext];
+        const [, build, stored] = ZIP_BUILDERS[ext];
         let buf = await zipOf(build().map(([n, d]) => [n, typeof d === 'string' ? enc(d) : d]), { stored });
         if (ext === 'crx') buf = Buffer.concat([enc('Cr24'), le32(2), le32(0), le32(0), buf]);
         writeFileSync(dest, buf);

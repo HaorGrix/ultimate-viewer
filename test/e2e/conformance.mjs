@@ -74,7 +74,7 @@ async function runCase(job) {
         return {
           sent: window.__sent, panes: panes.map((p) => p.id), onFallback, textLength: text.length, media, spinner,
           reason: onFallback ? (document.getElementById('fallback-message') || {}).textContent || '' : '',
-          pwned: window.__pwned === true, url: location.href.split('?')[0],
+          pwned: window.__pwned === true, url: window.location.href.split('?')[0],
         };
       }),
       new Promise((_, rej) => setTimeout(() => rej(new Error('the page did not answer within 8 s')), 8000)),
