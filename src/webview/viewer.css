@@ -203,7 +203,6 @@ body {
 #spreadsheet-viewer {
     display: flex;
     flex-direction: column;
-    height: 100%;
 }
 
 /* Sheets Formatting Toolbar */
@@ -341,7 +340,7 @@ body {
     border-radius: 4px;
     color: var(--fg-color);
     font-size: 0.85rem;
-    height: 20px;
+    height: 24px;
     padding: 0 8px;
     outline: none;
     font-family: var(--font-family);
@@ -353,6 +352,8 @@ body {
     border: 1px solid var(--border-color);
     border-radius: 4px;
     padding: 3px 8px;
+    min-height: 24px;
+    box-sizing: border-box;
     font-size: 0.8rem;
     outline: none;
     width: 160px;
