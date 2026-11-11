@@ -75,6 +75,52 @@
             });
         }
 
+        /**
+         * Runs a conversion with a Cancel button. A box with Cancel appears when the work takes longer than a moment. Cancel (or Escape) answers at once:
+         * the result of the abandoned work is dropped and nothing reaches the Save dialog. The signal is given to the work so a converter that checks it can stop early.
+         * @param {string} label  name of the target, for the box
+         * @param {(signal: AbortSignal) => Promise<any>} work
+         * @returns {Promise<{cancelled: boolean, value?: any}>}
+         */
+        async function run(label, work) {
+            const controller = new root.AbortController();
+            let box = null;
+            let cancel;
+            const cancelled = new Promise((resolve) => { cancel = () => resolve(true); });
+            const onKey = (event) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); cancel(); } };
+            const timer = root.setTimeout(() => {
+                box = doc.createElement('div');
+                box.className = 'uv-cv-backdrop';
+                const dialog = doc.createElement('div');
+                dialog.className = 'uv-cv-dialog';
+                dialog.setAttribute('role', 'alertdialog');
+                dialog.setAttribute('aria-modal', 'true');
+                dialog.setAttribute('aria-labelledby', 'uv-cv-busy-title');
+                const h = doc.createElement('h2');
+                h.id = 'uv-cv-busy-title'; h.className = 'uv-cv-title'; h.textContent = t('Converting to {format}...', { format: label });
+                const stop = doc.createElement('button');
+                stop.type = 'button'; stop.className = 'tb-btn tb-primary'; stop.textContent = t('Cancel');
+                stop.addEventListener('click', cancel);
+                const actions = doc.createElement('div');
+                actions.className = 'uv-cv-actions';
+                actions.appendChild(stop);
+                dialog.append(h, actions);
+                box.appendChild(dialog);
+                doc.body.appendChild(box);
+                doc.addEventListener('keydown', onKey, true);
+                stop.focus();
+            }, 300);
+            try {
+                const outcome = await Promise.race([work(controller.signal).then((value) => ({ value })), cancelled.then(() => ({ cancelled: true }))]);
+                if (outcome.cancelled) { controller.abort(); o.say(t('The conversion was cancelled.')); return { cancelled: true }; }
+                return { cancelled: false, value: outcome.value };
+            } finally {
+                root.clearTimeout(timer);
+                doc.removeEventListener('keydown', onKey, true);
+                if (box) box.remove();
+            }
+        }
+
         // The host refuses an export whose whole name is over 200 characters and says nothing, so the base name is cut at 150 UTF-16 units without splitting a pair.
         function baseName(name) {
             // eslint-disable-next-line no-control-regex -- control characters are removed from the suggested file name on purpose
@@ -125,7 +171,7 @@
             if (root.UVConvert.DATA_MENU_EXTENSIONS.includes(ext)) {
                 for (const option of root.UVConvert.options(ext)) items.push({ label: t('Convert to {format}...', { format: option.label }), run: () => { void runData(ext, option); } });
             }
-            return items.concat(o.extraItems ? o.extraItems(ext, { deliver, say: o.say, getFile: o.getFile }) : []);
+            return items.concat(o.extraItems ? o.extraItems(ext, { deliver, run, say: o.say, getFile: o.getFile }) : []);
         }
 
         /** Shows or hides the button for the open file and rebuilds the menu. */
@@ -196,12 +242,13 @@
         // The Save dialog's answer to an export this script asked for (other scripts answer their own).
         root.addEventListener('message', (event) => {
             const message = event.data;
-            if (!exporting || !message || (message.type !== 'exportSaved' && message.type !== 'exportCancelled')) return;
+            if (!exporting || !message || (message.type !== 'exportSaved' && message.type !== 'exportCancelled' && message.type !== 'exportFailed')) return;
             exporting = false;
-            o.say(message.type === 'exportSaved' ? t('Saved {name}', { name: String(message.name || '') }) : t('The conversion was cancelled.'));
+            if (message.type === 'exportFailed') o.say(String(message.message || t('The file could not be saved. Nothing was written.')));
+            else o.say(message.type === 'exportSaved' ? t('Saved {name}', { name: String(message.name || '') }) : t('The conversion was cancelled.'));
         });
 
-        return { refresh, onHostMessage, confirm, exportBytes };
+        return { refresh, onHostMessage, confirm, exportBytes, run };
     }
 
     root.UVConvertUi = { create };

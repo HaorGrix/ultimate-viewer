@@ -95,7 +95,7 @@
     }
 
     /** Runs an fflate streaming decoder with an output cap; a hostile stream stops the moment it passes the cap. */
-    function capped(Stream, bytes, maxBytes) {
+    function capped(Stream, bytes, maxBytes, whole) {
         const chunks = [];
         let total = 0;
         const stream = new Stream((chunk) => {
@@ -112,12 +112,16 @@
         const out = new Uint8Array(total);
         let at = 0;
         for (const chunk of chunks) { out.set(chunk, at); at += chunk.length; }
+        // The stream reader accepts data that stops early. The whole-buffer reader refuses it, so a cut-off file is reported instead of saved short.
+        if (whole && total <= 64 * MIB) {
+            try { whole(bytes); } catch { throw new PackError('The compressed data is incomplete or damaged: the file is cut off before its end.', 'corrupt'); }
+        }
         return out;
     }
 
     async function gunzip(bytes, maxBytes) {
         const fflate = await loadFflate();
-        return capped(fflate.Gunzip, bytes, maxBytes);
+        return capped(fflate.Gunzip, bytes, maxBytes, fflate.gunzipSync);
     }
 
     async function gzip(bytes) {
@@ -128,7 +132,7 @@
     async function inflateRaw(bytes, maxBytes) {
         const fflate = await loadFflate();
         const zlib = bytes.length >= 2 && (bytes[0] & 0x0f) === 8 && ((bytes[0] << 8) | bytes[1]) % 31 === 0;
-        return capped(zlib ? fflate.Unzlib : fflate.Inflate, bytes, maxBytes);
+        return capped(zlib ? fflate.Unzlib : fflate.Inflate, bytes, maxBytes, zlib ? fflate.unzlibSync : fflate.inflateSync);
     }
 
     async function unzstd(bytes, maxBytes) {

@@ -56,5 +56,6 @@ export async function printDocument(
         }
     }
     const saved = await saveExport(source, name, 'pdf', data);
+    if (saved.type === 'exportFailed') throw new Error(saved.message);
     return saved.type === 'exportSaved' ? { type: 'printSaved', name: saved.name } : { type: 'printCancelled' };
 }

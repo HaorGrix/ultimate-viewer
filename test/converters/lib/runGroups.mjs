@@ -58,10 +58,25 @@ const walk = (dir, depth = 0) => {
         corpus.get(ext).push(p);
     }
 };
+const CONF = '/Users/musfiqurtuhin/Desktop/UltimateViewer-Review/conformance';
+const confManifest = existsSync(join(CONF, 'manifest.json')) ? JSON.parse(readFileSync(join(CONF, 'manifest.json'), 'utf8')) : { extensions: {} };
+/** Conformance fixtures of one kind for extensions whose source is real (existing or generated), never hand built. */
+const confFile = (ext, kind) => {
+    const info = confManifest.extensions[ext];
+    if (!info || !['real-existing', 'real-generated'].includes(info.source)) return null;
+    const p = join(CONF, ext, `${kind}.${ext}`);
+    return existsSync(p) ? p : null;
+};
 walk('/Users/musfiqurtuhin/Desktop/UltimateViewer-Review/samples');
 walk(join(ROOT, 'test', 'fixtures'));
 walk(join(ROOT, 'test', 'e2e', 'samples'));
 const allExts = [...new Set([...corpus.keys(), ...JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).contributes.customEditors.flatMap((e) => e.selector.map((s) => (/^\*\.(.+)$/.exec(s.filenamePattern) || [])[1]).filter(Boolean))])];
+
+for (const ext of Object.keys(confManifest.extensions)) {
+    const v = confFile(ext, 'valid');
+    if (v && statSync(v).size <= 8e6) { if (!corpus.has(ext)) corpus.set(ext, []); corpus.get(ext).push(v); }
+}
+const BAD_MODE = process.argv[4] === 'bad';
 
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout after ' + ms + ' ms')), ms))]);
 const PER_EXT = { UVCodeConvert: 1, UVPackConvert: 1 };
@@ -75,7 +90,8 @@ const run = async (gname, mod, ext, t, bytes) => {
     if (gname === 'UVFontConvertCore') {
         const fn = ext === 'woff' ? mod.woffToSfnt : mod.sfntToWoff;
         const zl = { deflate: (b) => new Uint8Array(zlibNode.deflateSync(b)), inflate: (b) => new Uint8Array(zlibNode.inflateSync(b)) };
-        const r = fn(bytes, zl);
+        let r;
+        try { r = fn(bytes, zl); } catch (e) { if (e instanceof Error && e.message) return { ok: false, error: { message: e.message } }; throw e; }
         return { ok: true, ext: r.ext || t.ext || 'woff', data: r.bytes || r, warnings: mod.lossNotes(ext) };
     }
     return mod.convert(ext, t.format, bytes);
@@ -88,8 +104,36 @@ for (const [gname, mod] of Object.entries(mods)) {
         let targets;
         try { targets = mod.targetsFor(ext, new Uint8Array(0)) || []; } catch (e) { manifest.push({ group: gname, ext, status: 'targets-error', error: String(e.message || e) }); continue; }
         if (!targets.length) continue;
+        if (BAD_MODE) {
+            for (const kind of ['empty', 'truncated', 'corrupt']) {
+                const f = confFile(ext, kind);
+                if (!f) continue;
+                const bytes = new Uint8Array(readFileSync(f));
+                for (const t0_ of targets.slice(0, 4)) {
+                    const t = { ...t0_, format: t0_.format || t0_.target };
+                    const row = { group: gname, ext, kind, src: f, srcBytes: bytes.length, format: t.format };
+                    const t0 = Date.now();
+                    try {
+                        const r = await withTimeout(run(gname, mod, ext, t, bytes), 20000);
+                        row.ms = Date.now() - t0;
+                        if (r && r.ok) {
+                            const data = r.data instanceof Uint8Array ? r.data : new TextEncoder().encode(String(r.text ?? ''));
+                            const name = `${safe(gname)}__${kind}.${safe(ext)}__${safe(t.format)}.${safe(r.ext || t.ext || 'bin')}`;
+                            writeFileSync(join(out, name), data);
+                            Object.assign(row, { status: 'ok', outFile: name, outExt: r.ext || t.ext, outBytes: data.length, warnings: r.warnings || [] });
+                        } else Object.assign(row, { status: 'refused', error: r && r.error ? r.error.message || String(r.error) : 'no result' });
+                    } catch (e) { Object.assign(row, { status: 'throw', error: String(e && e.message || e), ms: Date.now() - t0 }); }
+                    manifest.push(row);
+                }
+            }
+            continue;
+        }
         const real = (corpus.get(ext) || []).slice(0, PER_EXT[gname] || 2).map((f) => ({ name: f, bytes: new Uint8Array(readFileSync(f)) }));
         const files = real.length ? real : await synth(ext, gname);
+        if (!real.length && files.length) {
+            mkdirSync(join(out, '_src'), { recursive: true });
+            for (const f of files) { const p = join(out, '_src', f.name); writeFileSync(p, f.bytes); f.name = p; }
+        }
         if (!files.length) { manifest.push({ group: gname, ext, status: 'no-sample', targets: targets.map((t) => t.format) }); continue; }
         for (const { name: file, bytes } of files) {
             let tlist = targets;

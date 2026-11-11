@@ -18,7 +18,7 @@
 
     /**
      * @param {string} ext  extension of the open file, lower case
-     * @param {{deliver: Function, say: (message: string) => void, getFile: () => {name: string, bytes: Uint8Array | null}}} api  from convertUi.js
+     * @param {{deliver: Function, run?: Function, say: (message: string) => void, getFile: () => {name: string, bytes: Uint8Array | null}}} api  from convertUi.js
      * @param {(key: string, vars?: object) => string} t
      * @returns {Array<{label: string, run: () => void}>}
      */
@@ -35,7 +35,9 @@
                         void (async () => {
                             const file = api.getFile();
                             if (!file.bytes) { api.say(t('The file is not loaded yet.')); return; }
-                            const result = await module.convert(ext, option.format, file.bytes);
+                            const outcome = api.run ? await api.run(option.label, (signal) => module.convert(ext, option.format, file.bytes, { signal })) : { cancelled: false, value: await module.convert(ext, option.format, file.bytes) };
+                            if (outcome.cancelled) return;
+                            const result = outcome.value;
                             if (!result.ok) { api.say(t('The conversion failed: {reason}', { reason: t(result.error.message) })); return; }
                             await api.deliver({ label: option.label, warnings: result.warnings, ext: result.ext, data: result.data });
                         })();

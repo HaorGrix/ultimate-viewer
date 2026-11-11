@@ -864,6 +864,7 @@
             if (!FORMATS[from] && !SOURCE_ONLY[from]) fail('Files of this type cannot be converted here.', 'unsupported');
             if (!FORMATS[to] || to === from) fail('Choose a different target format.', 'unsupported');
             if (typeof text !== 'string') fail('The file has no text to convert.', 'invalid');
+            if (text.trim() === '') fail('The file is empty, so there is nothing to convert.', 'empty');
             if (text.length > limits.MAX_CHARS) fail('The file is larger than the ' + Math.round(limits.MAX_CHARS / 1048576) + ' MB conversion limit.', 'too-large');
             const found = new Set();
             const value = parse(from, text, limits, found);

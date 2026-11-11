@@ -119,6 +119,7 @@ export class DocumentConverter {
                 return { type: 'convertDone', name: outputName(name, target), destination };
             }
             const saved = await saveExport(source, outputName(name, target), target, new TextEncoder().encode(content), this.pick);
+            if (saved.type === 'exportFailed') return { type: 'convertFailed', message: saved.message };
             return saved.type === 'exportSaved' ? { type: 'convertDone', name: saved.name, destination } : { type: 'convertCancelled' };
         } catch (error) {
             return { type: 'convertFailed', message: `The converted file could not be written: ${error instanceof Error ? error.message : String(error)}` };

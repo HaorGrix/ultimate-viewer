@@ -409,7 +409,12 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                     break;
                 case 'exportFile':
                     try {
-                        await panel.webview.postMessage(await saveExport(document.uri, message.name, message.format, message.data, this.exportPicker));
+                        const outcome = await saveExport(document.uri, message.name, message.format, message.data, this.exportPicker);
+                        if (outcome.type === 'exportFailed') {
+                            this.logger.error(`${fileName}: export failed: ${outcome.message}`);
+                            void vscode.window.showErrorMessage(outcome.message);
+                        }
+                        await panel.webview.postMessage(outcome);
                     } catch (error) {
                         const reason = error instanceof Error ? error.message : String(error);
                         this.logger.error(`${fileName}: export failed: ${reason}`);

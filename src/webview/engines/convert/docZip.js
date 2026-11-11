@@ -38,7 +38,7 @@
             const commentLen = dv.getUint16(p + 32, true);
             if (p + 46 + nameLen > bytes.length) M.fail('The zip directory is damaged.', 'not-zip');
             const name = new TextDecoder('utf-8').decode(bytes.subarray(p + 46, p + 46 + nameLen));
-            if (flags & 1) M.fail('This document is password protected and cannot be converted.', 'encrypted');
+            if (flags & 1) M.fail('This file is password protected. Open it in the viewer, enter its password when asked, then convert it from there.', 'encrypted');
             if (uncomp > MAX_ENTRY) M.fail('A part of the document ("' + name.slice(0, 60) + '") is too large to convert safely.', 'too-large');
             if (uncomp > 1024 * 1024 && uncomp > comp * MAX_RATIO) M.fail('The document looks like a zip bomb (a part expands more than ' + MAX_RATIO + ' times) and was refused.', 'bomb');
             total += uncomp;
@@ -52,6 +52,7 @@
     /** Opens a zip. Returns { names, has(name), bytes(name, limit?), text(name, limit?) }. */
     async function open(bytes, ctx) {
         if (!JSZip) M.fail('The zip reader is not available in this window. Reload the window and try again.', 'unavailable');
+        if (bytes.length >= 8 && bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0) M.fail('This file is password protected. Open it in the viewer, enter its password when asked, then convert it from there.', 'encrypted');
         if (bytes.length < 22) M.fail('This is not a valid zip-based document (the file is too short).', 'not-zip');
         const entries = scan(bytes);
         let zip;

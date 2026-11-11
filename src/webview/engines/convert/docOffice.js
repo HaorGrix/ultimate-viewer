@@ -165,6 +165,7 @@
     async function odt(bytes, ctx) {
         const zip = await Z.open(bytes, ctx);
         if (!zip.has('content.xml')) M.fail('This is not an OpenDocument text file (content.xml is missing).', 'not-doc');
+        if (zip.has('META-INF/manifest.xml') && /encryption-data/.test(await zip.text('META-INF/manifest.xml'))) M.fail('This file is password protected. Open it in the viewer, enter its password when asked, then convert it from there.', 'encrypted');
         const xml = await zip.text('content.xml');
         const styleFlags = new Map();
         const listOrd = new Map();

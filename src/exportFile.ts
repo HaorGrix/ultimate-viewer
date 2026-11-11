@@ -84,16 +84,63 @@ function saveFilterExtension(suggested: vscode.Uri, format: ExportFormat): strin
     return match ? match[1] : '*';
 }
 
-export type ExportOutcome = { type: 'exportSaved'; name: string } | { type: 'exportCancelled' };
+export type ExportOutcome = { type: 'exportSaved'; name: string } | { type: 'exportCancelled' } | { type: 'exportFailed'; message: string };
+
+async function exists(uri: vscode.Uri): Promise<boolean> {
+    try {
+        await vscode.workspace.fs.stat(uri);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/** The name offered in the Save dialog. When the file is already there the offer is "name (2).ext", then "(3)" and so on, so the dialog never starts on a name that would replace something. */
+export async function freeSuggestion(suggested: vscode.Uri): Promise<vscode.Uri> {
+    if (!(await exists(suggested))) return suggested;
+    const name = suggested.path.split('/').pop() ?? '';
+    const dot = name.lastIndexOf('.');
+    const stem = dot > 0 ? name.slice(0, dot) : name;
+    const ext = dot > 0 ? name.slice(dot) : '';
+    for (let n = 2; n < 1000; n += 1) {
+        const candidate = vscode.Uri.joinPath(suggested, '..', `${stem} (${n})${ext}`);
+        if (!(await exists(candidate))) return candidate;
+    }
+    return suggested;
+}
+
+/** A plain sentence for a failed export. Nothing was written: the file is written whole or not at all. */
+export function describeExportFailure(error: unknown, fileName: string): string {
+    const code = (error as { code?: unknown } | null)?.code;
+    switch (code) {
+        case 'EACCES':
+        case 'EPERM':
+        case 'EROFS':
+        case 'NoPermissions':
+            return `${fileName} was not saved. The folder is read-only or you do not have permission to write there. Nothing was written. Choose another folder and try again.`;
+        case 'ENOSPC':
+        case 'EDQUOT':
+            return `${fileName} was not saved because the disk is full. Nothing was written. Free some space and try again.`;
+        case 'ENOENT':
+            return `${fileName} was not saved because the folder is not there any more. Nothing was written. Choose another folder and try again.`;
+        default:
+            return `${fileName} was not saved. Nothing was written. ${error instanceof Error ? error.message : String(error)}`;
+    }
+}
 
 /**
  * Asks the user where to put an exported file and writes it. The webview cannot download files itself, so every
- * export (Markdown to HTML, PDF or Word) comes through here. The suggested location is next to the source file.
+ * export (Markdown to HTML, PDF or Word) comes through here. The suggested location is next to the source file, under a name that is
+ * free. The Save dialog asks before it replaces an existing file; a failed write is reported as exportFailed and leaves nothing behind.
  */
 export async function saveExport(source: vscode.Uri, name: string, format: ExportFormat, data: Uint8Array, pick: ExportPicker = showSaveDialogFor): Promise<ExportOutcome> {
-    const target = await pick(vscode.Uri.joinPath(source, '..', name), format);
+    const target = await pick(await freeSuggestion(vscode.Uri.joinPath(source, '..', name)), format);
     if (!target) return { type: 'exportCancelled' };
-    await writeLocalOrRemote(target, data);
     const saved = target.path.split('/').pop() ?? name;
+    try {
+        await writeLocalOrRemote(target, data);
+    } catch (error) {
+        return { type: 'exportFailed', message: describeExportFailure(error, saved) };
+    }
     return { type: 'exportSaved', name: saved };
 }

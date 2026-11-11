@@ -87,6 +87,29 @@
         return model;
     }
 
+    const ZIP_SHEETS = Object.freeze(['xlsx', 'xlsm', 'ods']);
+    const isZip = (bytes) => bytes.length >= 22 && bytes[0] === 0x50 && bytes[1] === 0x4b && (bytes[2] === 3 || bytes[2] === 5);
+    const isOle = (bytes) => bytes.length >= 8 && bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0;
+    const LOCKED = 'This file is password protected. Open it in the viewer, enter its password when asked, then convert it from there.';
+
+    /** True when an OpenDocument package lists encrypted parts. Needs the page's JSZip; without it the check is skipped. */
+    async function odfLocked(bytes) {
+        const Zip = typeof JSZip === 'function' ? JSZip : (typeof require === 'function' ? require('../../libs/jszip.min.js') : null);
+        if (!Zip) return false;
+        try {
+            const entry = (await Zip.loadAsync(bytes)).file('META-INF/manifest.xml');
+            return Boolean(entry) && /encryption-data/.test(await entry.async('string'));
+        } catch { return false; }
+    }
+
+    /** Checks the container before the spreadsheet reader sees it, so a file that is not a spreadsheet is refused in one plain sentence. */
+    async function checkSheet(ext, bytes) {
+        if (!ZIP_SHEETS.includes(ext)) return;
+        if (isOle(bytes)) throw new TableError('encrypted', LOCKED);
+        if (!isZip(bytes)) throw new TableError('parse', 'This is not a valid .' + ext + ' file: it is not a spreadsheet package. The file may be damaged, cut short or have the wrong extension.');
+        if (ext === 'ods' && await odfLocked(bytes)) throw new TableError('encrypted', LOCKED);
+    }
+
     function readSheet(bytes, XLSX) {
         checkInput(bytes);
         if (!XLSX) throw new TableError('library', 'The spreadsheet reader is not loaded. Reload the window.');
@@ -159,7 +182,7 @@
     async function read(ext, bytes, deps) {
         const e = String(ext || '').toLowerCase();
         if (Object.prototype.hasOwnProperty.call(COLUMNAR, e)) return readColumnar(e, bytes, deps);
-        if (SHEETS.includes(e)) return readSheet(bytes, deps.XLSX);
+        if (SHEETS.includes(e)) { await checkSheet(e, bytes); return readSheet(bytes, deps.XLSX); }
         if (DELIMITED.includes(e)) return readDelimited(e, bytes);
         if (JSONS.includes(e)) return readJson(bytes);
         if (LINES.includes(e)) return readJsonl(bytes);

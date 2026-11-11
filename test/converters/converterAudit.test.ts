@@ -8,7 +8,7 @@ import { JSDOM } from 'jsdom';
 import { parseWebviewMessage } from '../../src/messages';
 
 vi.setConfig({ testTimeout: 60000 });
-const require = createRequire(import.meta.url);
+const require = createRequire(join(__dirname, 'x.js'));
 const WEB = join(__dirname, '..', '..', 'src', 'webview');
 const CONV = join(WEB, 'engines', 'convert');
 const JSZip = require(join(WEB, 'libs', 'jszip.min.js'));
@@ -21,6 +21,7 @@ const Mesh = require(join(CONV, 'meshConvert.js'));
 const Geo = require(join(CONV, 'geoConvert.js'));
 const Key = require(join(CONV, 'keyConvert.js'));
 const Pack = require(join(CONV, 'packConvert.js'));
+require(join(CONV, 'packArchive.js')).configure({ JSZip, fflate: require(join(WEB, 'libs', 'fflate.min.js')), fzstd: require(join(WEB, 'libs', 'fzstd.js')) });
 const Struct = require(join(WEB, 'structConvert.js'));
 const Font = require(join(WEB, 'fontConvertCore.js'));
 const enc = (s: string) => new TextEncoder().encode(s);
@@ -40,11 +41,14 @@ const ok = async (mod: { convert: (e: string, f: string, b: Uint8Array) => Promi
 const CSV = 'id,name,note\r\n1,Ann,বাংলা\r\n2,"Bob, Jr.",مرحبا\r\n3,Cy,हिन्दी\r\n4,Di,中文 日本語\r\n5,Ed,😀\r\n';
 const csvRows = (text: string) => text.trim().split(/\r?\n/).slice(1).map((l) => l.split(',').length);
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the helper is built inside the first describe and returns a bag of test handles
+let setup: (fileName?: string) => any;
 describe('the loss dialog comes before anything is written', () => {
-    const setup = (fileName = 'weird name: ✓ 😀?.csv') => {
+    setup = (fileName = 'weird name: ✓ 😀?.csv') => {
         const dom = new JSDOM('<!doctype html><body><div><button id="b"></button></div></body>', { pretendToBeVisual: true, runScripts: 'outside-only' });
         const w = dom.window as unknown as Record<string, unknown> & Window;
         const posts: Array<Record<string, unknown>> = [];
+        let run: ((label: string, work: (s: AbortSignal) => Promise<unknown>) => Promise<{ cancelled: boolean; value?: unknown }>) | undefined;
         let deliver: ((r: { label: string; warnings: string[]; ext: string; data: Uint8Array }) => Promise<void>) | undefined;
         const said: string[] = [];
         w.UVSkew = { need: () => undefined };
@@ -53,11 +57,11 @@ describe('the loss dialog comes before anything is written', () => {
         new vm.Script(readFileSync(join(WEB, 'convertUi.js'), 'utf8')).runInContext(dom.getInternalVMContext());
         const api = (w as unknown as { UVConvertUi: { create: (o: object) => { refresh: (e: string) => void } } }).UVConvertUi.create({
             button: dom.window.document.getElementById('b'), getExt: () => 'csv', getFile: () => ({ name: fileName, bytes: enc('x') }),
-            extraItems: (_e: string, a: { deliver: typeof deliver }) => { deliver = a.deliver; return []; },
+            extraItems: (_e: string, a: { deliver: typeof deliver }) => { deliver = a.deliver; run = (a as unknown as { run: typeof run }).run; return []; },
             post: (m: Record<string, unknown>) => posts.push(m), t: (k: string, v?: Record<string, string>) => k.replace(/\{(\w+)\}/g, (_m, x) => (v ? v[x] : '')), say: (m: string) => said.push(m),
         });
         api.refresh('csv');
-        return { dom, posts, said, deliver: () => deliver!, click: (label: string) => { const b = [...dom.window.document.querySelectorAll('.uv-cv-actions button')].find((x) => x.textContent === label) as HTMLButtonElement; b.click(); } };
+        return { dom, posts, said, run: () => run!, deliver: () => deliver!, click: (label: string) => { const b = [...dom.window.document.querySelectorAll('.uv-cv-actions button')].find((x) => x.textContent === label) as unknown as { click(): void }; b.click(); } };
     };
     it('a lossy result shows what is lost first, and Cancel writes nothing', async () => {
         const s = setup();
@@ -94,6 +98,81 @@ describe('the loss dialog comes before anything is written', () => {
         await s.deliver()({ label: 'x', warnings: [], ext: 'json', data: enc('{}') });
         const posted = s.posts[0] as { name: string };
         expect(parseWebviewMessage({ ...posted }, 1e6), posted.name.slice(0, 40)).not.toBeNull();
+    });
+});
+
+describe('cancel stops a long conversion', () => {
+    const never = () => new Promise<unknown>(() => undefined);
+    it('the Cancel button answers within a second and nothing is written', async () => {
+        const s = setup();
+        let aborted = false;
+        const p = s.run()('Excel', (signal: AbortSignal) => { signal.addEventListener('abort', () => { aborted = true; }); return never(); });
+        await new Promise((r) => setTimeout(r, 450));
+        expect(s.dom.window.document.querySelector('.uv-cv-dialog')?.textContent).toContain('Cancel');
+        const t0 = Date.now();
+        (s.dom.window.document.querySelector('.uv-cv-actions button') as unknown as { click(): void }).click();
+        const r = await p;
+        expect(Date.now() - t0).toBeLessThan(1000);
+        expect(r.cancelled).toBe(true);
+        expect(aborted).toBe(true);
+        expect(s.posts).toHaveLength(0);
+        expect(s.dom.window.document.querySelector('.uv-cv-backdrop')).toBeNull();
+        expect(s.said.join(' ')).toMatch(/cancelled/);
+    });
+    it('Escape cancels too', async () => {
+        const s = setup();
+        const p = s.run()('Excel', never);
+        await new Promise((r) => setTimeout(r, 450));
+        s.dom.window.document.dispatchEvent(new s.dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        expect((await p).cancelled).toBe(true);
+    });
+    it('quick work finishes without showing a box', async () => {
+        const s = setup();
+        const r = await s.run()('Excel', async () => 42);
+        expect(r).toEqual({ cancelled: false, value: 42 });
+        expect(s.dom.window.document.querySelector('.uv-cv-backdrop')).toBeNull();
+    });
+});
+
+describe('files that are not what their name says are refused in one plain sentence', () => {
+    const edge = (name: string) => new Uint8Array(readFileSync(join(__dirname, '..', 'fixtures', 'edge', name)));
+    it('a 5-byte junk .xlsx, .xlsm and .ods are refused before conversion', async () => {
+        for (const ext of ['xlsx', 'xlsm', 'ods']) {
+            const r = await T.convert(ext, 'csv', new Uint8Array([1, 2, 3, 4, 5]));
+            expect(r.ok, ext).toBe(false);
+            expect(r.error.message).toMatch(/not a valid \.\w+ file/);
+        }
+    });
+    it('a text file renamed .xlsx is refused', async () => {
+        const r = await T.convert('xlsx', 'csv', enc('a,b\n1,2\n'));
+        expect(r.ok).toBe(false);
+    });
+    it.each([
+        ['ods', 'password-protected.ods', T, 'csv'],
+        ['docx', 'password-protected.docx', Doc, 'txt'],
+        ['odt', 'odf11-blowfish.odt', Doc, 'txt'],
+    ])('a password protected %s says so and how to open it', async (ext, file, mod, target) => {
+        const r = await mod.convert(ext, target, edge(file));
+        expect(r.ok).toBe(false);
+        expect(r.error.message).toMatch(/password protected/);
+        expect(r.error.message).toMatch(/Open it in the viewer, enter its password/);
+        expect(r.error.message).not.toMatch(/Bad compressed size|XML is damaged/);
+    });
+    it('an empty text file is refused by the structured converter', () => {
+        for (const ext of ['csv', 'tsv', 'yaml', 'json']) {
+            const r = Struct.convert(ext, ext === 'json' ? 'yaml' : 'json', '  \n');
+            expect(r.ok, ext).toBe(false);
+            expect(r.error.message).toMatch(/empty/);
+        }
+    });
+    it('a gzip file that is cut off is refused, not saved short', async () => {
+        const gz = require('node:zlib').gzipSync(Buffer.from('hello world '.repeat(500)));
+        const cut = new Uint8Array(gz.subarray(0, gz.length - 12));
+        const r = await Pack.convert('gz', 'decompress', cut);
+        expect(r.ok).toBe(false);
+        expect(r.error.message).toMatch(/cut off|incomplete|damaged/);
+        const whole = await Pack.convert('gz', 'decompress', new Uint8Array(gz));
+        expect(whole.ok).toBe(true);
     });
 });
 

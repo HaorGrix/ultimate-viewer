@@ -16,7 +16,7 @@ def sh(cmd, timeout=120):
     except subprocess.TimeoutExpired:
         return 124, '', 'timeout'
 def rec(name, validator, ok, detail=''):
-    res[name] = {'validator': validator, 'ok': bool(ok), 'detail': str(detail)[:300]}
+    res[name] = {'validator': validator, 'ok': (None if ok is None else bool(ok)), 'detail': str(detail)[:300]}
 
 OFFICE = {'docx','xlsx','pptx','odt','ods','odp','rtf','epub','docm','xlsm','dotx'}
 files = [m for m in M if m.get('status') == 'ok']
@@ -55,7 +55,26 @@ def text_of(path, ext):
         z = zipfile.ZipFile(path); return ' '.join(z.read(n).decode('utf8', 'ignore') for n in z.namelist() if n.endswith(('.xml', '.html', '.xhtml')))
     return decode_text(data)
 
+def check_reencode(m):
+    """Text re-encodings (Pack text-*): decoded output must equal the decoded source, line endings aside."""
+    name = m['outFile']; data = open(os.path.join(OUT, name), 'rb').read(); fmt = m['format']
+    try: src = decode_text(open(m['src'], 'rb').read()) if os.path.exists(m['src']) else None
+    except UnicodeDecodeError: src = None
+    if src is None: return rec(name, 'python decode', None, 'source not on disk')
+    out = decode_text(data, fmt)
+    norm = lambda t: t.replace('\r\n', '\n')
+    if re.search(r'latin1|cp1252', fmt) and 'replaced' in ' '.join(m.get('warnings', [])): return rec(name, 'python decode (lossy target warned)', True, 'characters replaced, warned')
+    ok = norm(out).lstrip('\ufeff') == norm(src).lstrip('\ufeff')
+    return rec(name, 'python re-decode equals source', ok, f'{len(out)} vs {len(src)} chars')
+
 def check(m):
+    if m['group'] in ('UVPackConvert',) and m['format'].startswith('text-'): return check_reencode(m)
+    if m['group'] == 'UVPackConvert' and m['format'] == 'decompress' and os.path.exists(m['src']):
+        import zlib
+        raw = open(m['src'], 'rb').read(); out = open(os.path.join(OUT, m['outFile']), 'rb').read()
+        try: want = gzip.decompress(raw) if m['ext'] == 'gz' else (zlib.decompress(raw) if raw[:1] == b'\x78' else zlib.decompress(raw, -15))
+        except Exception as x: return rec(m['outFile'], 'python decompress', False, repr(x))
+        return rec(m['outFile'], 'python gzip/zlib decompress equals output', want == out, f'{len(out)} bytes')
     f = os.path.join(OUT, m['outFile']); e = m['outExt'].lower() if m.get('outExt') else ''
     name = m['outFile']; data = open(f, 'rb').read()
     if len(data) == 0: return rec(name, 'size', False, 'empty output')
@@ -75,6 +94,10 @@ def check(m):
             rc, o, err = sh(['ffprobe', '-v', 'error', '-show_entries', 'format=duration,format_name', '-of', 'json', f])
             d = json.loads(o or '{}').get('format', {}) if rc == 0 else {}
             return rec(name, 'ffprobe', rc == 0 and d.get('duration') is not None, f"{d.get('format_name')} {d.get('duration')}s {err[:80]}")
+        if e in ('srt', 'vtt', 'ass', 'lrc', 'sub'):
+            rc, o, err = sh(['ffprobe', '-v', 'error', '-show_entries', 'stream=codec_name', '-of', 'json', f])
+            n = len(json.loads(o or '{}').get('streams', [])) if rc == 0 else 0
+            return rec(name, 'ffprobe (subtitle demuxer)', rc == 0 and n >= 1, f'streams={n} {err[:80]}')
         if e in ('db','sqlite'):
             c = sqlite3.connect(f); r = c.execute('pragma integrity_check').fetchone()[0]; return rec(name, 'sqlite integrity_check', r == 'ok', r)
         if e == 'sql':
@@ -167,7 +190,7 @@ for m in files:
         except Exception: srctext = ''
     else: srctext = ''
     hits = [s for s in SCRIPTS if s in srctext]
-    if hits and m.get('outExt') in ('csv','tsv','json','jsonl','md','txt','html','xml','yaml','toml','xlsx','docx','pdf','odt','ods','rtf','svg','sql','eml'):
+    if hits and m['format'] != 'schema' and m.get('outExt') in ('csv','tsv','json','jsonl','md','txt','html','xml','yaml','toml','xlsx','docx','pdf','odt','ods','rtf','svg','sql','eml'):
         if re.search(r'base64|hexdump|latin1|cp1252', m['format']):
             lossy_ok = bool(re.search(r'base64|hexdump', m['format']) or 'replaced' in ' '.join(m.get('warnings', [])))
             fid.append({'file': m['outFile'], 'check': 'encoded or lossy target says so', 'source': hits, 'ok': lossy_ok}); continue
