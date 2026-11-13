@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] FileGrix
+- New FileGrix icon.
+- The listing now shows its screenshots: the README images are hosted on haorgrix.com instead of the private repository.
+- Homepage now points to the FileGrix page, https://haorgrix.com/products/filegrix.
+
 ## [0.3.0] FileGrix
 FileGrix is the new name of Ultimate Viewer. It opens PDF, Word, Excel, PowerPoint, CSV, Markdown, archives, databases, images, audio, video and hundreds of other file types in an editor tab. The extension id and all settings are unchanged, so nothing needs to be set up again.
 - Renamed from Ultimate Viewer to FileGrix. The id `ultimate-viewer` and every `ultimateViewer.` setting and command keep working.

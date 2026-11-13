@@ -2,7 +2,7 @@
   "name": "ultimate-viewer",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "haorgrix",
   "engines": {
     "vscode": "^1.75.0"
@@ -2377,7 +2377,7 @@
     "typescript-eslint": "^8.72.1",
     "vitest": "^5.1.0"
   },
-  "homepage": "https://haorgrix.com/",
+  "homepage": "https://haorgrix.com/products/filegrix",
   "qna": "https://github.com/MusfiqurTuhin/ultimate-viewer/issues",
   "capabilities": {
     "untrustedWorkspaces": {

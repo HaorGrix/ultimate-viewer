@@ -4,7 +4,7 @@ By [HaorGrix](https://haorgrix.com/), developed by Musfiqur Tuhin.
 
 FileGrix opens PDF, Word, Excel, PowerPoint, CSV, Markdown, EPUB, archives, SQLite, Parquet, notebooks, images, audio, video and many more file types in an editor tab, inside VS Code and editors built on it. You can search a document, edit some of them, export or print them, and hand a selection to the AI agent you already use. It runs on your computer. FileGrix's own code makes no network calls and has no telemetry.
 
-![Spreadsheet in FileGrix](images/spreadsheet.png)
+![Spreadsheet in FileGrix](https://haorgrix.com/filegrix/fg-spreadsheet-v2.png)
 
 FileGrix was called Ultimate Viewer until version 0.3.0. The extension id inside the editor is still `ultimate-viewer`, and its settings and commands still start with `ultimateViewer.`, so your existing settings keep working.
 
@@ -18,9 +18,11 @@ Double-click a file in the Explorer and it opens in a FileGrix tab. The viewer i
 - Not every extension should be taken over. **Choose File Types** lets you opt a family out, after showing the exact change to `workbench.editorAssociations`.
 - Files opened by a chat panel or an AI agent as plain text are handed to the viewer in the same tab.
 
-![Archive viewer](images/archive.png)
+![Archive viewer](https://haorgrix.com/filegrix/fg-archive-v2.png)
 
 ## Work with it: edit, export, print
+
+![PDF viewer with annotation tools](https://haorgrix.com/filegrix/fg-pdf-v2.png)
 
 - **PDF:** continuous scrolling, selectable text, search, outline, thumbnails, zoom, rotate, scroll and spread modes, presentation mode, document properties. Add highlight, underline, strikethrough, text, drawing, images and form fields; they are saved as an incremental update, so the original bytes stay at the start of the file. Page tools (delete, rotate, extract, merge, reorder) write a new PDF through the Save dialog and never change the open file.
 - **Spreadsheets** (`.xlsx`, `.xls`, `.ods`, `.csv`, `.tsv` and relatives): formula bar, sheet tabs, sort, filter, freeze header row, find and replace, auto-fit columns, insert and delete rows and columns, selection summary, a data profile, and **Save a copy as** CSV, TSV, XLSX or JSON with a warning about what the new format loses. `.xlsx` is edited and saved; `.xls` is read-only. Saving an Excel file rebuilds it from what the viewer shows, so charts, pivot tables and macros can be lost; FileGrix asks first.
@@ -29,6 +31,8 @@ Double-click a file in the Explorer and it opens in a FileGrix tab. The viewer i
 - **Other viewers:** PowerPoint with a slide bar, EPUB, email, SQLite (read-only), Parquet and Arrow (read-only, export to CSV or JSON), archives (browse, search, extract selected entries), fonts, draw.io (export a page as SVG), images with zoom and pan, streamed audio and video, and a hex view.
 - **Print** from the Print button, `Ctrl+P` / `Cmd+P` or **FileGrix: Print**. The editor blocks the system print dialog inside a webview, so FileGrix makes a PDF and opens it in your PDF application (in the browser build it asks where to save it).
 - **Review changes:** when an open file is rewritten on disk (for example by an AI agent), a Changes button compares it with the previous version, the Git version or the last saved version, for lines, JSON keys, cells, paragraphs, slides, PDF pages, archive entries, database schema, bytes or pictures. You can accept it or revert after a confirmation. Earlier versions are kept in memory only.
+
+![Markdown with a table and diagram](https://haorgrix.com/filegrix/fg-markdown-v2.png)
 
 ## Ask AI
 
