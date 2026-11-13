@@ -7,8 +7,16 @@ function splitPath(file: string): { dir: string; base: string } {
     return { dir: cut < 0 ? '.' : file.slice(0, cut + 1), base: file.slice(cut + 1) };
 }
 
-function randomHex(bytes: number): string {
-    return Array.from(globalThis.crypto.getRandomValues(new Uint8Array(bytes)), (b) => b.toString(16).padStart(2, '0')).join('');
+async function randomHex(count: number): Promise<string> {
+    const bytes = new Uint8Array(count);
+    if (typeof globalThis.crypto?.getRandomValues === 'function') {
+        globalThis.crypto.getRandomValues(bytes);
+    } else {
+        // Editors on Node 16 and 18 have no global crypto. The browser build never reaches this branch.
+        const { webcrypto } = await import('crypto');
+        webcrypto.getRandomValues(bytes);
+    }
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 /** The file operations the writer needs. Tests replace them to inject failures. */
@@ -122,7 +130,7 @@ export async function writeFileAtomic(target: string, bytes: Uint8Array, fsApi: 
         }
     }
     const parts = splitPath(real);
-    const temp = `${parts.dir}.${parts.base}.${randomHex(6)}.tmp`;
+    const temp = `${parts.dir}.${parts.base}.${await randomHex(6)}.tmp`;
     let handle: WriteHandle | undefined;
     try {
         handle = await fsApi.open(temp, 'wx', mode);

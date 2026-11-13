@@ -1,4 +1,4 @@
-import { describe, it, expect, afterAll } from 'vitest';
+import { describe, it, expect, afterAll, vi } from 'vitest';
 import { mkdtempSync, writeFileSync, readFileSync, readdirSync, chmodSync, statSync, utimesSync, symlinkSync, unlinkSync, rmdirSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -151,5 +151,20 @@ describe('conflict detection and the save path in the source', () => {
         expect(stampAt).toBeGreaterThan(0);
         expect(writeAt).toBeGreaterThan(stampAt);
         expect(body.slice(0, body.indexOf('private async confirmLossySave'))).not.toMatch(/workspace\.fs\.writeFile/);
+    });
+});
+
+describe('on editors without a global crypto (Node 16 and 18)', () => {
+    it('still writes the file', async () => {
+        const file = fresh('no-global-crypto.txt', 'old');
+        vi.stubGlobal('crypto', undefined);
+        try {
+            const result = await writeFileAtomic(file, Buffer.from('new content'));
+            expect(result.written).toBe(true);
+        } finally {
+            vi.unstubAllGlobals();
+        }
+        expect(readFileSync(file, 'utf8')).toBe('new content');
+        expect(leftovers()).toEqual([]);
     });
 });
