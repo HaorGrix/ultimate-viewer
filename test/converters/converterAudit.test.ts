@@ -244,7 +244,7 @@ describe('round trips that claim to lose nothing', () => {
         expect(Buffer.from(dec(e.data).replace(/\s/g, ''), 'base64').toString('utf8')).toBe(CSV);
     });
     it('a font goes ttf to woff to ttf with the same tables', () => {
-        const ttf = new Uint8Array(readFileSync('/Users/musfiqurtuhin/Desktop/UltimateViewer-Review/samples/sample.ttf'));
+        const ttf = new Uint8Array(readFileSync(join(process.cwd(), 'test', 'extract', 'fixtures', 'sample.ttf')));
         const zlib = require('node:zlib');
         const shim = { deflate: (b: Uint8Array) => new Uint8Array(zlib.deflateSync(b)), inflate: (b: Uint8Array) => new Uint8Array(zlib.inflateSync(b)) };
         const woff = Font.sfntToWoff(ttf, shim);

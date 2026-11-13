@@ -1,11 +1,13 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmdirSync, statSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-const SUBSET = ['md', 'csv', 'svg', 'png', 'zip', 'sqlite', 'mp3', 'tar', 'jsonl', 'gz'];
+const hasTool = (command: string): boolean => spawnSync(command, ['--version'], { stdio: 'ignore' }).status === 0;
+// mp3 is generated with ffmpeg and tar with bsdtar; a machine without them cannot build those two fixtures.
+const SUBSET = ['md', 'csv', 'svg', 'png', 'zip', 'sqlite', 'jsonl', 'gz', ...(hasTool('ffmpeg') ? ['mp3'] : []), ...(hasTool('bsdtar') ? ['tar'] : [])];
 const FIXTURES = ['valid', 'empty', 'truncated', 'corrupt', 'hostile'] as const;
 const dir = mkdtempSync(join(tmpdir(), 'uv-conformance-test-'));
 

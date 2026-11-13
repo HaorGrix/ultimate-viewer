@@ -154,7 +154,8 @@ describe('parseTar on hostile input', () => {
         const folder = mkdtempSync(join(tmpdir(), 'uv-tar-'));
         const long = 'x'.repeat(120) + '.txt';
         writeFileSync(join(folder, long), 'long');
-        for (const format of ['gnutar', 'pax']) {
+        const gnu = /GNU tar/.test(execFileSync('tar', ['--version'], { encoding: 'utf8' }));
+        for (const format of [gnu ? 'gnu' : 'gnutar', 'pax']) {
             execFileSync('tar', ['--format=' + format, '-cf', join(folder, format + '.tar'), '-C', folder, long], { stdio: 'pipe', env: { ...process.env, COPYFILE_DISABLE: '1' } });
             const { entries } = T.parseTar(new Uint8Array(readFileSync(join(folder, format + '.tar'))));
             expect(entries[0].name).toBe(long);
