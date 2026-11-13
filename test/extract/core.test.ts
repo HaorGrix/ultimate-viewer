@@ -177,8 +177,7 @@ describe('describe()', () => {
 });
 
 describe('file input', () => {
-    // src/extract/input.ts relies on O_NOFOLLOW, which Windows does not define, so a symbolic link is followed there.
-    it.skipIf(process.platform === 'win32')('reports a missing file, a directory and a symbolic link with typed errors', async () => {
+    it('reports a missing file, a directory and a symbolic link with typed errors', async () => {
         const dir = mkdtempSync(join(tmpdir(), 'uv-extract-'));
         const real = join(dir, 'real.txt');
         writeFileSync(real, 'data');

@@ -43,8 +43,7 @@ describe('scripts/extract-cli.mjs', () => {
         expect(r.json).toMatchObject({ ok: false, error: { code: 'not-found' } });
     });
 
-    // src/extract/input.ts relies on O_NOFOLLOW, which Windows does not define, so a symbolic link is followed there.
-    it.skipIf(process.platform === 'win32')('never follows a symbolic link', () => {
+    it('never follows a symbolic link', () => {
         const dir = mkdtempSync(join(tmpdir(), 'uv-cli-'));
         writeFileSync(join(dir, 'real.txt'), 'secret');
         symlinkSync(join(dir, 'real.txt'), join(dir, 'link.txt'));

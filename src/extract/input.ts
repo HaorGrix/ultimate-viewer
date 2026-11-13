@@ -1,5 +1,5 @@
 import { constants } from 'node:fs';
-import { open } from 'node:fs/promises';
+import { lstat, open } from 'node:fs/promises';
 import { basename } from 'node:path';
 import type { ExtractFailure } from './types';
 
@@ -9,21 +9,32 @@ export interface LoadedInput {
     name: string;
 }
 
+const SYMLINK_REFUSED: ExtractFailure = { ok: false, error: { code: 'invalid-argument', message: 'The path is a symbolic link. Symbolic links are not followed; pass the real file.' } };
+
 /**
  * Reads a file for extraction. The path is opened with O_NOFOLLOW where the platform has it, so a symlink as the last
  * component is refused rather than followed, and the size is taken from the open handle (no check-then-use gap).
- * Directories, devices and sockets are refused.
+ * Windows has no O_NOFOLLOW, so there the link is refused by an lstat just before the open. Directories, devices and
+ * sockets are refused.
  */
 export async function loadInput(path: string, maxBytes: number): Promise<LoadedInput | ExtractFailure> {
     if (typeof path !== 'string' || path.length === 0 || path.includes('\0')) return { ok: false, error: { code: 'invalid-argument', message: 'The path is empty or contains a NUL character.' } };
-    const flags = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0);
+    const noFollow = constants.O_NOFOLLOW ?? 0;
+    if (noFollow === 0) {
+        try {
+            if ((await lstat(path)).isSymbolicLink()) return SYMLINK_REFUSED;
+        } catch (e) {
+            if ((e as NodeJS.ErrnoException).code === 'ENOENT') return { ok: false, error: { code: 'not-found', message: `No such file: ${basename(path)}` } };
+        }
+    }
+    const flags = constants.O_RDONLY | noFollow;
     let handle;
     try {
         handle = await open(path, flags);
     } catch (e) {
         const code = (e as NodeJS.ErrnoException).code;
         if (code === 'ENOENT') return { ok: false, error: { code: 'not-found', message: `No such file: ${basename(path)}` } };
-        if (code === 'ELOOP') return { ok: false, error: { code: 'invalid-argument', message: 'The path is a symbolic link. Symbolic links are not followed; pass the real file.' } };
+        if (code === 'ELOOP') return SYMLINK_REFUSED;
         return { ok: false, error: { code: 'not-found', message: `The file cannot be opened (${code ?? 'error'}).` } };
     }
     try {
