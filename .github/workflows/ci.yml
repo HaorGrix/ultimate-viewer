@@ -89,7 +89,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        editor: [stable, 1.104.0, 1.75.0]
+        editor: [stable, 1.104.0, 1.82.0]
     defaults:
       run:
         shell: bash

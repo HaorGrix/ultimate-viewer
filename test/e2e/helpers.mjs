@@ -1,7 +1,7 @@
 // Shared by the browser tests: a static server for the webview files and a Chrome launcher.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { extname, join, normalize, resolve } from 'node:path';
+import { extname, join, posix, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { renderHarness } from './harnessHtml.mjs';
@@ -14,13 +14,13 @@ const types = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'a
 export async function start() {
   const samples = process.env.UV_SAMPLES ? resolve(process.env.UV_SAMPLES) : null;
   const server = createServer(async (req, res) => {
-    const path = normalize(new URL(req.url, 'http://x').pathname);
+    const path = posix.normalize(new URL(req.url, 'http://x').pathname);
     let file;
     if (path === '/harness.html') file = join(e2e, 'harness.html');
     else if (path.startsWith('/samples/')) file = samples ? join(samples, path.slice('/samples/'.length)) : join(e2e, path);
     else if (path === '/axe.js') file = join(root, 'node_modules', 'axe-core', 'axe.min.js');
     else file = join(web, path);
-    if (!file.startsWith(root) && !(samples && file.startsWith(samples + '/'))) { res.writeHead(403).end(); return; }
+    if (!file.startsWith(root) && !(samples && file.startsWith(samples + sep))) { res.writeHead(403).end(); return; }
     let content;
     try {
       content = await readFile(file);

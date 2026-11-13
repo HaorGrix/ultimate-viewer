@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.3.2] FileGrix
+- Minimum editor is now VS Code 1.82 (first with Node 18). PDF to Markdown and the agent tools read PDFs with pdf.js 6, which does not run on Node 16 (VS Code 1.75 to 1.81). Editors on Node 18 and 20 had the same problem and are fixed: the PDF reader now loads from a data URL and a small set of missing built-ins is filled in before it starts.
+- Saving works on editors with older Node (no global `crypto`).
+- On Windows, opening a file through the agent tools no longer follows symbolic links.
 - Source, issue and support links now point to the HaorGrix organisation repository.
 
 ## [0.3.1] FileGrix

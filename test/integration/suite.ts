@@ -542,7 +542,9 @@ export async function run(): Promise<void> {
                 await api.testing.flushPending(uri);
                 await api.testing.save(uri);
                 assert.strictEqual(fs.readFileSync(file, 'utf8'), '# Plain\n');
-                assert.strictEqual(fs.statSync(file).mode & 0o777, 0o640);
+                if (process.platform !== 'win32') {
+                    assert.strictEqual(fs.statSync(file).mode & 0o777, 0o640);
+                }
                 assert.deepStrictEqual(fs.readdirSync(folder).filter((n) => n.endsWith('.tmp')), []);
             });
 

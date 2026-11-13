@@ -20,7 +20,7 @@ pnpm run watch     # rebuild on change; press F5 in VS Code to start the extensi
 | `pnpm run check` | typecheck, lint, unit tests, library integrity, notices, build | before every commit |
 | `pnpm run e2e` | the real viewer in Chrome (needs Google Chrome) | when you change anything under `src/webview/` |
 | `pnpm run test:integration` | a real VS Code window (downloads VS Code once) | when you change host code in `src/` |
-| `pnpm run test:integration:old` | the oldest supported editor (1.75) | before a release |
+| `pnpm run test:integration:old` | the oldest supported editor (1.82) | before a release |
 | `pnpm run test:web` | the web build in a browser-based VS Code | when you change host code that the web build shares |
 | `pnpm run audit:a11y` | contrast and axe audit across 26 themes | when you change UI colours or markup (long; run once, not in a loop) |
 | `pnpm audit --audit-level high` and `pnpm run libs:audit` | known vulnerabilities in dependencies and vendored libraries | before a release |

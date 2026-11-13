@@ -27,7 +27,7 @@ Written 2026-11-09. This file says where Ultimate Viewer runs, how sure we are f
 - **Custom editor.** An editor tab that a extension draws itself (here, with a webview) instead of the plain text editor. This is how files open in the viewer.
 - **Registry.** The online store an editor installs extensions from. Microsoft's VS Code Marketplace may be used only by Microsoft's own products. Most other VS Code based editors use Open VSX, run by the Eclipse Foundation.
 - **VSIX.** The extension package file. Every editor can install one from disk.
-- **Engine.** The `engines.vscode` field in `package.json`. Ours is `^1.75.0`: the extension asks for VS Code 1.75 or newer, or an editor based on such a version.
+- **Engine.** The `engines.vscode` field in `package.json`. Ours is `^1.82.0`: the extension asks for VS Code 1.82 or newer, or an editor based on such a version.
 - **Feature detection.** Code that checks whether an API exists at run time and skips the feature when it does not, instead of assuming a version. Our language model tools and MCP registration work this way (`src/agent/vscode/lmApi.ts`).
 
 ## 3. What the extension needs from the editor
@@ -35,7 +35,7 @@ Written 2026-11-09. This file says where Ultimate Viewer runs, how sure we are f
 | Need | Where it is declared or used | Why |
 |---|---|---|
 | Custom editors with webviews | `contributes.customEditors` (package.json) | Every viewer. Without it nothing opens. |
-| `engines.vscode ^1.75.0` | package.json | Minimum editor version. The extension shows a one-time notice below 1.85 (`src/compat.ts`). |
+| `engines.vscode ^1.82.0` | package.json | Minimum editor version. The extension shows a one-time notice below 1.85 (`src/compat.ts`). |
 | Activation events `onStartupFinished`, `onUri` | package.json | Start after the window is ready, and when an open link arrives. |
 | Workspace Trust declaration | `capabilities.untrustedWorkspaces.supported: true` | Works in Restricted Mode. Files are read as hostile input anyway. |
 | Virtual workspace declaration | `capabilities.virtualWorkspaces.supported: true` | Works on file systems that are not on disk, such as github.dev. |
@@ -75,11 +75,11 @@ Base version, registry and install commands for products other than VS Code come
 | # | Environment | Vendor | Engine or base | Registry | Status |
 |---|---|---|---|---|---|
 | 1 | VS Code stable, macOS Apple Silicon | Microsoft | 1.145.2 tested | Marketplace | VERIFIED |
-| 2 | VS Code stable, Windows (x64, Arm64) | Microsoft | 1.75+ | Marketplace | EXPECTED |
-| 3 | VS Code stable, Linux (x64, Arm64) | Microsoft | 1.75+ | Marketplace | EXPECTED |
-| 4 | VS Code stable, macOS Intel | Microsoft | 1.75+ | Marketplace | EXPECTED |
+| 2 | VS Code stable, Windows (x64, Arm64) | Microsoft | 1.82+ | Marketplace | EXPECTED |
+| 3 | VS Code stable, Linux (x64, Arm64) | Microsoft | 1.82+ | Marketplace | EXPECTED |
+| 4 | VS Code stable, macOS Intel | Microsoft | 1.82+ | Marketplace | EXPECTED |
 | 5 | VS Code Insiders | Microsoft | newest daily build | Marketplace | EXPECTED |
-| 6 | VS Code 1.75.0 (minimum), macOS Apple Silicon | Microsoft | 1.75.0 | Marketplace | VERIFIED |
+| 6 | VS Code 1.82.0 (minimum), Linux, macOS and Windows in CI | Microsoft | 1.82.0 | Marketplace | EXPECTED |
 | 7 | vscode.dev | Microsoft | web build | Marketplace | PARTIAL |
 | 8 | github.dev | GitHub | web build | Marketplace | PARTIAL |
 | 9 | GitHub Codespaces | GitHub | remote host, browser or desktop UI | Marketplace | PARTIAL |
@@ -125,7 +125,7 @@ Read only, from `/Applications/Antigravity IDE.app/Contents/Resources/app/produc
 |---|---|
 | Name, vendor | Antigravity IDE, Google |
 | IDE version (`ideVersion`) | 2.6.0 |
-| VS Code base (`version`) | 1.107.0. Above our 1.75 minimum. Newer APIs are feature-detected. |
+| VS Code base (`version`) | 1.107.0. Above our 1.82 minimum. Newer APIs are feature-detected. |
 | Release date in product.json | 2026-10-26 |
 | Quality | stable |
 | Commit | 9e3a5da5d6731effd57d47d88bbe5df14ac6ccdd |
@@ -147,14 +147,14 @@ Availability key in the tables: **Yes** (the editor implements it, same as VS Co
 
 - Install: Marketplace search, or `code --install-extension haorgrix.ultimate-viewer`, or `code --install-extension ultimate-viewer-<version>.vsix`. Insiders uses `code-insiders`.
 - Operating systems: the package has no native code (section 6), so the same VSIX serves Windows, macOS and Linux, on x64 and Arm64.
-- Row 6 (1.75.0) is the oldest that VS Code ships with the features we use. Older than 1.75 will not install (engine check). Between 1.75 and 1.85 the extension shows a one-time notice that newer is better.
+- Row 6 (1.82.0) is the oldest we support. Older than 1.82 will not install (engine check): 1.82 is the first editor with Node 18, which the PDF reader (pdf.js 6) needs. Between 1.82 and 1.85 the extension shows a one-time notice that newer is better.
 
 | Feature | Availability |
 |---|---|
 | Custom editors with webviews | Yes (rows 1 and 6 run) |
 | Workspace Trust and virtual workspace declarations | Yes |
 | Web extension entry | Not used on desktop |
-| Language model tools | Detect: present in newer versions only. Row 1 registers them; on 1.75 they are skipped. |
+| Language model tools | Detect: present in newer versions only. Row 1 registers them; on editors without the API they are skipped. |
 | MCP definition provider | Detect: present in newer versions only. Row 1 registered the provider (Agent-Tools.md). |
 | URI handler | Yes (opening a link from the operating system: not run) |
 | Terminal link provider | Yes |

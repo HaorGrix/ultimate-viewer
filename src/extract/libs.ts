@@ -1,9 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { runInThisContext } from 'node:vm';
 import { ExtractFault } from './errors';
+import { installNodeCompat } from './nodeCompat';
 
 /**
  * Loaders for the libraries vendored in src/webview/libs (hash-pinned in MANIFEST.json). The same files serve the
@@ -102,6 +102,15 @@ export interface PdfPage {
 
 let pdfPromise: Promise<PdfJsModule> | undefined;
 
+/**
+ * An ES module as a data: URL built from the pinned file. Node before 22.7 treats a .js file without
+ * "type": "module" as CommonJS and refuses these two, and the vendored bytes must not change, so the module type
+ * is carried by the URL instead of the file name.
+ */
+function moduleUrl(libDir: string, file: string): string {
+    return `data:text/javascript;base64,${readFileSync(join(libDir, file)).toString('base64')}`;
+}
+
 /** Loads the vendored pdf.js (ESM) once. Its canvas polyfill warnings are silenced: nothing is ever rendered here. */
 export function loadPdfJs(libDir: string): Promise<PdfJsModule> {
     if (!pdfPromise) {
@@ -111,8 +120,9 @@ export function loadPdfJs(libDir: string): Promise<PdfJsModule> {
             console.warn = () => undefined;
             console.log = () => undefined;
             try {
-                const mod = (await import(pathToFileURL(join(libDir, 'pdf.esm.min.js')).href)) as PdfJsModule;
-                mod.GlobalWorkerOptions.workerSrc = pathToFileURL(join(libDir, 'pdf.worker.esm.min.js')).href;
+                installNodeCompat();
+                const mod = (await import(moduleUrl(libDir, 'pdf.esm.min.js'))) as PdfJsModule;
+                mod.GlobalWorkerOptions.workerSrc = moduleUrl(libDir, 'pdf.worker.esm.min.js');
                 return mod;
             } finally {
                 console.warn = warn;

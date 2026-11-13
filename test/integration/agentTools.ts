@@ -102,7 +102,7 @@ export function registerAgentToolsSuite(g: Tdd): void {
             assert.strictEqual(inside?.confirmationMessages, undefined, 'no confirmation inside the workspace');
             const outside = await hooks.prepareForTesting('readDocument', { path: outsideFile });
             assert.ok(outside?.confirmationMessages, 'confirmation required outside the workspace');
-            assert.ok(outside.confirmationMessages.message.includes(`Allow reading ${fs.realpathSync(outsideFile)}?`), outside.confirmationMessages.message);
+            assert.ok(outside.confirmationMessages.message.includes(`Allow reading ${fs.realpathSync.native(outsideFile)}?`), outside.confirmationMessages.message);
             const direct = texts(await api.invokeTool('ultimateViewer_readDocument', { toolInvocationToken: undefined, input: { path: outsideFile } }));
             assert.match(direct[0], /outside/);
             assert.ok(!direct.join('\n').includes('OUTSIDE-SECRET-VALUE'));

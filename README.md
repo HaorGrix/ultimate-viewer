@@ -69,7 +69,7 @@ FileGrix runs in VS Code and in editors built on it:
 
 Not supported: Zed, JetBrains IDEs and Visual Studio.
 
-The extension asks for VS Code 1.75 or newer (`engines.vscode ^1.75.0`). Editors older than 1.85 show a one-time notice. Details: [documentation/Editor-Compatibility.md](https://github.com/HaorGrix/ultimate-viewer/blob/main/documentation/Editor-Compatibility.md).
+The extension asks for VS Code 1.82 or newer (`engines.vscode ^1.82.0`). Editors older than 1.85 show a one-time notice. Details: [documentation/Editor-Compatibility.md](https://github.com/HaorGrix/ultimate-viewer/blob/main/documentation/Editor-Compatibility.md).
 
 ## File formats
 
