@@ -12,7 +12,7 @@ FileGrix was called Ultimate Viewer until version 0.3.0. The extension id inside
 
 Double-click a file in the Explorer and it opens in a FileGrix tab. The viewer is chosen from what is inside the file, not only its name. If a file cannot be shown, you get a preview with buttons to open it as text, as bytes (hex view), in another application or in its folder, not an error page.
 
-- 323 file patterns open by default and 204 more text and code types open in FileGrix too, with a button to switch to the normal editor (see "File types" below). A second editor, "any file", is offered under **Open With...** for every other file and is never picked automatically.
+- 323 file patterns open by default and 204 more text and code types open in FileGrix too, with a button to switch to the normal editor (see "File formats" below). A second editor, "any file", is offered under **Open With...** for every other file and is never picked automatically.
 - Password-protected PDF, Word, Excel, PowerPoint, OpenDocument and zip files ask for the password and open read-only, so saving can never remove the protection. The password stays in memory. 7-Zip and RAR passwords are not supported.
 - Open a file at a place from a link such as `report.pdf#page=12`, `sales.xlsx#Sheet1!B7` or `guide.md:40`, or with **Open File at a Place...**. **Copy Link to This Place** makes one.
 - Not every extension should be taken over. **Choose File Types** lets you opt a family out, after showing the exact change to `workbench.editorAssociations`.
@@ -49,57 +49,69 @@ No software can promise that every file is safe. See [SECURITY.md](SECURITY.md) 
 
 ## Supported editors
 
+FileGrix runs in VS Code and in editors built on it. This is what has been checked, and what has not.
+
 | Editor | Status |
 |---|---|
-| VS Code 1.145.2, macOS (Apple Silicon) | Tested in a real editor |
-| VS Code 1.75.0 (the minimum), macOS (Apple Silicon) | Tested in a real editor |
+| VS Code stable (1.145.3), macOS Apple Silicon | Tested in a real editor: 86 of 86 checks pass |
+| VS Code stable (1.104.0), macOS Apple Silicon | Tested in a real editor: 86 of 86 checks pass |
+| VS Code 1.75.0 (the declared minimum) | Declared, not run: no test has been done on this version |
+| VS Code Insiders | Expected to work, not tested |
+| VSCodium | Expected to work (VS Code based), not tested |
 | Antigravity IDE 2.6.0 | Used by hand by the author; not re-run after the latest changes |
-| VS Code on Windows and Linux, VS Code Insiders | Expected to work, not tested |
-| Cursor, Windsurf, Kiro, VSCodium, Trae, Positron, code-server | Expected to work (VS Code based), not tested |
+| Cursor, Windsurf, Kiro, Trae, Positron | Expected to work (VS Code based), not tested |
+| code-server | Expected to work (VS Code based), not tested |
 | vscode.dev and github.dev | Partial: the web build runs in a test browser editor; print, agent tools and the MCP server are off |
 | Remote SSH, WSL, Dev Containers, Codespaces | Partial: not run in a real remote window; print falls back to a save dialog |
+| Windows and Linux (any editor) | Not tested yet: the test pipeline is written but has not been run |
 | Zed, JetBrains IDEs, Visual Studio | Not supported |
 
-The extension asks for VS Code 1.75 or newer (`engines.vscode ^1.75.0`). Editors older than 1.85 show a one-time notice. Details: [documentation/Editor-Compatibility.md](documentation/Editor-Compatibility.md).
+The extension asks for VS Code 1.75 or newer (`engines.vscode ^1.75.0`). Editors older than 1.85 show a one-time notice. Details: [documentation/Editor-Compatibility.md](https://github.com/MusfiqurTuhin/ultimate-viewer/blob/main/documentation/Editor-Compatibility.md).
 
-## File types
+## File formats
 
-The 323 patterns FileGrix opens by default, by family:
+<!-- formats:start -->
 
-| Family | Patterns |
-|---|---|
-| PDF (1) | `.pdf` |
-| Word and OpenDocument text (6) | `.docx` `.dotx` `.dotm` `.docm` `.odt` `.rtf` |
-| Spreadsheets and CSV (8) | `.xlsx` `.xlsm` `.xltx` `.xltm` `.xls` `.ods` `.csv` `.tsv` |
-| Presentations (5) | `.pptx` `.pptm` `.ppsx` `.potx` `.odp` |
-| Markdown and Mermaid (4) | `.md` `.markdown` `.mmd` `.mermaid` |
-| E-books and email (2) | `.epub` `.eml` |
-| Images (16) | `.png` `.apng` `.jpg` `.jpeg` `.gif` `.webp` `.bmp` `.svg` `.ico` `.cur` `.avif` `.tif` `.tiff` `.psd` `.icns` `.jfif` |
-| Audio and video (11) | `.mp3` `.wav` `.ogg` `.flac` `.m4a` `.aac` `.aiff` `.amr` `.mp4` `.mov` `.webm` |
-| Archives (31) | `.zip` `.tar` `.gz` `.tgz` `.7z` `.rar` `.cab` `.xz` `.txz` `.bz2` `.tbz2` `.tbz` `.zst` `.tzst` `.jar` `.war` `.apk` `.vsix` `.whl` `.nupkg` `.xpi` `.ear` `.aar` `.crx` `.cbz` `.kmz` `.ipa` `.appx` `.msix` `.aab` `.egg` |
-| SQLite databases (8) | `.db` `.sqlite` `.sqlite3` `.db3` `.s3db` `.sl3` `.gpkg` `.sdb` |
-| Columnar and line data (Parquet, Arrow, Avro, JSONL) (9) | `.parquet` `.parq` `.pq` `.arrow` `.feather` `.arrows` `.avro` `.jsonl` `.ndjson` |
-| Packages and disk images (13) | `.iso` `.img` `.dmg` `.snap` `.rpm` `.gem` `.msi` `.asar` `.pak` `.pkg` `.rdb` `.nib` `.scpt` |
-| Statistics and database files (Stata, SPSS, SAS, R, ORC, DuckDB, Access) (11) | `.dta` `.sav` `.sas7bdat` `.xpt` `.rds` `.rdata` `.rda` `.orc` `.duckdb` `.accdb` `.mdb` |
-| Fonts (5) | `.ttf` `.otf` `.woff` `.woff2` `.ttc` |
-| Legacy Office, e-books, Visio, iWork, mail, calendars and contacts (17) | `.doc` `.wps` `.ppt` `.pps` `.xlsb` `.ott` `.vsdx` `.pages` `.numbers` `.key` `.mobi` `.azw3` `.fb2` `.msg` `.ics` `.vcf` `.mbox` |
-| Executables, libraries and other binary files (25) | `.exe` `.dll` `.so` `.elf` `.o` `.dylib` `.a` `.lib` `.pdb` `.class` `.dex` `.wasm` `.pyc` `.core` `.crdownload` `.crf` `.del` `.len` `.priors` `.stat` `.tab_i` `.nbc` `.nbi` `.keystream` `.ap_` |
-| Scientific arrays (HDF5, NetCDF, MATLAB, FITS) (7) | `.hdf5` `.h5` `.hdf` `.nc` `.netcdf` `.mat` `.fits` |
-| Certificates and keys (15) | `.pem` `.crt` `.cer` `.csr` `.der` `.p12` `.pfx` `.jks` `.pub` `.gpg` `.pgp` `.asc` `.sops` `.age` `.jwt` |
-| Machine-learning files (NumPy, ONNX, GGUF, safetensors, pickle, PyTorch) (13) | `.npy` `.npz` `.safetensors` `.gguf` `.onnx` `.tflite` `.mlmodel` `.pkl` `.pickle` `.joblib` `.pth` `.pt` `.ckpt` |
-| Animation, build log, game and snapshot files (7) | `.riv` `.binlog` `.ytd` `.nex` `.sna` `.s7dcl` `.udt` |
-| Small formats (fonts, profiles, logs, shortcuts, feeds) (17) | `.sst` `.db-wal` `.db-shm` `.pfb` `.afm` `.eot` `.icc` `.bcmap` `.dia` `.ani` `.tiktoken` `.gcode` `.torrent` `.lnk` `.url` `.atom` `.rss` |
-| 3D models, point clouds and CAD (20) | `.stl` `.obj` `.ply` `.pcd` `.gltf` `.glb` `.3mf` `.dae` `.fbx` `.usd` `.usda` `.usdz` `.las` `.dxf` `.step` `.stp` `.iges` `.igs` `.dwg` `.blend` |
-| Maps and GIS (KML, GPX, Shapefile, MBTiles) (5) | `.kml` `.gpx` `.shp` `.dbf` `.mbtiles` |
-| More image formats (TGA, DDS, HDR, EXR, HEIC, camera RAW) (18) | `.tga` `.dds` `.ppm` `.pgm` `.pnm` `.hdr` `.exr` `.heic` `.heif` `.jxl` `.jp2` `.xcf` `.dng` `.raw` `.cr2` `.nef` `.arw` `.svgz` |
-| Design files (Sketch, Figma, XD, Illustrator, EPS) (6) | `.sketch` `.fig` `.xd` `.ai` `.eps` `.ps` |
-| More audio and video containers (12) | `.mkv` `.avi` `.flv` `.m4v` `.3gp` `.wmv` `.wma` `.mpeg` `.mpg` `.opus` `.midi` `.mid` |
-| Medical images and 3D scenes (DICOM, NIfTI, tractography, Gaussian splats, Babylon.js, Blockbench) (8) | `.dcm` `.nii` `.nii.gz` `.tck` `.splat` `.gsplat` `.babylon` `.bbmodel` |
-| Diagrams and notebooks (4) | `.drawio` `.dio` `.drawio.xml` `.ipynb` |
+FileGrix views 527 file extensions, has an editor for 515 (`.webloc` is editable but is not a registered viewer pattern, so it is not in the table) and converts to other formats through 15 converter groups (5186 source-to-target pairs). View means it opens in a tab. Edit means it can change the file or save an edited copy. Convert to lists the formats on the Convert menu.
 
-A second entry, "FileGrix Text and Code", opens 204 text, code and configuration types by default; the switch button goes to the normal editor.
+| Family | View | Edit | Convert to |
+| --- | --- | --- | --- |
+| PDF (1) | `.pdf` | all | none |
+| Word and OpenDocument text (6) | `.docm` `.docx` `.dotm` `.dotx` `.odt` `.rtf` | all | `html` `md` `txt` |
+| Spreadsheets and CSV (8) | `.csv` `.ods` `.tsv` `.xls` `.xlsm` `.xlsx` `.xltm` `.xltx` | all | `csv` `csv-bom` `csv-semicolon` `csv-semicolon-bom` `csv-zip` `html` `html-table` `json` `jsonl` `md` `md-table` `ods` `schema` `sql` `toml` `tsv` `xlsx` `xml` `yaml` |
+| Presentations (5) | `.odp` `.potx` `.ppsx` `.pptm` `.pptx` | all | `csv` `html` `json` `md` `txt` |
+| Markdown and Mermaid (4) | `.markdown` `.md` `.mermaid` `.mmd` | all | `docx` `html` `png` `png:2` `png:3` `rtf` `svg` `txt` |
+| E-books and email (2) | `.eml` `.epub` | all | `csv` `html` `json` `md` `txt` |
+| Images (16) | `.apng` `.avif` `.bmp` `.cur` `.gif` `.icns` `.ico` `.jfif` `.jpeg` `.jpg` `.png` `.psd` `.svg` `.tif` `.tiff` `.webp` | all | `bmp-24` `bmp-32` `gif` `ico` `ico-small` `jpg` `pdf` `png` `tiff` `webp` |
+| Audio and video (12) | `.aac` `.aiff` `.amr` `.flac` `.m4a` `.mov` `.mp3` `.mp4` `.ogg` `.pcm` `.wav` `.webm` | all | `aiff` `report-json` `report-txt` `wav` `wav:mono=1` `wav:rate=16000,mono=1` `wav:rate=22050` `wav:rate=44100` `wav:rate=48000` `wav:rate=8000,mono=1` |
+| Archives (34) | `.7z` `.aab` `.aar` `.apk` `.appx` `.bz2` `.cab` `.cbz` `.crx` `.deflate` `.ear` `.egg` `.gz` `.gzip` `.ipa` `.jar` `.kmz` `.lzma` `.msix` `.nupkg` `.rar` `.tar` `.tbz` `.tbz2` `.tgz` `.txz` `.tzst` `.vsix` `.war` `.whl` `.xpi` `.xz` `.zip` `.zst` | all | none |
+| SQLite databases (8) | `.db` `.db3` `.gpkg` `.s3db` `.sdb` `.sl3` `.sqlite` `.sqlite3` | all | none |
+| Columnar and line data (Parquet, Arrow, Avro, JSONL) (9) | `.arrow` `.arrows` `.avro` `.feather` `.jsonl` `.ndjson` `.parq` `.parquet` `.pq` | all | `csv` `csv-bom` `html` `json` `jsonl` `md` `ods` `schema` `sql` `toml` `tsv` `xlsx` `xml` `yaml` |
+| Packages and disk images (13) | `.asar` `.dmg` `.gem` `.img` `.iso` `.msi` `.nib` `.pak` `.pkg` `.rdb` `.rpm` `.scpt` `.snap` | all | `report-json` `report-text` |
+| Statistics and database files (Stata, SPSS, SAS, R, ORC, DuckDB, Access) (11) | `.accdb` `.dta` `.duckdb` `.mdb` `.orc` `.rda` `.rdata` `.rds` `.sas7bdat` `.sav` `.xpt` | all | `csv` `report-json` `report-text` |
+| Fonts (5) | `.otf` `.ttc` `.ttf` `.woff` `.woff2` | all | `sfnt` `woff` |
+| Legacy Office, e-books, Visio, iWork, mail, calendars and contacts (17) | `.azw3` `.doc` `.fb2` `.ics` `.key` `.mbox` `.mobi` `.msg` `.numbers` `.ott` `.pages` `.pps` `.ppt` `.vcf` `.vsdx` `.wps` `.xlsb` | all | `csv` `csv-zip` `eml` `html` `json` `md` `txt` |
+| Executables, libraries and other binary files (36) | `.a` `.ap_` `.bin` `.cff` `.class` `.core` `.crdownload` `.crf` `.dat` `.del` `.dex` `.dic` `.dll` `.dump` `.dylib` `.elf` `.exe` `.hex` `.keystream` `.len` `.lib` `.nbc` `.nbi` `.o` `.pdb` `.priors` `.pyc` `.rsc` `.so` `.stat` `.swiftdeps` `.swiftdoc` `.swiftmodule` `.tab_i` `.wasm` `.zi` | all | `report-json` `report-text` |
+| Scientific arrays (HDF5, NetCDF, MATLAB, FITS) (7) | `.fits` `.h5` `.hdf` `.hdf5` `.mat` `.nc` `.netcdf` | all | `fits-json` `tree-json` `tree-text` `variables-csv` |
+| Certificates and keys (15) | `.age` `.asc` `.cer` `.crt` `.csr` `.der` `.gpg` `.jks` `.jwt` `.p12` `.pem` `.pfx` `.pgp` `.pub` `.sops` | `.der` `.gpg` `.jks` `.p12` `.pfx` `.pgp` | `der` `details-json` `details-text` `pem` `report-json` `report-text` |
+| Machine-learning files (NumPy, ONNX, GGUF, safetensors, pickle, PyTorch) (13) | `.ckpt` `.gguf` `.joblib` `.mlmodel` `.npy` `.npz` `.onnx` `.pickle` `.pkl` `.pt` `.pth` `.safetensors` `.tflite` | all | `csv` `json` `report-json` `report-text` |
+| Animation, build log, game and snapshot files (7) | `.binlog` `.nex` `.riv` `.s7dcl` `.sna` `.udt` `.ytd` | all | none |
+| Small formats (fonts, profiles, logs, shortcuts, feeds) (17) | `.afm` `.ani` `.atom` `.bcmap` `.db-shm` `.db-wal` `.dia` `.eot` `.gcode` `.icc` `.lnk` `.pfb` `.rss` `.sst` `.tiktoken` `.torrent` `.url` | `.afm` `.ani` `.atom` `.bcmap` `.db-shm` `.db-wal` `.dia` `.eot` `.gcode` `.icc` `.lnk` `.pfb` `.rss` `.sst` `.torrent` `.url` | `csv` `html` `json` `md-code` `md-list` `text-cp1252-crlf` `text-cp1252-lf` `text-latin1-crlf` `text-latin1-lf` `text-utf16be-crlf` `text-utf16be-lf` `text-utf16le-crlf` `text-utf16le-lf` `text-utf8-crlf` `text-utf8-lf` `text-utf8bom-crlf` `text-utf8bom-lf` |
+| 3D models, point clouds and CAD (20) | `.3mf` `.blend` `.dae` `.dwg` `.dxf` `.fbx` `.glb` `.gltf` `.iges` `.igs` `.las` `.obj` `.pcd` `.ply` `.step` `.stl` `.stp` `.usd` `.usda` `.usdz` | all | `glb` `gltf` `obj` `ply` `report-json` `report-text` `stl` `stl-ascii` `stl-binary` `svg` |
+| Maps and GIS (KML, GPX, Shapefile, MBTiles) (5) | `.dbf` `.gpx` `.kml` `.mbtiles` `.shp` | all | `geojson` `gpx` `kml` `tiles-zip` |
+| More image formats (TGA, DDS, HDR, EXR, HEIC, camera RAW) (18) | `.arw` `.cr2` `.dds` `.dng` `.exr` `.hdr` `.heic` `.heif` `.jp2` `.jxl` `.nef` `.pgm` `.pnm` `.ppm` `.raw` `.svgz` `.tga` `.xcf` | all | `jpg` `png` `webp` |
+| Design files (Sketch, Figma, XD, Illustrator, EPS) (6) | `.ai` `.eps` `.fig` `.ps` `.sketch` `.xd` | all | `report-json` `report-text` |
+| More audio and video containers (12) | `.3gp` `.avi` `.flv` `.m4v` `.mid` `.midi` `.mkv` `.mpeg` `.mpg` `.opus` `.wma` `.wmv` | all | `midi-csv` `midi-json` `report-json` `report-txt` `wav` `wav:mono=1` `wav:rate=16000,mono=1` `wav:rate=22050` `wav:rate=44100` `wav:rate=48000` `wav:rate=8000,mono=1` |
+| Medical images and 3D scenes (DICOM, NIfTI, tractography, Gaussian splats, Babylon.js, Blockbench) (8) | `.babylon` `.bbmodel` `.dcm` `.gsplat` `.nii` `.nii.gz` `.splat` `.tck` | all | none |
+| Diagrams and notebooks (4) | `.dio` `.drawio` `.drawio.xml` `.ipynb` | `.ipynb` | `html` `md` `png` `png:2` `png:3` `py` `svg` |
+| Serialized data and network captures (MessagePack, protobuf, pcap) (4) | `.msgpack` `.pb` `.pcap` `.pcapng` | all | `json` |
+| Text and code (204) | `.adoc` `.applescript` `.arff` `.asciidoc` `.ass` `.asy` `.avsc` `.axaml` `.b64` `.bak` `.bat` `.bazel` `.bib` `.bnf` `.bpmn` `.bsd` `.bzl` `.c` `.cc` `.cfg` `.cjs` `.cmake` `.coffee` `.conf` `.cpp` `.cpuprofile` `.crontab` `.csh` `.csproj` `.css` `.cts` `.cu` `.cuh` `.def` `.diff` `.dockerfile` `.doctest` `.dot` `.dtsx` `.edgelist` `.ejs` `.entitlements` `.env` `.erb` `.err` `.excalidraw` `.f90` `.fish` `.fsproj` `.g4` `.gdb` `.gemspec` `.geojson` `.gitignore` `.go` `.gql` `.graphql` `.gv` `.gyp` `.h` `.har` `.hbs` `.heapprofile` `.heapsnapshot` `.hpp` `.htm` `.html` `.http` `.hurl` `.iml` `.ini` `.interp` `.java` `.jinja` `.js` `.jsdoc` `.json` `.json5` `.jsonc` `.jst` `.jsx` `.kerml` `.kt` `.kts` `.lark` `.ld` `.lgpl` `.license` `.lock` `.log` `.lottie` `.lrc` `.lua` `.mako` `.map` `.mdc` `.mdown` `.mdx` `.mf` `.mjs` `.mobileconfig` `.mod` `.modulemap` `.mplstyle` `.mts` `.n3` `.njs` `.notice` `.nu` `.openapi` `.opml` `.org` `.orig` `.out` `.owl` `.patch` `.pbxproj` `.pdl` `.php` `.pid` `.pl` `.plantuml` `.plist` `.po` `.pot` `.prisma` `.properties` `.props` `.proto` `.ps1` `.ps1xml` `.psd1` `.psm1` `.ptx` `.puml` `.pxd` `.pxi` `.py` `.pyf` `.pyi` `.pyx` `.qmd` `.rb` `.rdf` `.rels` `.renv` `.rest` `.resx` `.rmd` `.rockspec` `.rs` `.rst` `.scad` `.scss` `.sdf` `.sh` `.sha256` `.sln` `.smali` `.sql` `.srt` `.strings` `.sub` `.svelte` `.swagger` `.swift` `.sysml` `.targets` `.tex` `.textile` `.thrift` `.tmlanguage` `.tmpl` `.tmx` `.toml` `.topojson` `.tpl` `.trace` `.ts` `.tsbuildinfo` `.tsx` `.ttl` `.ttx` `.txt` `.vbproj` `.vcxproj` `.vtt` `.vue` `.webmanifest` `.wsdl` `.xaml` `.xcconfig` `.xcscheme` `.xib` `.xliff` `.xml` `.xrc` `.xsd` `.xsh` `.xsl` `.xslt` `.yaml` `.yml` `.zsh` | all | `ass` `csv` `csv-bom` `gpx` `html` `html-table` `json` `json-min` `json-pretty` `jsonl` `kml` `lrc` `md` `md-code` `md-list` `md-table` `ods` `png` `png:2` `png:3` `report-json` `report-text` `schema` `sql` `srt` `sub-23.976` `sub-24` `sub-25` `sub-29.97` `sub-30` `svg` `text-cp1252-crlf` `text-cp1252-lf` `text-latin1-crlf` `text-latin1-lf` `text-utf16be-crlf` `text-utf16be-lf` `text-utf16le-crlf` `text-utf16le-lf` `text-utf8-crlf` `text-utf8-lf` `text-utf8bom-crlf` `text-utf8bom-lf` `toml` `tsv` `txt` `vtt` `xlsx` `xml` `yaml` |
 
-Which formats can be edited and saved is in the sections above; everything not mentioned there is read-only. The per-type pages are in [documentation/file-types/](documentation/file-types/) and the full list is [documentation/File-Types-Reference.md](documentation/File-Types-Reference.md).
+518 of the 527 types also offer some of these compress, encode and text-encoding conversions, depending on the type: `base64` `base64-wrapped` `decompress` `from-base64` `gz` `har-csv` `har-json` `hex-binary` `hexdump` `jwt-json` `log-csv` `pcap-csv` `pem-to-ssh` `split-certs` `ssh-to-pem` `tar` `text-cp1252-crlf` `text-cp1252-lf` `text-latin1-crlf` `text-latin1-lf` `text-utf16be-crlf` `text-utf16be-lf` `text-utf16le-crlf` `text-utf16le-lf` `text-utf8-crlf` `text-utf8-lf` `text-utf8bom-crlf` `text-utf8bom-lf` `tgz` `to-ihex` `zip`. The complete per-extension list is [File-Formats-Matrix.md](https://github.com/MusfiqurTuhin/ultimate-viewer/blob/main/documentation/File-Formats-Matrix.md), generated from the same code.
+
+<!-- formats:end -->
+
+A second entry, "FileGrix Text and Code", opens the text, code and configuration types by default; the switch button goes to the normal editor. Everything is generated from the extension's own code by `pnpm run readme:formats`.
 
 ## Settings
 
@@ -141,10 +153,45 @@ Which formats can be edited and saved is in the sections above; everything not m
 
 ## Themes and accessibility
 
-Colours come from your editor's theme, light, dark or high contrast, and the viewer follows a theme change at once. If a theme leaves a colour pair too hard to read, the viewer corrects it toward WCAG AA contrast. Controls have names, focus is visible and motion respects "reduce motion". A human review with a screen reader has not been done yet; please report problems in the issue tracker.
+The viewer follows whatever theme your editor uses, light, dark or high contrast, and changes at once when you switch. It has been tested against the 26 themes below. 4,654 pages were audited across them with no contrast violations. If a theme you use leaves a colour pair too hard to read, the viewer corrects it toward WCAG AA contrast.
+
+<!-- themes:start -->
+
+| Theme | Kind |
+| --- | --- |
+| Dark+ | Dark |
+| Light+ | Light |
+| Monokai | Dark |
+| Solarized Light | Light |
+| Solarized Dark | Dark |
+| Dracula | Dark |
+| Nord | Dark |
+| GitHub Light | Light |
+| Tokyo Night | Dark |
+| High Contrast | High contrast (dark) |
+| High Contrast Light | High contrast (light) |
+| Pathological (unreadable) | Dark |
+| Dark Modern | Dark |
+| Light Modern | Light |
+| Quiet Light | Light |
+| Abyss | Dark |
+| Red | Dark |
+| Gruvbox Dark | Dark |
+| Gruvbox Light | Light |
+| Catppuccin Mocha | Dark |
+| Catppuccin Latte | Light |
+| One Dark Pro | Dark |
+| Ayu Light | Light |
+| Material Ocean | Dark |
+| Tomorrow Night Blue | Dark |
+| Kimbie Dark | Dark |
+
+<!-- themes:end -->
+
+The list above is generated from the test files. "Pathological (unreadable)" is a deliberately unreadable test theme that proves the contrast guard works; it is not a theme to install. Controls have names, focus is visible and motion respects "reduce motion". A human review with a screen reader has not been done yet; please report problems in the issue tracker.
 
 ## Development and licence
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [documentation/Architecture.md](documentation/Architecture.md). Third-party libraries and their licences are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [Architecture](https://github.com/MusfiqurTuhin/ultimate-viewer/blob/main/documentation/Architecture.md). Third-party libraries and their licences are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 MIT licence. Copyright 2026 HaorGrix.

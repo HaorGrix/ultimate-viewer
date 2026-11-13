@@ -1,0 +1,470 @@
+[
+  {
+    "family": "PDF",
+    "extensions": [
+      "pdf"
+    ]
+  },
+  {
+    "family": "Word and OpenDocument text",
+    "extensions": [
+      "docx",
+      "dotx",
+      "dotm",
+      "docm",
+      "odt",
+      "rtf"
+    ]
+  },
+  {
+    "family": "Spreadsheets and CSV",
+    "extensions": [
+      "xlsx",
+      "xlsm",
+      "xltx",
+      "xltm",
+      "xls",
+      "ods",
+      "csv",
+      "tsv"
+    ]
+  },
+  {
+    "family": "Presentations",
+    "extensions": [
+      "pptx",
+      "pptm",
+      "ppsx",
+      "potx",
+      "odp"
+    ]
+  },
+  {
+    "family": "Markdown and Mermaid",
+    "extensions": [
+      "md",
+      "markdown",
+      "mmd",
+      "mermaid"
+    ]
+  },
+  {
+    "family": "E-books and email",
+    "extensions": [
+      "epub",
+      "eml"
+    ]
+  },
+  {
+    "family": "Images",
+    "extensions": [
+      "png",
+      "apng",
+      "jpg",
+      "jpeg",
+      "gif",
+      "webp",
+      "bmp",
+      "svg",
+      "ico",
+      "cur",
+      "avif",
+      "tif",
+      "tiff",
+      "psd",
+      "icns",
+      "jfif"
+    ]
+  },
+  {
+    "family": "Audio and video",
+    "extensions": [
+      "mp3",
+      "wav",
+      "ogg",
+      "flac",
+      "m4a",
+      "aac",
+      "aiff",
+      "amr",
+      "mp4",
+      "mov",
+      "webm",
+      "pcm"
+    ]
+  },
+  {
+    "family": "Archives",
+    "extensions": [
+      "zip",
+      "tar",
+      "gz",
+      "tgz",
+      "7z",
+      "rar",
+      "cab",
+      "xz",
+      "txz",
+      "bz2",
+      "tbz2",
+      "tbz",
+      "zst",
+      "tzst",
+      "jar",
+      "war",
+      "apk",
+      "vsix",
+      "whl",
+      "nupkg",
+      "xpi",
+      "ear",
+      "aar",
+      "crx",
+      "cbz",
+      "kmz",
+      "ipa",
+      "appx",
+      "msix",
+      "aab",
+      "egg",
+      "deflate",
+      "gzip",
+      "lzma"
+    ]
+  },
+  {
+    "family": "SQLite databases",
+    "extensions": [
+      "db",
+      "sqlite",
+      "sqlite3",
+      "db3",
+      "s3db",
+      "sl3",
+      "gpkg",
+      "sdb"
+    ]
+  },
+  {
+    "family": "Columnar and line data (Parquet, Arrow, Avro, JSONL)",
+    "extensions": [
+      "parquet",
+      "parq",
+      "pq",
+      "arrow",
+      "feather",
+      "arrows",
+      "avro",
+      "jsonl",
+      "ndjson"
+    ]
+  },
+  {
+    "family": "Packages and disk images",
+    "extensions": [
+      "iso",
+      "img",
+      "dmg",
+      "snap",
+      "rpm",
+      "gem",
+      "msi",
+      "asar",
+      "pak",
+      "pkg",
+      "rdb",
+      "nib",
+      "scpt"
+    ]
+  },
+  {
+    "family": "Statistics and database files (Stata, SPSS, SAS, R, ORC, DuckDB, Access)",
+    "extensions": [
+      "dta",
+      "sav",
+      "sas7bdat",
+      "xpt",
+      "rds",
+      "rdata",
+      "rda",
+      "orc",
+      "duckdb",
+      "accdb",
+      "mdb"
+    ]
+  },
+  {
+    "family": "Fonts",
+    "extensions": [
+      "ttf",
+      "otf",
+      "woff",
+      "woff2",
+      "ttc"
+    ]
+  },
+  {
+    "family": "Legacy Office, e-books, Visio, iWork, mail, calendars and contacts",
+    "extensions": [
+      "doc",
+      "wps",
+      "ppt",
+      "pps",
+      "xlsb",
+      "ott",
+      "vsdx",
+      "pages",
+      "numbers",
+      "key",
+      "mobi",
+      "azw3",
+      "fb2",
+      "msg",
+      "ics",
+      "vcf",
+      "mbox"
+    ]
+  },
+  {
+    "family": "Executables, libraries and other binary files",
+    "extensions": [
+      "exe",
+      "dll",
+      "so",
+      "elf",
+      "o",
+      "dylib",
+      "a",
+      "lib",
+      "pdb",
+      "class",
+      "dex",
+      "wasm",
+      "pyc",
+      "core",
+      "crdownload",
+      "crf",
+      "del",
+      "len",
+      "priors",
+      "stat",
+      "tab_i",
+      "nbc",
+      "nbi",
+      "keystream",
+      "ap_",
+      "bin",
+      "cff",
+      "dat",
+      "dic",
+      "dump",
+      "hex",
+      "rsc",
+      "swiftdeps",
+      "swiftdoc",
+      "swiftmodule",
+      "zi"
+    ]
+  },
+  {
+    "family": "Scientific arrays (HDF5, NetCDF, MATLAB, FITS)",
+    "extensions": [
+      "hdf5",
+      "h5",
+      "hdf",
+      "nc",
+      "netcdf",
+      "mat",
+      "fits"
+    ]
+  },
+  {
+    "family": "Certificates and keys",
+    "extensions": [
+      "pem",
+      "crt",
+      "cer",
+      "csr",
+      "der",
+      "p12",
+      "pfx",
+      "jks",
+      "pub",
+      "gpg",
+      "pgp",
+      "asc",
+      "sops",
+      "age",
+      "jwt"
+    ]
+  },
+  {
+    "family": "Machine-learning files (NumPy, ONNX, GGUF, safetensors, pickle, PyTorch)",
+    "extensions": [
+      "npy",
+      "npz",
+      "safetensors",
+      "gguf",
+      "onnx",
+      "tflite",
+      "mlmodel",
+      "pkl",
+      "pickle",
+      "joblib",
+      "pth",
+      "pt",
+      "ckpt"
+    ]
+  },
+  {
+    "family": "Animation, build log, game and snapshot files",
+    "extensions": [
+      "riv",
+      "binlog",
+      "ytd",
+      "nex",
+      "sna",
+      "s7dcl",
+      "udt"
+    ]
+  },
+  {
+    "family": "Small formats (fonts, profiles, logs, shortcuts, feeds)",
+    "extensions": [
+      "sst",
+      "db-wal",
+      "db-shm",
+      "pfb",
+      "afm",
+      "eot",
+      "icc",
+      "bcmap",
+      "dia",
+      "ani",
+      "tiktoken",
+      "gcode",
+      "torrent",
+      "lnk",
+      "url",
+      "atom",
+      "rss"
+    ]
+  },
+  {
+    "family": "3D models, point clouds and CAD",
+    "extensions": [
+      "stl",
+      "obj",
+      "ply",
+      "pcd",
+      "gltf",
+      "glb",
+      "3mf",
+      "dae",
+      "fbx",
+      "usd",
+      "usda",
+      "usdz",
+      "las",
+      "dxf",
+      "step",
+      "stp",
+      "iges",
+      "igs",
+      "dwg",
+      "blend"
+    ]
+  },
+  {
+    "family": "Maps and GIS (KML, GPX, Shapefile, MBTiles)",
+    "extensions": [
+      "kml",
+      "gpx",
+      "shp",
+      "dbf",
+      "mbtiles"
+    ]
+  },
+  {
+    "family": "More image formats (TGA, DDS, HDR, EXR, HEIC, camera RAW)",
+    "extensions": [
+      "tga",
+      "dds",
+      "ppm",
+      "pgm",
+      "pnm",
+      "hdr",
+      "exr",
+      "heic",
+      "heif",
+      "jxl",
+      "jp2",
+      "xcf",
+      "dng",
+      "raw",
+      "cr2",
+      "nef",
+      "arw",
+      "svgz"
+    ]
+  },
+  {
+    "family": "Design files (Sketch, Figma, XD, Illustrator, EPS)",
+    "extensions": [
+      "sketch",
+      "fig",
+      "xd",
+      "ai",
+      "eps",
+      "ps"
+    ]
+  },
+  {
+    "family": "More audio and video containers",
+    "extensions": [
+      "mkv",
+      "avi",
+      "flv",
+      "m4v",
+      "3gp",
+      "wmv",
+      "wma",
+      "mpeg",
+      "mpg",
+      "opus",
+      "midi",
+      "mid"
+    ]
+  },
+  {
+    "family": "Medical images and 3D scenes (DICOM, NIfTI, tractography, Gaussian splats, Babylon.js, Blockbench)",
+    "extensions": [
+      "dcm",
+      "nii",
+      "nii.gz",
+      "tck",
+      "splat",
+      "gsplat",
+      "babylon",
+      "bbmodel"
+    ]
+  },
+  {
+    "family": "Diagrams and notebooks",
+    "extensions": [
+      "drawio",
+      "dio",
+      "drawio.xml",
+      "ipynb"
+    ]
+  },
+  {
+    "family": "Serialized data and network captures (MessagePack, protobuf, pcap)",
+    "extensions": [
+      "msgpack",
+      "pb",
+      "pcap",
+      "pcapng"
+    ]
+  }
+]

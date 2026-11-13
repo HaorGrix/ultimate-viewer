@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] FileGrix
+FileGrix is the new name of Ultimate Viewer. It opens PDF, Word, Excel, PowerPoint, CSV, Markdown, archives, databases, images, audio, video and hundreds of other file types in an editor tab. The extension id and all settings are unchanged, so nothing needs to be set up again.
+- Renamed from Ultimate Viewer to FileGrix. The id `ultimate-viewer` and every `ultimateViewer.` setting and command keep working.
+- Views 527 file extensions and has an editor for 515 of them, from PDF annotations and spreadsheet cells to archives, images, subtitles and a hex editor.
+- Converts files to other formats from a Convert menu: documents, spreadsheets, slides, pictures, audio, 3D models, diagrams, data tables and more.
+- Ask AI: select text and send it, with the file and place included, to the AI agent you already use. FileGrix has no AI model and makes no network calls.
+- Open a file at a place from a link such as `report.pdf#page=12`, and copy a link to where you are.
+- Saves are safe: files are written in one step, so a crash or a full disk cannot leave a half-written file.
+- The interface is English only. Document text still displays correctly in Bengali, Arabic, Hindi, Chinese, Japanese, Korean and Thai.
+- Plain error messages: a file that cannot be read says why, in words, under its own name.
+- Works with 26 editor themes, light, dark and high contrast, with no contrast problems found in 4,654 audited pages.
+- Tested in a real editor on VS Code 1.145.3 and 1.104.0 (86 of 86 checks). Windows, Linux and VS Code 1.75 are not tested yet.
+
 ## [2026-11-12] — overnight audit closed: final verification green
 - Fixed: spreadsheet tab and status chip text unreadable on Light+ (contrast 1.1); Convert failed for 3D models because the new Cancel wrapper assumed every converter returns a promise; package audit now treats THIRD-PARTY-LICENSES.txt as vendored; 13 lint errors cleaned.
 - Verified on the final build: check green, browser suite 770 of 770 (after one test-order fix), real editor suite 86 of 86 on 1.145.3 and 1.104.0, package audit 0 findings, 26-theme accessibility audit 4654 pages with the last violation fixed in the harness (wait for transitions).
