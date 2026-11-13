@@ -235,6 +235,7 @@ test('findings are capped at 500 and the panel says so', async () => {
   await page.click('#global-tb-hidden');
   await page.waitForSelector('.uv-hidden-item');
   assert.match(await page.textContent('#uv-hidden-status'), /The list shows the first 500 findings\. At least \d+ more were not listed\./);
+  await page.waitForFunction(() => document.querySelectorAll('.uv-hidden-item').length >= 500);
   assert.equal(await page.locator('.uv-hidden-item').count(), 500);
   await page.close();
 });
