@@ -11,7 +11,7 @@ let ws: string;
 let outside: string;
 
 beforeAll(() => {
-    const base = realpathSync(mkdtempSync(join(tmpdir(), 'uv-runner-')));
+    const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'uv-runner-')));
     ws = join(base, 'ws');
     outside = join(base, 'out');
     mkdirSync(ws);

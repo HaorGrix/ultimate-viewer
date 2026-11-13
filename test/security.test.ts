@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import JSZip from 'jszip';
 // @ts-expect-error plain ESM script without type declarations
 import { auditPackage } from '../scripts/audit-package.mjs';
@@ -25,6 +25,7 @@ function walk(dir: string, accept: (file: string) => boolean, out: string[] = []
     return out;
 }
 /** Source text without comments and string-free of line comments, so a word in a comment never counts. */
+const posixRelative = (file: string): string => relative(root, file).split(sep).join('/');
 const code = (file: string): string => readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
 
 describe('webview page: Content-Security-Policy, nonce use and resource roots', () => {
@@ -83,14 +84,14 @@ describe('no outbound network from the extension', () => {
     const NETWORK_API = /\b(?:fetch\s*\(|new\s+XMLHttpRequest|new\s+WebSocket|new\s+EventSource|navigator\.sendBeacon|child_process)\b/;
 
     it('has no network module, API or child process in the host code', () => {
-        const files = walk(join(root, 'src'), (f) => f.endsWith('.ts') && !relative(root, f).startsWith('src/webview'));
+        const files = walk(join(root, 'src'), (f) => f.endsWith('.ts') && !posixRelative(f).startsWith('src/webview'));
         expect(files.length).toBeGreaterThan(40);
-        const hits = files.filter((f) => NETWORK_MODULE.test(code(f)) || NETWORK_API.test(code(f))).map((f) => relative(root, f));
+        const hits = files.filter((f) => NETWORK_MODULE.test(code(f)) || NETWORK_API.test(code(f))).map(posixRelative);
         expect(hits).toEqual([]);
     });
 
     it('opens addresses only through the editor, after a user action: the places that call openExternal', () => {
-        const files = walk(join(root, 'src'), (f) => f.endsWith('.ts') && !relative(root, f).startsWith('src/webview') && /openExternal/.test(code(f))).map((f) => relative(root, f)).sort();
+        const files = walk(join(root, 'src'), (f) => f.endsWith('.ts') && !posixRelative(f).startsWith('src/webview') && /openExternal/.test(code(f))).map(posixRelative).sort();
         // printFile opens a local file; viewerProvider opens the document or a link the person clicked (isSafeLink); ai/bridge is the Ask AI hand-off.
         expect(files).toEqual(['src/ai/bridge.ts', 'src/messages.ts', 'src/printFile.ts', 'src/viewerProvider.ts']);
     });
@@ -105,7 +106,7 @@ describe('no outbound network from the extension', () => {
         expect(files.length).toBeGreaterThan(200);
         const call = /\b(?:fetch|importScripts|XMLHttpRequest\s*\(\)\.open|window\.open|import)\s*\(\s*['"`]https?:\/\//;
         const assign = /\.(?:src|href|data|poster)\s*=\s*['"`]https?:\/\//;
-        const hits = files.filter((f) => call.test(code(f)) || assign.test(code(f))).map((f) => relative(root, f));
+        const hits = files.filter((f) => call.test(code(f)) || assign.test(code(f))).map(posixRelative);
         expect(hits).toEqual([]);
     });
 });

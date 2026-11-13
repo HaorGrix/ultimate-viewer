@@ -107,7 +107,8 @@ describe('atomic save', () => {
         expect(statSync(file).mtimeMs).toBe(before.mtimeMs);
         expect(statSync(file).ino).toBe(before.ino);
     });
-    it('keeps the permission bits of the original', async () => {
+    // Windows has no unix permission bits.
+    it.skipIf(process.platform === 'win32')('keeps the permission bits of the original', async () => {
         const file = fresh('mode.sh', '#!/bin/sh\n');
         chmodSync(file, 0o755);
         await writeFileAtomic(file, Buffer.from('#!/bin/sh\necho hi\n'));

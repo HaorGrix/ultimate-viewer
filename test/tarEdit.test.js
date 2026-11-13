@@ -44,7 +44,7 @@ describe('writeTar and the existing reader', () => {
         const folder = mkdtempSync(join(tmpdir(), 'uv-tar-'));
         const long = 'd'.repeat(90) + '/' + 'e'.repeat(90) + '/file.txt';
         writeFileSync(join(folder, 'x.tar'), T.writeTar([file('a.txt', 'hi'), file(long, 'deep')]));
-        const out = execFileSync('tar', ['-tf', join(folder, 'x.tar')]).toString().trim().split('\n');
+        const out = execFileSync('tar', ['-tf', join(folder, 'x.tar')]).toString().trim().split(/\r?\n/);
         expect(out).toEqual(['a.txt', long]);
         mkdirSync(join(folder, 'out'));
         execFileSync('tar', ['-xf', join(folder, 'x.tar'), '-C', join(folder, 'out')]);
@@ -145,7 +145,8 @@ describe('parseTar on hostile input', () => {
         const { entries } = T.parseTar(new Uint8Array(readFileSync(join(folder, 'sys.tar'))));
         const names = entries.map((e) => e.name).sort();
         expect(names).toEqual(['a.txt', 'sub/', 'sub/run.sh']);
-        expect(entries.find((e) => e.name === 'sub/run.sh').mode).toBe(0o755);
+        // Windows has no unix permission bits: the file system reports 0o666 for every file.
+        if (process.platform !== 'win32') expect(entries.find((e) => e.name === 'sub/run.sh').mode).toBe(0o755);
         const again = F.listTar(T.writeTar(entries)).map((e) => e.name).sort();
         expect(again).toEqual(names);
     });

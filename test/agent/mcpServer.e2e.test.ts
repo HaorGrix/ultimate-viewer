@@ -93,7 +93,7 @@ const body = (r: ToolResult): string => r.content[0].text;
 beforeAll(async () => {
     buildSync({ entryPoints: [join(ROOT, 'src', 'extract', 'worker.ts')], bundle: true, format: 'cjs', platform: 'node', outfile: join(ROOT, 'dist', 'extract', 'worker.js'), logLevel: 'error' });
     buildSync({ entryPoints: [join(ROOT, 'src', 'mcp', 'main.ts')], bundle: true, format: 'cjs', platform: 'node', outfile: SERVER, define: { __UV_VERSION__: '"test"' }, logLevel: 'error' });
-    const base = realpathSync(mkdtempSync(join(tmpdir(), 'uv-mcp-')));
+    const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'uv-mcp-')));
     ws = join(base, 'ws');
     outside = join(base, 'outside');
     mkdirSync(ws);
@@ -256,7 +256,8 @@ describe('MCP server over stdio', () => {
         expect(await c.exited).toBe(0);
     });
 
-    it('exits 0 on SIGTERM and SIGINT', async () => {
+    // Windows has no POSIX signals: child.kill() ends the process at once with no exit code 0.
+    it.skipIf(process.platform === 'win32')('exits 0 on SIGTERM and SIGINT', async () => {
         for (const signal of ['SIGTERM', 'SIGINT'] as const) {
             const c = await started();
             c.child.kill(signal);

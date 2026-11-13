@@ -73,7 +73,7 @@ describe('refusalMessage', () => {
 let base: string;
 let ws: string;
 beforeAll(() => {
-    base = realpathSync(mkdtempSync(join(tmpdir(), 'uv-sensitive-')));
+    base = realpathSync.native(mkdtempSync(join(tmpdir(), 'uv-sensitive-')));
     ws = join(base, 'ws');
     mkdirSync(join(ws, 'docs'), { recursive: true });
     mkdirSync(join(ws, '.ssh'));

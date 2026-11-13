@@ -81,7 +81,8 @@ describe('PrintCopies', () => {
         const copies = new PrintCopies(io);
         const file = await copies.create('x.md', new Uint8Array([37, 80, 68, 70]));
         expect(Array.from(await readFile(file))).toEqual([37, 80, 68, 70]);
-        expect((await stat(file)).mode & 0o777).toBe(0o600);
+        // Windows has no unix permission bits.
+        if (process.platform !== 'win32') expect((await stat(file)).mode & 0o777).toBe(0o600);
         await copies.dispose();
         await expect(stat(file)).rejects.toThrow();
         expect((await readdir(root)).filter((n) => !n.startsWith('.keep'))).toEqual([]);

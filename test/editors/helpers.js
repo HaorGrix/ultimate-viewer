@@ -25,7 +25,7 @@ export const ALL_SCRIPTS = Object.values(SCRIPTS).join(' | ');
 /** True when a command exists, so a missing independent tool skips (and is reported) instead of passing silently. */
 export const has = (cmd) => spawnSync('which', [cmd]).status === 0;
 export const run = (cmd, args, opts) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000, ...opts });
-export const py = (code, ...args) => run('python3', ['-I', '-c', code, ...args]);
+export const py = (code, ...args) => run('python3', ['-I', '-X', 'utf8', '-c', code, ...args]);
 export const bytesEqual = (a, b) => a.length === b.length && Buffer.from(a).equals(Buffer.from(b));
 export const read = (file) => new Uint8Array(readFileSync(file));
 

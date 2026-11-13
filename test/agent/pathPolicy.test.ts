@@ -10,7 +10,7 @@ let ws: string;
 let outside: string;
 
 beforeAll(() => {
-    base = realpathSync(mkdtempSync(join(tmpdir(), 'uv-policy-')));
+    base = realpathSync.native(mkdtempSync(join(tmpdir(), 'uv-policy-')));
     ws = join(base, 'ws');
     outside = join(base, 'outside');
     mkdirSync(join(ws, 'docs'), { recursive: true });
@@ -20,7 +20,7 @@ beforeAll(() => {
     symlinkSync(join(outside, 'secret.txt'), join(ws, 'link-out.txt'));
     symlinkSync(outside, join(ws, 'dir-link'));
     symlinkSync(join(ws, 'docs', 'a.txt'), join(ws, 'link-in.txt'));
-    execFileSync('mkfifo', [join(ws, 'pipe')]);
+    if (process.platform !== 'win32') execFileSync('mkfifo', [join(ws, 'pipe')]);
 });
 
 const opts = (extra: { allowOutside?: boolean } = {}) => ({ roots: [ws], ...extra });
@@ -72,8 +72,12 @@ describe('path policy', () => {
         }
     });
 
-    it('refuses folders, pipes and devices', async () => {
+    it('refuses a folder', async () => {
         expect(await resolveDocumentPath('docs', opts())).toMatchObject({ ok: false, code: 'not-a-file' });
+    });
+
+    // Windows has no named pipes in the file tree and no /dev/null.
+    it.skipIf(process.platform === 'win32')('refuses pipes and devices', async () => {
         expect(await resolveDocumentPath('pipe', opts())).toMatchObject({ ok: false, code: 'not-a-file' });
         expect(await resolveDocumentPath('/dev/null', opts({ allowOutside: true }))).toMatchObject({ ok: false, code: 'not-a-file' });
     });

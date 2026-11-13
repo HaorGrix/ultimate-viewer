@@ -76,9 +76,10 @@ describe('archive repack', () => {
         const dir = tmp();
         const tar = await P.convert('zip', 'tar', src);
         writeFileSync(join(dir, 'o.tar'), tar.data);
-        const listing = execFileSync('tar', ['-tf', join(dir, 'o.tar')]).toString().trim().split('\n');
+        const listing = execFileSync('tar', ['-tf', join(dir, 'o.tar')]).toString().trim().split(/\r?\n/);
         expect(listing).toContain('a.txt');
-        expect(listing.map((l) => l.normalize('NFC'))).toContain(long.normalize('NFC'));
+        // The Windows console code page garbles non-ASCII names in the listing, so only check the accented name elsewhere.
+        if (process.platform !== 'win32') expect(listing.map((l) => l.normalize('NFC'))).toContain(long.normalize('NFC'));
         const tgz = await P.convert('zip', 'tgz', src);
         expect(tgz.ext).toBe('tgz');
         writeFileSync(join(dir, 'o.tgz'), tgz.data);
@@ -398,7 +399,7 @@ describe('keys, bundles and tokens', () => {
             const pub = new Uint8Array(readFileSync(base + '.pub'));
             const r = await P.convert('pub', 'ssh-to-pem', pub);
             expect(r.ok, type).toBe(true);
-            if (type === 'rsa') expect(dec(r.data), type).toBe(execFileSync('ssh-keygen', ['-e', '-m', 'PKCS8', '-f', base + '.pub']).toString());
+            if (type === 'rsa') expect(dec(r.data), type).toBe(execFileSync('ssh-keygen', ['-e', '-m', 'PKCS8', '-f', base + '.pub']).toString().replace(/\r\n/g, '\n'));
             const node = createPublicKey(dec(r.data));
             expect(node.asymmetricKeyType, type).toBe(type === 'ecdsa' ? 'ec' : type);
             if (type === 'ecdsa') expect(node.asymmetricKeyDetails.namedCurve).toBe(extra[1] === '256' ? 'prime256v1' : 'secp384r1');
@@ -430,7 +431,7 @@ describe('keys, bundles and tokens', () => {
         const certs = [];
         for (const n of ['one', 'two']) {
             execFileSync('openssl', ['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes', '-keyout', join(dir, n + '.key'), '-out', join(dir, n + '.pem'), '-subj', '/CN=' + n, '-days', '5'], { stdio: 'ignore' });
-            certs.push(readFileSync(join(dir, n + '.pem'), 'utf8'));
+            certs.push(readFileSync(join(dir, n + '.pem'), 'utf8').replace(/\r\n/g, '\n'));
         }
         const bundle = enc('# comment\n' + certs[0] + '\n' + '-----BEGIN PUBLIC KEY-----\nAAAA\n-----END PUBLIC KEY-----\n' + certs[1]);
         const r = await P.convert('pem', 'split-certs', bundle);
@@ -441,7 +442,7 @@ describe('keys, bundles and tokens', () => {
         expect(await zip.file('certificate-01.pem').async('string')).toBe(certs[0]);
         expect(await zip.file('certificate-02.pem').async('string')).toBe(certs[1]);
         expect(r.warnings.join(' ')).toMatch(/1 block/);
-        const withKey = enc(certs[0] + readFileSync(join(dir, 'one.key'), 'utf8'));
+        const withKey = enc(certs[0] + readFileSync(join(dir, 'one.key'), 'utf8').replace(/\r\n/g, '\n'));
         expect((await P.convert('pem', 'split-certs', withKey)).error.message).toMatch(/private key/);
         expect((await P.convert('pem', 'split-certs', enc('-----BEGIN CERTIFICATE-----\n!!!\n-----END CERTIFICATE-----'))).ok).toBe(false);
     });

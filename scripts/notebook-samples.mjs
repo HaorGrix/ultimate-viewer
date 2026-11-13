@@ -101,7 +101,8 @@ export function legacyNotebook() {
  */
 export function hostileNotebook(options = {}) {
   let nested = {};
-  for (let i = 0; i < 3000; i++) nested = { a: nested };
+  // 300 levels is far past the 12-level tree limit yet small enough for JSON.stringify on Windows, whose call stack is shallower.
+  for (let i = 0; i < 300; i++) nested = { a: nested };
   const outputs = [
     { output_type: 'display_data', metadata: {}, data: { 'text/html': '<script>window.__pwned=5</script><p onclick="window.__pwned=6" onmouseover="window.__pwned=6">visible html</p><img src="x" onerror="window.__pwned=7"><img src="https://evil.example/pixel.png"><a href="javascript:window.__pwned=8">js link</a><iframe srcdoc="<script>parent.__pwned=9</script>"></iframe><style>@import url(https://evil.example/x.css)</style><svg><script>window.__pwned=10</script></svg><form action="https://evil.example"><input name="x"></form>' } },
     { output_type: 'display_data', metadata: {}, data: { 'image/svg+xml': '<svg xmlns="http://www.w3.org/2000/svg" onload="window.__pwned=11" width="40" height="40"><script>window.__pwned=12</script><foreignObject><iframe src="https://evil.example"/></foreignObject><image href="https://evil.example/x.png"/><a href="javascript:window.__pwned=13"><rect width="40" height="40"/></a></svg>' } },

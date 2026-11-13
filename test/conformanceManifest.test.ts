@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const hasTool = (command: string): boolean => spawnSync(command, ['--version'], { stdio: 'ignore' }).status === 0;
-// mp3 is generated with ffmpeg and tar with bsdtar; a machine without them cannot build those two fixtures.
-const SUBSET = ['md', 'csv', 'svg', 'png', 'zip', 'sqlite', 'jsonl', 'gz', ...(hasTool('ffmpeg') ? ['mp3'] : []), ...(hasTool('bsdtar') ? ['tar'] : [])];
+// mp3 is generated with ffmpeg, tar with bsdtar and sqlite with the sqlite3 shell; a machine without them cannot build those fixtures.
+const SUBSET = ['md', 'csv', 'svg', 'png', 'zip', ...(hasTool('sqlite3') ? ['sqlite'] : []), 'jsonl', 'gz', ...(hasTool('ffmpeg') ? ['mp3'] : []), ...(hasTool('bsdtar') ? ['tar'] : [])];
 const FIXTURES = ['valid', 'empty', 'truncated', 'corrupt', 'hostile'] as const;
 const dir = mkdtempSync(join(tmpdir(), 'uv-conformance-test-'));
 

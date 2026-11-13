@@ -41,8 +41,11 @@ if (opts['--skip-brand-check'] && !opts['--dry-run']) { process.stderr.write('--
 
 const root = opts.values['--root'] ? resolve(opts.values['--root']) : toolRoot;
 const outDir = resolve(root, opts.values['--out-dir'] ?? 'release-out');
-const run = (cmd, argv, cwd) => execFileSync(cmd, argv, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
-const vsce = join(root, 'node_modules', '.bin', 'vsce');
+// pnpm is a .cmd shim on Windows, which execFile only starts through a shell. The arguments are fixed strings.
+const run = (cmd, argv, cwd) => execFileSync(cmd, argv, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024, shell: process.platform === 'win32' && cmd === 'pnpm' });
+// vsce is started through node: node_modules/.bin/vsce is a .cmd shim on Windows.
+const vsceScript = join(root, 'node_modules', '@vscode', 'vsce', 'vsce');
+const runVsce = (argv, cwd) => run(process.execPath, [vsceScript, ...argv], cwd);
 const fail = (message) => { process.stderr.write(`${message}\n`); process.exit(1); };
 
 function gitState() {
@@ -71,7 +74,7 @@ if (!opts['--dry-run']) {
     try { run('pnpm', ['run', 'vscode:prepublish'], root); } catch (e) { fail(`Compile failed:\n${e.stderr || e.message}`); }
 }
 
-const listed = run(vsce, ['ls', '--no-dependencies'], root).split('\n').map((l) => l.trim()).filter((l) => l && statSync(join(root, l)).isFile()).sort();
+const listed = runVsce(['ls', '--no-dependencies'], root).split('\n').map((l) => l.trim()).filter((l) => l && statSync(join(root, l)).isFile()).sort();
 const toolVersions = { node: process.version, vsce: readJson(join(root, 'node_modules', '@vscode', 'vsce', 'package.json')).version, pnpm: run('pnpm', ['--version'], root).trim() };
 
 const problems = scanPackage(listed, (f) => readFileSync(join(root, f)));
@@ -123,7 +126,7 @@ for (const t of targets) {
         const target = join(outDir, name);
         if (existsSync(target)) unlinkSync(target);
         const vsceArgs = ['package', '--no-dependencies', '--out', target, ...(opts['--pre-release'] ? ['--pre-release'] : [])];
-        try { run(vsce, vsceArgs, stage); } catch (e) { fail(`vsce package failed for ${t.registry}:\n${e.stderr || e.message}`); }
+        try { runVsce(vsceArgs, stage); } catch (e) { fail(`vsce package failed for ${t.registry}:\n${e.stderr || e.message}`); }
         const size = statSync(target).size;
         if (size > SIZE_LIMIT) fail(`${name} is ${formatSize(size)}, over the ${formatSize(SIZE_LIMIT)} limit.`);
         const hash = sha256(readFileSync(target));

@@ -71,7 +71,7 @@ describe('build-release command', { timeout: 60000 }, () => {
         expect(r.status, r.stderr).toBe(0);
         const lines = r.stdout.split('\n');
         const listed = lines.slice(lines.findIndex((l) => l.startsWith('Files to package')) + 1, lines.findIndex((l) => l.startsWith('Dry run complete'))).filter(Boolean);
-        const expected = execFileSync(join(repoRoot, 'node_modules', '.bin', 'vsce'), ['ls', '--no-dependencies'], { cwd: repoRoot, encoding: 'utf8' }).split('\n').map((l) => l.trim()).filter((l) => l && statSync(join(repoRoot, l)).isFile()).sort();
+        const expected = execFileSync(process.execPath, [join(repoRoot, 'node_modules', '@vscode', 'vsce', 'vsce'), 'ls', '--no-dependencies'], { cwd: repoRoot, encoding: 'utf8' }).split('\n').map((l) => l.trim()).filter((l) => l && statSync(join(repoRoot, l)).isFile()).sort();
         expect([...listed].sort()).toEqual(expected);
         for (const forbidden of ['review-pack', '.env', 'test/', 'scripts/', 'documentation/']) expect(listed.some((f) => f.startsWith(forbidden))).toBe(false);
         for (const f of ['.editorconfig', 'brand.config.json', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', '.github/CODEOWNERS']) expect(listed, f).not.toContain(f);

@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { require, W, JSZip, fflate, SCRIPTS, ALL_SCRIPTS, put, py, run, soffice, has, work } from './helpers.js';
 
 const zipCore = require(W('engines', 'editors2', 'archiveEditCore.js'));
@@ -53,8 +55,10 @@ describe('Tar family: add an entry', () => {
             if (!has('tar')) continue;
             const listing = run('tar', ['-tf', f]);
             expect(listing).toContain('a.txt');
-            expect(listing).toContain(`${SCRIPTS.bengali.split(' ')[0]}.txt`);
             expect(run('tar', ['-xOf', f, 'a.txt'])).toBe('alpha');
+            // The Windows console code page garbles non-ASCII names in listings and command lines, so the Bengali name is checked elsewhere.
+            if (process.platform === 'win32') continue;
+            expect(listing).toContain(`${SCRIPTS.bengali.split(' ')[0]}.txt`);
             expect(run('tar', ['-xOf', f, `${SCRIPTS.bengali.split(' ')[0]}.txt`])).toBe(ALL_SCRIPTS);
         }
     });
@@ -112,7 +116,7 @@ describe('Audio tags (copy)', () => {
     }
 });
 
-const pixelHash = (f) => run('sh', ['-c', `magick "${f}" -depth 8 rgba:- | shasum -a 256`]).trim();
+const pixelHash = (f) => createHash('sha256').update(execFileSync('magick', [f, '-depth', '8', 'rgba:-'], { maxBuffer: 64 * 1024 * 1024, timeout: 120000 })).digest('hex');
 describe('Picture metadata (copy)', () => {
     it('jpeg EXIF: Artist is readable by ImageMagick and the pixels are unchanged', () => {
         if (!has('magick')) return;

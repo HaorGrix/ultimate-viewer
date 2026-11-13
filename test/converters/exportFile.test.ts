@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 vi.mock('vscode', () => {
-    const uri = (path: string) => ({ scheme: 'file', path, fsPath: path });
+    // Editor paths always use forward slashes, also on Windows.
+    const uri = (raw: string) => { const path = raw.replace(/\\/g, '/'); return { scheme: 'file', path, fsPath: path }; };
     return {
         Uri: {
             file: uri,
@@ -52,7 +53,8 @@ describe('export file name collision', () => {
 });
 
 describe('read-only target folder', () => {
-    it('gives a plain message and leaves nothing behind', async () => {
+    // chmod cannot make a folder read-only on Windows.
+    it.skipIf(process.platform === 'win32')('gives a plain message and leaves nothing behind', async () => {
         const ro = mkdtempSync(join(tmpdir(), 'uvexport-ro-'));
         chmodSync(ro, 0o555);
         const out = await saveExport(at('source.csv'), 'x.json', 'json', new TextEncoder().encode('{}'), async () => vscode.Uri.file(join(ro, 'x.json')));
