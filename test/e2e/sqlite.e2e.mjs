@@ -215,12 +215,22 @@ test('the SQL box runs a SELECT, a PRAGMA and EXPLAIN, and refuses everything el
 test('an endless recursive query is stopped by the time limit and the viewer keeps working', async () => {
   const { page } = await open('shop.sqlite');
   await page.selectOption('#sq-limit', '2000');
+  // The Cancel button and the busy flag exist only while the query runs; a slow runner can miss them when polling, so record them.
+  await page.evaluate(() => {
+    window.__seen = { cancel: false, busy: false };
+    const note = () => {
+      const cancel = document.getElementById('sq-cancel');
+      if (cancel && !cancel.classList.contains('hidden')) window.__seen.cancel = true;
+      if (document.getElementById('sq-sql')?.getAttribute('aria-busy') === 'true') window.__seen.busy = true;
+    };
+    new window.MutationObserver(note).observe(document.body, { subtree: true, attributes: true, childList: true });
+    note();
+  });
   await runSql(page, ENDLESS);
-  await page.waitForSelector('#sq-cancel:not(.hidden)');
-  assert.equal(await page.getAttribute('#sq-sql', 'aria-busy'), 'true');
   const started = Date.now();
   await waitMessage(page, /Stopped after 2 seconds/, 15000);
   assert.ok(Date.now() - started < 10000);
+  assert.deepEqual(await page.evaluate(() => window.__seen), { cancel: true, busy: true }, 'Cancel showed and the editor was busy while the query ran');
   assert.equal(await page.isVisible('#sq-cancel'), false);
   await runSql(page, 'SELECT 41 + 1 AS answer');
   await waitMessage(page, /1 rows/);
