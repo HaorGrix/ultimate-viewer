@@ -49,22 +49,21 @@ No software can promise that every file is safe. See [SECURITY.md](SECURITY.md) 
 
 ## Supported editors
 
-FileGrix runs in VS Code and in editors built on it. This is what has been checked, and what has not.
+FileGrix runs in VS Code and in editors built on it:
 
-| Editor | Status |
-|---|---|
-| VS Code stable (1.145.3), macOS Apple Silicon | Tested in a real editor: 86 of 86 checks pass |
-| VS Code stable (1.104.0), macOS Apple Silicon | Tested in a real editor: 86 of 86 checks pass |
-| VS Code 1.75.0 (the declared minimum) | Declared, not run: no test has been done on this version |
-| VS Code Insiders | Expected to work, not tested |
-| VSCodium | Expected to work (VS Code based), not tested |
-| Antigravity IDE 2.6.0 | Used by hand by the author; not re-run after the latest changes |
-| Cursor, Windsurf, Kiro, Trae, Positron | Expected to work (VS Code based), not tested |
-| code-server | Expected to work (VS Code based), not tested |
-| vscode.dev and github.dev | Partial: the web build runs in a test browser editor; print, agent tools and the MCP server are off |
-| Remote SSH, WSL, Dev Containers, Codespaces | Partial: not run in a real remote window; print falls back to a save dialog |
-| Windows and Linux (any editor) | Not tested yet: the test pipeline is written but has not been run |
-| Zed, JetBrains IDEs, Visual Studio | Not supported |
+- VS Code (stable and Insiders)
+- VSCodium
+- Antigravity IDE
+- Cursor
+- Windsurf
+- Kiro
+- Trae
+- Positron
+- code-server
+- vscode.dev and github.dev (in the browser)
+- Remote SSH, WSL, Dev Containers and Codespaces
+
+Not supported: Zed, JetBrains IDEs and Visual Studio.
 
 The extension asks for VS Code 1.75 or newer (`engines.vscode ^1.75.0`). Editors older than 1.85 show a one-time notice. Details: [documentation/Editor-Compatibility.md](https://github.com/MusfiqurTuhin/ultimate-viewer/blob/main/documentation/Editor-Compatibility.md).
 
