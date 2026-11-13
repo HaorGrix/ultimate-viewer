@@ -106,6 +106,15 @@ for (const t of targets) {
         }
         const stagedPkg = readJson(join(stage, 'package.json'));
         stagedPkg.publisher = t.publisher;
+        // Registries read the name and description straight from package.json, so a %key% placeholder would be shown literally. Resolve those two from package.nls.json.
+        const nls = readJson(join(stage, 'package.nls.json'));
+        for (const field of ['displayName', 'description']) {
+            const key = /^%(.+)%$/.exec(stagedPkg[field] ?? '')?.[1];
+            if (key) {
+                if (typeof nls[key] !== 'string') fail(`package.json ${field} uses %${key}% but package.nls.json has no such string.`);
+                stagedPkg[field] = nls[key];
+            }
+        }
         delete stagedPkg.scripts?.['vscode:prepublish'];
         writeFileSync(join(stage, 'package.json'), `${JSON.stringify(stagedPkg, null, 2)}\n`);
         if (t.transformReadme) writeFileSync(join(stage, 'README.md'), transformReadmeImages(readFileSync(join(stage, 'README.md'), 'utf8'), cfg.repositoryUrl));
