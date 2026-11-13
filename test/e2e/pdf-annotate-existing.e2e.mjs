@@ -90,8 +90,17 @@ async function nudge(page, kind, num = 1) {
   const k = KINDS[kind];
   await editorsOf(page, k.editor, num).first().click();
   await page.waitForFunction(() => !document.getElementById('pdf-annotate-remove').disabled);
-  if (kind === 'highlight') await page.locator('.pdf-swatch').nth(2).click();
-  else for (let i = 0; i < 12; i++) await page.keyboard.press('Shift+ArrowRight');
+  if (kind === 'highlight') { await page.locator('.pdf-swatch').nth(2).click(); return; }
+  // On a slow runner the arrow keys can arrive before the editor has focus and move nothing, so check that it moved and press again if not.
+  const editor = editorsOf(page, k.editor, num).first();
+  const startX = (await editor.boundingBox()).x;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    for (let i = 0; i < 12; i++) await page.keyboard.press('Shift+ArrowRight');
+    await page.waitForTimeout(300);
+    if ((await editor.boundingBox()).x > startX + 4) return;
+    await editor.focus();
+  }
+  assert.fail('the annotation did not move after six rounds of arrow keys');
 }
 
 const requestSave = async (page) => {
