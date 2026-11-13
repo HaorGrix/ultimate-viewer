@@ -2,7 +2,7 @@
   "name": "ultimate-viewer",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "publisher": "haorgrix",
   "engines": {
     "vscode": "^1.75.0"
@@ -50,10 +50,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/MusfiqurTuhin/ultimate-viewer.git"
+    "url": "https://github.com/HaorGrix/ultimate-viewer.git"
   },
   "bugs": {
-    "url": "https://github.com/MusfiqurTuhin/ultimate-viewer/issues"
+    "url": "https://github.com/HaorGrix/ultimate-viewer/issues"
   },
   "license": "MIT",
   "main": "./dist/extension.js",
@@ -2378,7 +2378,7 @@
     "vitest": "^5.1.0"
   },
   "homepage": "https://haorgrix.com/products/filegrix",
-  "qna": "https://github.com/MusfiqurTuhin/ultimate-viewer/issues",
+  "qna": "https://github.com/HaorGrix/ultimate-viewer/issues",
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": true

@@ -105,7 +105,7 @@ export function renderFormatsBlock(m) {
         const targets = sorted(new Set(rows.flatMap((r) => r.convertOwn)));
         out.push(`| ${family} (${rows.length}) | ${code(rows.map((r) => `.${r.ext}`))} | ${edit} | ${targets.length ? code(targets) : 'none'} |`);
     }
-    out.push('', `${m.universalSources} of the ${m.rows.length} types also offer some of these compress, encode and text-encoding conversions, depending on the type: ${code(m.universal)}. The complete per-extension list is [File-Formats-Matrix.md](https://github.com/MusfiqurTuhin/ultimate-viewer/blob/main/documentation/File-Formats-Matrix.md), generated from the same code.`, '');
+    out.push('', `${m.universalSources} of the ${m.rows.length} types also offer some of these compress, encode and text-encoding conversions, depending on the type: ${code(m.universal)}. The complete per-extension list is [File-Formats-Matrix.md](https://github.com/HaorGrix/ultimate-viewer/blob/main/documentation/File-Formats-Matrix.md), generated from the same code.`, '');
     out.push(END);
     return out.join('\n');
 }

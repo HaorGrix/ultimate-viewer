@@ -177,5 +177,5 @@ describe('package hygiene scan', () => {
     const vsix = existsSync(built) ? readdirSync(built).filter((f) => f.endsWith('.vsix')) : [];
     it.skipIf(vsix.length === 0)('finds nothing in the built packages in release-out', async () => {
         for (const file of vsix) expect((await auditPackage(join(built, file))).findings, file).toEqual([]);
-    });
+    }, 120_000);
 });

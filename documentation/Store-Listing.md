@@ -15,8 +15,8 @@ Written 2026-11-10. Text to paste when publishing 0.3.0. Every statement is list
 | Minimum editor | VS Code 1.75.0 |
 | Licence | MIT |
 | Homepage | https://haorgrix.com/ |
-| Repository | https://github.com/MusfiqurTuhin/ultimate-viewer |
-| Issues | https://github.com/MusfiqurTuhin/ultimate-viewer/issues |
+| Repository | https://github.com/HaorGrix/ultimate-viewer |
+| Issues | https://github.com/HaorGrix/ultimate-viewer/issues |
 
 Unverified: that the account which publishes owns the Marketplace publisher `haorgrix` and the Open VSX namespace `musfiqurtuhin` (see [Open-VSX-Namespace-Claim.md](Open-VSX-Namespace-Claim.md)).
 
