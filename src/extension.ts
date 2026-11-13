@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
 import { loadAgentTools } from './agentLoader';
-import { notifyIfEditorIsOld } from './compat';
 import { CitationService } from './citations';
 import type { AgentToolsHandle } from './agent/vscode/entry';
 import { Logger } from './logger';
@@ -90,7 +89,6 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
     );
     const agentTools = loadAgentTools(context, logger);
     logger.info(`FileGrix activated on editor ${vscode.version}.`);
-    void notifyIfEditorIsOld(context);
     return { onDidRender: provider.onDidRender, ...(typeof process !== 'undefined' && process.env.ULTIMATE_VIEWER_TESTING === '1' ? { testing: { ...provider.testing, converter: provider.converter.testing, ai: provider.ai, citations: citations.testing, agentTools: agentTools?.tools } } : {}) };
 }
 

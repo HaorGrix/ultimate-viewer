@@ -16,7 +16,7 @@ Status words: **verified** means the evidence file says the behaviour was read i
 | 6 | Cursor, Windsurf, Kiro, VSCodium, Trae, Positron, code-server "expected to work, not tested" | Editor-Compatibility.md 5.1 (status EXPECTED) | verified as an honest status; the base versions of the forks were not checked |
 | 7 | vscode.dev and github.dev: partial | Editor-Compatibility.md 5.1 and 5.2 (web build run in `@vscode/test-web`, not on the real sites) | partly |
 | 8 | Remote SSH, WSL, Dev Containers, Codespaces: partial; print falls back to a save dialog | Editor-Compatibility.md section 4 | not verified in a real remote window (the file says so) |
-| 9 | Needs VS Code 1.75 or newer; notice below 1.85 | `package.json` `engines`, `src/compat.ts` (named in Editor-Compatibility.md) | verified |
+| 9 | Needs VS Code 1.90 or newer | `package.json` `engines` (named in Editor-Compatibility.md) | verified |
 | 10 | Viewer chosen from content; failed files show a preview, not an error page | [File-Types-Reference.md](File-Types-Reference.md) 4.14 | partly. Verified on the listed samples only; no random-byte fuzz (Gap Analysis section 7) |
 | 11 | Password-protected PDF, Word, Excel, PowerPoint, OpenDocument and zip open read-only; 7-Zip and RAR passwords unsupported | CHANGELOG (password-protected files), Master-Feature-Matrix.md | verified in code; wording avoids "only viewer" |
 | 12 | PDF annotations (highlight, underline, strikethrough, text, drawing, images, form fields) saved as an incremental update | CHANGELOG (PDF entries), README formats table | partly. Not opened in Acrobat or Preview (Gap Analysis section 7) |

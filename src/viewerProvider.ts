@@ -487,10 +487,10 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                     await this.review.image(this.reviewHost(document, panel, extension, streamed), message.baseline);
                     break;
                 case 'aiTargets':
-                    await panel.webview.postMessage(await this.ai.listTargets(document.uri));
+                    this.postWithoutWaiting(panel, await this.ai.listTargets(document.uri));
                     break;
                 case 'askAi':
-                    await panel.webview.postMessage(await this.ai.ask(message, document.uri));
+                    this.postWithoutWaiting(panel, await this.ai.ask(message, document.uri));
                     break;
                 case 'log':
                     if (message.level === 'warn') this.logger.warn(`[webview] ${message.message}`); else this.logger.error(`[webview] ${message.message}`);
@@ -548,6 +548,16 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
     }
 
     /** Reads the place a link carries in the URI fragment and holds it until the viewer has drawn the file. */
+    /**
+     * Sends a reply without waiting for the page to take it. While another tab covers the viewer (Ask AI opens one) the
+     * page is hidden, and on editors before 1.90 the promise of postMessage then stays pending until it is shown again.
+     */
+    private postWithoutWaiting(panel: vscode.WebviewPanel, reply: unknown): void {
+        panel.webview.postMessage(reply).then(undefined, (error: unknown) => {
+            this.logger.warn(`Could not deliver a reply to the page: ${error instanceof Error ? error.message : String(error)}`);
+        });
+    }
+
     private queueFragment(key: string, uri: vscode.Uri): void {
         if (!uri.fragment || !readSettings().linksEnabled) return;
         const parsed = parseLocation(uri.fragment);

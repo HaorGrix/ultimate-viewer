@@ -9,7 +9,7 @@
 
 ## Uninstall
 Uninstalling removed the extension and left nothing in `User/globalStorage` (we never use `globalStorageUri`). What the extension writes:
-- globalState keys (editor-managed, removed with the extension data): `ultimateViewer.firstRunShown`, `ultimateViewer.oldEditorNoticeDismissed`, `ultimateViewer.ai.lastAction`.
+- globalState keys (editor-managed, removed with the extension data): `ultimateViewer.firstRunShown`, `ultimateViewer.ai.lastAction`.
 - User settings written on request only: `ultimateViewer.ai.defaultTarget` (after sending to an agent), `ultimateViewer.contentFont` (migration), `workbench.editorAssociations` (only from the "choose file types" command). The editor keeps settings.json keys after uninstall; they are inert.
 - Print copies in the system temp folder (`uv-print-*`, mode 0600), removed after use; none left in /tmp.
 
