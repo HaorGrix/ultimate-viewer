@@ -91,16 +91,21 @@ async function nudge(page, kind, num = 1) {
   await editorsOf(page, k.editor, num).first().click();
   await page.waitForFunction(() => !document.getElementById('pdf-annotate-remove').disabled);
   if (kind === 'highlight') { await page.locator('.pdf-swatch').nth(2).click(); return; }
-  // On a slow runner the arrow keys can arrive before the editor has focus and move nothing, so check that it moved and press again if not.
+  // Arrow keys are not delivered to the editor the same way in every Chrome (a text editor takes them as caret moves), so the editor is dragged with the mouse.
   const editor = editorsOf(page, k.editor, num).first();
   const startX = (await editor.boundingBox()).x;
-  for (let attempt = 0; attempt < 6; attempt++) {
-    for (let i = 0; i < 12; i++) await page.keyboard.press('Shift+ArrowRight');
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const box = await editor.boundingBox();
+    const from = { x: box.x + box.width / 2, y: box.y + Math.min(box.height / 2, 6) };
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 30, from.y, { steps: 6 });
+    await page.mouse.move(from.x + 60, from.y, { steps: 6 });
+    await page.mouse.up();
     await page.waitForTimeout(300);
     if ((await editor.boundingBox()).x > startX + 4) return;
-    await editor.focus();
   }
-  assert.fail('the annotation did not move after six rounds of arrow keys');
+  assert.fail('the annotation did not move after three drags');
 }
 
 const requestSave = async (page) => {
