@@ -899,7 +899,9 @@ body {
 .markdown-body table th, .markdown-body table td {
     padding: 6px 13px;
     border: 1px solid var(--border-color);
-    word-break: break-word;
+    /* A cell wraps at spaces only. A narrow column then makes the table scroll sideways instead of breaking words letter by letter. */
+    word-break: normal;
+    overflow-wrap: normal;
 }
 .markdown-body table tr:nth-child(2n) {
     background-color: var(--hover-bg);
@@ -1127,8 +1129,10 @@ input::placeholder, textarea::placeholder { color: var(--uv-fg-muted); opacity: 
 #fallback-actions .tb-btn:hover, #fallback-more:hover { background: var(--uv-hover); }
 #fallback-preview { max-width: 100%; box-sizing: border-box; margin: 0 0 12px; padding: 12px; max-height: 60vh; overflow: auto; background: var(--uv-code-bg); color: var(--uv-fg); border: 1px solid var(--uv-border); border-radius: 6px; font-family: var(--uv-content-family), var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace); font-size: 0.85rem; line-height: 1.5; white-space: pre; }
 
+/* The text column grows with the window up to 1200px, so a table with many columns has room before it has to scroll. */
+.uv-md-layout > #markdown-container { max-width: 1200px; }
 /* The Markdown page is wider when the contents sidebar is shown. */
-#markdown-body-wrapper .uv-md-layout { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 16px; box-sizing: border-box; }
+#markdown-body-wrapper .uv-md-layout { width: 100%; max-width: 1560px; margin: 0 auto; padding: 0 16px; box-sizing: border-box; }
 
 .uv-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* The primary button keeps its accent colours in every state (this must stay after the generic pressed-state rule). */
