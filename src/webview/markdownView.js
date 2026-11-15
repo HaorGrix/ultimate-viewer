@@ -39,17 +39,67 @@
             : null;
         const renderPlain = win.UVMarkdown.createRenderer(win.marked, win.DOMPurify);
 
-        /** Marks each table that is wider than its column, so the stylesheet can keep that table's scrollbar on screen. */
+        /**
+         * Keeps wide tables usable. Each table wider than its column is marked and can take focus, so the keyboard
+         * can scroll it. While such a table is on screen but its own scrollbar is below the window, a scrollbar pinned
+         * to the bottom of the window scrolls it, so nobody has to scroll down to the table's end to move it sideways.
+         */
         function watchTables(container) {
-            if (tableWatch) tableWatch.disconnect();
+            stopTableWatch();
+            const scroller = $('markdown-body-wrapper');
+            if (!scroller) return;
+            const rail = doc.createElement('div');
+            rail.className = 'uv-table-rail';
+            rail.hidden = true;
+            rail.appendChild(doc.createElement('div'));
+            scroller.appendChild(rail);
+            let active = null;
+            let frame = 0;
+            const refresh = () => {
+                frame = 0;
+                const tables = Array.from(container.querySelectorAll('table'));
+                for (const table of tables) {
+                    const wide = table.scrollWidth > table.clientWidth + 1;
+                    table.classList.toggle('uv-table-wide', wide);
+                    if (wide) table.tabIndex = 0; else table.removeAttribute('tabindex');
+                }
+                const view = scroller.getBoundingClientRect();
+                active = tables.find((table) => {
+                    if (!table.classList.contains('uv-table-wide')) return false;
+                    const box = table.getBoundingClientRect();
+                    return box.top < view.bottom - 24 && box.bottom > view.bottom;
+                }) || null;
+                rail.hidden = !active;
+                if (!active) return;
+                rail.style.marginLeft = '0px';
+                rail.style.marginLeft = (active.getBoundingClientRect().left - rail.getBoundingClientRect().left) + 'px';
+                rail.style.width = active.clientWidth + 'px';
+                rail.firstChild.style.width = active.scrollWidth + 'px';
+                rail.scrollLeft = active.scrollLeft;
+            };
+            const schedule = () => { if (!frame) frame = win.requestAnimationFrame(refresh); };
+            const onTableScroll = (event) => { if (active && event.target === active) rail.scrollLeft = active.scrollLeft; };
+            const onRailScroll = () => { if (active) active.scrollLeft = rail.scrollLeft; };
+            scroller.addEventListener('scroll', schedule, { passive: true });
+            container.addEventListener('scroll', onTableScroll, true);
+            rail.addEventListener('scroll', onRailScroll, { passive: true });
+            const observer = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(schedule) : null;
+            if (observer) observer.observe(container);
+            refresh();
+            tableWatch = {
+                stop() {
+                    if (frame) win.cancelAnimationFrame(frame);
+                    scroller.removeEventListener('scroll', schedule);
+                    container.removeEventListener('scroll', onTableScroll, true);
+                    if (observer) observer.disconnect();
+                    rail.remove();
+                },
+            };
+        }
+
+        function stopTableWatch() {
+            if (tableWatch) tableWatch.stop();
             tableWatch = null;
-            const mark = () => container.querySelectorAll('table').forEach((table) => {
-                table.classList.toggle('uv-table-wide', table.scrollWidth > table.clientWidth + 1);
-            });
-            mark();
-            if (typeof win.ResizeObserver !== 'function') return;
-            tableWatch = new win.ResizeObserver(mark);
-            tableWatch.observe(container);
         }
 
         /** Draws the preview: highlighting, maths, diagrams and a contents sidebar when the rich libraries are loaded. */
@@ -313,7 +363,7 @@
             reset: () => history.reset(),
             themeChanged: () => { if (rich && containerEl) void rich.rerenderDiagrams(containerEl); },
             destroy() {
-                if (tableWatch) { tableWatch.disconnect(); tableWatch = null; }
+                stopTableWatch();
                 if (toc) { toc.destroy(); toc.element.remove(); toc = null; }
             },
         };

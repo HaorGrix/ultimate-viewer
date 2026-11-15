@@ -904,9 +904,13 @@ body {
     display: block;
     overflow-x: auto;
 }
-/* A table wider than the column scrolls sideways. Its height is limited then, so the scrollbar and the header row stay on screen. */
-.markdown-body table.uv-table-wide { max-height: 75vh; }
-.markdown-body table.uv-table-wide thead th { position: sticky; top: 0; z-index: 1; background-color: var(--uv-surface); }
+/* A table wider than the column scrolls sideways. While its own scrollbar is below the window, a copy pinned to the bottom of the window scrolls it (see watchTables in markdownView.js). */
+.uv-table-rail { position: sticky; bottom: 0; z-index: 5; height: 14px; overflow-x: scroll; overflow-y: hidden; background-color: var(--uv-surface); }
+.uv-table-rail[hidden] { display: none; }
+.uv-table-rail > div { height: 1px; }
+.uv-table-rail::-webkit-scrollbar { height: 12px; }
+.uv-table-rail::-webkit-scrollbar-track { background-color: var(--uv-surface); }
+.uv-table-rail::-webkit-scrollbar-thumb { background-color: var(--uv-fg-muted); border-radius: 6px; border: 2px solid var(--uv-surface); }
 /* The scrollbar stays visible so a clipped table is obvious. */
 .markdown-body table::-webkit-scrollbar { height: 10px; }
 .markdown-body table::-webkit-scrollbar-track { background-color: var(--uv-surface); }

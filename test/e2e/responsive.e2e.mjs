@@ -34,13 +34,49 @@ for (const width of [360, 520, 800, 1200]) {
       assert.deepEqual(state.off, [], 'no header button is off the screen');
       assert.ok(state.pageScroll <= 1, `the page scrolls sideways by ${state.pageScroll}px`);
       assert.ok(state.tableRight <= width + 1, `the table ends at ${state.tableRight}px in a ${width}px window`);
-      if (state.wide) {
-        assert.ok(state.marked, 'a wide table is marked');
-        assert.ok(state.tableHeight <= state.viewport * 0.8, `the wide table is ${state.tableHeight}px tall in a ${state.viewport}px window`);
-      }
+      if (state.wide) assert.ok(state.marked, 'a wide table is marked');
       assert.deepEqual(errors, []);
     } finally {
       await page.close();
     }
   });
 }
+
+test('a wide table gets a scrollbar pinned to the bottom of the window while its own end is off screen', async () => {
+  const { page, errors } = await env.open('file=wide-table.md', { width: 520, height: 600 });
+  try {
+    await page.waitForSelector('#markdown-container table.uv-table-wide');
+    const rail = page.locator('.uv-table-rail');
+    await page.waitForFunction(() => document.querySelector('.uv-table-rail') && !document.querySelector('.uv-table-rail').hidden);
+    const room = await page.evaluate(() => {
+      const wrapper = document.getElementById('markdown-body-wrapper').getBoundingClientRect();
+      const bar = document.querySelector('.uv-table-rail').getBoundingClientRect();
+      const table = document.querySelector('#markdown-container table');
+      return { barBottom: Math.round(bar.bottom), wrapperBottom: Math.round(wrapper.bottom), reach: table.scrollWidth - table.clientWidth };
+    });
+    assert.ok(Math.abs(room.barBottom - room.wrapperBottom) <= 1, `the bar is at ${room.barBottom}px, the window ends at ${room.wrapperBottom}px`);
+    assert.ok(room.reach > 100, 'the table has sideways room to scroll');
+
+    await rail.evaluate((el) => { el.scrollLeft = 220; });
+    await page.waitForFunction(() => document.querySelector('#markdown-container table').scrollLeft >= 200);
+
+    await page.evaluate(() => { const table = document.querySelector('#markdown-container table'); table.scrollLeft = 0; });
+    await page.waitForFunction(() => document.querySelector('.uv-table-rail').scrollLeft === 0);
+
+    await page.evaluate(() => { const w = document.getElementById('markdown-body-wrapper'); w.scrollTop = w.scrollHeight; });
+    await page.waitForFunction(() => document.querySelector('.uv-table-rail').hidden);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('a wide table can be scrolled from the keyboard', async () => {
+  const { page } = await env.open('file=wide-table.md', { width: 520, height: 600 });
+  try {
+    await page.waitForSelector('#markdown-container table.uv-table-wide');
+    assert.equal(await page.locator('#markdown-container table').getAttribute('tabindex'), '0');
+  } finally {
+    await page.close();
+  }
+});
