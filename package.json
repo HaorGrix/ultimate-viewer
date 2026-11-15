@@ -2,7 +2,7 @@
   "name": "ultimate-viewer",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "publisher": "haorgrix",
   "engines": {
     "vscode": "^1.90.0"
