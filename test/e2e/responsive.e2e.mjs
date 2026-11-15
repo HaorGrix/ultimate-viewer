@@ -52,9 +52,11 @@ test('a wide table gets a scrollbar pinned to the bottom of the window while its
       const wrapper = document.getElementById('markdown-body-wrapper').getBoundingClientRect();
       const bar = document.querySelector('.uv-table-rail').getBoundingClientRect();
       const table = document.querySelector('#markdown-container table');
-      return { barBottom: Math.round(bar.bottom), wrapperBottom: Math.round(wrapper.bottom), reach: table.scrollWidth - table.clientWidth };
+      return { barBottom: Math.round(bar.bottom), barTop: Math.round(bar.top), barHeight: Math.round(bar.height), wrapperBottom: Math.round(wrapper.bottom), reach: table.scrollWidth - table.clientWidth };
     });
     assert.ok(Math.abs(room.barBottom - room.wrapperBottom) <= 1, `the bar is at ${room.barBottom}px, the window ends at ${room.wrapperBottom}px`);
+    assert.ok(room.barHeight >= 12, `the bar is ${room.barHeight}px tall`);
+    assert.ok(room.barTop < room.wrapperBottom - 8, 'the bar is inside the window, not below it');
     assert.ok(room.reach > 100, 'the table has sideways room to scroll');
 
     await rail.evaluate((el) => { el.scrollLeft = 220; });
