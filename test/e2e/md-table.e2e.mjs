@@ -82,3 +82,39 @@ test('a wider window gives the table more room', async () => {
   }
   assert.ok(widths[1] > widths[0] + 200, `table widths ${widths.join(' then ')} px`);
 });
+
+test('hiding the outline gives the table the room and the choice is remembered', async () => {
+  const page = await open(1400);
+  try {
+    const width = () => page.evaluate(() => document.querySelector('#markdown-container table').getBoundingClientRect().width);
+    const before = await width();
+    const toggle = page.locator('.uv-toc-collapse');
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+    await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.locator('.uv-toc nav').isVisible(), false);
+    assert.ok((await width()) > before + 100, `table went from ${before} px to ${await width()} px`);
+    assert.deepEqual(await brokenWords(page), []);
+    await page.reload();
+    await page.waitForFunction(() => window.__rendered === true, null, { timeout: 60000 });
+    assert.equal(await page.locator('.uv-toc-collapse').getAttribute('aria-expanded'), 'false');
+    await page.locator('.uv-toc-collapse').click();
+    assert.equal(await page.locator('.uv-toc nav').isVisible(), true);
+  } finally {
+    await page.close();
+  }
+});
+
+test('a table wider than its column scrolls and has a styled, always-drawn scrollbar', async () => {
+  const page = await open(900);
+  try {
+    const bar = await page.evaluate(() => {
+      const table = document.querySelector('#markdown-container table');
+      return { scrolls: table.scrollWidth > table.clientWidth, barHeight: getComputedStyle(table, '::-webkit-scrollbar').height };
+    });
+    assert.ok(bar.scrolls, 'the 11-column table should be wider than a 900px window allows');
+    assert.equal(bar.barHeight, '10px');
+  } finally {
+    await page.close();
+  }
+});

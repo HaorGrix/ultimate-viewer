@@ -14,6 +14,7 @@
     const LIST_ITEM = /^[ \t]+-[ \t]+(.*)$/;
     const RESERVED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
     const WIDE_LAYOUT = '(min-width: 900px)';
+    const COLLAPSED_KEY = 'uv.markdown.outlineCollapsed';
 
     /** Removes one pair of matching quotes around a scalar. */
     function unquote(value) {
@@ -150,7 +151,27 @@
             return link;
         });
         nav.appendChild(root);
-        details.append(summary, nav);
+
+        const collapse = doc.createElement('button');
+        collapse.type = 'button';
+        collapse.className = 'uv-toc-collapse';
+        const setCollapsed = (collapsed) => {
+            details.classList.toggle('uv-toc-collapsed', collapsed);
+            collapse.setAttribute('aria-expanded', String(!collapsed));
+            collapse.textContent = collapsed ? '\u00ab' : '\u00bb ' + t('Hide outline');
+            const label = collapsed ? t('Show outline') : t('Hide outline');
+            collapse.setAttribute('aria-label', label);
+            collapse.title = label;
+        };
+        let remembered;
+        try { remembered = view.localStorage.getItem(COLLAPSED_KEY) === '1'; } catch { remembered = false; }
+        setCollapsed(remembered);
+        collapse.addEventListener('click', function () {
+            const collapsed = !details.classList.contains('uv-toc-collapsed');
+            setCollapsed(collapsed);
+            try { view.localStorage.setItem(COLLAPSED_KEY, collapsed ? '1' : '0'); } catch { /* the choice just is not remembered */ }
+        });
+        details.append(summary, collapse, nav);
 
         const targets = headings.map((heading) => markdown().findAnchorTarget(options.container, heading.id));
         nav.addEventListener('click', function (event) {

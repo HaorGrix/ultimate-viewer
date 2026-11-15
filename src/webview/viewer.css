@@ -896,6 +896,10 @@ body {
     display: block;
     overflow-x: auto;
 }
+/* A table wider than the column scrolls sideways, and the bar stays visible so a clipped table is obvious. */
+.markdown-body table::-webkit-scrollbar { height: 10px; }
+.markdown-body table::-webkit-scrollbar-track { background-color: var(--uv-surface); }
+.markdown-body table::-webkit-scrollbar-thumb { background-color: var(--uv-fg-muted); border-radius: 5px; border: 2px solid var(--uv-surface); }
 .markdown-body table th, .markdown-body table td {
     padding: 6px 13px;
     border: 1px solid var(--border-color);
