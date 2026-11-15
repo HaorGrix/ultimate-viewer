@@ -28,6 +28,7 @@
         let rawText = '';
         let containerEl = null;
         let toc = null;
+        let tableWatch = null;
         let bound = false;
 
         // The rich renderer needs libraries that only Markdown pages load (see html.ts); other pages use the plain one.
@@ -38,12 +39,26 @@
             : null;
         const renderPlain = win.UVMarkdown.createRenderer(win.marked, win.DOMPurify);
 
+        /** Marks each table that is wider than its column, so the stylesheet can keep that table's scrollbar on screen. */
+        function watchTables(container) {
+            if (tableWatch) tableWatch.disconnect();
+            tableWatch = null;
+            const mark = () => container.querySelectorAll('table').forEach((table) => {
+                table.classList.toggle('uv-table-wide', table.scrollWidth > table.clientWidth + 1);
+            });
+            mark();
+            if (typeof win.ResizeObserver !== 'function') return;
+            tableWatch = new win.ResizeObserver(mark);
+            tableWatch.observe(container);
+        }
+
         /** Draws the preview: highlighting, maths, diagrams and a contents sidebar when the rich libraries are loaded. */
         async function paint(text) {
             const container = $('markdown-container');
             containerEl = container;
             if (!rich) {
                 container.innerHTML = renderPlain(text);
+                watchTables(container);
                 return;
             }
             let layout = container.parentElement;
@@ -66,6 +81,7 @@
                 layout.prepend(toc.element);
             }
             await rich.enhance(container);
+            watchTables(container);
         }
 
         function insertFormat(before, after) {
@@ -297,6 +313,7 @@
             reset: () => history.reset(),
             themeChanged: () => { if (rich && containerEl) void rich.rerenderDiagrams(containerEl); },
             destroy() {
+                if (tableWatch) { tableWatch.disconnect(); tableWatch = null; }
                 if (toc) { toc.destroy(); toc.element.remove(); toc = null; }
             },
         };

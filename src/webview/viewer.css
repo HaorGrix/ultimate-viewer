@@ -107,7 +107,10 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    height: 40px;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    min-height: 40px;
+    box-sizing: border-box;
     flex-shrink: 0;
 }
 
@@ -115,6 +118,8 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .file-icon {
@@ -129,12 +134,15 @@ body {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 400px;
+    max-width: min(400px, 70vw);
 }
 
+/* The buttons wrap onto more rows as the window narrows, so none of them ends up off the screen. */
 #toolbar-actions {
     display: flex;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    min-width: 0;
 }
 
 /* Loader & Status Styles */
@@ -896,7 +904,10 @@ body {
     display: block;
     overflow-x: auto;
 }
-/* A table wider than the column scrolls sideways, and the bar stays visible so a clipped table is obvious. */
+/* A table wider than the column scrolls sideways. Its height is limited then, so the scrollbar and the header row stay on screen. */
+.markdown-body table.uv-table-wide { max-height: 75vh; }
+.markdown-body table.uv-table-wide thead th { position: sticky; top: 0; z-index: 1; background-color: var(--uv-surface); }
+/* The scrollbar stays visible so a clipped table is obvious. */
 .markdown-body table::-webkit-scrollbar { height: 10px; }
 .markdown-body table::-webkit-scrollbar-track { background-color: var(--uv-surface); }
 .markdown-body table::-webkit-scrollbar-thumb { background-color: var(--uv-fg-muted); border-radius: 5px; border: 2px solid var(--uv-surface); }

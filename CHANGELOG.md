@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.3.3] FileGrix
 - Markdown tables with many columns keep every word whole. A narrow column now makes the table scroll sideways instead of breaking words letter by letter, and the text column grows with the window up to 1200 px so a wider window gives the table more room.
 - The Markdown outline can be hidden with a button and shows again with one click. The choice is remembered, and a hidden outline gives a wide table the full width. Tables that scroll sideways show a scrollbar.
+- The header buttons wrap onto more rows in a narrow window instead of running off the screen. A table wider than its column keeps its scrollbar and header row on screen.
 
 ## [0.3.2] FileGrix
 - Minimum editor is now VS Code 1.90. Older editors showed Ask AI hanging and a viewer that sometimes did not render after a quick close and reopen. The PDF reader (pdf.js 6) needs Node 20, which 1.90 is the first to ship. PDF to Markdown and the agent tools read PDFs with pdf.js 6, which does not run on Node 16 (VS Code 1.75 to 1.81). Editors on Node 18 and 20 had the same problem and are fixed: the PDF reader now loads from a data URL and a small set of missing built-ins is filled in before it starts.
