@@ -86,7 +86,7 @@ test('a table with very many rows is left as it is, and does not hold the page u
     assert.equal(state.dense, false);
     const blocked = await page.evaluate(async () => {
       const start = performance.now();
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await new Promise((resolve) => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
       return performance.now() - start;
     });
     assert.ok(blocked < 1000, `the page took ${Math.round(blocked)}ms to draw two frames`);
