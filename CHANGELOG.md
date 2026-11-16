@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.3.3] FileGrix
+- Tables in text documents (Markdown, Word, e-books and notebooks) fit the window with no sideways scrolling. Each column gets at least its longest word and shares the rest of the width by how much text it holds, the text shrinks only as far as needed, and only very long strings wrap inside themselves. A wider window gives the table its normal size back. Data grids, hex dumps and slides are unchanged.
 - Markdown tables with many columns keep every word whole. A narrow column now makes the table scroll sideways instead of breaking words letter by letter, and the text column grows with the window up to 1200 px so a wider window gives the table more room.
 - The Markdown outline can be hidden with a button and shows again with one click. The choice is remembered, and a hidden outline gives a wide table the full width. Tables that scroll sideways show a scrollbar.
 - The header buttons wrap onto more rows in a narrow window instead of running off the screen. A table wider than its column can be scrolled sideways with the keyboard, and a scrollbar drawn by the viewer and pinned to the bottom of the window scrolls it while the table is on screen. It is drawn by the viewer because the system hides real scrollbars until you scroll.

@@ -691,6 +691,13 @@ body {
     overflow-wrap: break-word !important;
 }
 
+/* Word tables that tableFit.js reflowed: the document's own !important word breaking and layout must give way. */
+#docx-container table.uv-table-dense { table-layout: fixed !important; width: 100% !important; }
+#docx-container table.uv-table-dense th, #docx-container table.uv-table-dense td,
+#docx-container table.uv-table-dense :is(p, span, div) { word-break: normal !important; overflow-wrap: normal !important; }
+#docx-container table.uv-table-dense .uv-cell-break, #docx-container table.uv-table-dense .uv-cell-break :is(p, span, div),
+#docx-container table.uv-table-crush :is(th, td, p, span, div) { overflow-wrap: anywhere !important; }
+
 #docx-container img {
     max-width: 100% !important;
     height: auto !important;
@@ -876,7 +883,6 @@ body {
     flex-direction: column;
 }
 #markdown-container {
-    container-type: inline-size;
     padding: 32px;
     max-width: 800px;
     margin: 0 auto;
@@ -905,10 +911,11 @@ body {
     display: block;
     overflow-x: auto;
 }
-/* A table that does not fit at its normal size (marked by watchTables in markdownView.js) shrinks its text and padding with the page width, and wraps inside words only in the columns with a very long word, so it fits the window and never needs a scrollbar. */
-.markdown-body table.uv-table-dense { display: table; width: 100%; overflow-x: visible; font-size: calc(clamp(0.7rem, 0.34rem + 1.3cqi, 1rem) * var(--uv-dense, 1)); }
-.markdown-body table.uv-table-dense th, .markdown-body table.uv-table-dense td { box-sizing: border-box; padding: clamp(2px, 0.4cqi, 6px) clamp(3px, 1cqi, 13px); }
-.markdown-body table.uv-table-dense .uv-cell-break, .markdown-body table.uv-table-crush th, .markdown-body table.uv-table-crush td { overflow-wrap: anywhere; }
+/* A table that tableFit.js had to fit to the window: its text and padding shrink as far as needed, its columns share the width by their text, and only very long words wrap inside themselves. */
+table.uv-table-dense { display: table; width: 100%; overflow-x: visible; font-size: calc(1em * var(--uv-dense, 1)); }
+/* The doubled class makes these win over a viewer's own cell rules, such as the Markdown padding. */
+table.uv-table-dense.uv-table-dense th, table.uv-table-dense.uv-table-dense td { box-sizing: border-box; padding: 0.3em 0.6em; overflow-wrap: normal; word-break: normal; }
+table.uv-table-dense.uv-table-dense .uv-cell-break, table.uv-table-crush.uv-table-crush th, table.uv-table-crush.uv-table-crush td { overflow-wrap: anywhere; }
 .markdown-body table th, .markdown-body table td {
     padding: 6px 13px;
     border: 1px solid var(--border-color);
