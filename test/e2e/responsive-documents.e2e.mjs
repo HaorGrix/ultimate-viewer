@@ -120,3 +120,22 @@ test('resizing the window while the table is open refits it both ways', async ()
     await page.close();
   }
 });
+
+for (const [file, selector] of [['wide-table.docx', '#docx-container-wrapper'], ['wide-table.epub', '#doc-viewer']]) {
+  test(`${file}: the scrolling area can be reached and scrolled from the keyboard`, async () => {
+    const { page } = await env.open('file=' + file, { width: 600, height: 400 });
+    try {
+      await page.waitForSelector('table');
+      await page.waitForTimeout(1500);
+      const attributes = await page.evaluate((css) => { const el = document.querySelector(css); return { tabindex: el.getAttribute('tabindex'), role: el.getAttribute('role'), label: !!el.getAttribute('aria-label'), scrolls: el.scrollHeight > el.clientHeight }; }, selector);
+      assert.deepEqual({ tabindex: attributes.tabindex, role: attributes.role, label: attributes.label }, { tabindex: '0', role: 'region', label: true });
+      assert.ok(attributes.scrolls, 'the sample is long enough to scroll');
+      await page.focus(selector);
+      await page.keyboard.press('PageDown');
+      await page.waitForTimeout(400);
+      assert.ok((await page.evaluate((css) => document.querySelector(css).scrollTop, selector)) > 50, 'PageDown scrolls the document');
+    } finally {
+      await page.close();
+    }
+  });
+}
