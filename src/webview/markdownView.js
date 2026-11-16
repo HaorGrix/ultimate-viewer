@@ -41,8 +41,9 @@
 
         /**
          * Keeps wide tables usable. Each table wider than its column is marked and can take focus, so the keyboard
-         * can scroll it. While such a table is on screen but its own scrollbar is below the window, a scrollbar pinned
-         * to the bottom of the window scrolls it, so nobody has to scroll down to the table's end to move it sideways.
+         * can scroll it. While such a table is on screen, a scrollbar drawn here and pinned to the bottom of the window
+         * scrolls it. It is drawn here because the system hides real scrollbars until the page is scrolled (macOS) and
+         * the editor's own scrollbar colours cannot be overridden, so a native bar is often not visible at all.
          */
         function watchTables(container) {
             stopTableWatch();
@@ -51,10 +52,22 @@
             const rail = doc.createElement('div');
             rail.className = 'uv-table-rail';
             rail.hidden = true;
-            rail.appendChild(doc.createElement('div'));
+            rail.setAttribute('aria-hidden', 'true');
+            const thumb = doc.createElement('div');
+            thumb.className = 'uv-table-thumb';
+            rail.appendChild(thumb);
             scroller.appendChild(rail);
             let active = null;
+            let drag = null;
             let frame = 0;
+            const placeThumb = () => {
+                if (!active) return;
+                const room = active.scrollWidth - active.clientWidth;
+                const track = rail.clientWidth;
+                const size = Math.max(32, Math.round(track * active.clientWidth / active.scrollWidth));
+                thumb.style.width = size + 'px';
+                thumb.style.transform = 'translateX(' + (room > 0 ? Math.round((track - size) * active.scrollLeft / room) : 0) + 'px)';
+            };
             const refresh = () => {
                 frame = 0;
                 const tables = Array.from(container.querySelectorAll('table'));
@@ -64,25 +77,47 @@
                     if (wide) table.tabIndex = 0; else table.removeAttribute('tabindex');
                 }
                 const view = scroller.getBoundingClientRect();
-                active = tables.find((table) => {
-                    if (!table.classList.contains('uv-table-wide')) return false;
+                let best = 24;
+                active = null;
+                for (const table of tables) {
+                    if (!table.classList.contains('uv-table-wide')) continue;
                     const box = table.getBoundingClientRect();
-                    return box.top < view.bottom - 24 && box.bottom > view.bottom;
-                }) || null;
+                    const shown = Math.min(box.bottom, view.bottom) - Math.max(box.top, view.top);
+                    if (shown >= best) { best = shown; active = table; }
+                }
                 rail.hidden = !active;
                 if (!active) return;
                 rail.style.marginLeft = '0px';
                 rail.style.marginLeft = (active.getBoundingClientRect().left - rail.getBoundingClientRect().left) + 'px';
                 rail.style.width = active.clientWidth + 'px';
-                rail.firstChild.style.width = active.scrollWidth + 'px';
-                rail.scrollLeft = active.scrollLeft;
+                placeThumb();
             };
             const schedule = () => { if (!frame) frame = win.requestAnimationFrame(refresh); };
-            const onTableScroll = (event) => { if (active && event.target === active) rail.scrollLeft = active.scrollLeft; };
-            const onRailScroll = () => { if (active) active.scrollLeft = rail.scrollLeft; };
+            const onTableScroll = (event) => { if (active && event.target === active) placeThumb(); };
+            const onThumbDown = (event) => {
+                if (!active) return;
+                event.preventDefault();
+                thumb.setPointerCapture(event.pointerId);
+                drag = { x: event.clientX, start: active.scrollLeft };
+            };
+            const onThumbMove = (event) => {
+                if (!drag || !active) return;
+                const free = rail.clientWidth - thumb.offsetWidth;
+                if (free > 0) active.scrollLeft = drag.start + (event.clientX - drag.x) * (active.scrollWidth - active.clientWidth) / free;
+            };
+            const onThumbUp = () => { drag = null; };
+            const onTrackDown = (event) => {
+                if (!active || event.target === thumb) return;
+                const at = thumb.getBoundingClientRect();
+                active.scrollBy({ left: (event.clientX < at.left ? -1 : 1) * active.clientWidth * 0.9 });
+            };
             scroller.addEventListener('scroll', schedule, { passive: true });
             container.addEventListener('scroll', onTableScroll, true);
-            rail.addEventListener('scroll', onRailScroll, { passive: true });
+            thumb.addEventListener('pointerdown', onThumbDown);
+            thumb.addEventListener('pointermove', onThumbMove);
+            thumb.addEventListener('pointerup', onThumbUp);
+            thumb.addEventListener('pointercancel', onThumbUp);
+            rail.addEventListener('pointerdown', onTrackDown);
             const observer = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(schedule) : null;
             if (observer) observer.observe(container);
             refresh();

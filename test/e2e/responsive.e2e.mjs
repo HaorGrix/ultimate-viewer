@@ -42,28 +42,45 @@ for (const width of [360, 520, 800, 1200]) {
   });
 }
 
-test('a wide table gets a scrollbar pinned to the bottom of the window while its own end is off screen', async () => {
+test('a wide table gets a visible scrollbar pinned to the bottom of the window that moves the table', async () => {
   const { page, errors } = await env.open('file=wide-table.md', { width: 520, height: 600 });
   try {
     await page.waitForSelector('#markdown-container table.uv-table-wide');
-    const rail = page.locator('.uv-table-rail');
     await page.waitForFunction(() => document.querySelector('.uv-table-rail') && !document.querySelector('.uv-table-rail').hidden);
-    const room = await page.evaluate(() => {
+    const boxes = () => page.evaluate(() => {
       const wrapper = document.getElementById('markdown-body-wrapper').getBoundingClientRect();
-      const bar = document.querySelector('.uv-table-rail').getBoundingClientRect();
+      const rail = document.querySelector('.uv-table-rail').getBoundingClientRect();
+      const thumb = document.querySelector('.uv-table-thumb').getBoundingClientRect();
       const table = document.querySelector('#markdown-container table');
-      return { barBottom: Math.round(bar.bottom), barTop: Math.round(bar.top), barHeight: Math.round(bar.height), wrapperBottom: Math.round(wrapper.bottom), reach: table.scrollWidth - table.clientWidth };
+      return {
+        wrapperBottom: Math.round(wrapper.bottom), railTop: Math.round(rail.top), railBottom: Math.round(rail.bottom), railWidth: Math.round(rail.width),
+        thumbLeft: Math.round(thumb.left), thumbWidth: Math.round(thumb.width), thumbHeight: Math.round(thumb.height), railLeft: Math.round(rail.left),
+        tableLeft: table.scrollLeft, reach: table.scrollWidth - table.clientWidth, tableWidth: table.clientWidth,
+      };
     });
-    assert.ok(Math.abs(room.barBottom - room.wrapperBottom) <= 1, `the bar is at ${room.barBottom}px, the window ends at ${room.wrapperBottom}px`);
-    assert.ok(room.barHeight >= 12, `the bar is ${room.barHeight}px tall`);
-    assert.ok(room.barTop < room.wrapperBottom - 8, 'the bar is inside the window, not below it');
-    assert.ok(room.reach > 100, 'the table has sideways room to scroll');
+    const first = await boxes();
+    assert.ok(Math.abs(first.railBottom - first.wrapperBottom) <= 1, `the bar ends at ${first.railBottom}px, the window ends at ${first.wrapperBottom}px`);
+    assert.ok(first.railTop < first.wrapperBottom - 8, 'the bar is inside the window');
+    assert.ok(first.thumbHeight >= 6 && first.thumbWidth >= 32, `the thumb is ${first.thumbWidth} by ${first.thumbHeight}px`);
+    assert.ok(first.thumbWidth < first.railWidth, 'the thumb is shorter than its track, so the table has room to move');
+    assert.ok(first.reach > 100, 'the table has sideways room to scroll');
+    assert.equal(first.tableLeft, 0);
 
-    await rail.evaluate((el) => { el.scrollLeft = 220; });
-    await page.waitForFunction(() => document.querySelector('#markdown-container table').scrollLeft >= 200);
+    const grabY = first.railTop + 7;
+    await page.mouse.move(first.thumbLeft + first.thumbWidth / 2, grabY);
+    await page.mouse.down();
+    await page.mouse.move(first.thumbLeft + first.thumbWidth / 2 + 60, grabY, { steps: 6 });
+    await page.mouse.up();
+    const dragged = await boxes();
+    const expected = 60 * dragged.reach / (dragged.railWidth - dragged.thumbWidth);
+    assert.ok(Math.abs(dragged.tableLeft - expected) <= 6, `dragging the thumb 60px moved the table ${dragged.tableLeft}px, expected about ${Math.round(expected)}px`);
+    assert.ok(dragged.thumbLeft > first.thumbLeft + 40, 'the thumb moved with the drag');
 
-    await page.evaluate(() => { const table = document.querySelector('#markdown-container table'); table.scrollLeft = 0; });
-    await page.waitForFunction(() => document.querySelector('.uv-table-rail').scrollLeft === 0);
+    await page.evaluate(() => { document.querySelector('#markdown-container table').scrollLeft = 0; });
+    await page.waitForFunction(() => document.querySelector('.uv-table-thumb').getBoundingClientRect().left <= document.querySelector('.uv-table-rail').getBoundingClientRect().left + 1);
+
+    await page.mouse.click(first.railLeft + first.railWidth - 4, grabY);
+    await page.waitForFunction(() => document.querySelector('#markdown-container table').scrollLeft > 100);
 
     await page.evaluate(() => { const w = document.getElementById('markdown-body-wrapper'); w.scrollTop = w.scrollHeight; });
     await page.waitForFunction(() => document.querySelector('.uv-table-rail').hidden);
