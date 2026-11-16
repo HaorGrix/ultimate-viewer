@@ -10,6 +10,8 @@ export interface DetectEnv {
     commands: ReadonlySet<string>;
     /** The setting ultimateViewer.ai.allowAutoRun. */
     allowAutoRun?: boolean;
+    /** The setting ultimateViewer.ai.conversation: a route that continues the open conversation does not run when it is 'new'. */
+    conversation?: 'current' | 'new';
 }
 
 export interface TargetStatus {
@@ -27,6 +29,7 @@ function usable(spec: TransportSpec, env: DetectEnv): boolean {
     if (spec.fillOnly === false && !env.allowAutoRun) return false;
     if (spec.kind === 'uri') return true;
     if (spec.kind === 'command') return spec.command !== undefined && env.commands.has(spec.command);
+    if (spec.kind === 'focus') return env.conversation !== 'new' && spec.command !== undefined && env.commands.has(spec.command);
     const commands = [spec.command, ...Object.entries(spec.whenActionMaps ?? {}).filter(([action]) => env.allowAutoRun || !spec.autoRun?.includes(action)).map(([, c]) => c)].filter((c): c is string => typeof c === 'string');
     return commands.some((c) => env.commands.has(c));
 }

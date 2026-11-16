@@ -77,23 +77,25 @@ export function registerAskAiSuite(g: Tdd, shared: Shared): void {
         g.setup(async () => {
             fake.reset();
             api.testing.ai.setTargetsForTesting(shippedRegistry(root));
-            for (const key of ['enabled', 'defaultTarget', 'confirmBeforeSend', 'maxChars', 'customTargets', 'allowAutoRun']) await config().update(key, undefined, vscode.ConfigurationTarget.Global);
+            for (const key of ['enabled', 'defaultTarget', 'confirmBeforeSend', 'maxChars', 'customTargets', 'allowAutoRun', 'conversation']) await config().update(key, undefined, vscode.ConfigurationTarget.Global);
         });
         g.teardown(async () => {
             api.testing.ai.setTargetsForTesting(undefined);
-            for (const key of ['enabled', 'defaultTarget', 'maxChars', 'customTargets', 'allowAutoRun']) await config().update(key, undefined, vscode.ConfigurationTarget.Global);
+            for (const key of ['enabled', 'defaultTarget', 'maxChars', 'customTargets', 'allowAutoRun', 'conversation']) await config().update(key, undefined, vscode.ConfigurationTarget.Global);
         });
 
         g.test('lists the targets the editor really has, with the relative path from the document URI', async () => {
             const reply = await api.testing.ai.listTargets(guide);
             const by = (id: string) => reply.targets.find((t) => t.id === id);
             assert.strictEqual(by('claude-code')?.available, true);
-            assert.strictEqual(by('claude-code')?.transport, 'command');
+            assert.strictEqual(by('claude-code')?.transport, 'focus', 'the open conversation is continued by default');
             assert.strictEqual(by('kilo-code')?.transport, 'staging');
             assert.strictEqual(by('copilot-chat')?.available, false, 'not installed');
             assert.strictEqual(by('copy')?.available, true);
             assert.strictEqual(reply.relativePath, 'guide.md');
             assert.strictEqual(reply.defaultId, 'claude-code');
+            await config().update('conversation', 'new', vscode.ConfigurationTarget.Global);
+            assert.strictEqual((await api.testing.ai.listTargets(guide)).targets.find((t) => t.id === 'claude-code')?.transport, 'command', 'a new conversation each time when the setting says so');
         });
 
         g.test('the shipped registry finds nothing here but Copy as prompt, because no real agent is installed', async () => {
@@ -103,7 +105,21 @@ export function registerAskAiSuite(g: Tdd, shared: Shared): void {
             assert.strictEqual(reply.defaultId, 'copy');
         });
 
+        g.test('continuing the open conversation: the prompt is copied and the focus command brings it forward, with no new conversation', async () => {
+            const reply = await ask('explain', 'claude-code', 'continue text');
+            assert.strictEqual(reply.ok, true, reply.message);
+            assert.strictEqual(reply.transport, 'focus');
+            assert.strictEqual(fake.calls.length, 1);
+            assert.strictEqual(fake.calls[0].command, 'claude-vscode.focus');
+            assert.deepStrictEqual(fake.calls[0].args, []);
+            assert.ok(!fake.calls.some((c) => c.command === 'claude-vscode.primaryEditor.open'), 'no new conversation is started');
+            const clipboard = await vscode.env.clipboard.readText();
+            assert.ok(clipboard.includes('continue text') && clipboard.includes('Task: Explain'), 'the whole prompt is on the clipboard');
+            assert.match(reply.message, /open Claude Code conversation/);
+        });
+
         g.test('direct transport: primaryEditor.open gets (undefined, prompt) and the prompt holds exactly the selection and the host path', async () => {
+            await config().update('conversation', 'new', vscode.ConfigurationTarget.Global);
             const reply = await ask('explain', 'claude-code', BUNDLED_SCRIPT, { relativePath: '../../evil/path.md' });
             assert.strictEqual(reply.ok, true, reply.message);
             assert.strictEqual(reply.transport, 'command');
@@ -161,8 +177,8 @@ export function registerAskAiSuite(g: Tdd, shared: Shared): void {
             const registry = shippedRegistry(root);
             const claude = registry.find((t) => t.id === 'claude-code');
             assert.ok(claude);
+            claude.transport = claude.transport.filter((t) => t.kind !== 'uri' && t.kind !== 'focus');
             claude.transport[0].command = 'uvtest.not.registered';
-            claude.transport = claude.transport.filter((t) => t.kind !== 'uri');
             api.testing.ai.setTargetsForTesting(registry);
             const staged = await ask('explain', 'claude-code', 'fallback text');
             assert.strictEqual(staged.transport, 'staging');
@@ -232,6 +248,7 @@ export function registerAskAiSuite(g: Tdd, shared: Shared): void {
             assert.strictEqual(reply.ok, true, reply.message);
             assert.ok((fake.calls[0].selected ?? '').length <= 500, 'the staged excerpt is capped');
             fake.reset();
+            await config().update('conversation', 'new', vscode.ConfigurationTarget.Global);
             await ask('explain', 'claude-code', long);
             const prompt = fake.calls[0].args[1] as string;
             assert.match(prompt, /Note: the excerpt was shortened to its first \d+ of 5000 characters/);

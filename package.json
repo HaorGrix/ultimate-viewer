@@ -2062,6 +2062,19 @@
           "default": false,
           "description": "%config.ai.allowAutoRun%"
         },
+        "ultimateViewer.ai.conversation": {
+          "type": "string",
+          "enum": [
+            "current",
+            "new"
+          ],
+          "enumDescriptions": [
+            "%config.ai.conversation.current%",
+            "%config.ai.conversation.new%"
+          ],
+          "default": "current",
+          "description": "%config.ai.conversation%"
+        },
         "ultimateViewer.links.enabled": {
           "type": "boolean",
           "default": true,

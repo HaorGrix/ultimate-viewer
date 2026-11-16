@@ -179,6 +179,7 @@ The package contributes 29 settings.
 | `ultimateViewer.ai.maxChars` | 20000 (500 to 200000) | Most characters of a selection that are sent |
 | `ultimateViewer.ai.customTargets` | empty | Your own targets: `{ id, label, command, args }` with `{prompt}`, `{text}`, `{path}`, `{relativePath}`, `{location}`, `{task}` in `args` |
 | `ultimateViewer.ai.allowAutoRun` | false | Allow routes that make an agent start working at once. Off: the prompt is only filled into the agent's input. |
+| `ultimateViewer.ai.conversation` | current | `current` continues the conversation that is already open (Claude Code): the prompt is copied and that conversation is brought forward for one paste. `new` starts a new conversation each time. |
 | `ultimateViewer.links.enabled` | true | Act on links to a place in a file |
 | `ultimateViewer.links.copyFormat` | path | `path`, `uri` or `both` |
 | `ultimateViewer.hiddenContent.autoScan` | badge | After a file opens: `badge` (show a count), `banner` (count and a banner when something suspicious is found), `off` |
@@ -1971,6 +1972,7 @@ A fourth kind, **URI**, hands the prompt to the agent through a vendor link (Cla
 | `ultimateViewer.ai.confirmBeforeSend` | on | Show the exact prompt and target on the first send of a session. |
 | `ultimateViewer.ai.maxChars` | 20000 | Most characters of a selection sent (500 to 200,000). |
 | `ultimateViewer.ai.allowAutoRun` | off | Allow routes that start the agent working at once. |
+| `ultimateViewer.ai.conversation` | current | Continue the open conversation (`current`) or start a new one each time (`new`). |
 | `ultimateViewer.ai.customTargets` | empty list | Your own targets. |
 
 **Privacy.** No network call and no telemetry from FileGrix. The excerpt is never written to disk (the staging document lives in memory and is closed in a `finally` block). The log holds the target, action, transport and size, never the text.

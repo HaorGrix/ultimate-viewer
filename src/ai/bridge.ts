@@ -76,6 +76,7 @@ export class AiBridge implements vscode.Disposable {
             },
             commands,
             allowAutoRun: settings.allowAutoRun,
+            conversation: settings.conversation,
         };
         const targets = this.override ?? loaded.targets;
         return { statuses: detectTargets(targets, env), problems: loaded.problems, env };
@@ -152,6 +153,7 @@ export class AiBridge implements vscode.Disposable {
             openUri: (uri) => Promise.resolve(vscode.env.openExternal(vscode.Uri.parse(uri))),
             uriScheme: vscode.env.uriScheme,
             allowAutoRun: settings.allowAutoRun,
+            conversation: settings.conversation,
             confirmAutoRun: async (label) => (await vscode.window.showWarningMessage(
                 vscode.l10n.t('This starts {0} working at once, and it may run tools. Continue?', label),
                 { modal: true },

@@ -126,6 +126,8 @@ describe('settings defaults in package.json', () => {
         expect(p['ultimateViewer.pdf.defaultSidebar'].default).toBe('none');
         expect(p['ultimateViewer.pdf.scrollMode'].default).toBe('vertical');
         expect(p['ultimateViewer.pdf.spreadMode'].default).toBe('none');
-        expect(Object.keys(p)).toHaveLength(30);
+        expect(Object.keys(p)).toHaveLength(31);
+        expect(p['ultimateViewer.ai.conversation'].default).toBe('current');
+        expect(p['ultimateViewer.ai.conversation'].enum).toEqual(['current', 'new']);
     });
 });

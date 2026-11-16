@@ -127,3 +127,11 @@ Still unverified (needs the real agent, run by hand):
 - Whether the shortcut `Alt+Shift+A` clashes with a user's own bindings; it applies only while a viewer tab is active.
 
 Open question 4 (is a staging document acceptable) is answered in code the safe way: it is second in order and closes itself, and Copy as prompt is always there.
+
+## Continuing the open conversation
+
+Some agents start a new conversation every time a command opens them with a prompt. Claude Code is one: `claude-vscode.primaryEditor.open` with a session id only brings that tab forward and reports "Your prompt was not applied", and without a session id it always creates a conversation. For people who work on one file over a long session that adds a conversation per click.
+
+The `focus` transport handles it. It copies the prompt to the clipboard and runs the agent's own focus command (`claude-vscode.focus`), which brings the open conversation forward with its input focused. The person pastes with Cmd+V (Ctrl+V on Windows and Linux) and presses Enter. FileGrix does not paste for them: a paste command goes to whatever has focus, and if that were a text file the prompt would be written into the file.
+
+`ultimateViewer.ai.conversation` chooses the behaviour. `current` (the default) tries the focus transport first. `new` skips it and keeps the earlier behaviour, a new conversation each time. If the focus command is missing or fails, the next transport is used, as for every other route. A custom target can use it with `{ "kind": "focus", "command": "<id of the agent's focus command>" }`.

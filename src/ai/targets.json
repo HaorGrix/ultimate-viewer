@@ -8,6 +8,10 @@
       "detectCommands": [],
       "transport": [
         {
+          "kind": "focus",
+          "command": "claude-vscode.focus"
+        },
+        {
           "kind": "command",
           "command": "claude-vscode.primaryEditor.open",
           "args": [
@@ -30,7 +34,7 @@
       "testedVersions": [
         "2.1.319"
       ],
-      "notes": "Vendor docs: the prompt is pre-filled in the input, not submitted. primaryEditor.open takes (session, prompt); null becomes undefined for a new conversation. The URI form is the same route. insertAtMention reads the active text editor and takes no arguments, so it is the staging fallback.",
+      "notes": "Vendor docs: the prompt is pre-filled in the input, not submitted. primaryEditor.open takes (session, prompt); null becomes undefined for a new conversation. The URI form is the same route. insertAtMention reads the active text editor and takes no arguments, so it is the staging fallback. The focus route comes first so a prompt goes to the conversation that is already open: primaryEditor.open with a session id only brings that tab forward and says the prompt was not applied, and without one it always starts a new conversation. claude-vscode.focus reveals the open conversation and focuses its input; the prompt is on the clipboard for one paste. ultimateViewer.ai.conversation = new skips this route.",
       "verified": true
     },
     {

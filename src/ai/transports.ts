@@ -18,6 +18,8 @@ export interface TransportEnv {
     openUri(uri: string): Promise<boolean>;
     /** The editor's URI scheme (vscode, cursor, vscode-insiders ...). */
     uriScheme: string;
+    /** The setting ultimateViewer.ai.conversation: a route that continues the open conversation is skipped when it is 'new'. */
+    conversation: 'current' | 'new';
     /** The setting ultimateViewer.ai.allowAutoRun: routes that start the agent working at once are refused unless it is on. */
     allowAutoRun: boolean;
     /** Asks the person before a route that starts work at once. */
@@ -89,6 +91,23 @@ async function runCommand(spec: TransportSpec, request: AskRequest, env: Transpo
     }
 }
 
+/**
+ * Continues the conversation that is already open: the prompt goes to the clipboard and the agent's own focus command
+ * brings that conversation forward with its input ready. The paste is left to the person, because a paste made by the
+ * editor goes to whatever has the focus, and if that were a text file it would write the prompt into the file.
+ */
+async function runFocus(spec: TransportSpec, request: AskRequest, env: TransportEnv, label: string): Promise<Attempt> {
+    const command = spec.command;
+    if (!command || !env.commands.has(command)) return { transport: 'focus', outcome: 'skipped', detail: env.t('The command "{0}" does not exist. Check that the extension of {1} is installed and up to date.', command ?? '', label) };
+    try {
+        await env.copy(request.prompt);
+        await env.execute(command, []);
+        return { transport: 'focus', outcome: 'done' };
+    } catch (error) {
+        return { transport: 'focus', outcome: 'failed', detail: env.t('The command "{0}" failed: {1}', command, reason(error)) };
+    }
+}
+
 async function runStaging(spec: TransportSpec, request: AskRequest, env: TransportEnv, label: string): Promise<Attempt> {
     const blocked = await autoRunBlock(spec, label, env);
     if (blocked) return { transport: 'staging', outcome: 'skipped', detail: blocked };
@@ -113,16 +132,22 @@ async function runStaging(spec: TransportSpec, request: AskRequest, env: Transpo
  */
 export async function deliver(target: AiTarget, request: AskRequest, env: TransportEnv): Promise<DeliveryResult> {
     const attempts: Attempt[] = [];
-    const specs: TransportSpec[] = target.transport.some((s) => s.kind === 'clipboard') ? target.transport : [...target.transport, { kind: 'clipboard' }];
+    const routes = env.conversation === 'new' ? target.transport.filter((s) => s.kind !== 'focus') : target.transport;
+    const specs: TransportSpec[] = routes.some((s) => s.kind === 'clipboard') ? routes : [...routes, { kind: 'clipboard' }];
 
     for (const spec of specs) {
-        if (spec.kind === 'command' || spec.kind === 'staging' || spec.kind === 'uri') {
-            const attempt = spec.kind === 'command' ? await runCommand(spec, request, env, target.label) : spec.kind === 'staging' ? await runStaging(spec, request, env, target.label) : await runUri(spec, request, env, target.label);
+        if (spec.kind === 'command' || spec.kind === 'staging' || spec.kind === 'focus' || spec.kind === 'uri') {
+            const attempt = spec.kind === 'command' ? await runCommand(spec, request, env, target.label)
+                : spec.kind === 'staging' ? await runStaging(spec, request, env, target.label)
+                : spec.kind === 'focus' ? await runFocus(spec, request, env, target.label)
+                : await runUri(spec, request, env, target.label);
             attempts.push(attempt);
             if (attempt.outcome === 'done') {
                 const message = spec.kind === 'command' || spec.kind === 'uri'
                     ? env.t('Opened {0} with your prompt. Press Enter there if it was not sent already.', target.label)
-                    : env.t('Added the selection to {0}. Type your task there, for example: {1}', target.label, request.values.task);
+                    : spec.kind === 'focus'
+                        ? env.t('Your prompt is copied and your open {0} conversation is in front. Paste it there with Cmd+V (Ctrl+V on Windows and Linux), then press Enter.', target.label)
+                        : env.t('Added the selection to {0}. Type your task there, for example: {1}', target.label, request.values.task);
                 return { ok: true, transport: spec.kind, message, attempts };
             }
             continue;

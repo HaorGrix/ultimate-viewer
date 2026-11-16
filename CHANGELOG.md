@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.3.3] FileGrix
+- Ask AI continues the conversation you already have open in Claude Code instead of starting a new one for every Explain, Improve or Summarize click. The prompt is copied, your open conversation is brought forward, and you paste it with one keystroke. The setting `ultimateViewer.ai.conversation` set to `new` brings back a new conversation each time.
 - Tables in text documents (Markdown, Word, e-books and notebooks) fit the window with no sideways scrolling. Each column gets at least its longest word and shares the rest of the width by how much text it holds, the text shrinks only as far as needed, and only very long strings wrap inside themselves. A wider window gives the table its normal size back. Data grids, hex dumps and slides are unchanged.
 - Markdown tables with many columns keep every word whole. A narrow column now makes the table scroll sideways instead of breaking words letter by letter, and the text column grows with the window up to 1200 px so a wider window gives the table more room.
 - The Markdown outline can be hidden with a button and shows again with one click. The choice is remembered, and a hidden outline gives a wide table the full width. Tables that scroll sideways show a scrollbar.

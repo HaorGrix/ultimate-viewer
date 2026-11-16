@@ -1,7 +1,7 @@
 import type { AiAction } from '../webview/aiContext';
 import registry from './targets.json';
 
-export type TransportKind = 'command' | 'staging' | 'uri' | 'clipboard';
+export type TransportKind = 'command' | 'staging' | 'focus' | 'uri' | 'clipboard';
 
 /** The values an argument template may use: `{prompt}` is the whole prompt, the others are its parts. */
 export const PLACEHOLDERS = ['prompt', 'text', 'path', 'relativePath', 'location', 'task', 'startLine', 'endLine'] as const;
@@ -56,7 +56,7 @@ export interface TargetProblem {
 
 const ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 const COMMAND_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/;
-const KINDS: readonly string[] = ['command', 'staging', 'uri', 'clipboard'];
+const KINDS: readonly string[] = ['command', 'staging', 'focus', 'uri', 'clipboard'];
 const BLOCKED_SCHEMES = ['http', 'https', 'file', 'command', 'javascript', 'data', 'vscode-remote', 'mailto'];
 const PLACEHOLDER_PATTERN = /\{([A-Za-z]+)\}/g;
 export const CUSTOM_PREFIX = 'custom.';
@@ -106,7 +106,7 @@ function parseTransport(raw: unknown, where: string): TransportSpec {
             spec.maxEncodedLength = raw.maxEncodedLength;
         }
     }
-    if (kind === 'command' || kind === 'staging') {
+    if (kind === 'command' || kind === 'staging' || kind === 'focus') {
         if (typeof raw.command !== 'string' || !COMMAND_PATTERN.test(raw.command)) throw new Error(`${where}: a ${kind} transport needs a valid "command"`);
         spec.command = raw.command;
     }

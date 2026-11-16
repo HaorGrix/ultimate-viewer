@@ -14,14 +14,15 @@ describe('the shipped registry', () => {
         expect(ids.at(-1)).toBe('copy');
         for (const id of ['cline', 'roo-code', 'continue', 'codex', 'amazon-q', 'gemini-code-assist', 'antigravity', 'cursor']) expect(ids).toContain(id);
     });
-    it('Claude Code passes (undefined, prompt) to primaryEditor.open and falls back to its link, staging, then the clipboard', () => {
+    it('Claude Code continues the open conversation first, then passes (undefined, prompt) to primaryEditor.open and falls back to its link, staging, then the clipboard', () => {
         const claude = targets[0];
         expect(claude.extensionId).toBe('anthropic.claude-code');
-        expect(claude.transport.map((t) => t.kind)).toEqual(['command', 'uri', 'staging', 'clipboard']);
-        expect(claude.transport[1].urlTemplate).toBe('{uriScheme}://anthropic.claude-code/open?prompt={promptEncoded}');
-        expect(claude.transport[0].command).toBe('claude-vscode.primaryEditor.open');
-        expect(expandArgs(claude.transport[0].args, values)).toEqual([undefined, 'FULL']);
-        expect(claude.transport[2].command).toBe('claude-vscode.insertAtMention');
+        expect(claude.transport.map((t) => t.kind)).toEqual(['focus', 'command', 'uri', 'staging', 'clipboard']);
+        expect(claude.transport[0].command).toBe('claude-vscode.focus');
+        expect(claude.transport[2].urlTemplate).toBe('{uriScheme}://anthropic.claude-code/open?prompt={promptEncoded}');
+        expect(claude.transport[1].command).toBe('claude-vscode.primaryEditor.open');
+        expect(expandArgs(claude.transport[1].args, values)).toEqual([undefined, 'FULL']);
+        expect(claude.transport[3].command).toBe('claude-vscode.insertAtMention');
         expect(claude.verified).toBe(true);
     });
     it('Copilot Chat opens the chat with a partial query', () => {

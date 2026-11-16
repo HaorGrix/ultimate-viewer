@@ -15,7 +15,7 @@ interface Log {
     order: string[];
 }
 
-function fakeEnv(commands: string[], options: { failOn?: string[]; stageFails?: boolean; copyFails?: boolean; allowAutoRun?: boolean; confirm?: boolean; openFails?: boolean } = {}): { env: TransportEnv; log: Log } {
+function fakeEnv(commands: string[], options: { failOn?: string[]; stageFails?: boolean; copyFails?: boolean; allowAutoRun?: boolean; confirm?: boolean; openFails?: boolean; conversation?: 'current' | 'new' } = {}): { env: TransportEnv; log: Log } {
     const log: Log = { opened: [], confirmed: [], executed: [], copied: [], staged: [], closed: 0, order: [] };
     const env: TransportEnv = {
         commands: new Set(commands),
@@ -38,6 +38,7 @@ function fakeEnv(commands: string[], options: { failOn?: string[]; stageFails?: 
         async openUri(uri) { log.opened.push(uri); if (options.openFails) throw new Error('no handler'); return true; },
         uriScheme: 'vscode',
         allowAutoRun: options.allowAutoRun ?? false,
+        conversation: options.conversation ?? 'new',
         async confirmAutoRun(label) { log.confirmed.push(label); return options.confirm ?? true; },
         t: (message, ...args) => message.replace(/\{(\d+)\}/g, (_w, i: string) => String(args[Number(i)])),
     };
@@ -232,5 +233,51 @@ describe('Roo Code and Antigravity direct commands', () => {
         const { env, log } = fakeEnv(['antigravity.addContext']);
         await deliver(target('antigravity'), request(), env);
         expect(log.executed).toEqual([{ command: 'antigravity.addContext', args: [[{ type: 'text', text: 'FULL PROMPT' }]] }]);
+    });
+});
+
+describe('continuing the conversation that is already open', () => {
+    const FOCUS = 'claude-vscode.focus';
+    const ALL = [FOCUS, 'claude-vscode.primaryEditor.open', 'claude-vscode.insertAtMention'];
+
+    it('copies the prompt and brings the open conversation forward, without starting a new one', async () => {
+        const { env, log } = fakeEnv(ALL, { conversation: 'current' });
+        const result = await deliver(target('claude-code'), request(), env);
+        expect(result).toMatchObject({ ok: true, transport: 'focus' });
+        expect(log.copied).toEqual(['FULL PROMPT']);
+        expect(log.executed).toEqual([{ command: FOCUS, args: [] }]);
+        expect(log.order).toEqual(['execute claude-vscode.focus']);
+        expect(result.message).toMatch(/open Claude Code conversation/);
+        expect(result.message).toMatch(/Cmd\+V/);
+    });
+
+    it('never pastes by itself, so a prompt cannot land in a text file', async () => {
+        const { env, log } = fakeEnv([...ALL, 'editor.action.clipboardPasteAction'], { conversation: 'current' });
+        await deliver(target('claude-code'), request(), env);
+        expect(log.executed.map((e) => e.command)).not.toContain('editor.action.clipboardPasteAction');
+    });
+
+    it('starts a new conversation each time when the setting says new', async () => {
+        const { env, log } = fakeEnv(ALL, { conversation: 'new' });
+        const result = await deliver(target('claude-code'), request(), env);
+        expect(result).toMatchObject({ ok: true, transport: 'command' });
+        expect(log.executed).toEqual([{ command: 'claude-vscode.primaryEditor.open', args: [undefined, 'FULL PROMPT'] }]);
+        expect(log.copied).toEqual([]);
+    });
+
+    it('falls back to a new conversation when the focus command does not exist', async () => {
+        const { env } = fakeEnv(['claude-vscode.primaryEditor.open'], { conversation: 'current' });
+        const result = await deliver(target('claude-code'), request(), env);
+        expect(result).toMatchObject({ ok: true, transport: 'command' });
+        expect(result.attempts[0]).toMatchObject({ transport: 'focus', outcome: 'skipped' });
+    });
+
+    it('falls back when the focus command fails, and keeps the prompt on the clipboard if nothing else works', async () => {
+        const { env, log } = fakeEnv([FOCUS], { conversation: 'current', failOn: [FOCUS] });
+        const result = await deliver(target('claude-code'), request(), env);
+        expect(result.attempts[0]).toMatchObject({ transport: 'focus', outcome: 'failed' });
+        expect(result.attempts[0].detail).toMatch(/"claude-vscode.focus" failed: boom/);
+        expect(log.copied.length).toBeGreaterThan(0);
+        expect(result.ok).toBe(true);
     });
 });

@@ -344,6 +344,7 @@ The password dialog is a modal (role dialog, aria-modal, labelled and described)
 | ultimateViewer.ai.maxChars | 20000 | Excerpt size (500 to 200000). |
 | ultimateViewer.ai.customTargets | [] | Your own targets. |
 | ultimateViewer.ai.allowAutoRun | false | Allow routes that start an agent at once. |
+| ultimateViewer.ai.conversation | current | `current` sends a prompt to the conversation that is already open (Claude Code): the prompt is copied, that conversation is brought forward and you paste with one keystroke. `new` starts a new conversation each time. |
 | ultimateViewer.links.enabled | true | Act on links to places. |
 | ultimateViewer.links.copyFormat | path | `path`, `uri`, `both`. |
 | ultimateViewer.hiddenContent.autoScan | badge | `badge`, `banner`, `off`. |

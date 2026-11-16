@@ -24,6 +24,7 @@ function activate(context) {
     calls.push({ command, args, ...(withEditor ? editorState() : {}) });
   });
   context.subscriptions.push(
+    record('claude-vscode.focus', false),
     record('claude-vscode.primaryEditor.open', false),
     record('claude-vscode.insertAtMention', true),
     record('kilo-code.new.addToContext', true),
