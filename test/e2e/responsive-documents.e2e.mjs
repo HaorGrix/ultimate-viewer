@@ -2,7 +2,7 @@
 // scrollbar, keep its heading words whole, and break fewer words as the window widens.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { copyFile, mkdtemp } from 'node:fs/promises';
+import { copyFile, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { start, root } from './helpers.mjs';
@@ -16,6 +16,11 @@ before(async () => {
   const dir = await mkdtemp(join(tmpdir(), 'uv-wide-'));
   await writeWideTableSamples(dir);
   await copyFile(join(root, 'test', 'e2e', 'samples', 'wide-table.md'), join(dir, 'wide-table.md'));
+  // The same table with 1600 rows, more than the viewer fits to the window.
+  const lines = (await readFile(join(root, 'test', 'e2e', 'samples', 'wide-table.md'), 'utf8')).split('\n');
+  const rows = lines.filter((line) => /^\| \d+ \|/.test(line));
+  const head = lines.filter((line) => line.startsWith('|') && !/^\| \d+ \|/.test(line));
+  await writeFile(join(dir, 'long-table.md'), ['# Long', '', ...head, ...Array.from({ length: 160 }, () => rows).flat()].join('\n') + '\n');
   process.env.UV_SAMPLES = dir;
   env = await start();
 });
@@ -70,3 +75,48 @@ for (const file of FILES) {
     assert.ok(broken[2] <= 4, `${broken[2]} words are still broken at ${WIDTHS[2]}px`);
   });
 }
+
+test('a table with very many rows is left as it is, and does not hold the page up', async () => {
+  const { page } = await env.open('file=long-table.md', { width: 600, height: 800 });
+  try {
+    await page.waitForSelector('table', { timeout: 60000 });
+    await page.waitForTimeout(1500);
+    const state = await page.evaluate(() => ({ rows: document.querySelectorAll('table tr').length, dense: !!document.querySelector('table.uv-table-dense') }));
+    assert.ok(state.rows > 1500, `${state.rows} rows`);
+    assert.equal(state.dense, false);
+    const blocked = await page.evaluate(async () => {
+      const start = performance.now();
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return performance.now() - start;
+    });
+    assert.ok(blocked < 1000, `the page took ${Math.round(blocked)}ms to draw two frames`);
+  } finally {
+    await page.close();
+  }
+});
+
+test('resizing the window while the table is open refits it both ways', async () => {
+  const { page } = await env.open('file=wide-table.md', { width: 1400, height: 800 });
+  try {
+    await page.waitForSelector('table');
+    await page.waitForTimeout(1000);
+    const read = () => page.evaluate(measure);
+    const sizeOf = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('table')).fontSize));
+    const wide = { size: await sizeOf(), state: await read() };
+    assert.ok(wide.state.overflow <= 1);
+    await page.setViewportSize({ width: 600, height: 800 });
+    await page.waitForTimeout(1000);
+    const narrow = { size: await sizeOf(), state: await read() };
+    assert.ok(narrow.state.overflow <= 1, `narrow: ${narrow.state.overflow}px too wide`);
+    assert.deepEqual(narrow.state.headingBroken, []);
+    assert.ok(narrow.size < wide.size - 2, `text ${narrow.size}px narrow, ${wide.size}px wide`);
+    await page.setViewportSize({ width: 1400, height: 800 });
+    await page.waitForTimeout(1000);
+    const again = { size: await sizeOf(), state: await read() };
+    assert.ok(again.state.overflow <= 1, `wide again: ${again.state.overflow}px too wide`);
+    assert.ok(Math.abs(again.size - wide.size) < 0.6, `text came back to ${again.size}px, was ${wide.size}px`);
+    assert.ok(again.state.bodyBroken <= wide.state.bodyBroken + 1);
+  } finally {
+    await page.close();
+  }
+});

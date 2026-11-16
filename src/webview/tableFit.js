@@ -18,6 +18,10 @@
     /** Tables that are data grids, hex dumps or slides: they scroll or scale on their own and must keep their layout. */
     const SKIP = '.dv-table, .sq-table, .dp-table, #hex-inspector-table, .uv-slide, [id^="pptx"], .pptx-slide, [data-uv-table-fit="off"]';
     const CLASSES = ['uv-table-dense', 'uv-table-crush'];
+    /** A table with more rows than this is a data dump, not a table in a text: it is left as it is, because laying it out again for every change costs seconds. */
+    const MAX_ROWS = 1500;
+    /** A table with more rows than this is measured on a sample of its rows, so a long table costs about as much as a short one. */
+    const SAMPLE_ROWS = 120;
     /** Extra pixels every column gets, because borders and rounding do not shrink with the text. */
     const SLACK = 2;
 
@@ -61,8 +65,13 @@
         const words = Array.from({ length: count }, () => []);
         const heading = new Array(count).fill(0);
         const text = new Array(count).fill(1);
+        // The first rows, then rows spread evenly through the rest.
+        const sampled = rows.length > SAMPLE_ROWS;
+        const measured = sampled
+            ? rows.map((row, index) => [row, index]).filter(([, index]) => index < 40 || (index - 40) % Math.ceil((rows.length - 40) / (SAMPLE_ROWS - 40)) === 0)
+            : rows.map((row, index) => [row, index]);
         table.style.whiteSpace = 'nowrap';
-        rows.forEach((row, rowIndex) => {
+        measured.forEach(([row, rowIndex]) => {
             Array.from(row.cells).forEach((cell, index) => {
                 text[index] += cell.textContent.trim().length;
                 const walker = doc.createTreeWalker(cell, win.NodeFilter.SHOW_TEXT);
@@ -89,6 +98,7 @@
             typical: sorted.map((list, index) => Math.max(list[Math.floor(0.85 * (list.length - 1))] || 0, heading[index])),
             heading,
             text,
+            sampled,
         };
     }
 
@@ -165,6 +175,7 @@
 
     /** Fits one table to the room its container has, or leaves it as it is when it already fits and keeps its words whole. */
     function fitTable(doc, win, table) {
+        if (table.rows.length > MAX_ROWS) return;
         reset(table);
         const room = roomOf(win, table);
         if (room <= 0 || !table.rows.length) return;
@@ -203,8 +214,12 @@
                 col.style.setProperty('width', plan.widths[index] + '%');
             });
         }
-        for (const row of table.rows) {
-            Array.from(row.cells).forEach((cell, index) => { if (plan.broken.has(index)) cell.classList.add('uv-cell-break'); });
+        // A row that was not measured may hold a longer word than any that was, so every cell may wrap inside a word.
+        if (measured && measured.sampled) table.classList.add('uv-table-crush');
+        else {
+            for (const row of table.rows) {
+                Array.from(row.cells).forEach((cell, index) => { if (plan.broken.has(index)) cell.classList.add('uv-cell-break'); });
+            }
         }
     }
 
