@@ -876,6 +876,7 @@ body {
     flex-direction: column;
 }
 #markdown-container {
+    container-type: inline-size;
     padding: 32px;
     max-width: 800px;
     margin: 0 auto;
@@ -904,11 +905,10 @@ body {
     display: block;
     overflow-x: auto;
 }
-/* A table wider than the column scrolls sideways. While it is on screen, a scrollbar drawn by the viewer is pinned to the bottom of the window (see watchTables in markdownView.js). */
-.uv-table-rail { position: sticky; bottom: 0; z-index: 5; flex: 0 0 14px; height: 14px; box-sizing: border-box; padding: 3px 0; background-color: var(--uv-surface); touch-action: none; }
-.uv-table-rail[hidden] { display: none; }
-.uv-table-thumb { height: 8px; border-radius: 4px; background-color: var(--uv-fg-muted); cursor: grab; }
-.uv-table-thumb:active { cursor: grabbing; }
+/* A table that does not fit at its normal size (marked by watchTables in markdownView.js) shrinks its text and padding with the page width, and wraps inside words only in the columns with a very long word, so it fits the window and never needs a scrollbar. */
+.markdown-body table.uv-table-dense { display: table; width: 100%; overflow-x: visible; font-size: calc(clamp(0.7rem, 0.34rem + 1.3cqi, 1rem) * var(--uv-dense, 1)); }
+.markdown-body table.uv-table-dense th, .markdown-body table.uv-table-dense td { box-sizing: border-box; padding: clamp(2px, 0.4cqi, 6px) clamp(3px, 1cqi, 13px); }
+.markdown-body table.uv-table-dense .uv-cell-break, .markdown-body table.uv-table-crush th, .markdown-body table.uv-table-crush td { overflow-wrap: anywhere; }
 .markdown-body table th, .markdown-body table td {
     padding: 6px 13px;
     border: 1px solid var(--border-color);

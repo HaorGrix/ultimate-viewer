@@ -104,16 +104,3 @@ test('hiding the outline gives the table the room and the choice is remembered',
     await page.close();
   }
 });
-
-test('a table wider than its column scrolls sideways', async () => {
-  const page = await open(900);
-  try {
-    const bar = await page.evaluate(() => {
-      const table = document.querySelector('#markdown-container table');
-      return { scrolls: table.scrollWidth > table.clientWidth };
-    });
-    assert.ok(bar.scrolls, 'the 11-column table should be wider than a 900px window allows');
-  } finally {
-    await page.close();
-  }
-});

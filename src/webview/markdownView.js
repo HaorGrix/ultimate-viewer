@@ -11,6 +11,10 @@
 })(typeof self !== 'undefined' ? self : this, function (TextHistory) {
     'use strict';
 
+    /** Text sizes a table that does not fit is tried at, as a share of its fluid size, first with whole words and then with long words broken. */
+    const DENSE_SCALES = [1, 0.92, 0.85, 0.78, 0.72];
+    const CRUSH_SCALES = [0.85, 0.8, 0.75];
+
     const TOOLBAR_FORMATS = {
         'md-tb-bold': ['**', '**'], 'md-tb-italic': ['*', '*'], 'md-tb-strike': ['~~', '~~'], 'md-tb-code': ['`', '`'],
         'md-tb-h1': ['# ', ''], 'md-tb-h2': ['## ', ''], 'md-tb-h3': ['### ', ''], 'md-tb-link': ['[', '](url)'],
@@ -40,94 +44,128 @@
         const renderPlain = win.UVMarkdown.createRenderer(win.marked, win.DOMPurify);
 
         /**
-         * Keeps wide tables usable. Each table wider than its column is marked and can take focus, so the keyboard
-         * can scroll it. While such a table is on screen, a scrollbar drawn here and pinned to the bottom of the window
-         * scrolls it. It is drawn here because the system hides real scrollbars until the page is scrolled (macOS) and
-         * the editor's own scrollbar colours cannot be overridden, so a native bar is often not visible at all.
+         * Makes every table fit the window, so none needs a scrollbar. A table that does not fit at its normal size is
+         * marked dense: its text and padding shrink with the width of the page and its cells wrap anywhere. It is
+         * measured again whenever the page changes size, so a wider window gives the table its normal size back.
          */
         function watchTables(container) {
             stopTableWatch();
-            const scroller = $('markdown-body-wrapper');
-            if (!scroller) return;
-            const rail = doc.createElement('div');
-            rail.className = 'uv-table-rail';
-            rail.hidden = true;
-            rail.setAttribute('aria-hidden', 'true');
-            const thumb = doc.createElement('div');
-            thumb.className = 'uv-table-thumb';
-            rail.appendChild(thumb);
-            scroller.appendChild(rail);
-            let active = null;
-            let drag = null;
             let frame = 0;
-            const placeThumb = () => {
-                if (!active) return;
-                const room = active.scrollWidth - active.clientWidth;
-                const track = rail.clientWidth;
-                const size = Math.max(32, Math.round(track * active.clientWidth / active.scrollWidth));
-                thumb.style.width = size + 'px';
-                thumb.style.transform = 'translateX(' + (room > 0 ? Math.round((track - size) * active.scrollLeft / room) : 0) + 'px)';
+            const overflows = (table) => table.scrollWidth > table.clientWidth + 1;
+            /**
+             * For each column of a plain table: the longest word and a typical word (both in px, with every word on one line)
+             * and the amount of text. Null for a table with merged cells.
+             */
+            const measureColumns = (table) => {
+                const rows = Array.from(table.rows);
+                const count = rows.length ? rows[0].cells.length : 0;
+                if (!count || table.querySelector('[colspan], [rowspan]') || rows.some((row) => row.cells.length !== count)) return null;
+                const words = Array.from({ length: count }, () => []);
+                const text = new Array(count).fill(1);
+                table.style.whiteSpace = 'nowrap';
+                for (const row of rows) {
+                    Array.from(row.cells).forEach((cell, index) => {
+                        text[index] += cell.textContent.trim().length;
+                        const walker = doc.createTreeWalker(cell, win.NodeFilter.SHOW_TEXT);
+                        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                            // Text inside inline code or bold has its own side padding, which a word's own box does not include.
+                            const owner = getComputedStyle(node.parentElement);
+                            const inset = node.parentElement === cell ? 0 : parseFloat(owner.paddingLeft) + parseFloat(owner.paddingRight);
+                            for (const word of node.data.matchAll(/[^\s-]+-?/g)) {
+                                const range = doc.createRange();
+                                range.setStart(node, word.index);
+                                range.setEnd(node, word.index + word[0].length);
+                                words[index].push(range.getBoundingClientRect().width + inset);
+                            }
+                        }
+                    });
+                }
+                table.style.whiteSpace = '';
+                const sorted = words.map((list) => list.sort((p, q) => p - q));
+                return {
+                    longest: sorted.map((list) => list[list.length - 1] || 0),
+                    typical: sorted.map((list) => list[Math.floor(0.85 * (list.length - 1))] || 0),
+                    text,
+                };
             };
-            const refresh = () => {
+            /**
+             * Chooses the text size and the column widths. Each column gets at least its longest word and the rest of the
+             * width is shared by the amount of text. If whole words cannot fit even at the smallest size, the columns that
+             * gain most from it are allowed to break their rare long words, but stay as wide as their typical words, so only
+             * those long words wrap inside themselves.
+             */
+            const planColumns = (table, measured, fontPx, available) => {
+                const first = getComputedStyle(table.rows[0].cells[0]);
+                const pad = parseFloat(first.paddingLeft) + parseFloat(first.paddingRight) + 1;
+                const count = measured.longest.length;
+                const share = measured.text.reduce((sum, amount) => sum + amount, 0);
+                const result = (scale, min, broken) => {
+                    const extra = Math.max(0, available - min.reduce((sum, width) => sum + width, 0));
+                    const raw = min.map((width, index) => width + extra * measured.text[index] / share);
+                    const sum = raw.reduce((total, width) => total + width, 0);
+                    return { scale, broken, widths: raw.map((width) => width / sum * 100) };
+                };
+                for (const [scales, mayBreak] of [[DENSE_SCALES, false], [CRUSH_SCALES, true]]) {
+                    for (const scale of scales) {
+                        const min = measured.longest.map((word) => word * scale + pad);
+                        const typical = measured.typical.map((word) => word * scale + pad);
+                        const broken = new Set();
+                        let total = min.reduce((sum, width) => sum + width, 0);
+                        while (mayBreak && total > available && broken.size < count) {
+                            let best = -1;
+                            min.forEach((width, index) => { if (!broken.has(index) && (best < 0 || width - typical[index] > min[best] - typical[best])) best = index; });
+                            broken.add(best);
+                            total -= min[best] - typical[best];
+                            min[best] = typical[best];
+                        }
+                        if (total <= available) return result(scale, min, broken);
+                        if (mayBreak && scale === scales[scales.length - 1]) {
+                            // Not even typical words fit: every column shrinks in proportion and words wrap wherever they must.
+                            const floor = pad + 1.8 * fontPx * scale;
+                            const squeezed = min.map((width) => Math.max(floor, width * available / total));
+                            return result(scale, squeezed, new Set(min.keys()));
+                        }
+                    }
+                }
+                return null;
+            };
+            const fit = () => {
                 frame = 0;
-                const tables = Array.from(container.querySelectorAll('table'));
-                for (const table of tables) {
-                    const wide = table.scrollWidth > table.clientWidth + 1;
-                    table.classList.toggle('uv-table-wide', wide);
-                    if (wide) table.tabIndex = 0; else table.removeAttribute('tabindex');
+                for (const table of container.querySelectorAll('table')) {
+                    table.classList.remove('uv-table-dense', 'uv-table-crush');
+                    table.style.removeProperty('--uv-dense');
+                    table.style.removeProperty('table-layout');
+                    table.querySelectorAll('.uv-cell-break').forEach((cell) => cell.classList.remove('uv-cell-break'));
+                    if (table.rows.length) Array.from(table.rows[0].cells).forEach((cell) => cell.style.removeProperty('width'));
+                    if (!overflows(table)) continue;
+                    table.classList.add('uv-table-dense');
+                    table.style.setProperty('--uv-dense', '1');
+                    const measured = measureColumns(table);
+                    // A table cannot be narrower than its content, so its own width says nothing: the room is the text column's.
+                    const column = getComputedStyle(container);
+                    const room = container.clientWidth - parseFloat(column.paddingLeft) - parseFloat(column.paddingRight);
+                    const plan = measured && planColumns(table, measured, parseFloat(getComputedStyle(table).fontSize), room);
+                    if (!plan) {
+                        // A table with merged cells: smaller text, then breaking inside words.
+                        if (!DENSE_SCALES.concat(CRUSH_SCALES).some((scale) => { table.style.setProperty('--uv-dense', String(scale)); return !overflows(table); })) table.classList.add('uv-table-crush');
+                        continue;
+                    }
+                    table.style.setProperty('--uv-dense', String(plan.scale));
+                    table.style.setProperty('table-layout', 'fixed');
+                    Array.from(table.rows[0].cells).forEach((cell, index) => { cell.style.setProperty('width', plan.widths[index] + '%'); });
+                    for (const row of table.rows) {
+                        Array.from(row.cells).forEach((cell, index) => { if (plan.broken.has(index)) cell.classList.add('uv-cell-break'); });
+                    }
                 }
-                const view = scroller.getBoundingClientRect();
-                let best = 24;
-                active = null;
-                for (const table of tables) {
-                    if (!table.classList.contains('uv-table-wide')) continue;
-                    const box = table.getBoundingClientRect();
-                    const shown = Math.min(box.bottom, view.bottom) - Math.max(box.top, view.top);
-                    if (shown >= best) { best = shown; active = table; }
-                }
-                rail.hidden = !active;
-                if (!active) return;
-                rail.style.marginLeft = '0px';
-                rail.style.marginLeft = (active.getBoundingClientRect().left - rail.getBoundingClientRect().left) + 'px';
-                rail.style.width = active.clientWidth + 'px';
-                placeThumb();
             };
-            const schedule = () => { if (!frame) frame = win.requestAnimationFrame(refresh); };
-            const onTableScroll = (event) => { if (active && event.target === active) placeThumb(); };
-            const onThumbDown = (event) => {
-                if (!active) return;
-                event.preventDefault();
-                thumb.setPointerCapture(event.pointerId);
-                drag = { x: event.clientX, start: active.scrollLeft };
-            };
-            const onThumbMove = (event) => {
-                if (!drag || !active) return;
-                const free = rail.clientWidth - thumb.offsetWidth;
-                if (free > 0) active.scrollLeft = drag.start + (event.clientX - drag.x) * (active.scrollWidth - active.clientWidth) / free;
-            };
-            const onThumbUp = () => { drag = null; };
-            const onTrackDown = (event) => {
-                if (!active || event.target === thumb) return;
-                const at = thumb.getBoundingClientRect();
-                active.scrollBy({ left: (event.clientX < at.left ? -1 : 1) * active.clientWidth * 0.9 });
-            };
-            scroller.addEventListener('scroll', schedule, { passive: true });
-            container.addEventListener('scroll', onTableScroll, true);
-            thumb.addEventListener('pointerdown', onThumbDown);
-            thumb.addEventListener('pointermove', onThumbMove);
-            thumb.addEventListener('pointerup', onThumbUp);
-            thumb.addEventListener('pointercancel', onThumbUp);
-            rail.addEventListener('pointerdown', onTrackDown);
+            const schedule = () => { if (!frame) frame = win.requestAnimationFrame(fit); };
             const observer = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(schedule) : null;
             if (observer) observer.observe(container);
-            refresh();
+            fit();
             tableWatch = {
                 stop() {
                     if (frame) win.cancelAnimationFrame(frame);
-                    scroller.removeEventListener('scroll', schedule);
-                    container.removeEventListener('scroll', onTableScroll, true);
                     if (observer) observer.disconnect();
-                    rail.remove();
                 },
             };
         }
