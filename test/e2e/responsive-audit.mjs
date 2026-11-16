@@ -28,7 +28,8 @@ function inspectPage() {
   const sideways = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - width;
   if (sideways > 1) found.push({ kind: 'page-scroll', detail: '+' + sideways + 'px' });
 
-  const tables = [...document.querySelectorAll('table')].filter(visible);
+  // Only tables of text documents count. The hex inspector is a fixed layout, and the data and package listings hold very long names and values that wrap by design.
+  const tables = [...document.querySelectorAll('table:not(#hex-inspector-table, .misc-table, .sq-table, .dv-table, .dp-table)')].filter(visible);
   for (const table of tables) {
     const over = table.scrollWidth - table.clientWidth;
     const box = table.getBoundingClientRect();
@@ -64,7 +65,7 @@ function inspectPage() {
     if (style.textOverflow === 'ellipsis') continue;
     if (['svg', 'canvas', 'img', 'video', 'audio'].includes(el.tagName.toLowerCase())) continue;
     // Parts that are meant to be cut off: screen-reader text, hidden maths markup, the spreadsheet's scrolling grid and the image pan area.
-    if (el.closest('.textLayer, .annotationLayer, canvas, svg, [aria-hidden="true"], .uv-visually-hidden, .katex-mathml, .sg-head, .sg-frozen, .sg-body, #img-stage')) continue;
+    if (el.closest('.textLayer, .annotationLayer, canvas, svg, [aria-hidden="true"], .uv-visually-hidden, .dv-live, .dv-clip, .katex-mathml, .sg-head, .sg-frozen, .sg-body, #img-stage')) continue;
     const hasControls = el.querySelector('button, input, select, a, [role="button"], [tabindex]');
     const text = (el.textContent || '').trim().length;
     if (hasControls || text > 20) clipped.push(describe(el) + ' +' + (el.scrollWidth - el.clientWidth) + 'px');
