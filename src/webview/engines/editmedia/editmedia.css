@@ -79,3 +79,5 @@
 .vc-seg { position: absolute; top: 40%; bottom: 4px; min-width: 2px; background: var(--uv-accent); border-radius: 2px; }
 .vc-play { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--uv-fg); }
 #vc-toggle { align-self: center; }
+.vc-sound-source { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.vc-sound-name { font-weight: 600; overflow-wrap: anywhere; }

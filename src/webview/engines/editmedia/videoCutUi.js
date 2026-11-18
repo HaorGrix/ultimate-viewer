@@ -1,5 +1,5 @@
 /* Lossless video cutting for mp4 and mov files (and the sound-only m4a): keep one or several time ranges, cut out the
- * middle, split into several files, drop or keep only the sound, turn the picture with the rotation flag and drop the
+ * middle, split into several files, join clips from other files, use the sound of another file, drop or keep only the sound, turn the picture with the rotation flag and drop the
  * metadata. Nothing is decoded or encoded: the chosen frames and sound blocks are copied byte for byte, so the quality
  * is exactly the quality of the original. Opt-in through the allowEditing setting (the host sets fileData.copyEditing).
  * The original is never changed: the result is a new file written by the extension from a plan made here (mp4Core.js
@@ -33,6 +33,13 @@
         let epoch = 0;
         let movie = null;
         let reader = null;
+        /** The files the parts come from: the open video first, then the clips that were added. Each is { name, movie, reader, token, size }. */
+        let clips = [];
+        /** The file whose sound replaces the sound of the video, and where in it the sound starts: { clip, start } or null. */
+        let sound = null;
+        let nextRead = 1;
+        const reads = new Map();
+        const picks = new Map();
         let parts = [];
         let resolved = [];
         let awaiting = false;
@@ -55,6 +62,9 @@
         /** The player of the file: a video element, or an audio element for a sound-only file. */
         const video = () => doc.querySelector('#media-player-container video, #media-player-container audio');
         const duration = () => (movie ? movie.duration : 0);
+        const durationOf = (source) => (clips[source] ? clips[source].movie.duration : 0);
+        const hasClips = () => clips.length > 1;
+        const inputs = () => clips.map((c) => ({ movie: c.movie, reader: c.reader }));
 
         function explain(error) {
             const known = {
@@ -70,6 +80,10 @@
                 empty: 'There is nothing to keep.',
                 'nothing-left': 'Nothing would be left to save.',
                 'no-media': 'The file has no picture or sound to cut.',
+                incompatible: 'These clips were not made with the same settings (codec, size, frame rate or sound), so they cannot be joined without re-encoding.',
+                'no-sound': 'That file has no sound.',
+                'bad-source': 'A part names a file that is not in the cut any more.',
+                'too-fragmented': 'The kept parts are spread over too many places to copy.',
             };
             const code = error && error.code;
             if (code && known[code]) return t(known[code]);
@@ -106,14 +120,105 @@
             };
         }
 
+        /** A reader over a file the person added: the extension reads it and sends the bytes back piece by piece. */
+        function hostReader(token, size) {
+            const PIECE = 16 * 1024 * 1024;
+            const readPiece = (start, end) => new Promise((resolve, reject) => {
+                const id = nextRead++;
+                reads.set(id, { resolve, reject });
+                ctx.postMessage({ type: 'mediaSourceRead', id, token, start, end });
+            });
+            return {
+                size,
+                async read(start, end) {
+                    if (end - start <= PIECE) return readPiece(start, end);
+                    const out = new Uint8Array(end - start);
+                    for (let at = start; at < end; at += PIECE) out.set(await readPiece(at, Math.min(end, at + PIECE)), at - start);
+                    return out;
+                },
+            };
+        }
+
+        function askForFile(kind) {
+            return new Promise((resolve) => {
+                const id = nextRead++;
+                picks.set(id, resolve);
+                ctx.postMessage({ type: 'mediaSourcePick', id, kind });
+            });
+        }
+
+        const asBytes = (data) => (data instanceof win.ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
+
+        /** Opens the index of a file the host picked. Throws the error the cutter would give when the file cannot be used. */
+        async function openAdded(picked) {
+            const added = hostReader(picked.token, picked.size);
+            const other = await Mp4.open(added);
+            return { name: picked.name, movie: other, reader: added, token: picked.token, size: picked.size };
+        }
+
+        async function addClip() {
+            if (!open || awaiting) return;
+            say(t('Choose the clip to add...'));
+            const answer = await askForFile('video');
+            if (answer.type === 'mediaSourceCancelled') { say(t('Nothing was added.')); return; }
+            if (answer.type !== 'mediaSourcePicked') { say(String(answer.reason || t('That file could not be added.'))); return; }
+            const token = epoch;
+            try {
+                const clip = await openAdded(answer);
+                const probe = clips.concat(clip).map((c) => ({ movie: c.movie, reader: c.reader }));
+                await Cut.planEdit(probe, { keep: keepMode(), segments: probe.map((_, source) => ({ source, start: 0, end: 0.1 })) });
+                if (token !== epoch) return;
+                clips.push(clip);
+                parts.push({ source: clips.length - 1, start: 0, end: clip.movie.duration });
+                say(t('Added {name} after the other parts.', { name: clip.name }));
+                renderParts();
+            } catch (error) {
+                say(explain(error));
+            }
+        }
+
+        async function chooseSound() {
+            if (!open || awaiting) return;
+            say(t('Choose the file with the sound...'));
+            const answer = await askForFile('audio');
+            if (answer.type === 'mediaSourceCancelled') { say(t('Nothing was chosen.')); return; }
+            if (answer.type !== 'mediaSourcePicked') { say(String(answer.reason || t('That file could not be used.'))); return; }
+            const token = epoch;
+            try {
+                const clip = await openAdded(answer);
+                await Cut.planEdit([{ movie, reader }, { movie: clip.movie, reader: clip.reader }], { segments: [{ source: 0, start: 0, end: 0.1 }], audio: { source: 1, start: 0 } });
+                if (token !== epoch) return;
+                sound = { clip, start: 0 };
+                ui.soundStart.value = Cut.formatTime(0);
+                showSound();
+                say(t('The sound of {name} will replace the sound of the video.', { name: clip.name }));
+                schedulePreview();
+            } catch (error) {
+                say(explain(error));
+            }
+        }
+
+        function showSound() {
+            ui.soundName.textContent = sound ? sound.clip.name : t('The sound of the video itself');
+            ui.soundBox.classList.toggle('hidden', !sound);
+            ui.soundClear.classList.toggle('hidden', !sound);
+            ui.sound.disabled = Boolean(sound) || !hasSoundTrack();
+            if (sound) ui.sound.value = 'all';
+        }
+
         // ---- the parts -------------------------------------------------------------------------------------------
 
         /** Sorts the parts, drops the empty ones and joins the ones that touch or overlap. Returns true when something was joined. */
         function normalize() {
             const clean = parts
-                .map((p) => ({ start: Math.max(0, Math.min(duration(), p.start)), end: Math.max(0, Math.min(duration(), p.end)) }))
-                .filter((p) => p.end - p.start >= MIN_PART)
-                .sort((a, b) => a.start - b.start);
+                .map((p) => ({ source: p.source || 0, start: Math.max(0, Math.min(durationOf(p.source || 0), p.start)), end: Math.max(0, Math.min(durationOf(p.source || 0), p.end)) }))
+                .filter((p) => p.end - p.start >= MIN_PART);
+            // Parts of one video are put in time order and the ones that touch are joined; once clips are added, the order is the order they play in.
+            if (hasClips()) {
+                parts = clean;
+                return false;
+            }
+            clean.sort((a, b) => a.start - b.start);
             const out = [];
             let joined = false;
             for (const p of clean) {
@@ -122,7 +227,7 @@
                     last.end = Math.max(last.end, p.end);
                     joined = true;
                 } else {
-                    out.push({ start: p.start, end: p.end });
+                    out.push({ source: 0, start: p.start, end: p.end });
                 }
             }
             parts = out;
@@ -150,12 +255,26 @@
             remove.dataset.act = 'remove';
             remove.disabled = parts.length === 1;
             remove.title = t('Cut this part out of the result');
-            return el('li', { className: 'vc-part' }, [
-                el('span', { className: 'vc-part-name', textContent: t('Part {n}', { n: index + 1 }) }),
-                labelled(startId, 'Start', start), here('start'),
-                labelled(endId, 'End', end), here('end'),
-                remove,
-            ]);
+            const move = (act, text, id) => {
+                const b = button(text, id + index);
+                b.dataset.index = String(index);
+                b.dataset.act = act;
+                b.disabled = act === 'up' ? index === 0 : index === parts.length - 1;
+                return b;
+            };
+            const source = part.source || 0;
+            const title = hasClips() ? t('Part {n} (from {name})', { n: index + 1, name: clips[source] ? clips[source].name : '' }) : t('Part {n}', { n: index + 1 });
+            const row = [
+                el('span', { className: 'vc-part-name', textContent: title }),
+                labelled(startId, 'Start', start),
+            ];
+            // The player shows the open video, so the buttons that read its time belong to its parts only.
+            if (source === 0) row.push(here('start'));
+            row.push(labelled(endId, 'End', end));
+            if (source === 0) row.push(here('end'));
+            if (hasClips()) row.push(move('up', 'Earlier', 'vc-up-'), move('down', 'Later', 'vc-down-'));
+            row.push(remove);
+            return el('li', { className: 'vc-part' }, row);
         }
 
         function renderParts() {
@@ -174,7 +293,7 @@
             const line = ui.timeline;
             line.textContent = '';
             for (const time of ticks) line.append(el('span', { className: 'vc-key', style: `left:${percent(time)}` }));
-            const shown = resolved.length ? resolved : parts.map((p) => ({ start: p.start, end: p.end }));
+            const shown = (resolved.length ? resolved : parts).filter((p) => (p.source || 0) === 0).map((p) => ({ start: p.start, end: p.end }));
             for (const p of shown) line.append(el('span', { className: 'vc-seg', style: `left:${percent(p.start)};width:calc(${percent(p.end)} - ${percent(p.start)})` }));
             ui.playhead = el('span', { className: 'vc-play', style: `left:${percent(playhead())}` });
             line.append(ui.playhead);
@@ -192,6 +311,7 @@
 
         // ---- what will be cut ------------------------------------------------------------------------------------
 
+        const hasSoundTrack = () => Boolean(movie && movie.tracks.some((tr) => tr.handler === 'soun'));
         const keepMode = () => ui.sound.value === 'none' ? 'video' : ui.sound.value === 'only' ? 'audio' : 'all';
         const hasPicture = () => Boolean(movie && movie.tracks.some((track) => track.handler === 'vide' && track.samples && track.samples.count > 0));
 
@@ -204,7 +324,7 @@
             if (!open || !movie) return;
             const token = epoch;
             try {
-                const shown = await Cut.previewSegments(movie, parts, keepMode(), reader);
+                const shown = await Cut.previewEdit(inputs(), parts, keepMode());
                 if (token !== epoch) return;
                 resolved = shown;
                 const total = shown.reduce((sum, s) => sum + (s.end - s.start), 0);
@@ -216,7 +336,7 @@
                 shown.forEach((s, index) => {
                     const notes = [];
                     if (s.requestedStart - s.start > 0.05) notes.push(t('It starts at the keyframe at {time}, before the time you chose, because a video can only be cut without loss at a keyframe.', { time: Cut.formatTime(s.start) }));
-                    if (s.requestedEnd - s.end > 0.05 && s.requestedEnd <= duration() - 0.05) notes.push(t('It ends at {time}, a little before the time you chose, because the part that follows starts right after it and frames kept for the decoder would play in between.', { time: Cut.formatTime(s.end) }));
+                    if (s.requestedEnd - s.end > 0.05 && s.requestedEnd <= durationOf(s.source || 0) - 0.05) notes.push(t('It ends at {time}, a little before the time you chose, because the part that follows starts right after it and frames kept for the decoder would play in between.', { time: Cut.formatTime(s.end) }));
                     if (s.merged) notes.push(t('It joins two parts, because the gap between them is shorter than the space between keyframes and cannot be cut out without re-encoding.'));
                     ui.detail.append(el('li', { textContent: t('Part {n}: {from} to {to}.', { n: index + 1, from: Cut.formatTime(s.start), to: Cut.formatTime(s.end) }) + (notes.length ? ' ' + notes.join(' ') : '') }));
                 });
@@ -240,12 +360,14 @@
             return (clean || 'video').slice(0, 120);
         }
 
-        function ranges64(list) {
-            const buffer = new ArrayBuffer(list.length * 2 * 8);
+        /** The ranges as the extension reads them: 64-bit little-endian numbers, source then start then end. `map` turns the source numbers of the plan into the numbers of the files that are sent. */
+        function ranges64(list, map) {
+            const buffer = new ArrayBuffer(list.length * 3 * 8);
             const view = new DataView(buffer);
-            list.forEach(([start, end], i) => {
-                view.setFloat64(i * 16, start, true);
-                view.setFloat64(i * 16 + 8, end, true);
+            list.forEach(([source, start, end], i) => {
+                view.setFloat64(i * 24, map[source], true);
+                view.setFloat64(i * 24 + 8, start, true);
+                view.setFloat64(i * 24 + 16, end, true);
             });
             return buffer;
         }
@@ -256,25 +378,43 @@
             const turnBy = Number(ui.turn.value);
             const rotation = turnBy === 0 || !hasPicture() || keepMode() === 'audio' ? null : (rotationNow + turnBy) % 360;
             const separate = parts.length > 1 && ui.separate.checked;
-            const base = { keep: keepMode(), dropMetadata: ui.meta.checked, rotation };
             const ext = keepMode() === 'audio' ? 'm4a' : String(fileData.ext).toLowerCase();
             const stem = stemOfName();
             ui.save.disabled = true;
             say(t('Preparing the cut...'));
             try {
-                const jobs = separate ? parts.map((p) => [p]) : [parts];
+                // Only the files the parts use are sent, in the order the plan numbers them.
+                const used = [0];
+                for (const p of parts) if (!used.includes(p.source || 0)) used.push(p.source || 0);
+                const map = {};
+                used.forEach((source, index) => { map[source] = index; });
+                const planInputs = used.map((source) => ({ movie: clips[source].movie, reader: clips[source].reader }));
+                const withSound = sound ? { source: planInputs.length, start: sound.start } : null;
+                if (sound) {
+                    planInputs.push({ movie: sound.clip.movie, reader: sound.clip.reader });
+                    used.push(-1);
+                }
                 const files = [];
+                const jobs = separate ? parts.map((p) => [p]) : [parts];
                 for (const [index, segments] of jobs.entries()) {
-                    const plan = await Cut.planCut(movie, { ...base, segments }, reader);
+                    const plan = await Cut.planEdit(planInputs, {
+                        keep: keepMode(), dropMetadata: ui.meta.checked, rotation, audio: withSound,
+                        segments: segments.map((p) => ({ source: map[p.source || 0], start: p.start, end: p.end })),
+                    });
                     if (token !== epoch) return;
                     const name = (separate ? `${stem} (part ${index + 1})` : `${stem} (cut)`) + '.' + ext;
-                    files.push({ name, head: plan.head.buffer, ranges: ranges64(plan.ranges), dropped: plan.droppedTracks });
+                    files.push({ name, head: plan.head.buffer, ranges: ranges64(plan.ranges, planInputs.map((_, i) => i)), dropped: plan.droppedTracks });
                 }
+                const extra = planInputs.slice(1).map((input, i) => {
+                    const clip = withSound && i === planInputs.length - 2 ? sound.clip : clips[used[i + 1]];
+                    return { token: clip.token, size: clip.size };
+                });
                 awaiting = true;
                 ctx.postMessage({
                     type: 'videoCut',
                     format: ext,
                     sourceSize: reader.size,
+                    extra,
                     parts: files.map((f) => ({ name: f.name, head: f.head, ranges: f.ranges })),
                 }, files.flatMap((f) => [f.head, f.ranges]));
                 say(t('Choose where to save the new file...'));
@@ -298,6 +438,21 @@
         function onHostMessage(event) {
             const message = event.data;
             if (!message || typeof message !== 'object') return;
+            if (message.type === 'mediaSourceBytes' || message.type === 'mediaSourceFailed') {
+                const wait = reads.get(message.id);
+                if (!wait) return;
+                reads.delete(message.id);
+                if (message.type === 'mediaSourceBytes') wait.resolve(asBytes(message.data));
+                else wait.reject(new Error(String(message.reason || 'The file could not be read.')));
+                return;
+            }
+            if (message.type === 'mediaSourcePicked' || message.type === 'mediaSourceCancelled' || message.type === 'mediaSourceRefused') {
+                const resolve = picks.get(message.id);
+                if (!resolve) return;
+                picks.delete(message.id);
+                resolve(message);
+                return;
+            }
             if (awaitingFrame && (message.type === 'exportSaved' || message.type === 'exportCancelled' || message.type === 'exportFailed')) { onFrameReply(message); return; }
             if (!awaiting) return;
             if (message.type === 'exportSaved') {
@@ -343,7 +498,7 @@
             const plan = await Cut.planCut(movie, { segments: [{ start: at, end: at + frame * 0.99 }], keep: 'video' }, reader);
             if (plan.totalSize > MAX_CAPTURE_BYTES) throw Object.assign(new Error('too large'), { code: 'capture-too-large' });
             const pieces = [plan.head];
-            for (const [start, end] of plan.ranges) pieces.push(await reader.read(start, end));
+            for (const [, start, end] of plan.ranges) pieces.push(await reader.read(start, end));
             const url = win.URL.createObjectURL(new win.Blob(pieces, { type: 'video/mp4' }));
             const probe = doc.createElement('video');
             probe.muted = true;
@@ -414,6 +569,15 @@
             ui.meta = el('input', { type: 'checkbox', id: 'vc-meta' });
             ui.separate = el('input', { type: 'checkbox', id: 'vc-separate' });
             ui.saveAs = el('label', { htmlFor: 'vc-separate', className: 'vc-check' }, [ui.separate, el('span', { textContent: t('Save each part as its own file') })]);
+            ui.addClip = button('Add another clip', 'vc-add-clip');
+            ui.addClip.title = t('Join a clip from another file after the parts above. It must have been made with the same settings, so that nothing has to be re-encoded.');
+            ui.soundPick = button('Use the sound of another file', 'vc-sound-pick');
+            ui.soundClear = button('Use the sound of the video', 'vc-sound-clear');
+            ui.soundName = el('span', { className: 'vc-sound-name', id: 'vc-sound-name' });
+            ui.soundStart = el('input', { type: 'text', id: 'vc-sound-start', inputMode: 'decimal', size: 10, value: Cut.formatTime(0) });
+            ui.soundBox = labelled('vc-sound-start', 'The sound starts at', ui.soundStart);
+            ui.soundBox.classList.add('hidden');
+            ui.soundClear.classList.add('hidden');
             ui.frame = button('Save the picture at the player time as PNG', 'vc-frame');
             ui.save = button('Save as new file', 'vc-save');
             ui.save.classList.add('tb-primary');
@@ -424,9 +588,10 @@
             ui.panel = el('div', { className: 'vc hidden', id: 'vc-panel' }, [
                 ui.note,
                 ui.timeline,
-                group('Parts to keep', [ui.list, ui.split, ui.reset]),
+                group('Parts to keep', [ui.list, ui.split, ui.reset, ui.addClip]),
                 group('Sound and picture', [
                     labelled('vc-sound', 'Sound', ui.sound),
+                    el('div', { className: 'vc-sound-source' }, [ui.soundPick, ui.soundName, ui.soundBox, ui.soundClear]),
                     labelled('vc-turn', 'Picture', ui.turn),
                     el('label', { htmlFor: 'vc-meta', className: 'vc-check' }, [ui.meta, el('span', { textContent: t('Remove the location and other information stored in the file') })]),
                 ]),
@@ -443,24 +608,36 @@
             ui.toggle.addEventListener('click', () => void (open ? close() : openEditor()));
             ui.split.addEventListener('click', () => {
                 const at = playhead();
-                const index = parts.findIndex((p) => at > p.start + MIN_PART && at < p.end - MIN_PART);
+                const index = parts.findIndex((p) => (p.source || 0) === 0 && at > p.start + MIN_PART && at < p.end - MIN_PART);
                 if (index < 0) { say(t('Move the player inside a part to split it there.')); return; }
                 const old = parts[index];
-                parts.splice(index, 1, { start: old.start, end: at }, { start: at, end: old.end });
+                parts.splice(index, 1, { source: 0, start: old.start, end: at }, { source: 0, start: at, end: old.end });
                 say(t('Split at {time}. Remove the part you do not want.', { time: Cut.formatTime(at) }));
                 renderParts();
             });
-            ui.reset.addEventListener('click', () => { parts = [{ start: 0, end: duration() }]; say(t('Everything is kept again.')); renderParts(); });
+            ui.reset.addEventListener('click', () => { clips = clips.slice(0, 1); sound = null; showSound(); parts = [{ source: 0, start: 0, end: duration() }]; say(t('Everything is kept again.')); renderParts(); });
+            ui.addClip.addEventListener('click', () => void addClip());
+            ui.soundPick.addEventListener('click', () => void chooseSound());
+            ui.soundClear.addEventListener('click', () => { sound = null; showSound(); say(t('The sound of the video is used again.')); schedulePreview(); });
+            ui.soundStart.addEventListener('change', () => {
+                const value = Cut.parseTime(ui.soundStart.value);
+                if (value === null || !sound) { say(t('A time is written like 83.5 or 1:23.5.')); ui.soundStart.value = Cut.formatTime(sound ? sound.start : 0); return; }
+                sound.start = value;
+                schedulePreview();
+            });
             ui.list.addEventListener('click', (event) => {
                 const target = event.target.closest('button');
                 if (!target || !target.dataset.act) return;
                 const index = Number(target.dataset.index);
                 if (target.dataset.act === 'remove') parts.splice(index, 1);
-                else if (target.dataset.act === 'start-here') parts[index].start = playhead();
+                else if (target.dataset.act === 'up' || target.dataset.act === 'down') {
+                    const to = target.dataset.act === 'up' ? index - 1 : index + 1;
+                    if (to >= 0 && to < parts.length) [parts[index], parts[to]] = [parts[to], parts[index]];
+                } else if (target.dataset.act === 'start-here') parts[index].start = playhead();
                 else if (target.dataset.act === 'end-here') parts[index].end = playhead();
-                if (parts.length === 0) parts = [{ start: 0, end: duration() }];
-                const joined = normalize();
-                if (joined) say(t('Parts that touched were joined.'));
+                if (parts.length === 0) parts = [{ source: 0, start: 0, end: duration() }];
+                const merged = normalize();
+                if (merged) say(t('Parts that touched were joined.'));
                 renderParts();
             });
             ui.list.addEventListener('change', (event) => {
@@ -470,9 +647,9 @@
                 const value = Cut.parseTime(input.value);
                 if (value === null) { say(t('A time is written like 83.5 or 1:23.5.')); input.value = Cut.formatTime(parts[index][input.dataset.edge]); return; }
                 parts[index][input.dataset.edge] = value;
-                const joined = normalize();
-                if (parts.length === 0) parts = [{ start: 0, end: duration() }];
-                if (joined) say(t('Parts that touched were joined.'));
+                const merged = normalize();
+                if (parts.length === 0) parts = [{ source: 0, start: 0, end: duration() }];
+                if (merged) say(t('Parts that touched were joined.'));
                 renderParts();
             });
             [ui.sound, ui.turn, ui.meta].forEach((control) => control.addEventListener('change', () => schedulePreview()));
@@ -510,10 +687,15 @@
                 ui.turn.disabled = !turnable || !track;
                 ui.turn.title = turnable ? '' : t('The picture of this video is mirrored or skewed in its file, so it cannot be turned here.');
                 if (!turnable) rotationNow = 0;
-                ui.sound.disabled = !track || !movie.tracks.some((tr) => tr.handler === 'soun');
+                ui.sound.disabled = !track || !hasSoundTrack();
+                ui.addClip.disabled = !track;
+                ui.soundPick.disabled = !track;
                 ui.frameGroup.classList.toggle('hidden', !track);
                 ticks = Cut.keyframeTimes(movie, MAX_TICKS);
-                parts = [{ start: 0, end: movie.duration }];
+                clips = [{ name: String(fileData.name || ''), movie, reader }];
+                sound = null;
+                showSound();
+                parts = [{ source: 0, start: 0, end: movie.duration }];
                 resolved = [];
                 say(t('Choose the parts to keep. The result is a new file; the original stays as it is.'));
                 renderParts();
@@ -548,6 +730,8 @@
                 if (open) close();
                 movie = null;
                 reader = null;
+                clips = [];
+                sound = null;
                 awaiting = false;
                 awaitingFrame = false;
                 if (on) place();

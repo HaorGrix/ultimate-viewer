@@ -36,6 +36,22 @@ window.__pdfjsReady = import('/libs/pdf.esm.min.js').then(function (m) { window.
       if (m.type === 'save') window.__lastSave = Array.from(new Uint8Array(m.data));
       if (m.type === 'printFile') window.__lastPrint = { name: m.name, bytes: Array.from(new Uint8Array(m.data)) };
       if (m.type === 'exportFile') { window.__lastExportBuffer = m.data; window.__lastExport = { name: m.name, format: m.format, size: m.data.byteLength, bytes: m.data.byteLength <= 4194304 ? Array.from(new Uint8Array(m.data)) : null }; }
+      // The host's file picker and reader for clips added to a video cut: the test queues the sample files the "dialog" will return.
+      if (m.type === 'mediaSourcePick') {
+        const name = (window.__mediaPicks || []).shift();
+        const reply = (data) => window.dispatchEvent(new MessageEvent('message', { data }));
+        if (!name) { reply({ type: 'mediaSourceCancelled', id: m.id }); return; }
+        const bytes = new Uint8Array(await (await fetch('/samples/' + name)).arrayBuffer());
+        const token = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+        (window.__mediaFiles = window.__mediaFiles || {})[token] = bytes;
+        reply({ type: 'mediaSourcePicked', id: m.id, token, name, size: bytes.length });
+        return;
+      }
+      if (m.type === 'mediaSourceRead') {
+        const bytes = (window.__mediaFiles || {})[m.token];
+        window.dispatchEvent(new MessageEvent('message', { data: bytes ? { type: 'mediaSourceBytes', id: m.id, data: bytes.slice(m.start, m.end).buffer } : { type: 'mediaSourceFailed', id: m.id, reason: 'unknown token' } }));
+        return;
+      }
       if (m.type !== 'ready') return;
       const bytes = new Uint8Array(await (await fetch('/samples/' + file)).arrayBuffer());
       const info = { fileName: file, fileExtension: file.split('.').pop(), readOnly: params.get('readonly') === '1', copyEditing: params.get('copyEditing') === '1', hexEditing: params.get('hexEditing') === '1', editBlocked: params.get('editBlocked') || null, editLimitMb: Number(params.get('editLimitMb')) || undefined, language: params.get('lang') || 'en', ...(params.get('appName') !== null ? { appName: params.get('appName') } : {}), ...(params.get('autoscan') ? { hiddenAutoScan: params.get('autoscan') } : {}), ...(params.get('contentFont') ? { contentFont: params.get('contentFont') } : {}), ...((window.__hostViewer === undefined ? params.get('viewer') : window.__hostViewer) === 'hex' ? { viewer: 'hex' } : {}), ...(params.get('pdfView') ? { pdfView: JSON.parse(params.get('pdfView')) } : {}), ...(params.get('state') ? { state: JSON.parse(params.get('state')) } : {}) };

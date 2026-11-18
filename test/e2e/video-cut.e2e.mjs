@@ -44,6 +44,7 @@ const postedCut = async (page) => {
     return {
       format: m.format,
       sourceSize: m.sourceSize,
+      extra: m.extra,
       parts: m.parts.map((part) => {
         const view = new DataView(part.ranges);
         const ranges = [];
@@ -55,12 +56,13 @@ const postedCut = async (page) => {
 };
 
 /** What the extension would write: the header and then the byte ranges of the original. */
-async function rebuild(posted, index, sourceName) {
+async function rebuild(posted, index, sourceName, extraNames = []) {
   const source = new Uint8Array(await readFile(join(SAMPLES, sourceName)));
+  const sources = [source, ...(await Promise.all(extraNames.map(async (name) => new Uint8Array(await readFile(join(SAMPLES, name))))))];
   assert.equal(posted.sourceSize, source.length);
   const part = posted.parts[index];
   const pieces = [Uint8Array.from(part.head)];
-  for (let i = 0; i < part.ranges.length; i += 2) pieces.push(source.subarray(part.ranges[i], part.ranges[i + 1]));
+  for (let i = 0; i < part.ranges.length; i += 3) pieces.push(sources[part.ranges[i]].subarray(part.ranges[i + 1], part.ranges[i + 2]));
   const out = new Uint8Array(pieces.reduce((sum, p) => sum + p.length, 0));
   let at = 0;
   for (const p of pieces) { out.set(p, at); at += p.length; }
@@ -335,5 +337,108 @@ test('there is no picture button for a sound-only file', async () => {
   const { page } = await openVideo('cut-sound.m4a');
   await openPanel(page);
   assert.equal(await page.isVisible('#vc-frame'), false);
+  await page.close();
+});
+
+const queuePicks = (page, names) => page.evaluate((list) => { window.__mediaPicks = list.slice(); }, names);
+const sampleBytes = (t, bytes, i) => bytes.subarray(t.samples.offset[i], t.samples.offset[i] + t.samples.size[i]);
+const equalBytes = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+
+test('adding a clip joins it after the parts, and the request carries both files', async () => {
+  const { page, errors } = await openVideo('cut-video.mp4');
+  await openPanel(page);
+  await queuePicks(page, ['cut-video-b.mp4']);
+  await seekTo(page, 2.5);
+  await page.click('#vc-split');
+  await page.click('#vc-remove-0');
+  await page.click('#vc-add-clip');
+  await page.waitForSelector('#vc-start-1');
+  assert.equal(await page.locator('#vc-parts li').count(), 2);
+  assert.match(await page.textContent('#vc-parts li:nth-child(2) .vc-part-name'), /cut-video-b\.mp4/);
+  await page.waitForFunction(() => document.querySelector('#vc-result')?.textContent.includes('2 parts'));
+  await page.click('#vc-save');
+  const posted = await postedCut(page);
+  assert.equal(posted.extra.length, 1);
+  assert.match(posted.extra[0].token, /^[0-9a-f]{32}$/);
+  const { out, movie } = await rebuild(posted, 0, 'cut-video.mp4', ['cut-video-b.mp4']);
+  const video = track(movie, 'vide');
+  assert.ok(video.samples.count > 100);
+  assert.ok(movie.duration > 7.5 && movie.duration < 8.5, String(movie.duration));
+  assert.ok(out.length > 1000);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('an added clip can be moved earlier, and a part of it can be trimmed by its times', async () => {
+  const { page } = await openVideo('cut-video.mp4');
+  await openPanel(page);
+  await queuePicks(page, ['cut-video-b.mp4']);
+  await page.click('#vc-add-clip');
+  await page.waitForSelector('#vc-start-1');
+  await page.fill('#vc-end-1', '2');
+  await page.dispatchEvent('#vc-end-1', 'change');
+  await page.click('#vc-up-1');
+  assert.match(await page.textContent('#vc-parts li:nth-child(1) .vc-part-name'), /cut-video-b\.mp4/);
+  await page.click('#vc-save');
+  const posted = await postedCut(page);
+  const { source, movie } = await rebuild(posted, 0, 'cut-video.mp4', ['cut-video-b.mp4']);
+  const first = Array.from({ length: 3 }, (_, i) => i);
+  const b = await Mp4.open(Mp4.bytesReader(new Uint8Array(await readFile(join(SAMPLES, 'cut-video-b.mp4')))));
+  const bBytes = new Uint8Array(await readFile(join(SAMPLES, 'cut-video-b.mp4')));
+  const joined = track(movie, 'vide');
+  assert.equal(joined.samples.count >= 50, true);
+  for (const i of first) assert.equal(equalBytes(sampleBytes(joined, (await rebuild(posted, 0, 'cut-video.mp4', ['cut-video-b.mp4'])).out, i), sampleBytes(track(b, 'vide'), bBytes, i)), true, 'frame ' + i);
+  assert.ok(source.length > 0);
+  await page.close();
+});
+
+test('a clip made with other settings is refused with a plain sentence and nothing is added', async () => {
+  const { page } = await openVideo('cut-video.mp4');
+  await openPanel(page);
+  await queuePicks(page, ['cut-video-other.mp4']);
+  await page.click('#vc-add-clip');
+  await page.waitForFunction(() => document.querySelector('#vc-status')?.textContent.includes('same settings'));
+  assert.equal(await page.locator('#vc-parts li').count(), 1);
+  await page.close();
+});
+
+test('using the sound of another file replaces the sound and turns off the sound choice', async () => {
+  const { page, errors } = await openVideo('cut-video.mp4');
+  await openPanel(page);
+  await queuePicks(page, ['cut-video-b.mp4']);
+  await page.click('#vc-sound-pick');
+  await page.waitForSelector('#vc-sound-start:visible');
+  assert.equal(await page.isDisabled('#vc-sound'), true);
+  assert.match(await page.textContent('#vc-sound-name'), /cut-video-b\.mp4/);
+  await page.fill('#vc-sound-start', '0.5');
+  await page.dispatchEvent('#vc-sound-start', 'change');
+  await page.click('#vc-save');
+  const posted = await postedCut(page);
+  assert.equal(posted.extra.length, 1);
+  const { out, movie } = await rebuild(posted, 0, 'cut-video.mp4', ['cut-video-b.mp4']);
+  assert.equal(movie.tracks.filter((t) => t.handler === 'soun').length, 1);
+  const b = new Uint8Array(await readFile(join(SAMPLES, 'cut-video-b.mp4')));
+  const bMovie = await Mp4.open(Mp4.bytesReader(b));
+  const sound = track(movie, 'soun');
+  const bSound = track(bMovie, 'soun');
+  let found = 0;
+  for (let i = 0; i < 5; i += 1) {
+    const mine = sampleBytes(sound, out, i);
+    for (let j = 0; j < bSound.samples.count && found <= i; j += 1) if (equalBytes(mine, sampleBytes(bSound, b, j))) found += 1;
+  }
+  assert.ok(found >= 4, 'the sound blocks are blocks of the other file');
+  await page.click('#vc-sound-clear');
+  assert.equal(await page.isDisabled('#vc-sound'), false);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('cancelling the add dialog changes nothing', async () => {
+  const { page } = await openVideo('cut-video.mp4');
+  await openPanel(page);
+  await queuePicks(page, []);
+  await page.click('#vc-add-clip');
+  await page.waitForFunction(() => document.querySelector('#vc-status')?.textContent.includes('Nothing was added'));
+  assert.equal(await page.locator('#vc-parts li').count(), 1);
   await page.close();
 });
