@@ -11,6 +11,9 @@ AC="-c:a aac -b:a 40k"
 
 $F $V $A -t 6 $X $AC -movflags +faststart h264-aac.mp4
 $F $V $A -t 6 $X $AC moov-at-end.mp4
+# A second clip made the same way (to be joined with h264-aac.mp4), and one made with other settings (it cannot be joined).
+$F $V -vf negate -f lavfi -i sine=frequency=880:sample_rate=44100 -t 4 $X $AC -movflags +faststart second-clip.mp4
+$F -f lavfi -i smptebars=size=256x144:rate=25 -f lavfi -i sine=frequency=880:sample_rate=44100 -t 4 $X $AC -movflags +faststart other-settings.mp4
 $F $V -t 6 $X -an no-audio.mp4
 $F $V $A -t 6 $X $AC -f mov clip.mov
 $F $V $A -t 6 -c:v libx265 -preset veryfast -x265-params "keyint=25:min-keyint=25:bframes=2:log-level=error" -tag:v hvc1 -b:v 80k -pix_fmt yuv420p $AC hevc-aac.mp4

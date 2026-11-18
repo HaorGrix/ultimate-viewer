@@ -517,7 +517,41 @@
     /** The bytes that tell a decoder about the codec of a track. Two clips can be joined only when these are the same. */
     function descriptionOf(track) {
         const stsd = Mp4.find(track.stbl.children, 'stsd');
-        return track.movie.bytes.subarray(stsd.start, stsd.end);
+        const out = track.movie.bytes.slice(stsd.start, stsd.end);
+        maskBitrates(out);
+        return out;
+    }
+
+    /** Zeroes the bitrate fields (the `btrt` box and the ones in an AAC `esds` box): they describe the clip, not the codec, and differ between clips made the same way. */
+    function maskBitrates(bytes) {
+        for (let at = 0; at + 16 <= bytes.length; at += 1) {
+            if (bytes[at] === 0x62 && bytes[at + 1] === 0x74 && bytes[at + 2] === 0x72 && bytes[at + 3] === 0x74) bytes.fill(0, at + 4, at + 16);
+        }
+        for (let at = 0; at + 4 <= bytes.length; at += 1) {
+            if (bytes[at] !== 0x65 || bytes[at + 1] !== 0x73 || bytes[at + 2] !== 0x64 || bytes[at + 3] !== 0x73) continue;
+            let p = at + 8; // after the type and the version and flags
+            const length = () => {
+                let n = 0;
+                for (let i = 0; i < 4 && p < bytes.length; i += 1) {
+                    const b = bytes[p++];
+                    n = (n << 7) | (b & 0x7f);
+                    if (!(b & 0x80)) break;
+                }
+                return n;
+            };
+            if (bytes[p++] !== 0x03) return;
+            length();
+            const flags = bytes[p + 2];
+            p += 3;
+            if (flags & 0x80) p += 2;
+            if (flags & 0x40) p += 1 + bytes[p];
+            if (flags & 0x20) p += 2;
+            if (bytes[p++] !== 0x04) return;
+            length();
+            p += 5; // object type, stream type and buffer size
+            if (p + 8 <= bytes.length) bytes.fill(0, p, p + 8);
+            return;
+        }
     }
 
     function sameTrackKind(a, b) {

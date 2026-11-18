@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 
@@ -313,5 +314,94 @@ describe.skipIf(!hasFfmpeg)('against ffmpeg', () => {
         const { output, plan } = await cutAndCheck('h264-aac.mp4', { segments: [{ start: 0, end: 2 }, { start: 4, end: 6 }] });
         const probe = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', 'pipe:0'], { input: Buffer.from(output) });
         expect(parseFloat(probe.stdout.toString())).toBeCloseTo(plan.duration, 1);
+    });
+});
+
+describe('several files', () => {
+    const inputsOf = async (names) => Promise.all(names.map(async (name) => {
+        const bytes = load(name);
+        return { bytes, movie: await open(bytes), reader: Mp4.bytesReader(bytes) };
+    }));
+    const edit = async (names, request) => {
+        const inputs = await inputsOf(names);
+        const plan = await Cut.planEdit(inputs, request);
+        return { inputs, plan, output: Cut.assemble(plan, inputs.map((i) => i.bytes)) };
+    };
+    const track = (movie, handler) => movie.tracks.find((t) => t.handler === handler);
+
+    it('joins two clips made the same way: every sample is a sample of one of them, byte for byte', async () => {
+        const { inputs, plan, output } = await edit(['h264-aac.mp4', 'second-clip.mp4'], { segments: [{ source: 0, start: 1, end: 3 }, { source: 1, start: 0, end: 2 }] });
+        const result = await open(output);
+        const video = track(result, 'vide');
+        const [first, second] = plan.keptTracks.find((t) => t.handler === 'vide').pieces;
+        expect(first.source).toBe(0);
+        expect(plan.keptTracks.find((t) => t.handler === 'vide').pieces.some((p) => p.source === 1)).toBe(true);
+        let at = 0;
+        for (const piece of plan.keptTracks.find((t) => t.handler === 'vide').pieces) {
+            const from = track(inputs[piece.source].movie, 'vide');
+            for (let i = piece.a; i < piece.b; i += 1, at += 1) expect(same(sampleBytes(output, video, at), sampleBytes(inputs[piece.source].bytes, from, i))).toBe(true);
+        }
+        expect(at).toBe(video.samples.count);
+        expect(second).toBeDefined();
+        expect(plan.duration).toBeCloseTo(4, 1);
+    });
+
+    it('refuses to join a clip made with other settings, and a clip with no sound when sound is kept', async () => {
+        await expect(edit(['h264-aac.mp4', 'other-settings.mp4'], { segments: [{ source: 0, start: 0, end: 1 }, { source: 1, start: 0, end: 1 }] })).rejects.toMatchObject({ code: 'incompatible' });
+        await expect(edit(['h264-aac.mp4', 'no-audio.mp4'], { segments: [{ source: 0, start: 0, end: 1 }, { source: 1, start: 0, end: 1 }] })).rejects.toMatchObject({ code: 'incompatible' });
+        await expect(edit(['h264-aac.mp4'], { segments: [{ source: 3, start: 0, end: 1 }] })).rejects.toMatchObject({ code: 'bad-source' });
+    });
+
+    it('uses the sound of another file for the whole result', async () => {
+        const { inputs, plan, output } = await edit(['h264-aac.mp4', 'second-clip.mp4'], { segments: [{ source: 0, start: 1, end: 3.5 }], audio: { source: 1, start: 0.5 } });
+        const result = await open(output);
+        expect(result.tracks.filter((t) => t.handler === 'soun')).toHaveLength(1);
+        const sound = track(result, 'soun');
+        const pieces = plan.keptTracks.find((t) => t.handler === 'soun').pieces;
+        expect(pieces.every((p) => p.source === 1)).toBe(true);
+        const from = track(inputs[1].movie, 'soun');
+        let at = 0;
+        for (const piece of pieces) for (let i = piece.a; i < piece.b; i += 1, at += 1) expect(same(sampleBytes(output, sound, at), sampleBytes(inputs[1].bytes, from, i))).toBe(true);
+        expect(new Set(result.tracks.map((t) => t.tkhd.trackId)).size).toBe(result.tracks.length);
+    });
+
+    it('reports a second file with no sound when its sound is asked for', async () => {
+        await expect(edit(['h264-aac.mp4', 'no-audio.mp4'], { segments: [{ source: 0, start: 0, end: 1 }], audio: { source: 1 } })).rejects.toMatchObject({ code: 'no-sound' });
+    });
+});
+
+describe.skipIf(!hasFfmpeg)('several files against ffmpeg', () => {
+    const run = (args, input) => spawnSync('ffmpeg', ['-v', 'error', '-nostdin', ...args], { input, maxBuffer: 64 * 1024 * 1024 });
+    const make = async (names, request) => {
+        const inputs = await Promise.all(names.map(async (name) => {
+            const bytes = load(name);
+            return { bytes, movie: await open(bytes), reader: Mp4.bytesReader(bytes) };
+        }));
+        const plan = await Cut.planEdit(inputs, request);
+        return Buffer.from(Cut.assemble(plan, inputs.map((i) => i.bytes)));
+    };
+
+    it('a joined file and a file with replaced sound decode without a single error', async () => {
+        for (const [names, request] of [
+            [['h264-aac.mp4', 'second-clip.mp4'], { segments: [{ source: 0, start: 1, end: 3 }, { source: 1, start: 0, end: 2 }] }],
+            [['h264-aac.mp4', 'second-clip.mp4'], { segments: [{ source: 1, start: 0.5, end: 2.2 }, { source: 0, start: 4, end: 6 }, { source: 1, start: 2, end: 4 }] }],
+            [['h264-aac.mp4', 'second-clip.mp4'], { segments: [{ source: 0, start: 1, end: 3.5 }], audio: { source: 1, start: 0.5 } }],
+        ]) {
+            const file = join(mkdtempSync(join(tmpdir(), 'uv-join-')), 'out.mp4');
+            writeFileSync(file, await make(names, request));
+            const result = run(['-i', file, '-f', 'null', '-']);
+            rmSync(file);
+            expect(result.stderr.toString(), JSON.stringify(request)).toBe('');
+            expect(result.status).toBe(0);
+        }
+    });
+
+    it('the frames of a joined file are the frames of the clips', async () => {
+        const hashes = (args, input) => run([...args, '-fps_mode', 'passthrough', '-f', 'framemd5', '-'], input).stdout.toString().split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split(',').pop().trim());
+        const out = await make(['h264-aac.mp4', 'second-clip.mp4'], { segments: [{ source: 0, start: 1, end: 3 }, { source: 1, start: 0, end: 2 }] });
+        const joined = hashes(['-i', 'pipe:0', '-map', '0:v:0'], out);
+        const one = hashes(['-i', join(DIR, 'h264-aac.mp4'), '-map', '0:v:0', '-vf', 'select=between(n\\,25\\,74)']);
+        const two = hashes(['-i', join(DIR, 'second-clip.mp4'), '-map', '0:v:0', '-vf', 'select=between(n\\,0\\,49)']);
+        expect(joined).toEqual([...one, ...two]);
     });
 });
