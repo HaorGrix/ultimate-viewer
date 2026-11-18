@@ -170,3 +170,27 @@ test('page tools: merge joins another PDF after this one, and reorder follows th
   assert.match(re.lastText, /Existing annotations/);
   await page.close();
 });
+
+test('refreshing several times in a row ends with one toolbar and the pages on screen', async () => {
+  const { page, errors } = await open();
+  const bytes = [...annotatedPdf()];
+  await page.evaluate((list) => {
+    for (let i = 0; i < 4; i += 1) {
+      window.dispatchEvent(new MessageEvent('message', { data: { type: 'init', fileName: 'two.pdf', fileExtension: 'pdf', fileBytes: new Uint8Array(list) } }));
+    }
+  }, bytes);
+  await page.waitForFunction(() => document.querySelectorAll('#pdf-pages .textLayer').length > 0, null, { timeout: 20000 });
+  await page.waitForTimeout(1500);
+  const state = await page.evaluate(() => ({
+    bars: document.querySelectorAll('#pdf-view-bar').length,
+    scrollModes: document.querySelectorAll('#pdf-scroll-mode').length,
+    pages: document.querySelectorAll('.pdf-page').length,
+    drawn: document.querySelectorAll('#pdf-pages canvas').length,
+  }));
+  assert.equal(state.bars, 1);
+  assert.equal(state.scrollModes, 1);
+  assert.ok(state.pages >= 2);
+  assert.ok(state.drawn >= 1);
+  assert.deepEqual(errors, []);
+  await page.close();
+});

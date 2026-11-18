@@ -572,12 +572,34 @@
     }
 
     /** Draws the document, then tells the hidden-content panel it can show its button and scan. */
-    async function loadDocument() {
-        try {
-            await drawDocument();
-        } finally {
-            if (hiddenUi) hiddenUi.documentReady();
+    let drawing = null;
+    let drawAgain = false;
+
+    /**
+     * Draws the document. Loads run one at a time: a Refresh (or any new bytes) that arrives while a page is still being built
+     * does not start a second build beside it, which would leave the first one's toolbars on screen and could end on a blank page.
+     * It asks for one more build when the running one is done, so the page always ends on the latest bytes.
+     */
+    function loadDocument() {
+        if (drawing) {
+            drawAgain = true;
+            return drawing;
         }
+        drawing = (async () => {
+            try {
+                do {
+                    drawAgain = false;
+                    try {
+                        await drawDocument();
+                    } finally {
+                        if (hiddenUi) hiddenUi.documentReady();
+                    }
+                } while (drawAgain);
+            } finally {
+                drawing = null;
+            }
+        })();
+        return drawing;
     }
 
     async function drawDocument() {
