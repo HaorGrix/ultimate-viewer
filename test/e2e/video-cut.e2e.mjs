@@ -10,6 +10,7 @@ import { start, root } from './helpers.mjs';
 const require = createRequire(import.meta.url);
 const Mp4 = require('../../src/webview/mp4Core.js');
 const Cut = require('../../src/webview/mp4Cut.js');
+const Mkv = require('../../src/webview/mkvCut.js');
 
 let env;
 before(async () => { env = await start(); });
@@ -49,7 +50,7 @@ const postedCut = async (page) => {
         const view = new DataView(part.ranges);
         const ranges = [];
         for (let i = 0; i < part.ranges.byteLength / 8; i += 1) ranges.push(view.getFloat64(i * 8, true));
-        return { name: part.name, head: Array.from(new Uint8Array(part.head)), ranges };
+        return { name: part.name, head: Array.from(new Uint8Array(part.head)), ranges, inline: part.inline ? Array.from(new Uint8Array(part.inline)) : null };
       }),
     };
   });
@@ -62,11 +63,13 @@ async function rebuild(posted, index, sourceName, extraNames = []) {
   assert.equal(posted.sourceSize, source.length);
   const part = posted.parts[index];
   const pieces = [Uint8Array.from(part.head)];
-  for (let i = 0; i < part.ranges.length; i += 3) pieces.push(sources[part.ranges[i]].subarray(part.ranges[i + 1], part.ranges[i + 2]));
+  const inline = part.inline ? Uint8Array.from(part.inline) : null;
+  for (let i = 0; i < part.ranges.length; i += 3) pieces.push((part.ranges[i] < 0 ? inline : sources[part.ranges[i]]).subarray(part.ranges[i + 1], part.ranges[i + 2]));
   const out = new Uint8Array(pieces.reduce((sum, p) => sum + p.length, 0));
   let at = 0;
   for (const p of pieces) { out.set(p, at); at += p.length; }
-  return { source, out, movie: await Mp4.open(Mp4.bytesReader(out)), original: await Mp4.open(Mp4.bytesReader(source)) };
+  const engine = /\.webm$/.test(sourceName) ? Mkv : Mp4;
+  return { source, out, movie: await engine.open(Mp4.bytesReader(out)), original: await engine.open(Mp4.bytesReader(source)) };
 }
 const track = (movie, type) => movie.tracks.find((t) => t.handler === type);
 const sample = (bytes, t, i) => bytes.subarray(t.samples.offset[i], t.samples.offset[i] + t.samples.size[i]);
@@ -440,5 +443,52 @@ test('cancelling the add dialog changes nothing', async () => {
   await page.click('#vc-add-clip');
   await page.waitForFunction(() => document.querySelector('#vc-status')?.textContent.includes('Nothing was added'));
   assert.equal(await page.locator('#vc-parts li').count(), 1);
+  await page.close();
+});
+
+test('a WebM video is cut too: the request carries the bytes of its new clusters, and the picture and sound are the original blocks', async () => {
+  const { page, errors } = await openVideo('cut-video.webm');
+  await openPanel(page);
+  assert.equal(await page.inputValue('#vc-end-0'), '0:06.008');
+  assert.equal(await page.isDisabled('#vc-turn'), true);
+  assert.equal(await page.isDisabled('#vc-add-clip'), true);
+  assert.equal(await page.isDisabled('#vc-sound-pick'), true);
+  assert.equal(await page.locator('.vc-key').count(), 6);
+  await seekTo(page, 2.5);
+  await page.click('#vc-split');
+  await page.click('#vc-remove-0');
+  await page.waitForFunction(() => document.querySelector('#vc-detail li')?.textContent.includes('Part 1: 0:02.000 to 0:06.008'));
+  await page.click('#vc-save');
+  const posted = await postedCut(page);
+  assert.equal(posted.format, 'webm');
+  assert.equal(posted.parts[0].name, 'cut-video (cut).webm');
+  assert.ok(posted.parts[0].inline && posted.parts[0].inline.length > 0, 'the clusters carry their own bytes');
+  const { out, movie } = await rebuild(posted, 0, 'cut-video.webm');
+  assert.ok(Math.abs(movie.duration - 4.008) < 0.01, String(movie.duration));
+  assert.equal(movie.tracks.length, 2);
+  assert.ok(out.length > 10000);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('the picture at the player time of a WebM video is saved from a lossless cut when the player cannot be read', async () => {
+  const { page, errors } = await openVideo('cut-video.webm');
+  await openPanel(page);
+  await seekTo(page, 2.5);
+  await page.evaluate(() => {
+    const original = window.HTMLCanvasElement.prototype.toBlob;
+    let first = true;
+    window.HTMLCanvasElement.prototype.toBlob = function (...args) {
+      if (first) { first = false; throw new window.DOMException('tainted', 'SecurityError'); }
+      return original.apply(this, args);
+    };
+  });
+  await page.click('#vc-frame');
+  await page.waitForFunction(() => window.__lastExport, null, { timeout: 15000 });
+  const exported = await page.evaluate(() => ({ ...window.__lastExport }));
+  assert.equal(exported.format, 'png');
+  assert.match(exported.name, /^cut-video \(frame 0:02\.5\d\d\)\.png$|^cut-video \(frame .*\)\.png$/);
+  assert.ok(exported.size > 500);
+  assert.deepEqual(errors, []);
   await page.close();
 });

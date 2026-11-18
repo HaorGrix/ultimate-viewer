@@ -71,6 +71,7 @@ const FILTER_LABELS: Record<ExportFormat, string> = {
     mid: 'MIDI file',
     mp4: 'MP4 video',
     mov: 'QuickTime movie',
+    webm: 'WebM video',
 };
 
 /** Chooses where an export goes. The editor's Save dialog by default; the real-editor tests replace it because they cannot click a dialog. */

@@ -8,6 +8,8 @@ const nodeFs = (): Promise<NodeFs> => import('fs/promises');
 export interface CopyPlan {
     head: Uint8Array;
     ranges: ArrayLike<number>;
+    /** The bytes a range with source -1 points into. */
+    inline?: Uint8Array;
 }
 
 export interface CopyOptions {
@@ -156,6 +158,21 @@ export async function copyRangesAtomic(sourcePaths: readonly string[], targetPat
         options.onProgress(done, total);
         for (let r = 0; r + 2 < plan.ranges.length; r += 3) {
             const index = plan.ranges[r];
+            if (index === -1) {
+                const inline = plan.inline;
+                if (!inline) throw new Error('The cut names bytes that it does not carry.');
+                let at = plan.ranges[r + 1];
+                const stop = plan.ranges[r + 2];
+                while (at < stop) {
+                    if (options.isCancelled()) throw new CopyCancelled();
+                    const length = Math.min(chunk, stop - at);
+                    await writeAll(target, inline.subarray(at, at + length), length);
+                    at += length;
+                    done += length;
+                    options.onProgress(done, total);
+                }
+                continue;
+            }
             let source = sources.get(index);
             if (!source) {
                 const path = sourcePaths[index];

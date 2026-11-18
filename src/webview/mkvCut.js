@@ -38,7 +38,6 @@
     const REORDER_WINDOW = 32;
     /** How many clusters back a keyframe is looked for. */
     const MAX_BACK = 200;
-    const MIN_PART = 0.05;
     const IDENTITY = [0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000];
     const EXTENSIONS = ['webm', 'mkv', 'mka'];
 
@@ -437,7 +436,7 @@
         if (!segments || segments.length === 0) throw new MkvError('empty', 'There is nothing to keep.');
         const resolved = [];
         for (const seg of segments) {
-            if (!(seg.end - seg.start >= MIN_PART)) throw new MkvError('too-short', 'A part is too short to hold a whole frame.');
+            if (!(seg.end > seg.start)) throw new MkvError('too-short', 'A part is too short to hold a whole frame.');
             const startTicks = toTicks(movie, seg.start);
             const endTicks = Math.min(toTicks(movie, seg.end), movie.durationTicks);
             const found = await findStart(movie, startTicks, withPicture);

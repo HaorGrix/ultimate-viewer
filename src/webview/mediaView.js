@@ -60,7 +60,7 @@
         /** Tag and metadata editor for audio files and pictures; absent when its scripts are not loaded. */
         const metaEdit = win.UVMetaEditUi ? win.UVMetaEditUi.create(ctx, win) : null;
         /** Lossless cutting of mp4, mov and m4a files; absent when its scripts are not loaded. */
-        const videoCut = win.UVVideoCutUi && win.UVMp4 && win.UVMp4Cut ? win.UVVideoCutUi.create(ctx, win) : null;
+        const videoCut = win.UVVideoCutUi && win.UVMp4 && win.UVMp4Cut && win.UVMkv ? win.UVVideoCutUi.create(ctx, win) : null;
 
         function blobUrl(bytes, type) {
             const url = win.URL.createObjectURL(new win.Blob([bytes], { type }));

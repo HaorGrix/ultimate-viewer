@@ -109,3 +109,30 @@ describe('videoCut message with added files', () => {
         }
     });
 });
+
+describe('videoCut message with bytes of its own', () => {
+    const withInline = (inline: unknown, ranges: number[]) => ({ ...good(), format: 'webm', parts: [{ name: 'clip.webm', head: new Uint8Array([1]).buffer, ranges: wire(ranges), inline }] });
+
+    it('accepts a WebM cut whose ranges point into its own bytes', () => {
+        const inline = new Uint8Array(100).buffer;
+        expect(parseWebviewMessage(withInline(inline, [-1, 0, 100, 0, 10, 50]), MAX)).toMatchObject({ type: 'videoCut', format: 'webm' });
+    });
+
+    it('refuses a range that points past its own bytes, or into bytes it does not have', () => {
+        const inline = new Uint8Array(100).buffer;
+        expect(parseWebviewMessage(withInline(inline, [-1, 0, 101]), MAX)).toBeNull();
+        expect(parseWebviewMessage(withInline(undefined, [-1, 0, 10]), MAX)).toBeNull();
+        expect(parseWebviewMessage(withInline('text', [-1, 0, 10]), MAX)).toBeNull();
+        expect(parseWebviewMessage(withInline(new ArrayBuffer(0), [-1, 0, 10]), MAX)).toBeNull();
+        expect(parseWebviewMessage(withInline(new Uint8Array(MAX + 1).buffer, [-1, 0, 10]), MAX)).toBeNull();
+        expect(parseWebviewMessage(withInline(inline, [-2, 0, 10]), MAX)).toBeNull();
+    });
+});
+
+describe('checkRanges with bytes of its own', () => {
+    it('checks source -1 against the length of the carried bytes', () => {
+        expect(checkRanges([-1, 0, 50, 0, 10, 20], [100], 50)).toBe(60);
+        expect(checkRanges([-1, 0, 51], [100], 50)).toBeNull();
+        expect(checkRanges([-1, 0, 1], [100])).toBeNull();
+    });
+});

@@ -131,6 +131,7 @@
     "tableFit.js",
     "mp4Core.js",
     "mp4Cut.js",
+    "mkvCut.js",
     "markdownView.js",
     "docxModel.js",
     "docxZip.js",

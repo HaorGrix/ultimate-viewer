@@ -148,3 +148,24 @@ describe('copyRangesAtomic with several sources', () => {
         expect((await names()).filter((n) => n.endsWith('.tmp'))).toEqual([]);
     });
 });
+
+describe('copyRangesAtomic with bytes the plan carries', () => {
+    it('writes the bytes of a range whose source is -1 from the inline buffer, between ranges of the file', async () => {
+        const inline = new Uint8Array(300_000).map((_, i) => (i * 13) % 251);
+        const head = new Uint8Array([7, 7]);
+        const target = join(dir, 'webm.webm');
+        const ranges = [0, 10, 20, -1, 100, 200_100, 0, 500, 510, -1, 0, 50];
+        await copyRangesAtomic([source], target, { head, ranges, inline }, { ...never, chunk: 65536 });
+        const written = new Uint8Array(await readFile(target));
+        expect(written.length).toBe(2 + 10 + 200_000 + 10 + 50);
+        expect(written.subarray(2, 12)).toEqual(sourceBytes.subarray(10, 20));
+        expect(written.subarray(12, 200_012)).toEqual(inline.subarray(100, 200_100));
+        expect(written.subarray(200_012, 200_022)).toEqual(sourceBytes.subarray(500, 510));
+        expect(written.subarray(200_022)).toEqual(inline.subarray(0, 50));
+    });
+
+    it('refuses a range into bytes that the plan does not carry, and leaves nothing behind', async () => {
+        await expect(copyRangesAtomic([source], join(dir, 'x.webm'), { head: new Uint8Array(2), ranges: [-1, 0, 10] }, never)).rejects.toThrow(/does not carry/);
+        expect((await names()).filter((n) => n.endsWith('.tmp'))).toEqual([]);
+    });
+});

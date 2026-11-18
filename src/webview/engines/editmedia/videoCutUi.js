@@ -9,7 +9,8 @@
 })(typeof self !== 'undefined' ? self : this, function () {
     'use strict';
 
-    const EXTENSIONS = ['mp4', 'mov', 'm4a'];
+    const EXTENSIONS = ['mp4', 'mov', 'm4a', 'webm'];
+    const MKV_EXTENSIONS = ['webm', 'mkv', 'mka'];
     /** The shortest part, in seconds. */
     const MIN_PART = 0.05;
     /** The most keyframe marks drawn on the timeline. */
@@ -23,6 +24,10 @@
     function create(ctx, win) {
         const Mp4 = win.UVMp4;
         const Cut = win.UVMp4Cut;
+        const Mkv = win.UVMkv;
+        /** The cutter of the open file: mp4Cut.js for MP4, MOV and M4A, mkvCut.js for WebM. Times are written and read the same way for both. */
+        let eng = Cut;
+        let open_ = Mp4.open;
         const doc = win.document;
         const t = (key, vars) => ctx.t(key, vars);
         const { fileData } = ctx;
@@ -80,6 +85,9 @@
                 empty: 'There is nothing to keep.',
                 'nothing-left': 'Nothing would be left to save.',
                 'no-media': 'The file has no picture or sound to cut.',
+                'not-mkv': 'This file is not a WebM or Matroska video, so it cannot be cut here.',
+                'unknown-size': 'This video was recorded live and has no length written in it. It cannot be cut without re-encoding.',
+                unsupported: 'This cut cannot be made without re-encoding.',
                 incompatible: 'These clips were not made with the same settings (codec, size, frame rate or sound), so they cannot be joined without re-encoding.',
                 'no-sound': 'That file has no sound.',
                 'bad-source': 'A part names a file that is not in the cut any more.',
@@ -152,7 +160,7 @@
         /** Opens the index of a file the host picked. Throws the error the cutter would give when the file cannot be used. */
         async function openAdded(picked) {
             const added = hostReader(picked.token, picked.size);
-            const other = await Mp4.open(added);
+            const other = await open_(added);
             return { name: picked.name, movie: other, reader: added, token: picked.token, size: picked.size };
         }
 
@@ -166,7 +174,7 @@
             try {
                 const clip = await openAdded(answer);
                 const probe = clips.concat(clip).map((c) => ({ movie: c.movie, reader: c.reader }));
-                await Cut.planEdit(probe, { keep: keepMode(), segments: probe.map((_, source) => ({ source, start: 0, end: 0.1 })) });
+                await eng.planEdit(probe, { keep: keepMode(), segments: probe.map((_, source) => ({ source, start: 0, end: 0.1 })) });
                 if (token !== epoch) return;
                 clips.push(clip);
                 parts.push({ source: clips.length - 1, start: 0, end: clip.movie.duration });
@@ -186,7 +194,7 @@
             const token = epoch;
             try {
                 const clip = await openAdded(answer);
-                await Cut.planEdit([{ movie, reader }, { movie: clip.movie, reader: clip.reader }], { segments: [{ source: 0, start: 0, end: 0.1 }], audio: { source: 1, start: 0 } });
+                await eng.planEdit([{ movie, reader }, { movie: clip.movie, reader: clip.reader }], { segments: [{ source: 0, start: 0, end: 0.1 }], audio: { source: 1, start: 0 } });
                 if (token !== epoch) return;
                 sound = { clip, start: 0 };
                 ui.soundStart.value = Cut.formatTime(0);
@@ -324,7 +332,7 @@
             if (!open || !movie) return;
             const token = epoch;
             try {
-                const shown = await Cut.previewEdit(inputs(), parts, keepMode());
+                const shown = await eng.previewEdit(inputs(), parts, keepMode());
                 if (token !== epoch) return;
                 resolved = shown;
                 const total = shown.reduce((sum, s) => sum + (s.end - s.start), 0);
@@ -365,7 +373,7 @@
             const buffer = new ArrayBuffer(list.length * 3 * 8);
             const view = new DataView(buffer);
             list.forEach(([source, start, end], i) => {
-                view.setFloat64(i * 24, map[source], true);
+                view.setFloat64(i * 24, source < 0 ? source : map[source], true);
                 view.setFloat64(i * 24 + 8, start, true);
                 view.setFloat64(i * 24 + 16, end, true);
             });
@@ -397,13 +405,13 @@
                 const files = [];
                 const jobs = separate ? parts.map((p) => [p]) : [parts];
                 for (const [index, segments] of jobs.entries()) {
-                    const plan = await Cut.planEdit(planInputs, {
+                    const plan = await eng.planEdit(planInputs, {
                         keep: keepMode(), dropMetadata: ui.meta.checked, rotation, audio: withSound,
                         segments: segments.map((p) => ({ source: map[p.source || 0], start: p.start, end: p.end })),
                     });
                     if (token !== epoch) return;
                     const name = (separate ? `${stem} (part ${index + 1})` : `${stem} (cut)`) + '.' + ext;
-                    files.push({ name, head: plan.head.buffer, ranges: ranges64(plan.ranges, planInputs.map((_, i) => i)), dropped: plan.droppedTracks });
+                    files.push({ name, head: plan.head.buffer, ranges: ranges64(plan.ranges, planInputs.map((_, i) => i)), inline: plan.inline && plan.inline.length ? plan.inline.buffer : undefined, dropped: plan.droppedTracks });
                 }
                 const extra = planInputs.slice(1).map((input, i) => {
                     const clip = withSound && i === planInputs.length - 2 ? sound.clip : clips[used[i + 1]];
@@ -415,8 +423,8 @@
                     format: ext,
                     sourceSize: reader.size,
                     extra,
-                    parts: files.map((f) => ({ name: f.name, head: f.head, ranges: f.ranges })),
-                }, files.flatMap((f) => [f.head, f.ranges]));
+                    parts: files.map((f) => (f.inline ? { name: f.name, head: f.head, ranges: f.ranges, inline: f.inline } : { name: f.name, head: f.head, ranges: f.ranges })),
+                }, files.flatMap((f) => (f.inline ? [f.head, f.ranges, f.inline] : [f.head, f.ranges])));
                 say(t('Choose where to save the new file...'));
                 const left = new Set();
                 files.forEach((f) => f.dropped.forEach((d) => { if (d.handler !== 'soun' && d.handler !== 'vide') left.add(d.sampleEntry || d.handler); }));
@@ -494,12 +502,12 @@
          * one, because the frames of the cut are the original frames.
          */
         async function pngFromCut(at) {
-            const frame = movie.reference.samples.duration[0] / movie.reference.samples.timescale || 0.04;
-            const plan = await Cut.planCut(movie, { segments: [{ start: at, end: at + frame * 0.99 }], keep: 'video' }, reader);
+            const frame = movie.frameDuration || movie.reference.samples.duration[0] / movie.reference.samples.timescale || 0.04;
+            const plan = await eng.planCut(movie, { segments: [{ start: at, end: at + frame * 0.99 }], keep: 'video' }, reader);
             if (plan.totalSize > MAX_CAPTURE_BYTES) throw Object.assign(new Error('too large'), { code: 'capture-too-large' });
             const pieces = [plan.head];
-            for (const [, start, end] of plan.ranges) pieces.push(await reader.read(start, end));
-            const url = win.URL.createObjectURL(new win.Blob(pieces, { type: 'video/mp4' }));
+            for (const [source, start, end] of plan.ranges) pieces.push(source < 0 ? plan.inline.subarray(start, end) : await reader.read(start, end));
+            const url = win.URL.createObjectURL(new win.Blob(pieces, { type: eng === Mkv ? 'video/webm' : 'video/mp4' }));
             const probe = doc.createElement('video');
             probe.muted = true;
             probe.preload = 'auto';
@@ -678,20 +686,24 @@
             ui.save.disabled = true;
             say(t('Reading the index of the video...'));
             try {
+                eng = MKV_EXTENSIONS.includes(String(fileData.ext).toLowerCase()) ? Mkv : Cut;
+                open_ = eng === Mkv ? Mkv.open : Mp4.open;
                 reader = await makeReader();
-                movie = await Mp4.open(reader);
+                movie = await open_(reader);
                 if (token !== epoch) return;
                 const track = movie.tracks.find((tr) => tr.handler === 'vide' && tr.samples && tr.samples.count > 0);
-                rotationNow = track ? Cut.rotationOf(track.tkhd.matrix) : 0;
-                const turnable = rotationNow !== null;
+                rotationNow = track ? eng.rotationOf(track.tkhd.matrix) : 0;
+                const turnable = rotationNow !== null && eng !== Mkv;
                 ui.turn.disabled = !turnable || !track;
-                ui.turn.title = turnable ? '' : t('The picture of this video is mirrored or skewed in its file, so it cannot be turned here.');
+                ui.turn.title = turnable ? '' : eng === Mkv ? t('A WebM video cannot be turned here.') : t('The picture of this video is mirrored or skewed in its file, so it cannot be turned here.');
                 if (!turnable) rotationNow = 0;
                 ui.sound.disabled = !track || !hasSoundTrack();
-                ui.addClip.disabled = !track;
-                ui.soundPick.disabled = !track;
+                ui.addClip.disabled = !track || eng === Mkv;
+                ui.soundPick.disabled = !track || eng === Mkv;
+                ui.addClip.title = eng === Mkv ? t('Clips of other files can be joined to MP4 and MOV videos only.') : t('Join a clip from another file after the parts above. It must have been made with the same settings, so that nothing has to be re-encoded.');
+                ui.soundPick.title = eng === Mkv ? t('The sound of another file can be used in MP4 and MOV videos only.') : '';
                 ui.frameGroup.classList.toggle('hidden', !track);
-                ticks = Cut.keyframeTimes(movie, MAX_TICKS);
+                ticks = eng.keyframeTimes(movie, MAX_TICKS);
                 clips = [{ name: String(fileData.name || ''), movie, reader }];
                 sound = null;
                 showSound();
@@ -725,7 +737,7 @@
             /** Shows the Cut video button for a video that can be cut and puts the panel away. Called each time a media file is drawn. */
             sync() {
                 const ext = String(fileData.ext).toLowerCase();
-                const on = EXTENSIONS.includes(ext) && fileData.copyEditing === true && !fileData.decrypted && Boolean(Mp4) && Boolean(Cut) && (Boolean(fileData.bytes) || Boolean(fileData.resourceUri));
+                const on = EXTENSIONS.includes(ext) && fileData.copyEditing === true && !fileData.decrypted && Boolean(Mp4) && Boolean(Cut) && Boolean(Mkv) && (Boolean(fileData.bytes) || Boolean(fileData.resourceUri));
                 if (!built) { if (!on) return; build(); }
                 if (open) close();
                 movie = null;

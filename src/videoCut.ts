@@ -29,7 +29,7 @@ function assemble(part: VideoCutPart, wholes: readonly Uint8Array[]): Uint8Array
     out.set(part.head, 0);
     let at = part.head.byteLength;
     for (let i = 0; i + 2 < part.ranges.length; i += 3) {
-        const slice = wholes[part.ranges[i]].subarray(part.ranges[i + 1], part.ranges[i + 2]);
+        const slice = part.ranges[i] === -1 && part.inline ? part.inline.subarray(part.ranges[i + 1], part.ranges[i + 2]) : wholes[part.ranges[i]].subarray(part.ranges[i + 1], part.ranges[i + 2]);
         out.set(slice, at);
         at += slice.byteLength;
     }
@@ -68,7 +68,7 @@ export async function saveVideoCut(source: vscode.Uri, request: VideoCutRequest,
         sources.push(uri);
     }
     for (const part of request.parts) {
-        if (checkRanges(part.ranges, sizes) === null) return failure(l('The cut points at bytes that are not in the videos.'));
+        if (checkRanges(part.ranges, sizes, part.inline ? part.inline.byteLength : 0) === null) return failure(l('The cut points at bytes that are not in the videos.'));
     }
 
     const first = request.parts[0];

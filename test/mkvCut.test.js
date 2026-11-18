@@ -100,7 +100,7 @@ describe('planning a cut', () => {
         const reader = readerOf(bytes);
         const movie = await Mkv.open(reader);
         await expect(Mkv.planEdit([{ movie, reader }], { segments: [] })).rejects.toMatchObject({ code: 'empty' });
-        await expect(Mkv.planEdit([{ movie, reader }], { segments: [{ start: 1, end: 1.01 }] })).rejects.toMatchObject({ code: 'too-short' });
+        await expect(Mkv.planEdit([{ movie, reader }], { segments: [{ start: 1, end: 1 }] })).rejects.toMatchObject({ code: 'too-short' });
         await expect(Mkv.planEdit([{ movie, reader }, { movie, reader }], { segments: [{ start: 0, end: 1 }] })).rejects.toMatchObject({ code: 'unsupported' });
         await expect(Mkv.planEdit([{ movie, reader }], { segments: [{ start: 0, end: 1 }], audio: { source: 0 } })).rejects.toMatchObject({ code: 'unsupported' });
     });
