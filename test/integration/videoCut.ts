@@ -272,7 +272,7 @@ export function registerVideoCutSuite(g: Tdd, shared: Shared): void {
             await api.testing.dispatch(uri, { type: 'videoCut', format: 'webm', extra: [], sourceSize: source.length, parts: [asPart('cut-video (cut).webm', p)] });
             assert.strictEqual(sha(read(target)), sha(modules.Mkv.assemble(p, source)));
             const written = await modules.Mkv.open(modules.Mp4.bytesReader(read(target)));
-            assert.ok(Math.abs(written.duration - 3) < 0.05, String(written.duration));
+            assert.ok(Math.abs(written.duration - 3.5) < 0.05, String(written.duration));
             assert.deepStrictEqual(strays(), []);
             await shared.closeAll();
         });
