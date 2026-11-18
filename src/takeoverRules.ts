@@ -73,7 +73,12 @@ export interface TakeoverContext {
     fileName: string;
     /** True when the user just chose "Open as Text" for this file. */
     exempt: boolean;
+    /** The ids of every custom editor the installed extensions provide. When it is given, an association to an editor that is not in it is ignored (the editor was uninstalled or never existed); when it is left out, every association is taken to be real. */
+    installedEditors?: ReadonlySet<string>;
 }
+
+/** What to do with a tab that was opened as plain text: reopen it in this extension's viewer, or in another editor the person chose for that kind of file. */
+export type TakeoverDecision = { to: 'viewer' } | { to: 'editor'; editor: string };
 
 /** True when an association pattern such as "*.md" or "**\/notes.md" names this file. */
 export function associationMatches(pattern: string, fileName: string, extension: string): boolean {
@@ -83,19 +88,34 @@ export function associationMatches(pattern: string, fileName: string, extension:
     return tail === fileName.toLowerCase();
 }
 
-/** Decides whether to reopen a text tab in the viewer. */
-export function shouldTakeOver(ctx: TakeoverContext): boolean {
-    if (!ctx.enabled || ctx.exempt) return false;
-    if (TEXT_ENGINE_EXTENSIONS.has(ctx.extension)) return false;
-    if (!ALLOWED_SCHEMES.has(ctx.scheme)) return false;
+/**
+ * Decides what to do with a tab that was opened as plain text, or null to leave it alone.
+ *
+ * A file that cannot be shown as text (a PDF, a spreadsheet, a picture) is never left as raw bytes: it goes to the editor
+ * the person chose for it in `workbench.editorAssociations` when that editor is installed, and to this viewer otherwise (an
+ * association to an editor that is gone must not leave a screen of binary characters). A file that is legitimately text (CSV,
+ * Markdown) is left alone when the person chose another editor, and so is any file they sent to the plain text editor on purpose.
+ */
+export function decideTakeover(ctx: TakeoverContext): TakeoverDecision | null {
+    if (!ctx.enabled || ctx.exempt) return null;
+    if (TEXT_ENGINE_EXTENSIONS.has(ctx.extension)) return null;
+    if (!ALLOWED_SCHEMES.has(ctx.scheme)) return null;
     // A draw.io file saved as name.drawio.xml has the extension xml, and name.nii.gz has gz, so the compound name decides.
     const lowerName = ctx.fileName.toLowerCase();
     const extension = lowerName.endsWith('.drawio.xml') ? 'drawio.xml' : lowerName.endsWith('.nii.gz') ? 'nii.gz' : ctx.extension;
-    const supported = BINARY_VIEWER_EXTENSIONS.has(extension) || TEXT_VIEWER_EXTENSIONS.has(extension);
-    if (!supported) return false;
+    const binary = BINARY_VIEWER_EXTENSIONS.has(extension);
+    if (!binary && !TEXT_VIEWER_EXTENSIONS.has(extension)) return null;
     // A deliberate choice in the user's settings always wins over this convenience.
     for (const [pattern, editor] of Object.entries(ctx.associations)) {
-        if (associationMatches(pattern, ctx.fileName, extension) && !ctx.ownViewTypes.includes(editor)) return false;
+        if (!associationMatches(pattern, ctx.fileName, extension) || ctx.ownViewTypes.includes(editor)) continue;
+        if (editor === 'default') return null;
+        if (ctx.installedEditors && !ctx.installedEditors.has(editor)) continue;
+        return binary ? { to: 'editor', editor } : null;
     }
-    return true;
+    return { to: 'viewer' };
+}
+
+/** True when a text tab should be reopened in this extension's viewer. */
+export function shouldTakeOver(ctx: TakeoverContext): boolean {
+    return decideTakeover(ctx)?.to === 'viewer';
 }

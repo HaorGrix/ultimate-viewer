@@ -580,6 +580,20 @@ export async function run(): Promise<void> {
                 assert.notStrictEqual(tabKind('report.pdf'), 'text');
             });
 
+            g.test('a binary file forced into a text tab is handed to the viewer even when its type is associated with an editor that is not installed', async () => {
+                await closeAll();
+                const config = vscode.workspace.getConfiguration();
+                const previous = config.inspect<Record<string, string>>('workbench.editorAssociations')?.globalValue;
+                await config.update('workbench.editorAssociations', { ...(previous ?? {}), '*.pdf': 'uvtest.not.installed' }, vscode.ConfigurationTarget.Global);
+                try {
+                    await openedAndRendered('report.pdf', () => vscode.commands.executeCommand('vscode.openWith', uri('report.pdf'), 'default'));
+                    assert.strictEqual(await waitForKind('report.pdf', 'viewer'), 'viewer');
+                    assert.notStrictEqual(tabKind('report.pdf'), 'text');
+                } finally {
+                    await config.update('workbench.editorAssociations', previous, vscode.ConfigurationTarget.Global);
+                }
+            });
+
             g.test('Markdown opened through the text API is handed to the viewer', async () => {
                 await closeAll();
                 const doc = await vscode.workspace.openTextDocument(uri('guide.md'));
