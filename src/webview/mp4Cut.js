@@ -170,13 +170,54 @@
         throw new Mp4Error('open-gop', 'The keyframes of this video cannot start a clean cut.');
     }
 
-    /** The first sample that must not be kept: the first one at or after `from` that is shown at or after `time`. */
+    /** How many samples after the last wanted one are looked at for a frame that is shown earlier but decoded later (the most a video reorders is 16). */
+    const REORDER_WINDOW = 32;
+
+    /**
+     * The end of the samples to keep: one past the last sample that is shown before `time`. Frames are stored in decoding
+     * order, so a frame shown before `time` can come after a reference frame that is shown later; that reference frame is kept
+     * too (it is needed to decode the frames in front of it), and the edit list stops playback at the right frame.
+     */
     function endSample(track, from, time) {
         const s = sampleData(track);
-        const limit = track.edits.mediaStart + (time - track.edits.emptyBefore / track.movieScale) * s.timescale;
+        const limit = track.edits.mediaStart + (time - track.edits.emptyBefore / track.movieScale) * s.timescale - EPSILON * s.timescale;
+        let last = from;
+        let since = 0;
+        for (let i = from; i < s.count; i += 1) {
+            if (s.dts[i] + (s.cts ? s.cts[i] : 0) < limit) {
+                last = i;
+                since = 0;
+            } else {
+                since += 1;
+                if (since > REORDER_WINDOW) break;
+            }
+        }
+        return last + 1;
+    }
+
+    /**
+     * The end of the samples to keep when another part follows: the samples up to the first one that is shown at or after `time`.
+     * A frame shown before `time` that is stored after such a sample is left out, because keeping the later reference frame
+     * would play it in front of the next part (only the last part has an edit list that stops playback).
+     */
+    function strictEndSample(track, from, time) {
+        const s = sampleData(track);
+        const limit = track.edits.mediaStart + (time - track.edits.emptyBefore / track.movieScale) * s.timescale - EPSILON * s.timescale;
         let end = from;
-        while (end < s.count && s.dts[end] + (s.cts ? s.cts[end] : 0) < limit - EPSILON * s.timescale) end += 1;
+        while (end < s.count && s.dts[end] + (s.cts ? s.cts[end] : 0) < limit) end += 1;
         return end;
+    }
+
+    /** The time at which the last frame shown before `time` ends: where the kept part really stops when it is cut at `time`. */
+    function coverEnd(track, from, to, time) {
+        const s = sampleData(track);
+        const limit = track.edits.mediaStart + (time - track.edits.emptyBefore / track.movieScale) * s.timescale - EPSILON * s.timescale;
+        let max = -Infinity;
+        for (let i = from; i < to; i += 1) {
+            const shown = s.dts[i] + (s.cts ? s.cts[i] : 0);
+            if (shown < limit) max = Math.max(max, shown + s.duration[i]);
+        }
+        return track.edits.emptyBefore / track.movieScale + (max - track.edits.mediaStart) / s.timescale;
     }
 
     /** The time at which the last kept frame ends. */
@@ -211,16 +252,17 @@
         const wanted = plainRanges(movie, segments);
         const resolve = async (start, end) => {
             const from = await startSample(movie, ref, start, reader);
-            const to = endSample(ref, from, end);
-            if (to <= from) throw new Mp4Error('too-short', 'A kept part is too short to hold a whole frame.');
+            const toStrict = strictEndSample(ref, from, end);
+            const toCover = endSample(ref, from, end);
+            if (toCover <= from) throw new Mp4Error('too-short', 'A kept part is too short to hold a whole frame.');
             const s = sampleData(ref);
-            return { requestedStart: start, requestedEnd: end, start: s.pres[from], end: rangeEnd(ref, from, to), from, to, merged: false, atEnd: to >= s.count };
+            return { requestedStart: start, requestedEnd: end, start: s.pres[from], from, to: toStrict, toStrict, toCover, merged: false, atEnd: toCover >= s.count };
         };
         const out = [];
         let current = await resolve(wanted[0].start, wanted[0].end);
         for (let i = 1; i < wanted.length; i += 1) {
             const next = await resolve(wanted[i].start, wanted[i].end);
-            if (next.from < current.to) {
+            if (next.from < current.toStrict) {
                 current = await resolve(current.requestedStart, Math.max(current.requestedEnd, wanted[i].end));
                 current.merged = true;
             } else {
@@ -229,6 +271,16 @@
             }
         }
         out.push(current);
+        // A part that another part follows stops at the last frame that can be kept without playing anything extra. The last part keeps every frame shown before the
+        // requested end, including the reference frames stored after them, and stops on the frame that holds the requested end (the edit list ends playback there).
+        out.forEach((seg, index) => {
+            const last = index === out.length - 1;
+            seg.to = last ? seg.toCover : seg.toStrict;
+            if (seg.to <= seg.from) throw new Mp4Error('too-short', 'A kept part is too short to hold a whole frame.');
+            const actual = rangeEnd(ref, seg.from, seg.to);
+            seg.end = last ? Math.min(actual, coverEnd(ref, seg.from, seg.toCover, seg.requestedEnd)) : actual;
+            seg.atEnd = last && seg.toCover >= sampleData(ref).count;
+        });
         return out;
     }
 
@@ -699,6 +751,17 @@
         return (h > 0 ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(sec).padStart(2, '0') + '.' + ms;
     }
 
+    /** 83.5 seconds as "1m23.500s": a time that can be part of a file name (no colon). */
+    function fileTime(seconds) {
+        const total = Math.max(0, seconds);
+        const whole = Math.floor(total);
+        const millis = Math.min(999, Math.round((total - whole) * 1000));
+        const h = Math.floor(whole / 3600);
+        const m = Math.floor((whole % 3600) / 60);
+        const sec = whole % 60;
+        return (h > 0 ? h + 'h' + String(m).padStart(2, '0') + 'm' : m + 'm') + String(sec).padStart(2, '0') + '.' + String(millis).padStart(3, '0') + 's';
+    }
+
     /** Reads "83.5", "1:23.5" or "1:02:03.5" as seconds. Returns null for anything else. */
     function parseTime(text) {
         const clean = String(text).trim().replace(',', '.');
@@ -716,5 +779,5 @@
         return concat(parts);
     }
 
-    return { planCut, previewSegments, assemble, keyframeTimes, rotationOf, formatTime, parseTime, MATRICES, EPSILON };
+    return { planCut, previewSegments, assemble, keyframeTimes, rotationOf, formatTime, fileTime, parseTime, MATRICES, EPSILON };
 });

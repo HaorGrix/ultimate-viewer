@@ -16,6 +16,8 @@
     const MAX_TICKS = 240;
     /** A video the page may have to read whole when the editor cannot serve parts of a file. */
     const MAX_WHOLE_FILE = 1024 * 1024 * 1024;
+    /** The most video data read into memory to make one picture. */
+    const MAX_CAPTURE_BYTES = 128 * 1024 * 1024;
 
     /** Builds the cutting panel for the media pane. `win` is the page's global object. Returns { sync, destroy }. */
     function create(ctx, win) {
@@ -38,6 +40,7 @@
         let rotationNow = 0;
         let ticks = [];
         let lastLeftOut = 0;
+        let awaitingFrame = false;
 
         function el(tag, props, children) {
             const node = Object.assign(doc.createElement(tag), props || {});
@@ -213,6 +216,7 @@
                 shown.forEach((s, index) => {
                     const notes = [];
                     if (s.requestedStart - s.start > 0.05) notes.push(t('It starts at the keyframe at {time}, before the time you chose, because a video can only be cut without loss at a keyframe.', { time: Cut.formatTime(s.start) }));
+                    if (s.requestedEnd - s.end > 0.05 && s.requestedEnd <= duration() - 0.05) notes.push(t('It ends at {time}, a little before the time you chose, because the part that follows starts right after it and frames kept for the decoder would play in between.', { time: Cut.formatTime(s.end) }));
                     if (s.merged) notes.push(t('It joins two parts, because the gap between them is shorter than the space between keyframes and cannot be cut out without re-encoding.'));
                     ui.detail.append(el('li', { textContent: t('Part {n}: {from} to {to}.', { n: index + 1, from: Cut.formatTime(s.start), to: Cut.formatTime(s.end) }) + (notes.length ? ' ' + notes.join(' ') : '') }));
                 });
@@ -283,9 +287,19 @@
             }
         }
 
+        function onFrameReply(message) {
+            awaitingFrame = false;
+            ui.frame.disabled = false;
+            if (message.type === 'exportSaved') say(t('Saved {name}.', { name: String(message.name || '') }) + ' ' + t('The picture is exactly the frame that was on screen.'));
+            else if (message.type === 'exportCancelled') say(t('Export cancelled.'));
+            else say(String(message.message || t('The picture could not be saved.')));
+        }
+
         function onHostMessage(event) {
             const message = event.data;
-            if (!awaiting || !message || typeof message !== 'object') return;
+            if (!message || typeof message !== 'object') return;
+            if (awaitingFrame && (message.type === 'exportSaved' || message.type === 'exportCancelled' || message.type === 'exportFailed')) { onFrameReply(message); return; }
+            if (!awaiting) return;
             if (message.type === 'exportSaved') {
                 awaiting = false;
                 const saved = Number(message.count) > 1 ? t('Saved {count} files, starting with {name}.', { count: message.count, name: String(message.name || '') }) : t('Saved {name}.', { name: String(message.name || '') });
@@ -299,6 +313,85 @@
                 awaiting = false;
                 say(String(message.message || t('The video could not be cut.')));
                 ui.save.disabled = false;
+            }
+        }
+
+        // ---- one picture -----------------------------------------------------------------------------------------
+
+        /** The picture on screen as a PNG, read back from the player. Throws when the page may not read the pixels of a video from another origin. */
+        function pngFromPlayer(player) {
+            const canvas = doc.createElement('canvas');
+            canvas.width = player.videoWidth;
+            canvas.height = player.videoHeight;
+            canvas.getContext('2d').drawImage(player, 0, 0, canvas.width, canvas.height);
+            return new Promise((resolve, reject) => {
+                try {
+                    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('The picture could not be made.'))), 'image/png');
+                } catch (error) {
+                    reject(error);
+                }
+            });
+        }
+
+        /**
+         * The same picture without reading it from the player: the one group of frames that holds it is cut out of the video
+         * (losslessly, with the cutter of this panel), played from memory, and drawn from there. The decoded frame is the same
+         * one, because the frames of the cut are the original frames.
+         */
+        async function pngFromCut(at) {
+            const frame = movie.reference.samples.duration[0] / movie.reference.samples.timescale || 0.04;
+            const plan = await Cut.planCut(movie, { segments: [{ start: at, end: at + frame * 0.99 }], keep: 'video' }, reader);
+            if (plan.totalSize > MAX_CAPTURE_BYTES) throw Object.assign(new Error('too large'), { code: 'capture-too-large' });
+            const pieces = [plan.head];
+            for (const [start, end] of plan.ranges) pieces.push(await reader.read(start, end));
+            const url = win.URL.createObjectURL(new win.Blob(pieces, { type: 'video/mp4' }));
+            const probe = doc.createElement('video');
+            probe.muted = true;
+            probe.preload = 'auto';
+            try {
+                probe.src = url;
+                await new Promise((resolve, reject) => {
+                    probe.addEventListener('loadeddata', resolve, { once: true });
+                    probe.addEventListener('error', () => reject(new Error('The picture could not be decoded.')), { once: true });
+                });
+                // Half a millisecond into the frame, so a time that is exactly the start of a frame cannot round into the one before it.
+                const target = Math.max(0, at - plan.segments[0].start) + 0.0005;
+                await new Promise((resolve) => {
+                    probe.addEventListener('seeked', resolve, { once: true });
+                    probe.currentTime = target;
+                });
+                return await pngFromPlayer(probe);
+            } finally {
+                probe.removeAttribute('src');
+                win.URL.revokeObjectURL(url);
+            }
+        }
+
+        async function saveFrame() {
+            const player = video();
+            if (!open || !movie || !player || player.tagName !== 'VIDEO' || awaitingFrame) return;
+            if (player.readyState < 2) { say(t('The video is not ready yet.')); return; }
+            player.pause();
+            ui.frame.disabled = true;
+            // A player reports its new time as soon as a seek starts; the picture is there when the seek has ended.
+            if (player.seeking) await new Promise((resolve) => player.addEventListener('seeked', resolve, { once: true }));
+            const at = player.currentTime;
+            say(t('Making the picture...'));
+            try {
+                let blob;
+                try {
+                    blob = await pngFromPlayer(player);
+                } catch (error) {
+                    if (!error || error.name !== 'SecurityError') throw error;
+                    blob = await pngFromCut(at);
+                }
+                const data = await blob.arrayBuffer();
+                awaitingFrame = true;
+                ctx.postMessage({ type: 'exportFile', name: `${stemOfName()} (frame ${Cut.fileTime(at)}).png`, format: 'png', data }, [data]);
+                say(t('Choose where to save the picture...'));
+            } catch (error) {
+                ui.frame.disabled = false;
+                say(error && error.code === 'capture-too-large' ? t('The picture could not be made because this video holds too much data around that frame.') : explain(error));
             }
         }
 
@@ -321,6 +414,7 @@
             ui.meta = el('input', { type: 'checkbox', id: 'vc-meta' });
             ui.separate = el('input', { type: 'checkbox', id: 'vc-separate' });
             ui.saveAs = el('label', { htmlFor: 'vc-separate', className: 'vc-check' }, [ui.separate, el('span', { textContent: t('Save each part as its own file') })]);
+            ui.frame = button('Save the picture at the player time as PNG', 'vc-frame');
             ui.save = button('Save as new file', 'vc-save');
             ui.save.classList.add('tb-primary');
             ui.result = el('p', { className: 'vc-result', id: 'vc-result' });
@@ -336,6 +430,7 @@
                     labelled('vc-turn', 'Picture', ui.turn),
                     el('label', { htmlFor: 'vc-meta', className: 'vc-check' }, [ui.meta, el('span', { textContent: t('Remove the location and other information stored in the file') })]),
                 ]),
+                (ui.frameGroup = group('One picture', [ui.frame])),
                 ui.saveAs,
                 ui.result,
                 ui.detail,
@@ -382,6 +477,7 @@
             });
             [ui.sound, ui.turn, ui.meta].forEach((control) => control.addEventListener('change', () => schedulePreview()));
             ui.save.addEventListener('click', () => void saveCopy());
+            ui.frame.addEventListener('click', () => void saveFrame());
             ui.timeline.addEventListener('pointerdown', (event) => {
                 const v = video();
                 const box = ui.timeline.getBoundingClientRect();
@@ -415,6 +511,7 @@
                 ui.turn.title = turnable ? '' : t('The picture of this video is mirrored or skewed in its file, so it cannot be turned here.');
                 if (!turnable) rotationNow = 0;
                 ui.sound.disabled = !track || !movie.tracks.some((tr) => tr.handler === 'soun');
+                ui.frameGroup.classList.toggle('hidden', !track);
                 ticks = Cut.keyframeTimes(movie, MAX_TICKS);
                 parts = [{ start: 0, end: movie.duration }];
                 resolved = [];
@@ -452,6 +549,7 @@
                 movie = null;
                 reader = null;
                 awaiting = false;
+                awaitingFrame = false;
                 if (on) place();
                 ui.toggle.classList.toggle('hidden', !on);
                 ui.panel.classList.add('hidden');

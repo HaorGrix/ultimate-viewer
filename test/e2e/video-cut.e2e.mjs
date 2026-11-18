@@ -29,9 +29,9 @@ const seekTo = async (page, seconds) => {
   await page.evaluate(async (time) => {
     const v = document.querySelector('#media-player-container video, #media-player-container audio');
     if (v.readyState < 1) await new Promise((resolve) => v.addEventListener('loadedmetadata', resolve, { once: true }));
-    v.currentTime = time;
+    // The player reports the new time the moment a seek starts; the frame is there when the seek has finished.
+    if (Math.abs(v.currentTime - time) > 0.001) await new Promise((resolve) => { v.addEventListener('seeked', resolve, { once: true }); v.currentTime = time; });
   }, seconds);
-  await page.waitForFunction((time) => Math.abs(document.querySelector('#media-player-container video, #media-player-container audio').currentTime - time) < 0.02, seconds);
 };
 const reply = (page, data) => page.evaluate((message) => window.dispatchEvent(new window.MessageEvent('message', { data: message })), data);
 const statusText = (page) => page.textContent('#vc-status');
@@ -266,5 +266,74 @@ test('the panel fits a narrow window without a sideways scroll', async () => {
   assert.ok(over <= 1, `the page scrolls sideways by ${over}px`);
   const panel = await page.evaluate(() => { const box = document.querySelector('#vc-panel').getBoundingClientRect(); return { right: box.right, width: window.innerWidth }; });
   assert.ok(panel.right <= panel.width + 1);
+  await page.close();
+});
+
+/** The last picture the page sent for saving, as bytes. */
+const postedPng = async (page, wait = true) => {
+  if (wait) await page.waitForFunction(() => (window.__posted || []).some((m) => m.type === 'exportFile' && m.format === 'png'));
+  return page.evaluate(() => {
+    const m = window.__posted.filter((x) => x.type === 'exportFile' && x.format === 'png').pop();
+    return { name: m.name, bytes: Array.from(new Uint8Array(m.data)) };
+  });
+};
+const pngInfo = (page, bytes) => page.evaluate(async (list) => {
+  const bitmap = await window.createImageBitmap(new window.Blob([new Uint8Array(list)], { type: 'image/png' }));
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const c = canvas.getContext('2d');
+  c.drawImage(bitmap, 0, 0);
+  const pixels = c.getImageData(0, 0, bitmap.width, bitmap.height).data;
+  const colours = new Set();
+  for (let i = 0; i < pixels.length; i += 4 * 97) colours.add((pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2]);
+  return { width: bitmap.width, height: bitmap.height, colours: colours.size };
+}, bytes);
+
+test('saving one picture writes the frame on screen as a PNG of the size of the video', async () => {
+  const { page } = await openVideo('cut-video.mp4');
+  await openPanel(page);
+  await seekTo(page, 2.5);
+  await page.click('#vc-frame');
+  const png = await postedPng(page);
+  assert.match(png.name, /^cut-video \(frame 0m02\.\d{3}s\)\.png$/);
+  assert.deepEqual(png.bytes.slice(0, 8), [137, 80, 78, 71, 13, 10, 26, 10]);
+  const info = await pngInfo(page, png.bytes);
+  assert.deepEqual([info.width, info.height], [256, 144]);
+  assert.ok(info.colours > 8, 'the picture is not blank');
+  await reply(page, { type: 'exportSaved', name: png.name, count: 1 });
+  await page.waitForFunction(() => document.querySelector('#vc-status')?.textContent.includes('exactly the frame'));
+  assert.equal(await page.isDisabled('#vc-frame'), false);
+  await page.close();
+});
+
+test('when the page may not read the player, the same picture is made from a lossless cut of the frames around it, byte for byte the same', async () => {
+  const { page } = await openVideo('cut-video.mp4');
+  await openPanel(page);
+  await seekTo(page, 3.3);
+  await page.click('#vc-frame');
+  const direct = await postedPng(page);
+  await reply(page, { type: 'exportSaved', name: direct.name, count: 1 });
+  await page.waitForFunction(() => !document.querySelector('#vc-frame').disabled);
+  await page.evaluate(() => {
+    const original = window.HTMLCanvasElement.prototype.toBlob;
+    let failed = false;
+    window.HTMLCanvasElement.prototype.toBlob = function (...args) {
+      if (!failed) { failed = true; throw new window.DOMException('The canvas is tainted.', 'SecurityError'); }
+      return original.apply(this, args);
+    };
+    window.__posted.length = 0;
+  });
+  await page.click('#vc-frame');
+  const fallback = await postedPng(page);
+  assert.equal(fallback.name, direct.name);
+  assert.deepEqual(fallback.bytes, direct.bytes, 'the picture from the cut is exactly the picture from the player');
+  await page.close();
+});
+
+test('there is no picture button for a sound-only file', async () => {
+  const { page } = await openVideo('cut-sound.m4a');
+  await openPanel(page);
+  assert.equal(await page.isVisible('#vc-frame'), false);
   await page.close();
 });

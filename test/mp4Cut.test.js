@@ -104,6 +104,17 @@ describe('a lossless cut', () => {
         expect(movie.duration).toBeCloseTo(6, 2);
     });
 
+    it('never loses a frame that is shown before the requested end, whatever the order the frames are stored in', async () => {
+        for (const name of ['h264-aac.mp4', 'hevc-aac.mp4', 'clip.mov']) {
+            for (const end of [2, 2.02, 2.1, 3.33, 4, 4.9, 5.97]) {
+                const { plan } = await cutAndCheck(name, { segments: [{ start: 1, end }] });
+                const stop = plan.segments[0].end;
+                expect(stop, `${name} end ${end}`).toBeGreaterThanOrEqual(end - 0.001);
+                expect(stop, `${name} end ${end}`).toBeLessThan(end + 0.04 + 0.001);
+            }
+        }
+    });
+
     it('keeps the sound in step with the picture within half a sound block', async () => {
         const { plan } = await cutAndCheck('h264-aac.mp4', { segments: [{ start: 1.5, end: 4 }] });
         const sound = plan.keptTracks.find((t) => t.handler === 'soun');
@@ -280,9 +291,12 @@ describe.skipIf(!hasFfmpeg)('against ffmpeg', () => {
         const { output, plan } = await cutAndCheck('h264-aac.mp4', { segments: [{ start: 1.5, end: 4 }] });
         const [video] = plan.keptTracks.filter((t) => t.handler === 'vide');
         const [first, end] = video.ranges[0];
+        // The frames that play: every frame shown from the keyframe up to the requested end (frames kept after that only serve the decoder).
+        const shown = Math.round((plan.segments[0].end - plan.segments[0].start) * 25);
+        expect(end - first).toBeGreaterThanOrEqual(shown);
         const cutFrames = hashes(['-i', 'pipe:0', '-map', '0:v:0'], Buffer.from(output));
-        const sourceFrames = hashes(['-i', join(DIR, 'h264-aac.mp4'), '-map', '0:v:0', '-vf', `select=between(n\\,${first}\\,${end - 1})`]);
-        expect(cutFrames.length).toBe(end - first);
+        const sourceFrames = hashes(['-i', join(DIR, 'h264-aac.mp4'), '-map', '0:v:0', '-vf', `select=between(n\\,${first}\\,${first + shown - 1})`]);
+        expect(cutFrames.length).toBe(shown);
         expect(cutFrames).toEqual(sourceFrames);
     });
 
