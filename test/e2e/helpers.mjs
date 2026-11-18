@@ -34,7 +34,16 @@ export async function start() {
     if (path === '/harness.html' && new URL(req.url, 'http://x').searchParams.get('csp') === 'strict') {
       headers['content-security-policy'] = "default-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' data: blob:";
     }
-    res.writeHead(200, headers).end(content);
+    // The editor serves a streamed file in ranges, and the video player and the video cutter both depend on that.
+    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '');
+    if (range && content.length > 0) {
+      const start = Number(range[1]);
+      const end = Math.min(content.length - 1, range[2] === '' ? content.length - 1 : Number(range[2]));
+      if (start > end) { res.writeHead(416, { 'content-range': `bytes */${content.length}` }).end(); return; }
+      res.writeHead(206, { ...headers, 'accept-ranges': 'bytes', 'content-range': `bytes ${start}-${end}/${content.length}`, 'content-length': end - start + 1 }).end(content.subarray(start, end + 1));
+      return;
+    }
+    res.writeHead(200, { ...headers, 'accept-ranges': 'bytes' }).end(content);
   }).listen(0);
   const base = `http://localhost:${server.address().port}`;
   const browser = await chromium.launch({ channel: 'chrome', headless: true });

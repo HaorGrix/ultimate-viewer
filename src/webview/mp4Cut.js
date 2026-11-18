@@ -663,6 +663,52 @@
         return box('stbl', parts);
     }
 
+    /** The times (seconds) of the keyframes of the picture, thinned to at most `limit` for drawing. */
+    function keyframeTimes(movie, limit) {
+        const track = movie.tracks.find((t) => t.handler === 'vide' && t.samples && t.samples.count > 0);
+        if (!track) return [];
+        track.movieScale = movie.mvhd.timescale;
+        const s = sampleData(track);
+        const list = s.syncList;
+        const step = Math.max(1, Math.ceil(list.length / Math.max(1, limit)));
+        const out = [];
+        for (let i = 0; i < list.length; i += step) out.push(s.pres[list[i]]);
+        return out;
+    }
+
+    /** The turn (0, 90, 180 or 270 degrees) a track header stores, or null for a matrix that is not a plain turn (a mirror, a skew). */
+    function rotationOf(matrix) {
+        for (const degrees of [0, 90, 180, 270]) {
+            const known = MATRICES[degrees];
+            if (known.every((value, i) => value === matrix[i] || (i >= 6 && i < 8 && matrix[i] === 0 && value === 0))) return degrees;
+        }
+        return null;
+    }
+
+    /** 83.5 seconds as "1:23.500"; an hour or more as "1:02:03.500". */
+    function formatTime(seconds) {
+        const total = Math.max(0, seconds);
+        const whole = Math.floor(total);
+        const millis = Math.round((total - whole) * 1000);
+        const carry = millis === 1000 ? 1 : 0;
+        const secs = whole + carry;
+        const h = Math.floor(secs / 3600);
+        const m = Math.floor((secs % 3600) / 60);
+        const sec = secs % 60;
+        const ms = String(millis === 1000 ? 0 : millis).padStart(3, '0');
+        return (h > 0 ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(sec).padStart(2, '0') + '.' + ms;
+    }
+
+    /** Reads "83.5", "1:23.5" or "1:02:03.5" as seconds. Returns null for anything else. */
+    function parseTime(text) {
+        const clean = String(text).trim().replace(',', '.');
+        if (!/^\d+(:\d{1,2}){0,2}(\.\d{0,3})?$/.test(clean) && !/^\d+(\.\d+)?$/.test(clean)) return null;
+        const parts = clean.split(':').map(Number);
+        if (parts.some((n) => !Number.isFinite(n))) return null;
+        if (parts.length > 1 && parts.slice(1).some((n) => n >= 60)) return null;
+        return parts.reduce((total, n) => total * 60 + n, 0);
+    }
+
     /** Puts the new header and the copied ranges together: for tests, and for a page that has the whole file in memory. */
     function assemble(plan, source) {
         const parts = [plan.head];
@@ -670,5 +716,5 @@
         return concat(parts);
     }
 
-    return { planCut, previewSegments, assemble, MATRICES, EPSILON };
+    return { planCut, previewSegments, assemble, keyframeTimes, rotationOf, formatTime, parseTime, MATRICES, EPSILON };
 });

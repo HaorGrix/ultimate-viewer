@@ -1,0 +1,270 @@
+// The lossless video cutting panel in a real browser: it must plan cuts that copy the original frames, show what will really
+// be cut, and send the extension a request whose bytes rebuild into a valid video that holds exactly the chosen frames.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { start, root } from './helpers.mjs';
+
+const require = createRequire(import.meta.url);
+const Mp4 = require('../../src/webview/mp4Core.js');
+const Cut = require('../../src/webview/mp4Cut.js');
+
+let env;
+before(async () => { env = await start(); });
+after(async () => { await env?.stop(); });
+
+const SAMPLES = join(root, 'test', 'e2e', 'samples');
+const openVideo = async (name, extra = '', viewport) => {
+  const { page, errors } = await env.open(`file=${name}&stream=1&copyEditing=1${extra}`, viewport);
+  await page.waitForSelector('#media-player-container video, #media-player-container audio');
+  return { page, errors };
+};
+const openPanel = async (page) => {
+  await page.click('#vc-toggle');
+  await page.waitForSelector('#vc-start-0');
+};
+const seekTo = async (page, seconds) => {
+  await page.evaluate(async (time) => {
+    const v = document.querySelector('#media-player-container video, #media-player-container audio');
+    if (v.readyState < 1) await new Promise((resolve) => v.addEventListener('loadedmetadata', resolve, { once: true }));
+    v.currentTime = time;
+  }, seconds);
+  await page.waitForFunction((time) => Math.abs(document.querySelector('#media-player-container video, #media-player-container audio').currentTime - time) < 0.02, seconds);
+};
+const reply = (page, data) => page.evaluate((message) => window.dispatchEvent(new window.MessageEvent('message', { data: message })), data);
+const statusText = (page) => page.textContent('#vc-status');
+
+/** The cut request the page posted, with its binary parts turned into numbers so they can be read here. */
+const postedCut = async (page) => {
+  await page.waitForFunction(() => (window.__posted || []).some((m) => m.type === 'videoCut'));
+  return page.evaluate(() => {
+    const m = window.__posted.filter((x) => x.type === 'videoCut').pop();
+    return {
+      format: m.format,
+      sourceSize: m.sourceSize,
+      parts: m.parts.map((part) => {
+        const view = new DataView(part.ranges);
+        const ranges = [];
+        for (let i = 0; i < part.ranges.byteLength / 8; i += 1) ranges.push(view.getFloat64(i * 8, true));
+        return { name: part.name, head: Array.from(new Uint8Array(part.head)), ranges };
+      }),
+    };
+  });
+};
+
+/** What the extension would write: the header and then the byte ranges of the original. */
+async function rebuild(posted, index, sourceName) {
+  const source = new Uint8Array(await readFile(join(SAMPLES, sourceName)));
+  assert.equal(posted.sourceSize, source.length);
+  const part = posted.parts[index];
+  const pieces = [Uint8Array.from(part.head)];
+  for (let i = 0; i < part.ranges.length; i += 2) pieces.push(source.subarray(part.ranges[i], part.ranges[i + 1]));
+  const out = new Uint8Array(pieces.reduce((sum, p) => sum + p.length, 0));
+  let at = 0;
+  for (const p of pieces) { out.set(p, at); at += p.length; }
+  return { source, out, movie: await Mp4.open(Mp4.bytesReader(out)), original: await Mp4.open(Mp4.bytesReader(source)) };
+}
+const track = (movie, type) => movie.tracks.find((t) => t.handler === type);
+const sample = (bytes, t, i) => bytes.subarray(t.samples.offset[i], t.samples.offset[i] + t.samples.size[i]);
+
+test('the cut button is offered only when editing is allowed, and only for mp4, mov and m4a', async () => {
+  const plain = await env.open('file=cut-video.mp4&stream=1');
+  await plain.page.waitForSelector('#media-player-container video');
+  assert.equal(await plain.page.locator('#vc-toggle').count(), 0);
+  await plain.page.close();
+  for (const name of ['cut-video.mp4', 'cut-video.mov', 'cut-sound.m4a']) {
+    const { page } = await openVideo(name);
+    await page.waitForSelector('#vc-toggle');
+    assert.equal(await page.isVisible('#vc-toggle'), true, name);
+    await page.close();
+  }
+  const picture = await env.open('file=photo.jpg&stream=1&copyEditing=1');
+  await picture.page.waitForTimeout(800);
+  assert.equal(await picture.page.locator('#vc-toggle:visible').count(), 0);
+  await picture.page.close();
+});
+
+test('opening the panel reads the index, shows the whole video as one part and marks its keyframes', async () => {
+  const { page, errors } = await openVideo('cut-video.mp4');
+  await openPanel(page);
+  assert.equal(await page.inputValue('#vc-start-0'), '0:00.000');
+  assert.equal(await page.inputValue('#vc-end-0'), '0:06.000');
+  assert.equal(await page.locator('.vc-key').count(), 6);
+  assert.equal(await page.locator('#vc-parts li').count(), 1);
+  assert.equal(await page.isDisabled('#vc-remove-0'), true, 'the last part cannot be removed');
+  await page.waitForFunction(() => document.querySelector('#vc-result')?.textContent.includes('one part'));
+  assert.match(await page.textContent('#vc-result'), /0:06\.000/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('trimming keeps the exact frames from the keyframe on and sends a request that rebuilds into a valid video', async () => {
+  const { page } = await openVideo('cut-video.mp4');
+  await openPanel(page);
+  await seekTo(page, 2.5);
+  await page.click('#vc-split');
+  assert.equal(await page.locator('#vc-parts li').count(), 2);
+  await page.click('#vc-remove-0');
+  await page.waitForFunction(() => document.querySelector('#vc-detail li')?.textContent.includes('Part 1: 0:02.000 to 0:06.000'));
+  assert.match(await page.textContent('#vc-detail'), /keyframe/);
+  await page.click('#vc-save');
+  const posted = await postedCut(page);
+  assert.equal(posted.format, 'mp4');
+  assert.equal(posted.parts.length, 1);
+  assert.equal(posted.parts[0].name, 'cut-video (cut).mp4');
+  const { source, out, movie, original } = await rebuild(posted, 0, 'cut-video.mp4');
+  const video = track(movie, 'vide');
+  const first = track(original, 'vide');
+  assert.equal(video.samples.count, 100);
+  for (let i = 0; i < 100; i += 1) assert.deepEqual(sample(out, video, i), sample(source, first, 50 + i), `frame ${i}`);
+  assert.ok(track(movie, 'soun'));
+  assert.equal(video.samples.sync[0], 1);
+  await reply(page, { type: 'exportSaved', name: 'cut-video (cut).mp4', count: 1 });
+  await page.waitForFunction(() => document.querySelector('#vc-status')?.textContent.includes('Saved cut-video (cut).mp4'));
+  assert.match(await statusText(page), /No frame or sound was re-encoded/);
+  await page.close();
+});
+
+test('cutting out the middle joins the two ends into one file', async () => {
+  const { page } = await openVideo('cut-video.mp4');
+  await openPanel(page);
+  await seekTo(page, 2);
+  await page.click('#vc-split');
+  await seekTo(page, 4);
+  await page.click('#vc-split');
+  assert.equal(await page.locator('#vc-parts li').count(), 3);
+  await page.click('#vc-remove-1');
+  await page.waitForFunction(() => document.querySelector('#vc-result')?.textContent.includes('2 parts'));
+  assert.equal(await page.isVisible('#vc-separate'), true);
+  await page.click('#vc-save');
+  const posted = await postedCut(page);
+  assert.equal(posted.parts.length, 1);
+  const { source, out, movie, original } = await rebuild(posted, 0, 'cut-video.mp4');
+  const video = track(movie, 'vide');
+  assert.equal(video.samples.count, 100);
+  const orig = track(original, 'vide');
+  for (let i = 0; i < 50; i += 1) assert.deepEqual(sample(out, video, i), sample(source, orig, i));
+  for (let i = 50; i < 100; i += 1) assert.deepEqual(sample(out, video, i), sample(source, orig, 100 + (i - 50)));
+  await page.close();
+});
+
+test('saving each part as its own file sends one file per part', async () => {
+  const { page } = await openVideo('cut-video.mp4');
+  await openPanel(page);
+  await seekTo(page, 3);
+  await page.click('#vc-split');
+  await page.check('#vc-separate');
+  await page.click('#vc-save');
+  const posted = await postedCut(page);
+  assert.deepEqual(posted.parts.map((p) => p.name), ['cut-video (part 1).mp4', 'cut-video (part 2).mp4']);
+  const a = await rebuild(posted, 0, 'cut-video.mp4');
+  const b = await rebuild(posted, 1, 'cut-video.mp4');
+  assert.equal(track(a.movie, 'vide').samples.count + track(b.movie, 'vide').samples.count, 150);
+  await reply(page, { type: 'exportSaved', name: 'cut-video (part 1).mp4', count: 2 });
+  await page.waitForFunction(() => document.querySelector('#vc-status')?.textContent.includes('Saved 2 files'));
+  await page.close();
+});
+
+test('removing the sound, keeping only the sound and turning the picture change nothing else', async () => {
+  const { page } = await openVideo('cut-video.mp4');
+  await openPanel(page);
+  await page.selectOption('#vc-sound', 'none');
+  await page.selectOption('#vc-turn', '90');
+  await page.click('#vc-save');
+  let posted = await postedCut(page);
+  let built = await rebuild(posted, 0, 'cut-video.mp4');
+  assert.equal(track(built.movie, 'soun'), undefined);
+  assert.deepEqual(track(built.movie, 'vide').tkhd.matrix, Cut.MATRICES[90]);
+  assert.equal(track(built.movie, 'vide').samples.count, 150);
+  await page.evaluate(() => { window.__posted.length = 0; });
+  await reply(page, { type: 'exportCancelled' });
+  await page.selectOption('#vc-sound', 'only');
+  await page.click('#vc-save');
+  posted = await postedCut(page);
+  assert.equal(posted.format, 'm4a');
+  assert.equal(posted.parts[0].name, 'cut-video (cut).m4a');
+  built = await rebuild(posted, 0, 'cut-video.mp4');
+  assert.equal(track(built.movie, 'vide'), undefined);
+  assert.equal(track(built.movie, 'soun').samples.count, 260);
+  await page.close();
+});
+
+test('a time that cannot be read is refused and the old one stays', async () => {
+  const { page } = await openVideo('cut-video.mp4');
+  await openPanel(page);
+  await page.fill('#vc-end-0', 'soon');
+  await page.press('#vc-end-0', 'Tab');
+  await page.waitForFunction(() => document.querySelector('#vc-status')?.textContent.includes('written like'));
+  assert.equal(await page.inputValue('#vc-end-0'), '0:06.000');
+  await page.fill('#vc-end-0', '0:04');
+  await page.press('#vc-end-0', 'Tab');
+  await page.waitForFunction(() => document.querySelector('#vc-end-0')?.value === '0:04.000');
+  await page.waitForFunction(() => document.querySelector('#vc-result')?.textContent.includes('0:04.000'));
+  await page.close();
+});
+
+test('a fragmented video says it cannot be cut instead of failing', async () => {
+  const { page } = await openVideo('cut-fragmented.mp4');
+  await page.click('#vc-toggle');
+  await page.waitForFunction(() => document.querySelector('#vc-status')?.textContent.includes('stored in fragments'));
+  assert.equal(await page.locator('#vc-parts li').count(), 0);
+  await page.close();
+});
+
+test('a sound-only file is cut exactly, and a failure from the extension is shown', async () => {
+  const { page } = await openVideo('cut-sound.m4a');
+  await openPanel(page);
+  assert.equal(await page.isDisabled('#vc-turn'), true);
+  await page.fill('#vc-start-0', '1.3');
+  await page.press('#vc-start-0', 'Tab');
+  await page.fill('#vc-end-0', '3.3');
+  await page.press('#vc-end-0', 'Tab');
+  await page.waitForFunction(() => document.querySelector('#vc-detail li')?.textContent.includes('Part 1: 0:01.300 to 0:03.300'));
+  await page.click('#vc-save');
+  const posted = await postedCut(page);
+  assert.equal(posted.format, 'm4a');
+  const built = await rebuild(posted, 0, 'cut-sound.m4a');
+  assert.ok(Math.abs(built.movie.duration - 2) < 0.01, `duration ${built.movie.duration}`);
+  await reply(page, { type: 'exportFailed', message: 'The disk is full.' });
+  await page.waitForFunction(() => document.querySelector('#vc-status')?.textContent.includes('The disk is full.'));
+  assert.equal(await page.isDisabled('#vc-save'), false, 'the person can try again');
+  await page.close();
+});
+
+test('the cut request is only sent once while the extension is working on it', async () => {
+  const { page } = await openVideo('cut-video.mp4');
+  await openPanel(page);
+  await page.waitForFunction(() => !document.querySelector('#vc-save').disabled);
+  await page.click('#vc-save');
+  await postedCut(page);
+  assert.equal(await page.isDisabled('#vc-save'), true);
+  await page.close();
+});
+
+for (const theme of ['dark', 'light']) {
+  test(`axe finds no violations with the cut panel open (${theme})`, async () => {
+    const { page } = await openVideo('cut-video.mp4', theme === 'light' ? '&theme=light' : '');
+    await openPanel(page);
+    await seekTo(page, 2);
+    await page.click('#vc-split');
+    await page.waitForFunction(() => document.querySelector('#vc-detail li'));
+    await page.addScriptTag({ url: `${env.base}/axe.js` });
+    const violations = await page.evaluate(async (tags) => (await window.axe.run(document, { runOnly: { type: 'tag', values: tags } })).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`), ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']);
+    assert.deepEqual(violations.filter((v) => !v.startsWith('page-has-heading-one')), []);
+    await page.close();
+  });
+}
+
+test('the panel fits a narrow window without a sideways scroll', async () => {
+  const { page } = await openVideo('cut-video.mp4', '', { width: 360, height: 800 });
+  await openPanel(page);
+  await seekTo(page, 2);
+  await page.click('#vc-split');
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  assert.ok(over <= 1, `the page scrolls sideways by ${over}px`);
+  const panel = await page.evaluate(() => { const box = document.querySelector('#vc-panel').getBoundingClientRect(); return { right: box.right, width: window.innerWidth }; });
+  assert.ok(panel.right <= panel.width + 1);
+  await page.close();
+});

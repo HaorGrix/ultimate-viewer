@@ -59,6 +59,8 @@
         const imageEdit = win.UVImageEditUi && win.UVImageEditCore ? win.UVImageEditUi.create(ctx, win) : null;
         /** Tag and metadata editor for audio files and pictures; absent when its scripts are not loaded. */
         const metaEdit = win.UVMetaEditUi ? win.UVMetaEditUi.create(ctx, win) : null;
+        /** Lossless cutting of mp4, mov and m4a files; absent when its scripts are not loaded. */
+        const videoCut = win.UVVideoCutUi && win.UVMp4 && win.UVMp4Cut ? win.UVVideoCutUi.create(ctx, win) : null;
 
         function blobUrl(bytes, type) {
             const url = win.URL.createObjectURL(new win.Blob([bytes], { type }));
@@ -87,6 +89,7 @@
             }
             if (imageEdit) imageEdit.destroy();
             if (metaEdit) metaEdit.destroy();
+            if (videoCut) videoCut.destroy();
             const img = $('image-preview');
             if (img) {
                 img.onload = null;
@@ -133,6 +136,7 @@
             }
             ctx.showPane('media-viewer');
             if (metaEdit) metaEdit.sync();
+            if (videoCut) videoCut.sync();
         }
 
         async function fillImageDetails(panel, img) {

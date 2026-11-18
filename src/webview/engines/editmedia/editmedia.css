@@ -56,3 +56,26 @@
 .svgedit-note { margin: 0; color: var(--uv-fg-muted); overflow-wrap: anywhere; }
 .svgedit :focus-visible { outline: 2px solid var(--uv-focus); outline-offset: 1px; }
 @media (min-width: 800px) { .svgedit-panes { flex-direction: row; } }
+
+/* Lossless video cutting. */
+.vc { display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; width: 100%; max-width: 60rem; padding: 8px 12px; border-bottom: 1px solid var(--uv-border); background: var(--uv-surface); color: var(--uv-fg); }
+.vc.hidden, .vc .hidden { display: none; }
+.vc fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; padding: 6px 8px; border: 1px solid var(--uv-border); border-radius: 3px; min-width: 0; }
+.vc legend { padding: 0 4px; font-weight: 600; }
+.vc label { display: inline-flex; align-items: center; gap: 4px; }
+.vc input[type="text"], .vc select { min-height: 28px; box-sizing: border-box; padding: 2px 6px; background: var(--uv-input-bg); color: var(--uv-fg); border: 1px solid var(--uv-border); border-radius: 3px; }
+.vc input[type="text"] { width: 8em; }
+.vc .tb-btn { min-height: 28px; min-width: 28px; }
+.vc :focus-visible { outline: 2px solid var(--uv-focus); outline-offset: 1px; }
+.vc-note, .vc-result, .vc-status { margin: 0; overflow-wrap: anywhere; }
+.vc-note { color: var(--uv-fg-muted); }
+.vc-detail { margin: 0; padding-left: 20px; overflow-wrap: anywhere; color: var(--uv-fg-muted); }
+.vc-check { min-height: 24px; }
+.vc-parts { display: flex; flex-direction: column; gap: 4px; flex: 1 1 100%; margin: 0; padding: 0; list-style: none; }
+.vc-part { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.vc-part-name { min-width: 4.5em; font-weight: 600; }
+.vc-timeline { position: relative; height: 30px; box-sizing: border-box; background: var(--uv-bg); border: 1px solid var(--uv-border); border-radius: 3px; overflow: hidden; cursor: pointer; touch-action: none; }
+.vc-key { position: absolute; top: 0; height: 35%; width: 1px; background: var(--uv-fg-muted); opacity: 0.7; }
+.vc-seg { position: absolute; top: 40%; bottom: 4px; min-width: 2px; background: var(--uv-accent); border-radius: 2px; }
+.vc-play { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--uv-fg); }
+#vc-toggle { align-self: center; }

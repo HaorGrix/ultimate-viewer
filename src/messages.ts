@@ -113,6 +113,16 @@ function parseExtractEntries(value: unknown, maxBytes: number): ExtractEntry[] |
     return entries;
 }
 
+/** Byte ranges arrive as plain bytes: 64-bit little-endian numbers, start then end, one pair after another. */
+function decodeRanges(value: unknown): Float64Array | null {
+    const raw = toBytes(value);
+    if (!raw || raw.byteLength === 0 || raw.byteLength % 16 !== 0) return null;
+    const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+    const out = new Float64Array(raw.byteLength / 8);
+    for (let i = 0; i < out.length; i += 1) out[i] = view.getFloat64(i * 8, true);
+    return out;
+}
+
 function toBytes(value: unknown): Uint8Array | null {
     if (value instanceof ArrayBuffer) return new Uint8Array(value);
     if (ArrayBuffer.isView(value)) {
@@ -177,8 +187,8 @@ export function parseWebviewMessage(raw: unknown, maxBytes: number): WebviewMess
                 const head = toBytes(part.head);
                 if (!head || head.byteLength === 0 || head.byteLength > maxBytes) return null;
                 if (typeof part.name !== 'string' || !isSafeExportName(part.name, format)) return null;
-                const ranges = part.ranges;
-                if (!(ranges instanceof Float64Array) || checkRanges(ranges, sourceSize) === null) return null;
+                const ranges = decodeRanges(part.ranges);
+                if (!ranges || checkRanges(ranges, sourceSize) === null) return null;
                 checked.push({ name: part.name, head, ranges });
             }
             return { type: 'videoCut', format, sourceSize, parts: checked };

@@ -3,11 +3,18 @@ import { parseWebviewMessage } from '../src/messages';
 import { checkRanges } from '../src/videoCutCheck';
 
 const MAX = 1024 * 1024;
+/** The wire form of the ranges: 64-bit little-endian numbers. */
+const wire = (numbers: number[]): ArrayBuffer => {
+    const buffer = new ArrayBuffer(numbers.length * 8);
+    const view = new DataView(buffer);
+    numbers.forEach((n, i) => view.setFloat64(i * 8, n, true));
+    return buffer;
+};
 const good = () => ({
     type: 'videoCut',
     format: 'mp4',
     sourceSize: 1000,
-    parts: [{ name: 'clip.mp4', head: new Uint8Array([1, 2, 3, 4]).buffer, ranges: new Float64Array([10, 100, 200, 300]) }],
+    parts: [{ name: 'clip.mp4', head: new Uint8Array([1, 2, 3, 4]).buffer, ranges: wire([10, 100, 200, 300]) }],
 });
 
 describe('checkRanges', () => {
@@ -28,7 +35,7 @@ describe('videoCut message', () => {
     });
 
     it('accepts several parts and the m4a and mov formats', () => {
-        const parts = [1, 2, 3].map((n) => ({ name: `part-${n}.mov`, head: new Uint8Array([n]).buffer, ranges: new Float64Array([0, 50]) }));
+        const parts = [1, 2, 3].map((n) => ({ name: `part-${n}.mov`, head: new Uint8Array([n]).buffer, ranges: wire([0, 50]) }));
         expect(parseWebviewMessage({ ...good(), format: 'mov', parts }, MAX)).not.toBeNull();
         expect(parseWebviewMessage({ ...good(), format: 'm4a', parts: [{ ...good().parts[0], name: 'sound.m4a' }] }, MAX)).not.toBeNull();
     });
@@ -50,9 +57,12 @@ describe('videoCut message', () => {
             { ...good(), parts: [{ ...good().parts[0], head: new ArrayBuffer(0) }] },
             { ...good(), parts: [{ ...good().parts[0], head: new Uint8Array(MAX + 1).buffer }] },
             { ...good(), parts: [{ ...good().parts[0], head: 'text' }] },
-            { ...good(), parts: [{ ...good().parts[0], ranges: new Float64Array([10, 2000]) }] },
-            { ...good(), parts: [{ ...good().parts[0], ranges: new Float64Array([10]) }] },
+            { ...good(), parts: [{ ...good().parts[0], ranges: wire([10, 2000]) }] },
+            { ...good(), parts: [{ ...good().parts[0], ranges: wire([10]) }] },
             { ...good(), parts: [{ ...good().parts[0], ranges: [10, 100] }] },
+            { ...good(), parts: [{ ...good().parts[0], ranges: wire([100, 10]) }] },
+            { ...good(), parts: [{ ...good().parts[0], ranges: new ArrayBuffer(0) }] },
+            { ...good(), parts: [{ ...good().parts[0], ranges: wire([Number.NaN, 5]) }] },
             { ...good(), parts: [null] },
             { ...good(), parts: [{ name: 'clip.mp4' }] },
         ];
