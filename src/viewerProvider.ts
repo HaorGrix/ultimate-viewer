@@ -248,6 +248,8 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         setExportPicker: (picker: ExportPicker | undefined): void => { this.exportPicker = picker; },
         setAddFilePicker: (picker: AddFilePicker | undefined): void => { this.addFilePicker = picker; },
         /** Replaces the Open dialog of "add a clip" and "use sound from another file" (undefined puts the real dialog back). */
+        /** The files added to the cut of this video, so a test can add one without a dialog and read the token the page would hold. */
+        mediaSources: (uri: vscode.Uri): MediaSources => this.mediaSourcesFor(documentKey(uri)),
         setMediaSourcePicker: (picker: MediaSourcePicker | undefined): void => { this.mediaSourcePicker = picker; },
         /** Answers the "changed on disk, overwrite?" question without a dialog; undefined puts the real dialog back. */
         setOverwriteConfirm: (confirm: ((fileName: string) => Promise<boolean>) | undefined): void => { this.overwriteConfirm = confirm; },
