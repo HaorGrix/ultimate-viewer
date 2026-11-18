@@ -49,6 +49,8 @@ export const COPY_EDIT_EXTENSIONS: ReadonlySet<string> = new Set([
     'pptx', 'pptm', 'ppsx', 'potx',
     'tar', 'tgz', 'gz', 'txz', 'xz', 'tbz', 'tbz2', 'bz2', 'tzst', 'zst',
     'mp3', 'wav', 'ogg', 'flac', 'm4a', 'aiff', 'opus',
+    // Lossless cutting (trim, cut out, join, split, drop the sound): the original is never changed and the result is a new file.
+    'mp4', 'mov',
     'stl', 'ply', 'obj', 'glb', 'gltf',
     'cbz', 'kmz', 'ipa', 'appx', 'msix', 'egg', 'aab', 'gem',
     'ico', 'cur', 'icns', 'tif', 'tiff', 'pgm', 'ppm', 'pnm', 'apng', 'avif', 'heic', 'jxl', 'psd',

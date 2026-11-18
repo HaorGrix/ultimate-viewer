@@ -69,12 +69,14 @@ const FILTER_LABELS: Record<ExportFormat, string> = {
     ogg: 'Ogg audio',
     opus: 'Opus audio',
     mid: 'MIDI file',
+    mp4: 'MP4 video',
+    mov: 'QuickTime movie',
 };
 
 /** Chooses where an export goes. The editor's Save dialog by default; the real-editor tests replace it because they cannot click a dialog. */
 export type ExportPicker = (suggested: vscode.Uri, format: ExportFormat) => PromiseLike<vscode.Uri | undefined>;
 
-const showSaveDialogFor: ExportPicker = (suggested, format) =>
+export const showSaveDialogFor: ExportPicker = (suggested, format) =>
     vscode.window.showSaveDialog({ defaultUri: suggested, filters: { [FILTER_LABELS[format]]: [saveFilterExtension(suggested, format)] }, saveLabel: 'Export' });
 
 /** The Save dialog's extension filter. A raw binary copy keeps the original file's extension, so that is what it offers. */

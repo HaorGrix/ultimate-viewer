@@ -1,3 +1,4 @@
+import { MAX_VIDEO_CUT_PARTS, checkRanges, type VideoCutFormat, type VideoCutPart } from './videoCutCheck';
 import { type BaselineKind, isBaselineKind } from './review/types';
 import { ACTIONS, type AiAction, type AiContext, MAX_CUSTOM_PROMPT, MAX_MAX_CHARS, validateContext } from './webview/aiContext';
 import { type Location, validateLocation } from './location';
@@ -23,6 +24,7 @@ export type WebviewMessage =
     | { type: 'save'; data: Uint8Array }
     | { type: 'state'; state: Record<string, unknown> }
     | { type: 'exportFile'; name: string; format: ExportFormat; data: Uint8Array }
+    | { type: 'videoCut'; format: VideoCutFormat; sourceSize: number; parts: VideoCutPart[] }
     | { type: 'printFile'; name: string; data: Uint8Array }
     | { type: 'convertDocument'; target: 'md' | 'txt'; destination: 'save' | 'open' }
     | { type: 'extractArchive'; archiveName: string; entries: ExtractEntry[] }
@@ -45,8 +47,8 @@ export const UPDATED_ON_DISK_MESSAGE = { type: 'updatedOnDisk' } as const;
 export type ViewMode = 'hex' | 'auto';
 
 
-export type ExportFormat = 'html' | 'pdf' | 'docx' | 'csv' | 'tsv' | 'xlsx' | 'svg' | 'json' | 'md' | 'txt' | 'jsonl' | 'yaml' | 'toml' | 'xml' | 'png' | 'jpg' | 'webp' | 'avif' | 'bmp' | 'zip' | 'woff' | 'ttf' | 'otf' | 'stl' | 'obj' | 'ply' | 'kml' | 'gpx' | 'geojson' | 'pem' | 'der' | 'odt' | 'rtf' | 'ods' | 'epub' | 'sql' | 'tar' | 'tgz' | 'gz' | 'ico' | 'gif' | 'tiff' | 'wav' | 'ics' | 'vcf' | 'mbox' | 'gltf' | 'glb' | 'srt' | 'vtt' | 'bin' | 'ini' | 'csr' | 'hex' | 'lrc' | 'ass' | 'sub' | 'aiff' | 'py' | 'pptx' | 'mp3' | 'flac' | 'm4a' | 'ogg' | 'opus' | 'mid';
-const EXPORT_FORMATS: readonly string[] = ['html', 'pdf', 'docx', 'csv', 'tsv', 'xlsx', 'svg', 'json', 'md', 'txt', 'jsonl', 'yaml', 'toml', 'xml', 'png', 'jpg', 'webp', 'avif', 'bmp', 'zip', 'woff', 'ttf', 'otf', 'stl', 'obj', 'ply', 'kml', 'gpx', 'geojson', 'pem', 'der', 'odt', 'rtf', 'ods', 'epub', 'sql', 'tar', 'tgz', 'gz', 'ico', 'gif', 'tiff', 'wav', 'ics', 'vcf', 'mbox', 'gltf', 'glb', 'srt', 'vtt', 'bin', 'ini', 'csr', 'hex', 'lrc', 'ass', 'sub', 'aiff', 'py', 'pptx', 'mp3', 'flac', 'm4a', 'ogg', 'opus', 'mid'];
+export type ExportFormat = 'html' | 'pdf' | 'docx' | 'csv' | 'tsv' | 'xlsx' | 'svg' | 'json' | 'md' | 'txt' | 'jsonl' | 'yaml' | 'toml' | 'xml' | 'png' | 'jpg' | 'webp' | 'avif' | 'bmp' | 'zip' | 'woff' | 'ttf' | 'otf' | 'stl' | 'obj' | 'ply' | 'kml' | 'gpx' | 'geojson' | 'pem' | 'der' | 'odt' | 'rtf' | 'ods' | 'epub' | 'sql' | 'tar' | 'tgz' | 'gz' | 'ico' | 'gif' | 'tiff' | 'wav' | 'ics' | 'vcf' | 'mbox' | 'gltf' | 'glb' | 'srt' | 'vtt' | 'bin' | 'ini' | 'csr' | 'hex' | 'lrc' | 'ass' | 'sub' | 'aiff' | 'py' | 'pptx' | 'mp3' | 'flac' | 'm4a' | 'ogg' | 'opus' | 'mid' | 'mp4' | 'mov';
+const EXPORT_FORMATS: readonly string[] = ['html', 'pdf', 'docx', 'csv', 'tsv', 'xlsx', 'svg', 'json', 'md', 'txt', 'jsonl', 'yaml', 'toml', 'xml', 'png', 'jpg', 'webp', 'avif', 'bmp', 'zip', 'woff', 'ttf', 'otf', 'stl', 'obj', 'ply', 'kml', 'gpx', 'geojson', 'pem', 'der', 'odt', 'rtf', 'ods', 'epub', 'sql', 'tar', 'tgz', 'gz', 'ico', 'gif', 'tiff', 'wav', 'ics', 'vcf', 'mbox', 'gltf', 'glb', 'srt', 'vtt', 'bin', 'ini', 'csr', 'hex', 'lrc', 'ass', 'sub', 'aiff', 'py', 'pptx', 'mp3', 'flac', 'm4a', 'ogg', 'opus', 'mid', 'mp4', 'mov'];
 const MAX_ERROR_LENGTH = 500;
 /** Largest view state (scroll, zoom, page, selection) the host keeps per document. */
 export const MAX_STATE_BYTES = 64 * 1024;
@@ -163,6 +165,23 @@ export function parseWebviewMessage(raw: unknown, maxBytes: number): WebviewMess
             if (!data || data.byteLength === 0 || data.byteLength > maxBytes) return null;
             if (typeof name !== 'string' || typeof format !== 'string' || !EXPORT_FORMATS.includes(format)) return null;
             return isSafeExportName(name, format) ? { type: 'exportFile', name, format: format as ExportFormat, data } : null;
+        }
+        case 'videoCut': {
+            const { format, sourceSize, parts } = message;
+            if (format !== 'mp4' && format !== 'mov' && format !== 'm4a') return null;
+            if (typeof sourceSize !== 'number' || !Number.isSafeInteger(sourceSize) || sourceSize <= 0) return null;
+            if (!Array.isArray(parts) || parts.length === 0 || parts.length > MAX_VIDEO_CUT_PARTS) return null;
+            const checked: VideoCutPart[] = [];
+            for (const part of parts as Record<string, unknown>[]) {
+                if (typeof part !== 'object' || part === null) return null;
+                const head = toBytes(part.head);
+                if (!head || head.byteLength === 0 || head.byteLength > maxBytes) return null;
+                if (typeof part.name !== 'string' || !isSafeExportName(part.name, format)) return null;
+                const ranges = part.ranges;
+                if (!(ranges instanceof Float64Array) || checkRanges(ranges, sourceSize) === null) return null;
+                checked.push({ name: part.name, head, ranges });
+            }
+            return { type: 'videoCut', format, sourceSize, parts: checked };
         }
         case 'printFile': {
             const data = toBytes(message.data);

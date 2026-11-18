@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { chunkedInitMessages, fitsSingleInit } from './chunking';
 import { toBase64 } from './encoding';
 import { saveExport, type ExportPicker } from './exportFile';
+import { saveVideoCut } from './videoCut';
 import { pickFileToAdd, type AddFilePicker } from './pickFileToAdd';
 import { DocumentConverter, type ConvertOutcome } from './convertDocument';
 import { type ExtractOutcome, type ExtractUi, defaultExtractUi, extractArchive, extractRefused } from './archiveExtract';
@@ -428,6 +429,22 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                         const reason = error instanceof Error ? error.message : String(error);
                         this.logger.error(`${fileName}: export failed: ${reason}`);
                         void vscode.window.showErrorMessage(`Export failed: ${reason}`);
+                    }
+                    break;
+                case 'videoCut':
+                    if (!canEditAsCopy(extension, readSettings())) break;
+                    try {
+                        const outcome = await saveVideoCut(document.uri, message, this.exportPicker);
+                        if (outcome.type === 'exportFailed') {
+                            this.logger.error(`${fileName}: video cut failed: ${outcome.message}`);
+                            void vscode.window.showErrorMessage(outcome.message);
+                        }
+                        await panel.webview.postMessage(outcome);
+                    } catch (error) {
+                        const reason = error instanceof Error ? error.message : String(error);
+                        this.logger.error(`${fileName}: video cut failed: ${reason}`);
+                        void vscode.window.showErrorMessage(vscode.l10n.t('The video could not be cut: {0}', reason));
+                        await panel.webview.postMessage({ type: 'exportFailed', message: reason });
                     }
                     break;
                 case 'pickFileToAdd':
