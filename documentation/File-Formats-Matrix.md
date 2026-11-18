@@ -494,7 +494,7 @@ One row per extension the viewer registers (527). View is yes for all of them. E
 | .war | Archives | yes | ZIP-family archive (copy); Hex editor (binary types) | base64, base64-wrapped, hexdump, tar, tgz, zip |
 | .wasm | Executables, libraries and other binary files | yes | Hex editor (binary types) | base64, base64-wrapped, hexdump, report-json, report-text |
 | .wav | Audio and video | yes | Audio tags (copy); Hex editor (binary types) | aiff, base64, base64-wrapped, hexdump, wav, wav:mono=1, wav:rate=16000,mono=1, wav:rate=22050, wav:rate=44100, wav:rate=48000, wav:rate=8000,mono=1 |
-| .webm | Audio and video | yes | Hex editor (binary types) | base64, base64-wrapped, hexdump, report-json, report-txt |
+| .webm | Audio and video | yes | Columnar and statistics tables (copy); Hex editor (binary types) | base64, base64-wrapped, hexdump, report-json, report-txt |
 | .webmanifest | Text and code | yes | Text and code | base64, base64-wrapped, hexdump, html, md-code, text-cp1252-crlf, text-cp1252-lf, text-latin1-crlf, text-latin1-lf, text-utf16be-crlf, text-utf16be-lf, text-utf16le-crlf, text-utf16le-lf, text-utf8-crlf, text-utf8-lf, text-utf8bom-crlf, text-utf8bom-lf |
 | .webp | Images | yes | Pixel image (copy); Picture metadata (copy); Hex editor (binary types) | base64, base64-wrapped, bmp-24, bmp-32, gif, hexdump, ico, ico-small, pdf, tiff |
 | .whl | Archives | yes | ZIP-family archive (copy); Hex editor (binary types) | base64, base64-wrapped, hexdump, tar, tgz, zip |

@@ -28,10 +28,11 @@ interface Shared {
     uri: (name: string) => vscode.Uri;
 }
 
-interface Plan { head: Uint8Array; ranges: [number, number, number][]; totalSize: number }
+interface Plan { head: Uint8Array; inline?: Uint8Array; ranges: [number, number, number][]; totalSize: number }
 interface MovieLike { duration: number; tracks: { handler: string; samples: { count: number; offset: Float64Array; size: Uint32Array } | null }[] }
 interface Modules {
     Mp4: { open(reader: unknown): Promise<MovieLike>; bytesReader(bytes: Uint8Array): unknown };
+    Mkv: { open(reader: unknown): Promise<MovieLike>; planCut(movie: MovieLike, request: unknown, reader: unknown): Promise<Plan>; assemble(plan: Plan, source: Uint8Array | Uint8Array[]): Uint8Array };
     Cut: { planCut(movie: MovieLike, request: unknown, reader: unknown): Promise<Plan>; planEdit(inputs: { movie: MovieLike; reader: unknown }[], request: unknown): Promise<Plan>; assemble(plan: Plan, source: Uint8Array | Uint8Array[]): Uint8Array };
 }
 
@@ -45,6 +46,7 @@ export function registerVideoCutSuite(g: Tdd, shared: Shared): void {
         const modules: Modules = {
             Mp4: require(path.join(root, 'src', 'webview', 'mp4Core.js')) as Modules['Mp4'],
             Cut: require(path.join(root, 'src', 'webview', 'mp4Cut.js')) as Modules['Cut'],
+            Mkv: require(path.join(root, 'src', 'webview', 'mkvCut.js')) as Modules['Mkv'],
         };
 
         g.teardown(() => { void shared.activateApi().then((api) => api.testing.setExportPicker(undefined)); });
@@ -59,10 +61,11 @@ export function registerVideoCutSuite(g: Tdd, shared: Shared): void {
             const movie = await modules.Mp4.open(modules.Mp4.bytesReader(source));
             return modules.Cut.planCut(movie, { segments }, modules.Mp4.bytesReader(source));
         };
-        const asPart = (name: string, p: Plan): { name: string; head: ArrayBuffer; ranges: ArrayBuffer } => ({
+        const asPart = (name: string, p: Plan): { name: string; head: ArrayBuffer; ranges: ArrayBuffer; inline?: ArrayBuffer } => ({
             name,
             head: p.head.buffer.slice(p.head.byteOffset, p.head.byteOffset + p.head.byteLength) as ArrayBuffer,
             ranges: wire(p.ranges),
+            ...(p.inline && p.inline.length ? { inline: p.inline.buffer.slice(p.inline.byteOffset, p.inline.byteOffset + p.inline.byteLength) as ArrayBuffer } : {}),
         });
         const read = (file: string): Uint8Array => new Uint8Array(fs.readFileSync(file));
         const strays = (): string[] => fs.readdirSync(folder).filter((name) => name.endsWith('.tmp'));
@@ -251,6 +254,26 @@ export function registerVideoCutSuite(g: Tdd, shared: Shared): void {
             assert.strictEqual(stranger.type, 'mediaSourceFailed');
             const elsewhere = api.testing.mediaSources(shared.uri('cut-video.mov'));
             assert.strictEqual((await elsewhere.read(9, added.token, 0, 10)).type, 'mediaSourceFailed');
+            await shared.closeAll();
+        });
+
+        g.test('a WebM cut is written from the file and from the new cluster bytes the plan carries, and opens again', async () => {
+            await shared.closeAll();
+            const api = await shared.activateApi();
+            await shared.openWithViewer('cut-video.webm');
+            const uri = shared.uri('cut-video.webm');
+            const source = read(uri.fsPath);
+            const reader = modules.Mp4.bytesReader(source);
+            const movie = await modules.Mkv.open(reader);
+            const p = await modules.Mkv.planCut(movie, { segments: [{ start: 1.5, end: 4.5 }] }, reader);
+            assert.ok(p.inline && p.inline.length > 0, 'the plan carries its own bytes');
+            const target = path.join(folder, 'trim.webm');
+            api.testing.setExportPicker(async (_suggested, format) => { assert.strictEqual(format, 'webm'); return vscode.Uri.file(target); });
+            await api.testing.dispatch(uri, { type: 'videoCut', format: 'webm', extra: [], sourceSize: source.length, parts: [asPart('cut-video (cut).webm', p)] });
+            assert.strictEqual(sha(read(target)), sha(modules.Mkv.assemble(p, source)));
+            const written = await modules.Mkv.open(modules.Mp4.bytesReader(read(target)));
+            assert.ok(Math.abs(written.duration - 3) < 0.05, String(written.duration));
+            assert.deepStrictEqual(strays(), []);
             await shared.closeAll();
         });
     });

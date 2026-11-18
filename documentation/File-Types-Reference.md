@@ -23,7 +23,7 @@ The family pages:
 | Presentations: PPTX, ODP | [file-types/presentations.md](file-types/presentations.md) |
 | Markdown, plain text, code and the preview page | [file-types/markdown-text-code.md](file-types/markdown-text-code.md) |
 | Images: PNG, JPEG, GIF, WebP, BMP, ICO, AVIF, SVG, TIFF, PSD, ICNS | [file-types/images.md](file-types/images.md) |
-| Audio and video: MP3, WAV, MP4, MOV, WebM (MP4, MOV and M4A can be cut without losing quality) | [file-types/audio-video.md](file-types/audio-video.md) |
+| Audio and video: MP3, WAV, MP4, MOV, WebM (MP4, MOV, M4A and WebM can be cut without losing quality) | [file-types/audio-video.md](file-types/audio-video.md) |
 | Archives: ZIP and relatives, TAR, GZ, ZST, XZ, BZ2, 7Z, RAR, CAB | [file-types/archives.md](file-types/archives.md) |
 | Databases: SQLite | [file-types/databases.md](file-types/databases.md) |
 | Columnar data: Parquet, Arrow, Feather, Avro | [file-types/columnar-data.md](file-types/columnar-data.md) |
