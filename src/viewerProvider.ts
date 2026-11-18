@@ -3,6 +3,7 @@ import { chunkedInitMessages, fitsSingleInit } from './chunking';
 import { toBase64 } from './encoding';
 import { saveExport, type ExportPicker } from './exportFile';
 import { saveVideoCut } from './videoCut';
+import { MediaSources, type MediaSourcePicker } from './mediaSources';
 import { pickFileToAdd, type AddFilePicker } from './pickFileToAdd';
 import { DocumentConverter, type ConvertOutcome } from './convertDocument';
 import { type ExtractOutcome, type ExtractUi, defaultExtractUi, extractArchive, extractRefused } from './archiveExtract';
@@ -246,6 +247,8 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         /** Replaces the Save dialog of exports (undefined puts the real dialog back), so a test can pick the target file. */
         setExportPicker: (picker: ExportPicker | undefined): void => { this.exportPicker = picker; },
         setAddFilePicker: (picker: AddFilePicker | undefined): void => { this.addFilePicker = picker; },
+        /** Replaces the Open dialog of "add a clip" and "use sound from another file" (undefined puts the real dialog back). */
+        setMediaSourcePicker: (picker: MediaSourcePicker | undefined): void => { this.mediaSourcePicker = picker; },
         /** Answers the "changed on disk, overwrite?" question without a dialog; undefined puts the real dialog back. */
         setOverwriteConfirm: (confirm: ((fileName: string) => Promise<boolean>) | undefined): void => { this.overwriteConfirm = confirm; },
         /** Runs the same in-place save as the Save command, for a document that has a viewer. */
@@ -265,8 +268,18 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
         },
     };
     private exportPicker: ExportPicker | undefined;
+    private mediaSourcePicker: MediaSourcePicker | undefined;
+    private readonly mediaSources = new Map<string, MediaSources>();
     private overwriteConfirm: ((fileName: string) => Promise<boolean>) | undefined;
     private addFilePicker: AddFilePicker | undefined;
+    private mediaSourcesFor(key: string): MediaSources {
+        let sources = this.mediaSources.get(key);
+        if (!sources) {
+            sources = new MediaSources();
+            this.mediaSources.set(key, sources);
+        }
+        return sources;
+    }
     readonly converter: DocumentConverter;
     private contentFontSent = 0;
     private contentFontLast: string | undefined;
@@ -355,6 +368,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             this.streamedDocuments.delete(key);
             this.handlers.delete(key);
             this.refreshers.delete(key);
+            this.mediaSources.delete(key);
             this.goTo.cancel(key);
             this.saves.close(key, 'The viewer was closed before the save finished.');
         });
@@ -434,7 +448,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                 case 'videoCut':
                     if (!canEditAsCopy(extension, readSettings())) break;
                     try {
-                        const outcome = await saveVideoCut(document.uri, message, this.exportPicker);
+                        const outcome = await saveVideoCut(document.uri, message, this.exportPicker, this.mediaSourcesFor(key));
                         if (outcome.type === 'exportFailed') {
                             this.logger.error(`${fileName}: video cut failed: ${outcome.message}`);
                             void vscode.window.showErrorMessage(outcome.message);
@@ -446,6 +460,20 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                         void vscode.window.showErrorMessage(vscode.l10n.t('The video could not be cut: {0}', reason));
                         await panel.webview.postMessage({ type: 'exportFailed', message: reason });
                     }
+                    break;
+                case 'mediaSourcePick':
+                    if (!canEditAsCopy(extension, readSettings())) break;
+                    try {
+                        await panel.webview.postMessage(await this.mediaSourcesFor(key).pick(message.id, message.kind, this.mediaSourcePicker));
+                    } catch (error) {
+                        const reason = error instanceof Error ? error.message : String(error);
+                        this.logger.error(`${fileName}: adding a clip failed: ${reason}`);
+                        await panel.webview.postMessage({ type: 'mediaSourceRefused', id: message.id, reason });
+                    }
+                    break;
+                case 'mediaSourceRead':
+                    if (!canEditAsCopy(extension, readSettings())) break;
+                    await panel.webview.postMessage(await this.mediaSourcesFor(key).read(message.id, message.token, message.start, message.end));
                     break;
                 case 'pickFileToAdd':
                     if (!canEditAsCopy(extension, readSettings())) break;

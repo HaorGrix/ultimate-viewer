@@ -1,4 +1,4 @@
-import { MAX_VIDEO_CUT_PARTS, checkRanges, type VideoCutFormat, type VideoCutPart } from './videoCutCheck';
+import { MAX_VIDEO_CUT_EXTRA, MAX_VIDEO_CUT_PARTS, MEDIA_TOKEN_PATTERN, checkRanges, type VideoCutExtra, type VideoCutFormat, type VideoCutPart } from './videoCutCheck';
 import { type BaselineKind, isBaselineKind } from './review/types';
 import { ACTIONS, type AiAction, type AiContext, MAX_CUSTOM_PROMPT, MAX_MAX_CHARS, validateContext } from './webview/aiContext';
 import { type Location, validateLocation } from './location';
@@ -24,7 +24,9 @@ export type WebviewMessage =
     | { type: 'save'; data: Uint8Array }
     | { type: 'state'; state: Record<string, unknown> }
     | { type: 'exportFile'; name: string; format: ExportFormat; data: Uint8Array }
-    | { type: 'videoCut'; format: VideoCutFormat; sourceSize: number; parts: VideoCutPart[] }
+    | { type: 'videoCut'; format: VideoCutFormat; sourceSize: number; extra: VideoCutExtra[]; parts: VideoCutPart[] }
+    | { type: 'mediaSourcePick'; id: number; kind: 'video' | 'audio' }
+    | { type: 'mediaSourceRead'; id: number; token: string; start: number; end: number }
     | { type: 'printFile'; name: string; data: Uint8Array }
     | { type: 'convertDocument'; target: 'md' | 'txt'; destination: 'save' | 'open' }
     | { type: 'extractArchive'; archiveName: string; entries: ExtractEntry[] }
@@ -50,6 +52,8 @@ export type ViewMode = 'hex' | 'auto';
 export type ExportFormat = 'html' | 'pdf' | 'docx' | 'csv' | 'tsv' | 'xlsx' | 'svg' | 'json' | 'md' | 'txt' | 'jsonl' | 'yaml' | 'toml' | 'xml' | 'png' | 'jpg' | 'webp' | 'avif' | 'bmp' | 'zip' | 'woff' | 'ttf' | 'otf' | 'stl' | 'obj' | 'ply' | 'kml' | 'gpx' | 'geojson' | 'pem' | 'der' | 'odt' | 'rtf' | 'ods' | 'epub' | 'sql' | 'tar' | 'tgz' | 'gz' | 'ico' | 'gif' | 'tiff' | 'wav' | 'ics' | 'vcf' | 'mbox' | 'gltf' | 'glb' | 'srt' | 'vtt' | 'bin' | 'ini' | 'csr' | 'hex' | 'lrc' | 'ass' | 'sub' | 'aiff' | 'py' | 'pptx' | 'mp3' | 'flac' | 'm4a' | 'ogg' | 'opus' | 'mid' | 'mp4' | 'mov';
 const EXPORT_FORMATS: readonly string[] = ['html', 'pdf', 'docx', 'csv', 'tsv', 'xlsx', 'svg', 'json', 'md', 'txt', 'jsonl', 'yaml', 'toml', 'xml', 'png', 'jpg', 'webp', 'avif', 'bmp', 'zip', 'woff', 'ttf', 'otf', 'stl', 'obj', 'ply', 'kml', 'gpx', 'geojson', 'pem', 'der', 'odt', 'rtf', 'ods', 'epub', 'sql', 'tar', 'tgz', 'gz', 'ico', 'gif', 'tiff', 'wav', 'ics', 'vcf', 'mbox', 'gltf', 'glb', 'srt', 'vtt', 'bin', 'ini', 'csr', 'hex', 'lrc', 'ass', 'sub', 'aiff', 'py', 'pptx', 'mp3', 'flac', 'm4a', 'ogg', 'opus', 'mid', 'mp4', 'mov'];
 const MAX_ERROR_LENGTH = 500;
+/** The most bytes one read of an added file may ask for. */
+export const MAX_MEDIA_READ_BYTES = 32 * 1024 * 1024;
 /** Largest view state (scroll, zoom, page, selection) the host keeps per document. */
 export const MAX_STATE_BYTES = 64 * 1024;
 
@@ -113,10 +117,10 @@ function parseExtractEntries(value: unknown, maxBytes: number): ExtractEntry[] |
     return entries;
 }
 
-/** Byte ranges arrive as plain bytes: 64-bit little-endian numbers, start then end, one pair after another. */
+/** Byte ranges arrive as plain bytes: 64-bit little-endian numbers, source then start then end, one triple after another. */
 function decodeRanges(value: unknown): Float64Array | null {
     const raw = toBytes(value);
-    if (!raw || raw.byteLength === 0 || raw.byteLength % 16 !== 0) return null;
+    if (!raw || raw.byteLength === 0 || raw.byteLength % 24 !== 0) return null;
     const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
     const out = new Float64Array(raw.byteLength / 8);
     for (let i = 0; i < out.length; i += 1) out[i] = view.getFloat64(i * 8, true);
@@ -181,6 +185,17 @@ export function parseWebviewMessage(raw: unknown, maxBytes: number): WebviewMess
             if (format !== 'mp4' && format !== 'mov' && format !== 'm4a') return null;
             if (typeof sourceSize !== 'number' || !Number.isSafeInteger(sourceSize) || sourceSize <= 0) return null;
             if (!Array.isArray(parts) || parts.length === 0 || parts.length > MAX_VIDEO_CUT_PARTS) return null;
+            const extra: VideoCutExtra[] = [];
+            if (message.extra !== undefined) {
+                if (!Array.isArray(message.extra) || message.extra.length > MAX_VIDEO_CUT_EXTRA) return null;
+                for (const item of message.extra as Record<string, unknown>[]) {
+                    if (typeof item !== 'object' || item === null) return null;
+                    if (typeof item.token !== 'string' || !MEDIA_TOKEN_PATTERN.test(item.token)) return null;
+                    if (typeof item.size !== 'number' || !Number.isSafeInteger(item.size) || item.size <= 0) return null;
+                    extra.push({ token: item.token, size: item.size });
+                }
+            }
+            const sizes = [sourceSize, ...extra.map((e) => e.size)];
             const checked: VideoCutPart[] = [];
             for (const part of parts as Record<string, unknown>[]) {
                 if (typeof part !== 'object' || part === null) return null;
@@ -188,10 +203,23 @@ export function parseWebviewMessage(raw: unknown, maxBytes: number): WebviewMess
                 if (!head || head.byteLength === 0 || head.byteLength > maxBytes) return null;
                 if (typeof part.name !== 'string' || !isSafeExportName(part.name, format)) return null;
                 const ranges = decodeRanges(part.ranges);
-                if (!ranges || checkRanges(ranges, sourceSize) === null) return null;
+                if (!ranges || checkRanges(ranges, sizes) === null) return null;
                 checked.push({ name: part.name, head, ranges });
             }
-            return { type: 'videoCut', format, sourceSize, parts: checked };
+            return { type: 'videoCut', format, sourceSize, extra, parts: checked };
+        }
+        case 'mediaSourcePick': {
+            const { id, kind } = message;
+            if (typeof id !== 'number' || !Number.isSafeInteger(id) || id < 0) return null;
+            return kind === 'video' || kind === 'audio' ? { type: 'mediaSourcePick', id, kind } : null;
+        }
+        case 'mediaSourceRead': {
+            const { id, token, start, end } = message;
+            if (typeof id !== 'number' || !Number.isSafeInteger(id) || id < 0) return null;
+            if (typeof token !== 'string' || !MEDIA_TOKEN_PATTERN.test(token)) return null;
+            if (typeof start !== 'number' || typeof end !== 'number' || !Number.isSafeInteger(start) || !Number.isSafeInteger(end)) return null;
+            if (start < 0 || end <= start || end - start > MAX_MEDIA_READ_BYTES) return null;
+            return { type: 'mediaSourceRead', id, token, start, end };
         }
         case 'printFile': {
             const data = toBytes(message.data);

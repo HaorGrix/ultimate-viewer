@@ -4,7 +4,7 @@ import { SaveFailure, describeWriteError } from './atomicWrite';
 type NodeFs = typeof import('fs/promises');
 const nodeFs = (): Promise<NodeFs> => import('fs/promises');
 
-/** What to write: the header bytes, then these byte ranges of the source file in order. `ranges` holds start, end, start, end ... */
+/** What to write: the header bytes, then these byte ranges of the source files in order. `ranges` holds source, start, end, source, start, end ... */
 export interface CopyPlan {
     head: Uint8Array;
     ranges: ArrayLike<number>;
@@ -80,7 +80,7 @@ async function randomHex(count: number): Promise<string> {
 /** The number of bytes a plan writes. */
 export function planSize(plan: CopyPlan): number {
     let total = plan.head.byteLength;
-    for (let i = 0; i + 1 < plan.ranges.length; i += 2) total += plan.ranges[i + 1] - plan.ranges[i];
+    for (let i = 0; i + 2 < plan.ranges.length; i += 3) total += plan.ranges[i + 2] - plan.ranges[i + 1];
     return total;
 }
 
@@ -101,6 +101,12 @@ async function sameFile(fsApi: CopyFs, source: string, target: string): Promise<
     }
 }
 
+async function closeAll(sources: Map<number, CopyReadHandle>): Promise<void> {
+    const open = [...sources.values()];
+    sources.clear();
+    for (const handle of open) await handle.close().catch(() => undefined);
+}
+
 async function writeAll(handle: CopyWriteHandle, bytes: Uint8Array, length: number): Promise<void> {
     let done = 0;
     while (done < length) {
@@ -116,10 +122,12 @@ async function writeAll(handle: CopyWriteHandle, bytes: Uint8Array, length: numb
  * full disk or any other failure removes the temporary file and leaves the target as it was. The source file is never written,
  * and a target that is the source file is refused before anything is done.
  */
-export async function copyRangesAtomic(sourcePath: string, targetPath: string, plan: CopyPlan, options: CopyOptions, fsApi: CopyFs = nodeCopyFs): Promise<void> {
+export async function copyRangesAtomic(sourcePaths: readonly string[], targetPath: string, plan: CopyPlan, options: CopyOptions, fsApi: CopyFs = nodeCopyFs): Promise<void> {
     const fileName = splitPath(targetPath).base;
-    if (await sameFile(fsApi, sourcePath, targetPath)) {
-        throw new SaveFailure(`${fileName} is the video this cut is made from. Choose another name: the cut cannot replace the original while it is being read.`, 'same-file');
+    for (const sourcePath of sourcePaths) {
+        if (await sameFile(fsApi, sourcePath, targetPath)) {
+            throw new SaveFailure(`${fileName} is a video this cut is made from. Choose another name: the cut cannot replace a file while it is being read.`, 'same-file');
+        }
     }
     let mode = 0o644;
     let real = targetPath;
@@ -137,24 +145,31 @@ export async function copyRangesAtomic(sourcePath: string, targetPath: string, p
     const total = planSize(plan);
     const chunk = Math.max(64 * 1024, options.chunk ?? DEFAULT_CHUNK);
     const buffer = new Uint8Array(chunk);
-    let source: CopyReadHandle | undefined;
+    const sources = new Map<number, CopyReadHandle>();
     let target: CopyWriteHandle | undefined;
     let created = false;
     try {
-        source = await fsApi.openRead(sourcePath);
         target = await fsApi.openWrite(temp, mode);
         created = true;
         await writeAll(target, plan.head, plan.head.byteLength);
         let done = plan.head.byteLength;
         options.onProgress(done, total);
-        for (let r = 0; r + 1 < plan.ranges.length; r += 2) {
-            let position = plan.ranges[r];
-            const end = plan.ranges[r + 1];
+        for (let r = 0; r + 2 < plan.ranges.length; r += 3) {
+            const index = plan.ranges[r];
+            let source = sources.get(index);
+            if (!source) {
+                const path = sourcePaths[index];
+                if (path === undefined) throw new Error('The cut names a file that is not part of it.');
+                source = await fsApi.openRead(path);
+                sources.set(index, source);
+            }
+            let position = plan.ranges[r + 1];
+            const end = plan.ranges[r + 2];
             while (position < end) {
                 if (options.isCancelled()) throw new CopyCancelled();
                 const want = Math.min(chunk, end - position);
                 const { bytesRead } = await source.read(buffer, 0, want, position);
-                if (bytesRead <= 0) throw new Error('The video is shorter than it was when it was opened. It was changed while it was being cut.');
+                if (bytesRead <= 0) throw new Error('A video is shorter than it was when it was opened. It was changed while it was being cut.');
                 await writeAll(target, buffer, bytesRead);
                 position += bytesRead;
                 done += bytesRead;
@@ -165,12 +180,11 @@ export async function copyRangesAtomic(sourcePath: string, targetPath: string, p
         await target.sync();
         await target.close();
         target = undefined;
-        await source.close();
-        source = undefined;
+        await closeAll(sources);
         await fsApi.rename(temp, real);
     } catch (error) {
         if (target) await target.close().catch(() => undefined);
-        if (source) await source.close().catch(() => undefined);
+        await closeAll(sources);
         if (created) await fsApi.unlink(temp).catch(() => undefined);
         if (error instanceof CopyCancelled) throw error;
         throw describeWriteError(error, fileName);
