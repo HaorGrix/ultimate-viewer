@@ -248,48 +248,93 @@
         return out;
     }
 
-    async function resolveSegments(movie, segments, ref, reader) {
-        const wanted = plainRanges(movie, segments);
-        const resolve = async (start, end) => {
-            const from = await startSample(movie, ref, start, reader);
-            const toStrict = strictEndSample(ref, from, end);
-            const toCover = endSample(ref, from, end);
-            if (toCover <= from) throw new Mp4Error('too-short', 'A kept part is too short to hold a whole frame.');
-            const s = sampleData(ref);
-            return { requestedStart: start, requestedEnd: end, start: s.pres[from], from, to: toStrict, toStrict, toCover, merged: false, atEnd: toCover >= s.count };
-        };
-        const out = [];
-        let current = await resolve(wanted[0].start, wanted[0].end);
-        for (let i = 1; i < wanted.length; i += 1) {
-            const next = await resolve(wanted[i].start, wanted[i].end);
-            if (next.from < current.toStrict) {
-                current = await resolve(current.requestedStart, Math.max(current.requestedEnd, wanted[i].end));
-                current.merged = true;
-            } else {
-                out.push(current);
-                current = next;
-            }
-        }
-        out.push(current);
-        // A part that another part follows stops at the last frame that can be kept without playing anything extra. The last part keeps every frame shown before the
-        // requested end, including the reference frames stored after them, and stops on the frame that holds the requested end (the edit list ends playback there).
-        out.forEach((seg, index) => {
-            const last = index === out.length - 1;
-            seg.to = last ? seg.toCover : seg.toStrict;
-            if (seg.to <= seg.from) throw new Mp4Error('too-short', 'A kept part is too short to hold a whole frame.');
-            const actual = rangeEnd(ref, seg.from, seg.to);
-            seg.end = last ? Math.min(actual, coverEnd(ref, seg.from, seg.toCover, seg.requestedEnd)) : actual;
-            seg.atEnd = last && seg.toCover >= sampleData(ref).count;
-        });
-        return out;
+    /** Resolves one wanted range against the picture track `ref` of `movie`: the keyframe it starts on and the samples it keeps. */
+    async function resolveOne(movie, ref, start, end, reader) {
+        const from = await startSample(movie, ref, start, reader);
+        const toStrict = strictEndSample(ref, from, end);
+        const toCover = endSample(ref, from, end);
+        if (toCover <= from) throw new Mp4Error('too-short', 'A kept part is too short to hold a whole frame.');
+        const s = sampleData(ref);
+        return { requestedStart: start, requestedEnd: end, start: s.pres[from], from, to: toStrict, toStrict, toCover, merged: false, atEnd: toCover >= s.count, ref };
     }
 
-    /** The ranges as they will be cut, for the interface to show before anything is written. `keep` is the same as for planCut. */
+    /**
+     * A part that another part follows stops at the last frame that can be kept without playing anything extra. The last part
+     * keeps every frame shown before the requested end, including the reference frames stored after them, and stops on the frame
+     * that holds the requested end (the edit list ends playback there).
+     */
+    function settleEnds(list) {
+        list.forEach((seg, index) => {
+            const last = index === list.length - 1;
+            seg.to = last ? seg.toCover : seg.toStrict;
+            if (seg.to <= seg.from) throw new Mp4Error('too-short', 'A kept part is too short to hold a whole frame.');
+            const actual = rangeEnd(seg.ref, seg.from, seg.to);
+            seg.end = last ? Math.min(actual, coverEnd(seg.ref, seg.from, seg.toCover, seg.requestedEnd)) : actual;
+            seg.atEnd = last && seg.toCover >= sampleData(seg.ref).count;
+        });
+        return list;
+    }
+
+    /** The picture track of a movie that can be cut, or null. */
+    const pictureOf = (movie) => movie.tracks.find((t) => t.handler === 'vide' && t.samples && t.samples.count > 0) || null;
+
+    /**
+     * Turns the requested ranges into the ranges that can be copied. When every range is of the first file they are sorted,
+     * clamped to the video, each starting on a keyframe, and merged when the keyframe of one starts before the previous one ends
+     * (the gap is shorter than the keyframe spacing, so it cannot be cut out without re-encoding). Ranges of several files keep the
+     * order they were given in.
+     */
+    async function resolveEdit(inputs, segments, picture) {
+        const single = segments.every((seg) => !seg.source);
+        if (single) {
+            const movie = inputs[0].movie;
+            const ref = picture ? pictureOf(movie) : null;
+            const wanted = plainRanges(movie, segments);
+            if (!ref) return wanted.map((r) => ({ source: 0, requestedStart: r.start, requestedEnd: r.end, start: r.start, end: r.end, merged: false, atEnd: r.end >= movie.duration - EPSILON }));
+            const out = [];
+            const reader = inputs[0].reader;
+            let current = await resolveOne(movie, ref, wanted[0].start, wanted[0].end, reader);
+            for (let i = 1; i < wanted.length; i += 1) {
+                const next = await resolveOne(movie, ref, wanted[i].start, wanted[i].end, reader);
+                if (next.from < current.toStrict) {
+                    current = await resolveOne(movie, ref, current.requestedStart, Math.max(current.requestedEnd, wanted[i].end), reader);
+                    current.merged = true;
+                } else {
+                    out.push(current);
+                    current = next;
+                }
+            }
+            out.push(current);
+            out.forEach((seg) => { seg.source = 0; });
+            return picture ? settleEnds(out) : out;
+        }
+        const out = [];
+        for (const seg of segments) {
+            const index = seg.source || 0;
+            const input = inputs[index];
+            if (!input) throw new Mp4Error('bad-source', 'A part names a file that was not added.');
+            const movie = input.movie;
+            const start = Math.max(0, Number(seg.start));
+            const end = Math.min(movie.duration, Number(seg.end));
+            if (!Number.isFinite(start) || !Number.isFinite(end) || end - start <= EPSILON) continue;
+            const ref = picture ? pictureOf(movie) : null;
+            if (picture && !ref) throw new Mp4Error('incompatible', 'One of the clips has no picture.');
+            if (!ref) out.push({ source: index, requestedStart: start, requestedEnd: end, start, end, merged: false, atEnd: end >= movie.duration - EPSILON });
+            else out.push({ ...(await resolveOne(movie, ref, start, end, input.reader)), source: index });
+        }
+        if (out.length === 0) throw new Mp4Error('empty', 'There is nothing to keep.');
+        return picture ? settleEnds(out) : out;
+    }
+
+    /** The ranges as they will be cut, for the interface to show before anything is written. `keep` is the same as for planEdit. */
+    async function previewEdit(inputs, segments, keep) {
+        for (const input of inputs) for (const track of input.movie.tracks) track.movieScale = input.movie.mvhd.timescale;
+        const picture = keep !== 'audio' && Boolean(pictureOf(inputs[0].movie));
+        return resolveEdit(inputs, segments, picture);
+    }
+
     async function previewSegments(movie, segments, keep, reader) {
-        for (const track of movie.tracks) track.movieScale = movie.mvhd.timescale;
-        const video = keep === 'audio' ? null : movie.tracks.find((t) => t.handler === 'vide' && t.samples && t.samples.count > 0);
-        if (!video) return plainRanges(movie, segments).map((r) => ({ requestedStart: r.start, requestedEnd: r.end, start: r.start, end: r.end, merged: false, atEnd: r.end >= movie.duration - EPSILON }));
-        return resolveSegments(movie, segments, video, reader);
+        return previewEdit([{ movie, reader }], segments, keep, reader);
     }
 
     /** The first sample of `track` whose start is nearest to `time` (seconds, movie timeline); `before` picks the last one that starts at or before it. */
@@ -332,17 +377,19 @@
      * Chooses the samples of a sound track for each range so that the sound follows the picture. Each range takes whole
      * sound blocks. The first range is trimmed exactly (the part of the first block before the start is skipped by the
      * edit list); every later range picks the block that keeps the sound in step with the picture, so the sound never
-     * drifts from the picture by more than half a block, however many ranges are joined.
-     * @returns {{ ranges: [number, number][], skip: number, delay: number }} skip: seconds of the first block that are not played; delay: seconds the sound starts after the picture
+     * drifts from the picture by more than half a block, however many ranges are joined. `tracks[k]` is the sound track
+     * that range k is taken from (the same track for every range, or one track per file when clips are joined).
+     * @returns {{ pieces: { track: object, a: number, b: number }[], skip: number, delay: number }} skip: seconds of the first block that are not played; delay: seconds the sound starts after the picture
      */
-    function soundRanges(track, segments) {
-        const s = sampleData(track);
-        const ranges = [];
+    function soundRanges(tracks, segments) {
+        const pieces = [];
         let outVideo = 0;
         let outSound = 0;
         let skip = 0;
         let delay = 0;
         segments.forEach((segment, k) => {
+            const track = tracks[k];
+            const s = sampleData(track);
             const lag = outSound - outVideo;
             let a;
             let epsilon = 0;
@@ -359,11 +406,11 @@
             }
             const target = segment.end + epsilon;
             const b = segment.atEnd ? s.count : Math.min(s.count, Math.max(a + 1, nearestBoundary(track, target)));
-            ranges.push([a, b]);
+            pieces.push({ track, a, b });
             outSound += boundary(track, b) - boundary(track, a);
             outVideo += segment.end - segment.start;
         });
-        return { ranges, skip, delay };
+        return { pieces, skip, delay };
     }
 
     // ---------------------------------------------------------------- tables
@@ -467,107 +514,154 @@
 
     // ---------------------------------------------------------------- planning
 
+    /** The bytes that tell a decoder about the codec of a track. Two clips can be joined only when these are the same. */
+    function descriptionOf(track) {
+        const stsd = Mp4.find(track.stbl.children, 'stsd');
+        return track.movie.bytes.subarray(stsd.start, stsd.end);
+    }
+
+    function sameTrackKind(a, b) {
+        if (a.handler !== b.handler || a.mdhd.timescale !== b.mdhd.timescale) return false;
+        const x = descriptionOf(a);
+        const y = descriptionOf(b);
+        return x.length === y.length && x.every((value, i) => value === y[i]);
+    }
+
+    const soundsOf = (movie) => movie.tracks.filter((t) => t.handler === 'soun' && t.samples && t.samples.count > 0);
+
     /**
-     * Builds the plan for a cut.
-     * @param {object} movie from UVMp4.open
-     * @param {{ segments: {start: number, end: number}[], keep?: 'all' | 'video' | 'audio', dropMetadata?: boolean, rotation?: number | null }} request
-     * @param {{ size: number, read(start: number, end: number): Promise<Uint8Array> }} [reader] the file, to look at the first bytes of the keyframes
+     * Builds the plan for an edit of one or several files.
+     * @param {{ movie: object, reader: { size: number, read(start: number, end: number): Promise<Uint8Array> } }[]} inputs the files; the first is the one that is open
+     * @param {{ segments: {source?: number, start: number, end: number}[], keep?: 'all' | 'video' | 'audio', audio?: {source: number, start?: number} | null, dropMetadata?: boolean, rotation?: number | null }} request
+     *   segments: the parts to keep, in the order they are joined (source: which file, 0 when left out). audio: use the sound of another file for the whole result.
+     * @returns the new header bytes, the byte ranges (source, start, end) that follow it, and a description of what was kept
      */
-    async function planCut(movie, request, reader) {
+    async function planEdit(inputs, request) {
         const keep = request.keep || 'all';
-        const mts = movie.mvhd.timescale;
-        for (const track of movie.tracks) track.movieScale = mts;
+        inputs.forEach(({ movie }, source) => movie.tracks.forEach((track) => { track.movieScale = movie.mvhd.timescale; track.movie = movie; track.source = source; }));
         if (request.rotation !== undefined && request.rotation !== null && !MATRICES[request.rotation]) throw new Mp4Error('bad-rotation', 'The turn must be 0, 90, 180 or 270 degrees.');
+        const lead = inputs[0].movie;
+        const mts = lead.mvhd.timescale;
+        const external = request.audio || null;
+        if (external && !inputs[external.source]) throw new Mp4Error('bad-source', 'The sound names a file that was not added.');
 
-        // One picture track (the first) and every sound track; anything else is left out and listed.
-        const usable = (track, type) => track.handler === type && track.samples && track.samples.count > 0;
-        const video = keep === 'audio' ? null : movie.tracks.find((t) => usable(t, 'vide')) || null;
-        const sounds = keep === 'video' ? [] : movie.tracks.filter((t) => usable(t, 'soun'));
-        const kept = [video, ...sounds].filter(Boolean);
+        // What is kept: the first file's picture track and its sound tracks, or the sound of another file. Anything else is left out and listed.
+        const picture = keep === 'audio' ? null : pictureOf(lead);
+        const templateSounds = keep === 'video' || external ? [] : soundsOf(lead);
+        const used = [...new Set(request.segments.map((seg) => seg.source || 0))];
+        for (const index of used) {
+            if (!inputs[index]) throw new Mp4Error('bad-source', 'A part names a file that was not added.');
+            const movie = inputs[index].movie;
+            if (picture) {
+                const other = pictureOf(movie);
+                if (!other) throw new Mp4Error('incompatible', 'One of the clips has no picture.');
+                if (!sameTrackKind(picture, other)) throw new Mp4Error('incompatible', 'The clips were not made with the same settings, so they cannot be joined without re-encoding.');
+            }
+            const sounds = soundsOf(movie);
+            if (sounds.length < templateSounds.length) throw new Mp4Error('incompatible', 'One of the clips has no sound, or fewer sound tracks than the first.');
+            templateSounds.forEach((track, j) => {
+                if (!sameTrackKind(track, sounds[j])) throw new Mp4Error('incompatible', 'The clips were not made with the same settings, so they cannot be joined without re-encoding.');
+            });
+        }
+        const replacement = external ? soundsOf(inputs[external.source].movie)[0] : null;
+        if (external && !replacement) throw new Mp4Error('no-sound', 'The other file has no sound.');
+        const kept = [picture, ...templateSounds, replacement].filter(Boolean);
         if (kept.length === 0) throw new Mp4Error('nothing-left', 'No track is left to keep.');
-        const dropped = movie.tracks.filter((t) => !kept.includes(t));
+        const dropped = lead.tracks.filter((t) => !kept.includes(t));
 
-        const segments = video ? await resolveSegments(movie, request.segments, video, reader) : await previewSegments(movie, request.segments, 'audio', reader);
+        const segments = await resolveEdit(inputs, request.segments, Boolean(picture));
         const duration = segments.reduce((sum, seg) => sum + (seg.end - seg.start), 0);
 
-        // The samples each kept track keeps, as ranges of sample numbers, one per kept part.
-        const picks = new Map();
-        const shifts = new Map();
-        if (video) {
-            picks.set(video, segments.map((seg) => [seg.from, seg.to]));
-            shifts.set(video, { skip: 0, delay: 0 });
-        }
-        for (const track of sounds) {
-            const result = soundRanges(track, segments);
-            picks.set(track, result.ranges);
-            shifts.set(track, { skip: result.skip, delay: result.delay });
+        // The samples each output track takes, as pieces: sample numbers of a track of one of the files.
+        const specs = [];
+        if (picture) specs.push({ template: picture, pieces: segments.map((seg) => ({ track: seg.ref, a: seg.from, b: seg.to })), skip: 0, delay: 0 });
+        templateSounds.forEach((template, j) => {
+            const result = soundRanges(segments.map((seg) => soundsOf(inputs[seg.source].movie)[j]), segments);
+            specs.push({ template, pieces: result.pieces, skip: result.skip, delay: result.delay });
+        });
+        if (replacement) {
+            const from = Math.max(0, Number(external.start) || 0);
+            const result = soundRanges([replacement], [{ start: from, end: from + duration, atEnd: from + duration >= boundary(replacement, replacement.samples.count) - EPSILON }]);
+            specs.push({ template: replacement, pieces: result.pieces, skip: result.skip, delay: result.delay });
         }
 
-        // The samples of each kept track in output order, as flat lists.
-        const outTracks = kept.map((track) => {
-            const s = sampleData(track);
-            const list = picks.get(track);
+        // The samples of each output track in output order, as flat lists.
+        const outTracks = specs.map((spec) => {
+            const pieces = spec.pieces;
             let count = 0;
-            for (const [a, b] of list) count += b - a;
+            for (const piece of pieces) count += piece.b - piece.a;
+            const withCts = pieces.some((piece) => piece.track.samples.cts);
+            const withStss = pieces.some((piece) => piece.track.samples.hasStss);
             const sizes = new Array(count);
             const durations = new Array(count);
-            const cto = s.cts ? new Array(count) : null;
+            const cto = withCts ? new Array(count) : null;
             const syncNumbers = [];
-            const sourceIndex = new Int32Array(count);
+            const place = { source: new Uint8Array(count), offset: new Float64Array(count), description: new Uint16Array(count) };
             let at = 0;
             let dts = 0;
             let minPresentation = Infinity;
-            for (const [a, b] of list) {
+            let cttsVersion = 0;
+            for (const { track, a, b } of pieces) {
+                const s = sampleData(track);
+                if (s.cts && s.cttsVersion === 1) cttsVersion = 1;
                 for (let i = a; i < b; i += 1, at += 1) {
                     sizes[at] = s.size[i];
                     durations[at] = s.duration[i];
-                    if (cto) cto[at] = s.cts[i];
-                    if (s.hasStss && s.sync[i]) syncNumbers.push(at + 1);
-                    sourceIndex[at] = i;
+                    if (cto) cto[at] = s.cts ? s.cts[i] : 0;
+                    if (withStss && (s.hasStss ? s.sync[i] : 1)) syncNumbers.push(at + 1);
+                    place.source[at] = track.source;
+                    place.offset[at] = s.offset[i];
+                    place.description[at] = s.description[i];
                     minPresentation = Math.min(minPresentation, dts + (cto ? cto[at] : 0));
                     dts += s.duration[i];
                 }
             }
-            return { track, sizes, durations, cto, syncNumbers, sourceIndex, count, mediaDuration: dts, minPresentation, allSync: syncNumbers.length === count, chunkList: [], chunkOffsets: [] };
+            return { track: spec.template, shift: { skip: spec.skip, delay: spec.delay }, sizes, durations, cto, cttsVersion, withStss, syncNumbers, place, count, mediaDuration: dts, minPresentation, allSync: syncNumbers.length === count, chunkList: [], chunkOffsets: [], pieces };
         });
 
-        // File layout: runs of samples that sit next to each other in the original (one chunk each), placed in the order of the original file.
+        // Track numbers: the first file's numbers are kept; a track from another file takes a free number when its own is taken.
+        const taken = new Set();
+        for (const out of outTracks) {
+            let id = out.track.tkhd.trackId;
+            if (taken.has(id)) id = Math.max(...taken, ...lead.tracks.map((t) => t.tkhd.trackId)) + 1;
+            taken.add(id);
+            out.trackId = id;
+        }
+
+        // File layout: runs of samples that sit next to each other in one file (one chunk each), placed in the order of the files.
         const runs = [];
         for (const out of outTracks) {
-            const s = out.track.samples;
+            const { source, offset, description } = out.place;
             let begin = 0;
             for (let at = 1; at <= out.count; at += 1) {
-                const joined = at < out.count
-                    && s.offset[out.sourceIndex[at]] === s.offset[out.sourceIndex[at - 1]] + s.size[out.sourceIndex[at - 1]]
-                    && s.description[out.sourceIndex[at]] === s.description[out.sourceIndex[at - 1]];
+                const joined = at < out.count && source[at] === source[at - 1] && description[at] === description[at - 1] && offset[at] === offset[at - 1] + out.sizes[at - 1];
                 if (joined) continue;
-                const first = out.sourceIndex[begin];
-                const last = out.sourceIndex[at - 1];
-                const run = { out, firstOut: begin, samples: at - begin, desc: s.description[first], start: s.offset[first], end: s.offset[last] + s.size[last], position: 0 };
+                const run = { out, firstOut: begin, samples: at - begin, desc: description[begin], source: source[begin], start: offset[begin], end: offset[at - 1] + out.sizes[at - 1], position: 0 };
                 runs.push(run);
                 out.chunkList.push(run);
                 begin = at;
             }
         }
-        const byPlace = runs.slice().sort((a, b) => a.start - b.start || a.end - b.end);
+        const byPlace = runs.slice().sort((a, b) => a.source - b.source || a.start - b.start || a.end - b.end);
         const ranges = [];
         let payload = 0;
         for (const run of byPlace) {
             const last = ranges[ranges.length - 1];
-            if (last && run.start < last[1]) throw new Mp4Error('overlap', 'Two frames share the same bytes in this file.');
             run.position = payload;
-            if (last && run.start === last[1]) last[1] = run.end; else ranges.push([run.start, run.end]);
+            // Runs that touch are one range; runs that overlap (the same frames used twice) stay separate.
+            if (last && last[0] === run.source && run.start === last[2]) last[2] = run.end; else ranges.push([run.source, run.start, run.end]);
             payload += run.end - run.start;
         }
         if (ranges.length > MAX_RANGES) throw new Mp4Error('too-fragmented', 'The kept parts are spread over too many places to copy.');
 
-        const ftyp = movie.ftyp || new Uint8Array(0);
-        const wide = payload + movie.bytes.length + ftyp.length + 65536 > 0xfffffff0;
+        const ftyp = lead.ftyp || new Uint8Array(0);
+        const wide = payload + lead.bytes.length + ftyp.length + 65536 > 0xfffffff0;
         const mdatHeader = payload + 8 > 0xffffffff ? 16 : 8;
-        const options = { duration, mts, wide, dropMetadata: Boolean(request.dropMetadata), rotation: request.rotation, dropped, movieDuration: Math.round(duration * mts) };
+        const nextTrackId = Math.max(...taken) + 1;
+        const options = { duration, mts, wide, dropMetadata: Boolean(request.dropMetadata), rotation: request.rotation, dropped, movieDuration: Math.round(duration * mts), nextTrackId };
         const build = (base) => {
-            for (const out of outTracks) out.chunkOffsets = out.chunkList.map((run) => base + run.position);
-            return rebuildMoov(movie, outTracks, shifts, options);
+            for (const out of outTracks) { out.chunkOffsets = out.chunkList.map((run) => base + run.position); out.wide = wide; }
+            return rebuildMoov(lead, outTracks, options);
         };
         // The index holds the places of the data, and the data starts after the index: measure it first, then write it for real.
         const base = ftyp.length + build(0).length + mdatHeader;
@@ -582,17 +676,22 @@
         }
         header.set([0x6d, 0x64, 0x61, 0x74], 4);
         const head = concat([ftyp, moov, header]);
-        const describe = (track) => ({ handler: track.handler, sampleEntry: track.sampleEntry, ranges: picks.has(track) ? picks.get(track) : [], samples: picks.has(track) ? picks.get(track).reduce((sum, r) => sum + r[1] - r[0], 0) : 0 });
+        const describe = (spec) => ({ handler: spec.template.handler, sampleEntry: spec.template.sampleEntry, ranges: spec.pieces.map((p) => [p.a, p.b]), samples: spec.pieces.reduce((sum, p) => sum + p.b - p.a, 0), pieces: spec.pieces.map((p) => ({ source: p.track.source, a: p.a, b: p.b })) });
         return {
             lossless: true,
-            segments: segments.map((seg) => ({ requestedStart: seg.requestedStart, requestedEnd: seg.requestedEnd, start: seg.start, end: seg.end, merged: seg.merged })),
+            segments: segments.map((seg) => ({ source: seg.source, requestedStart: seg.requestedStart, requestedEnd: seg.requestedEnd, start: seg.start, end: seg.end, merged: seg.merged })),
             duration,
             head,
             ranges,
             totalSize: head.length + payload,
-            keptTracks: kept.map(describe),
-            droppedTracks: dropped.map(describe),
+            keptTracks: specs.map(describe),
+            droppedTracks: dropped.map((track) => ({ handler: track.handler, sampleEntry: track.sampleEntry })),
         };
+    }
+
+    /** The plan for a cut of one file. */
+    async function planCut(movie, request, reader) {
+        return planEdit([{ movie, reader }], { ...request, segments: request.segments.map((seg) => ({ ...seg, source: 0 })) });
     }
 
     // ---------------------------------------------------------------- writing the index
@@ -605,34 +704,40 @@
         return out;
     }
 
-    function rebuildMoov(movie, outTracks, shifts, o) {
-        const bytes = movie.bytes;
-        const parts = [];
+    function rebuildMoov(lead, outTracks, o) {
+        const bytes = lead.bytes;
         const droppedIds = new Set(o.dropped.map((t) => t.tkhd.trackId));
-        for (const node of movie.tree) {
+        const parts = [];
+        const after = [];
+        for (const node of lead.tree) {
             if (node.type === 'mvhd') {
                 parts.push(patchedCopy(bytes, node, (view, header) => {
                     const version = bytes[node.start + header];
-                    if (version === 1) setU64(view, header + 24, Math.round(o.duration * o.mts)); else view.setUint32(header + 16, Math.round(o.duration * o.mts));
+                    if (version === 1) {
+                        setU64(view, header + 24, Math.round(o.duration * o.mts));
+                        view.setUint32(header + 108, o.nextTrackId);
+                    } else {
+                        view.setUint32(header + 16, Math.round(o.duration * o.mts));
+                        view.setUint32(header + 96, o.nextTrackId);
+                    }
                 }));
-            } else if (node.type === 'trak') {
-                const out = outTracks.find((t) => t.track.trak === node);
-                if (out) parts.push(rebuildTrak(movie, out, shifts.get(out.track), o, droppedIds));
+            } else if (node.type === 'trak' || node.type === 'mvex') {
+                continue;
             } else if ((node.type === 'udta' || node.type === 'meta') && o.dropMetadata) {
                 continue;
-            } else if (node.type === 'mvex') {
-                continue;
             } else {
-                parts.push(copyOf(bytes, node));
+                after.push(copyOf(bytes, node));
             }
         }
-        return box('moov', parts);
+        for (const out of outTracks) parts.push(rebuildTrak(lead, out, o, droppedIds));
+        return box('moov', parts.concat(after));
     }
 
-    function rebuildTrak(movie, out, shift, o, droppedIds) {
-        const bytes = movie.bytes;
+    function rebuildTrak(lead, out, o, droppedIds) {
         const track = out.track;
+        const bytes = track.movie.bytes;
         const node = track.trak;
+        const shift = out.shift;
         const movieDuration = o.movieDuration;
         const delay = Math.round(shift.delay * o.mts);
         const segmentDuration = Math.max(0, movieDuration - delay);
@@ -648,6 +753,8 @@
             if (child.type === 'tkhd') {
                 parts.push(patchedCopy(bytes, child, (view, header) => {
                     const version = bytes[child.start + header];
+                    const idAt = header + (version === 1 ? 20 : 12);
+                    view.setUint32(idAt, out.trackId);
                     const durationAt = header + (version === 1 ? 28 : 20);
                     if (version === 1) setU64(view, durationAt, movieDuration); else view.setUint32(durationAt, movieDuration);
                     if (o.rotation !== undefined && o.rotation !== null && track.handler === 'vide') {
@@ -660,8 +767,10 @@
             } else if (child.type === 'edts') {
                 continue;
             } else if (child.type === 'mdia') {
-                parts.push(rebuildMdia(movie, out, child, o));
+                parts.push(rebuildMdia(bytes, out, child));
             } else if (child.type === 'tref') {
+                // References to other tracks only make sense inside the file they come from.
+                if (track.movie !== lead) continue;
                 const kept = (child.children || []).filter((reference) => {
                     const ids = [];
                     for (let at = reference.start + reference.header; at + 4 <= reference.end; at += 4) ids.push(Mp4.u32(bytes, at));
@@ -677,8 +786,7 @@
         return box('trak', parts);
     }
 
-    function rebuildMdia(movie, out, node, o) {
-        const bytes = movie.bytes;
+    function rebuildMdia(bytes, out, node) {
         const parts = [];
         for (const child of node.children) {
             if (child.type === 'mdhd') {
@@ -689,7 +797,7 @@
             } else if (child.type === 'minf') {
                 const inner = [];
                 for (const part of child.children) {
-                    if (part.type === 'stbl') inner.push(rebuildStbl(movie, out, part, o)); else inner.push(copyOf(bytes, part));
+                    if (part.type === 'stbl') inner.push(rebuildStbl(bytes, out, part)); else inner.push(copyOf(bytes, part));
                 }
                 parts.push(box('minf', inner));
             } else {
@@ -699,19 +807,15 @@
         return box('mdia', parts);
     }
 
-    function rebuildStbl(movie, out, node, o) {
-        const bytes = movie.bytes;
+    function rebuildStbl(bytes, out, node) {
         const stsd = node.children.find((c) => c.type === 'stsd');
         const parts = [copyOf(bytes, stsd)];
         parts.push(fullBox('stts', 0, 0, pairsBody(runLength(out.durations), false)));
-        if (out.cto) {
-            const version = out.track.samples.cttsVersion;
-            parts.push(fullBox('ctts', version, 0, pairsBody(runLength(out.cto), true)));
-        }
-        if (out.track.samples.hasStss && !out.allSync) parts.push(stssBox(out.syncNumbers));
+        if (out.cto) parts.push(fullBox('ctts', out.cttsVersion, 0, pairsBody(runLength(out.cto), true)));
+        if (out.withStss && !out.allSync) parts.push(stssBox(out.syncNumbers));
         parts.push(stscBox(out.chunkList));
         parts.push(stszBox(out.sizes));
-        parts.push(chunkOffsetBox(out.chunkOffsets, o.wide));
+        parts.push(chunkOffsetBox(out.chunkOffsets, out.wide));
         return box('stbl', parts);
     }
 
@@ -772,12 +876,13 @@
         return parts.reduce((total, n) => total * 60 + n, 0);
     }
 
-    /** Puts the new header and the copied ranges together: for tests, and for a page that has the whole file in memory. */
-    function assemble(plan, source) {
+    /** Puts the new header and the copied ranges together: for tests, and for a page that has the whole file in memory. `sources` is the bytes of the file, or the bytes of each file. */
+    function assemble(plan, sources) {
+        const list = Array.isArray(sources) ? sources : [sources];
         const parts = [plan.head];
-        for (const [start, end] of plan.ranges) parts.push(source.subarray(start, end));
+        for (const [source, start, end] of plan.ranges) parts.push(list[source].subarray(start, end));
         return concat(parts);
     }
 
-    return { planCut, previewSegments, assemble, keyframeTimes, rotationOf, formatTime, fileTime, parseTime, MATRICES, EPSILON };
+    return { planEdit, planCut, previewEdit, previewSegments, assemble, keyframeTimes, rotationOf, formatTime, fileTime, parseTime, MATRICES, EPSILON };
 });
