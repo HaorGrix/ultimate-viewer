@@ -9,6 +9,7 @@ import { registerAskAiSuite, type AiApi, type Tdd } from './askAi';
 import { registerCitationTests } from './citations';
 import { registerConvertSuite } from './convertDocument';
 import { registerSheetToolsSuite } from './sheetTools';
+import { registerVideoCutSuite } from './videoCut';
 
 const VIEW_TYPE = 'ultimateViewer.preview';
 const SAMPLES = path.resolve(__dirname, '..', '..', 'test', 'e2e', 'samples');
@@ -648,6 +649,13 @@ export async function run(): Promise<void> {
 
         registerSheetToolsSuite(g as unknown as Tdd, {
             activateApi: async () => (await activateApi()) as unknown as Parameters<typeof registerSheetToolsSuite>[1] extends { activateApi: () => Promise<infer A> } ? A : never,
+            openWithViewer: (name) => openWithViewer(name),
+            closeAll,
+            uri: (name) => vscode.Uri.file(path.join(SAMPLES, name)),
+        });
+
+        registerVideoCutSuite(g as unknown as Tdd, {
+            activateApi: async () => (await activateApi()) as unknown as Parameters<typeof registerVideoCutSuite>[1] extends { activateApi: () => Promise<infer A> } ? A : never,
             openWithViewer: (name) => openWithViewer(name),
             closeAll,
             uri: (name) => vscode.Uri.file(path.join(SAMPLES, name)),

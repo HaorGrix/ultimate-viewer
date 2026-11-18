@@ -271,9 +271,9 @@ One row per extension the viewer registers (527). View is yes for all of them. E
 | .mobileconfig | Text and code | yes | Text and code | base64, base64-wrapped, hexdump, html, md-code, text-cp1252-crlf, text-cp1252-lf, text-latin1-crlf, text-latin1-lf, text-utf16be-crlf, text-utf16be-lf, text-utf16le-crlf, text-utf16le-lf, text-utf8-crlf, text-utf8-lf, text-utf8bom-crlf, text-utf8bom-lf |
 | .mod | Text and code | yes | Text and code | base64, base64-wrapped, hexdump, html, md-code, text-cp1252-crlf, text-cp1252-lf, text-latin1-crlf, text-latin1-lf, text-utf16be-crlf, text-utf16be-lf, text-utf16le-crlf, text-utf16le-lf, text-utf8-crlf, text-utf8-lf, text-utf8bom-crlf, text-utf8bom-lf |
 | .modulemap | Text and code | yes | Text and code | base64, base64-wrapped, hexdump, html, md-code, text-cp1252-crlf, text-cp1252-lf, text-latin1-crlf, text-latin1-lf, text-utf16be-crlf, text-utf16be-lf, text-utf16le-crlf, text-utf16le-lf, text-utf8-crlf, text-utf8-lf, text-utf8bom-crlf, text-utf8bom-lf |
-| .mov | Audio and video | yes | Hex editor (binary types) | base64, base64-wrapped, hexdump, report-json, report-txt |
+| .mov | Audio and video | yes | Columnar and statistics tables (copy); Hex editor (binary types) | base64, base64-wrapped, hexdump, report-json, report-txt |
 | .mp3 | Audio and video | yes | Audio tags (copy); Hex editor (binary types) | base64, base64-wrapped, hexdump, wav, wav:mono=1, wav:rate=16000,mono=1, wav:rate=22050, wav:rate=44100, wav:rate=48000, wav:rate=8000,mono=1 |
-| .mp4 | Audio and video | yes | Hex editor (binary types) | base64, base64-wrapped, hexdump, report-json, report-txt |
+| .mp4 | Audio and video | yes | Columnar and statistics tables (copy); Hex editor (binary types) | base64, base64-wrapped, hexdump, report-json, report-txt |
 | .mpeg | More audio and video containers | yes | Hex editor (binary types) | base64, base64-wrapped, hexdump |
 | .mpg | More audio and video containers | yes | Hex editor (binary types) | base64, base64-wrapped, hexdump |
 | .mplstyle | Text and code | yes | Text and code | base64, base64-wrapped, hexdump, html, md-code, text-cp1252-crlf, text-cp1252-lf, text-latin1-crlf, text-latin1-lf, text-utf16be-crlf, text-utf16be-lf, text-utf16le-crlf, text-utf16le-lf, text-utf8-crlf, text-utf8-lf, text-utf8bom-crlf, text-utf8bom-lf |
