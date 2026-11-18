@@ -24,7 +24,7 @@ afterEach(async () => {
 const never = { isCancelled: () => false, onProgress: () => undefined };
 const expected = (head: Uint8Array, ranges: number[]): Uint8Array => {
     const parts = [head];
-    for (let i = 0; i < ranges.length; i += 2) parts.push(sourceBytes.subarray(ranges[i], ranges[i + 1]));
+    for (let i = 0; i < ranges.length; i += 3) parts.push(sourceBytes.subarray(ranges[i + 1], ranges[i + 2]));
     const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
     let at = 0;
     for (const part of parts) { out.set(part, at); at += part.length; }
@@ -35,10 +35,10 @@ const names = async (): Promise<string[]> => (await readdir(dir)).sort();
 describe('copyRangesAtomic', () => {
     it('writes the header and then the byte ranges of the source, in pieces', async () => {
         const head = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]);
-        const ranges = [100, 70_000, 400_000, 900_000, 1_200_000, 1_200_010];
+        const ranges = [0, 100, 70_000, 0, 400_000, 900_000, 0, 1_200_000, 1_200_010];
         const target = join(dir, 'cut.mp4');
         const seen: number[] = [];
-        await copyRangesAtomic(source, target, { head, ranges }, { isCancelled: () => false, onProgress: (done) => seen.push(done), chunk: 65536 });
+        await copyRangesAtomic([source], target, { head, ranges }, { isCancelled: () => false, onProgress: (done) => seen.push(done), chunk: 65536 });
         expect(new Uint8Array(await readFile(target))).toEqual(expected(head, ranges));
         expect(seen.length).toBeGreaterThan(5);
         expect(seen).toEqual([...seen].sort((a, b) => a - b));
@@ -47,15 +47,15 @@ describe('copyRangesAtomic', () => {
     });
 
     it('never changes the source', async () => {
-        await copyRangesAtomic(source, join(dir, 'cut.mp4'), { head: new Uint8Array(4), ranges: [0, 1000] }, never);
+        await copyRangesAtomic([source], join(dir, 'cut.mp4'), { head: new Uint8Array(4), ranges: [0, 0, 1000] }, never);
         expect(new Uint8Array(await readFile(source))).toEqual(sourceBytes);
     });
 
     it('refuses a target that is the source, by name and through a link, and writes nothing', async () => {
-        const plan = { head: new Uint8Array(4), ranges: [0, 1000] };
-        await expect(copyRangesAtomic(source, source, plan, never)).rejects.toMatchObject({ code: 'same-file' });
+        const plan = { head: new Uint8Array(4), ranges: [0, 0, 1000] };
+        await expect(copyRangesAtomic([source], source, plan, never)).rejects.toMatchObject({ code: 'same-file' });
         await symlink(source, join(dir, 'alias.mp4'));
-        await expect(copyRangesAtomic(source, join(dir, 'alias.mp4'), plan, never)).rejects.toBeInstanceOf(SaveFailure);
+        await expect(copyRangesAtomic([source], join(dir, 'alias.mp4'), plan, never)).rejects.toBeInstanceOf(SaveFailure);
         expect(new Uint8Array(await readFile(source))).toEqual(sourceBytes);
         expect((await names()).filter((n) => n.endsWith('.tmp'))).toEqual([]);
     });
@@ -64,8 +64,8 @@ describe('copyRangesAtomic', () => {
         const target = join(dir, 'cut.mp4');
         await writeFile(target, 'old content');
         await chmod(target, 0o600);
-        await copyRangesAtomic(source, target, { head: new Uint8Array([9]), ranges: [10, 20] }, never);
-        expect(new Uint8Array(await readFile(target))).toEqual(expected(new Uint8Array([9]), [10, 20]));
+        await copyRangesAtomic([source], target, { head: new Uint8Array([9]), ranges: [0, 10, 20] }, never);
+        expect(new Uint8Array(await readFile(target))).toEqual(expected(new Uint8Array([9]), [0, 10, 20]));
         expect((await stat(target)).mode & 0o777).toBe(0o600);
     });
 
@@ -73,15 +73,15 @@ describe('copyRangesAtomic', () => {
         const target = join(dir, 'cut.mp4');
         await writeFile(target, 'keep me');
         let pieces = 0;
-        const plan = { head: new Uint8Array(4), ranges: [0, 1_000_000] };
-        await expect(copyRangesAtomic(source, target, plan, { isCancelled: () => pieces >= 3, onProgress: () => { pieces += 1; }, chunk: 65536 })).rejects.toBeInstanceOf(CopyCancelled);
+        const plan = { head: new Uint8Array(4), ranges: [0, 0, 1_000_000] };
+        await expect(copyRangesAtomic([source], target, plan, { isCancelled: () => pieces >= 3, onProgress: () => { pieces += 1; }, chunk: 65536 })).rejects.toBeInstanceOf(CopyCancelled);
         expect(await readFile(target, 'utf8')).toBe('keep me');
         expect(await names()).toEqual(['cut.mp4', 'video.mp4']);
     });
 
     it('a source that is shorter than planned fails, and the unfinished file is removed', async () => {
         const target = join(dir, 'cut.mp4');
-        await expect(copyRangesAtomic(source, target, { head: new Uint8Array(4), ranges: [1_000_000, 2_000_000] }, never)).rejects.toThrow(/shorter than it was/);
+        await expect(copyRangesAtomic([source], target, { head: new Uint8Array(4), ranges: [0, 1_000_000, 2_000_000] }, never)).rejects.toThrow(/shorter than it was/);
         expect(await names()).toEqual(['video.mp4']);
     });
 
@@ -104,14 +104,14 @@ describe('copyRangesAtomic', () => {
             },
         };
         const target = join(dir, 'cut.mp4');
-        const failure = await copyRangesAtomic(source, target, { head: new Uint8Array(4), ranges: [0, 1_000_000] }, { ...never, chunk: 65536 }, full).catch((e: unknown) => e);
+        const failure = await copyRangesAtomic([source], target, { head: new Uint8Array(4), ranges: [0, 0, 1_000_000] }, { ...never, chunk: 65536 }, full).catch((e: unknown) => e);
         expect(failure).toBeInstanceOf(SaveFailure);
         expect((failure as Error).message).toMatch(/disk is full/);
         expect(await names()).toEqual(['video.mp4']);
     });
 
     it('a folder that is not there is reported plainly', async () => {
-        const failure = await copyRangesAtomic(source, join(dir, 'gone', 'cut.mp4'), { head: new Uint8Array(4), ranges: [0, 100] }, never).catch((e: unknown) => e);
+        const failure = await copyRangesAtomic([source], join(dir, 'gone', 'cut.mp4'), { head: new Uint8Array(4), ranges: [0, 0, 100] }, never).catch((e: unknown) => e);
         expect((failure as Error).message).toMatch(/not there any more/);
     });
 
@@ -119,7 +119,32 @@ describe('copyRangesAtomic', () => {
         const folder = join(dir, 'ভিডিও ফোল্ডার 1');
         await mkdir(folder);
         const target = join(folder, 'কাট.mp4');
-        await copyRangesAtomic(source, target, { head: new Uint8Array([1]), ranges: [5, 50] }, never);
-        expect(new Uint8Array(await readFile(target))).toEqual(expected(new Uint8Array([1]), [5, 50]));
+        await copyRangesAtomic([source], target, { head: new Uint8Array([1]), ranges: [0, 5, 50] }, never);
+        expect(new Uint8Array(await readFile(target))).toEqual(expected(new Uint8Array([1]), [0, 5, 50]));
+    });
+});
+
+describe('copyRangesAtomic with several sources', () => {
+    it('copies ranges from each of the files it is given, in the order of the plan', async () => {
+        const other = join(dir, 'other.mp4');
+        const otherBytes = new Uint8Array(5000).map((_, i) => (i * 7) % 251);
+        await writeFile(other, otherBytes);
+        const head = new Uint8Array([1, 2]);
+        const target = join(dir, 'joined.mp4');
+        await copyRangesAtomic([source, other], target, { head, ranges: [1, 4000, 4010, 0, 100, 200, 1, 10, 20] }, never);
+        const written = new Uint8Array(await readFile(target));
+        expect(written.length).toBe(2 + 10 + 100 + 10);
+        expect(written.subarray(2, 12)).toEqual(otherBytes.subarray(4000, 4010));
+        expect(written.subarray(12, 112)).toEqual(sourceBytes.subarray(100, 200));
+        expect(written.subarray(112)).toEqual(otherBytes.subarray(10, 20));
+    });
+
+    it('refuses a target that is any one of the sources, and a range that names a missing source', async () => {
+        const other = join(dir, 'other.mp4');
+        await writeFile(other, new Uint8Array(100));
+        const plan = { head: new Uint8Array(4), ranges: [0, 0, 10] };
+        await expect(copyRangesAtomic([source, other], other, plan, never)).rejects.toMatchObject({ code: 'same-file' });
+        await expect(copyRangesAtomic([source], join(dir, 'x.mp4'), { head: new Uint8Array(4), ranges: [3, 0, 10] }, never)).rejects.toThrow(/not part of it/);
+        expect((await names()).filter((n) => n.endsWith('.tmp'))).toEqual([]);
     });
 });

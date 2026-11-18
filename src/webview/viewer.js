@@ -524,6 +524,7 @@
         fileData.ext = entry.extensionFor ? entry.extensionFor(kind, fileData.ext) : kind;
         ctx.kind = kind;
         active = entry;
+        rendering = entry;
         return entry.render(ctx);
     }
 
@@ -574,6 +575,8 @@
     /** Draws the document, then tells the hidden-content panel it can show its button and scan. */
     let drawing = null;
     let drawAgain = false;
+    /** The viewer the running build is filling. A reload that arrives mid-build releases `active` before the viewer has anything to release, so the build itself is released when it ends. */
+    let rendering = null;
 
     /**
      * Draws the document. Loads run one at a time: a Refresh (or any new bytes) that arrives while a page is still being built
@@ -589,9 +592,15 @@
             try {
                 do {
                     drawAgain = false;
+                    rendering = null;
                     try {
                         await drawDocument();
                     } finally {
+                        if (drawAgain && rendering && rendering.destroy) {
+                            // Newer bytes are waiting: what this build put on screen is stale, take it down before the next build.
+                            try { rendering.destroy(); } catch (error) { console.warn('Could not release the ' + rendering.id + ' viewer:', error); }
+                            if (active === rendering) active = null;
+                        }
                         if (hiddenUi) hiddenUi.documentReady();
                     }
                 } while (drawAgain);

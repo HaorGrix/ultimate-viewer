@@ -194,3 +194,20 @@ test('refreshing several times in a row ends with one toolbar and the pages on s
   assert.deepEqual(errors, []);
   await page.close();
 });
+
+test('reloads that arrive while the page is still being built, as when a file is rewritten by a tool, end on the pages', async () => {
+  const { page, errors } = await open();
+  const bytes = [...annotatedPdf()];
+  for (const wait of [0, 40, 120, 300, 700]) {
+    await page.waitForTimeout(wait);
+    await page.evaluate((list) => window.dispatchEvent(new MessageEvent('message', { data: { type: 'init', fileName: 'two.pdf', fileExtension: 'pdf', fileBytes: new Uint8Array(list) } })), bytes);
+  }
+  await page.waitForFunction(() => document.querySelectorAll('#pdf-pages canvas').length > 0, null, { timeout: 20000 });
+  await page.waitForTimeout(1500);
+  const state = await page.evaluate(() => ({ bars: document.querySelectorAll('#pdf-view-bar').length, pages: document.querySelectorAll('.pdf-page').length, drawn: document.querySelectorAll('#pdf-pages canvas').length }));
+  assert.equal(state.bars, 1);
+  assert.ok(state.pages >= 2);
+  assert.ok(state.drawn >= 1);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
