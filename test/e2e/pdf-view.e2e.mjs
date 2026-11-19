@@ -211,3 +211,34 @@ test('reloads that arrive while the page is still being built, as when a file is
   assert.deepEqual(errors, []);
   await page.close();
 });
+
+test('the text layer carries the scale, has an end-of-content guard, and a drag across lines selects whole text', async () => {
+  const { page } = await open();
+  const info = await page.evaluate(() => {
+    const layer = document.querySelector('#pdf-pages .textLayer');
+    const span = layer.querySelector('span[role="presentation"], span:not(.markedContent)');
+    return {
+      total: layer.style.getPropertyValue('--total-scale-factor'),
+      guard: Boolean(layer.querySelector('.endOfContent')),
+      guardStyle: layer.querySelector('.endOfContent') ? getComputedStyle(layer.querySelector('.endOfContent')).userSelect : '',
+      fontSize: span ? parseFloat(getComputedStyle(span).fontSize) : 0,
+    };
+  });
+  assert.ok(Number(info.total) > 0, 'scale variable set');
+  assert.ok(info.guard, 'end-of-content guard exists');
+  assert.equal(info.guardStyle, 'none');
+  assert.ok(info.fontSize > 1, 'text spans have a real font size');
+  const copied = await page.evaluate(() => {
+    const spans = [...document.querySelectorAll('#pdf-pages .textLayer span:not(.markedContent)')].filter((s) => s.textContent.trim());
+    const range = document.createRange();
+    range.setStart(spans[0].firstChild, 0);
+    const last = spans[spans.length - 1];
+    range.setEnd(last.firstChild, last.firstChild.length);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    return { got: sel.toString(), want: spans.map((s) => s.textContent).join('') };
+  });
+  assert.ok(copied.got.replace(/\s/g, '').includes(copied.want.replace(/\s/g, '')), 'selection returns all the text');
+  await page.close();
+});

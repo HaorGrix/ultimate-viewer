@@ -1061,6 +1061,10 @@ body.read-only #formula-input { pointer-events: none; }
 .pdf-page canvas { display: block; }
 .textLayer { position: absolute; inset: 0; overflow: hidden; line-height: 1; text-size-adjust: none; }
 .textLayer span, .textLayer br { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0 0; }
+.textLayer > :not(.markedContent), .textLayer .markedContent span:not(.markedContent) { z-index: 1; }
+.textLayer .markedContent { display: contents; }
+.textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0; z-index: 0; cursor: default; user-select: none; }
+.textLayer.selecting .endOfContent { top: 0; }
 .textLayer ::selection { background: rgba(10, 122, 163, 0.35); }
 .textLayer .uv-hit { background: var(--uv-hit); border-radius: 2px; }
 .textLayer .uv-hit-current { background: var(--uv-hit-current); border-radius: 2px; outline: 2px solid var(--uv-focus); }

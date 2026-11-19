@@ -179,10 +179,20 @@
                 const layer = document.createElement('div');
                 layer.className = 'textLayer';
                 layer.style.setProperty('--scale-factor', String(viewport.scale));
+                layer.style.setProperty('--total-scale-factor', String(viewport.scale));
                 entry.wrap.appendChild(layer);
                 const textLayer = new pdfjsLib.TextLayer({ textContentSource: page.streamTextContent(), container: layer, viewport });
                 await textLayer.render();
                 entry.textDivs = textLayer.textDivs;
+                const guard = document.createElement('div');
+                guard.className = 'endOfContent';
+                layer.appendChild(guard);
+                layer.addEventListener('mousedown', () => {
+                    layer.classList.add('selecting');
+                    const done = () => { layer.classList.remove('selecting'); window.removeEventListener('mouseup', done, true); window.removeEventListener('blur', done); };
+                    window.addEventListener('mouseup', done, true);
+                    window.addEventListener('blur', done);
+                });
                 // The page may have been cleared and redrawn (presentation mode, zoom) while its text was being laid out.
                 if (annotate && layer.parentNode === entry.wrap) {
                     try { await annotate.attachPage(entry, page, viewport, layer); } catch (error) { console.error('[UltimateViewer] PDF annotation layer failed:', error); }
