@@ -133,11 +133,11 @@ export function describeExportFailure(error: unknown, fileName: string): string 
 
 /**
  * Asks the user where to put an exported file and writes it. The webview cannot download files itself, so every
- * export (Markdown to HTML, PDF or Word) comes through here. The suggested location is next to the source file, under a name that is
+ * export (Markdown to HTML, PDF or Word) comes through here. The suggested location is next to the source file (or in `folder` when one is given), under a name that is
  * free. The Save dialog asks before it replaces an existing file; a failed write is reported as exportFailed and leaves nothing behind.
  */
-export async function saveExport(source: vscode.Uri, name: string, format: ExportFormat, data: Uint8Array, pick: ExportPicker = showSaveDialogFor): Promise<ExportOutcome> {
-    const target = await pick(await freeSuggestion(vscode.Uri.joinPath(source, '..', name)), format);
+export async function saveExport(source: vscode.Uri, name: string, format: ExportFormat, data: Uint8Array, pick: ExportPicker = showSaveDialogFor, folder?: vscode.Uri): Promise<ExportOutcome> {
+    const target = await pick(await freeSuggestion(folder ? vscode.Uri.joinPath(folder, name) : vscode.Uri.joinPath(source, '..', name)), format);
     if (!target) return { type: 'exportCancelled' };
     const saved = target.path.split('/').pop() ?? name;
     try {

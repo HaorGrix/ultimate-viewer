@@ -16,13 +16,12 @@ import { type FileStamp, decideAutoRefresh, sameStamp } from './liveRefresh';
 import { Logger } from './logger';
 import { parseWebviewMessage, UPDATED_ON_DISK_MESSAGE } from './messages';
 import { PendingBytes } from './pendingBytes';
-import { printDocument, nodeIo, PrintOutcome } from './printFile';
+import { printDocument, PrintOutcome } from './printFile';
 import { UpdateGuard } from './updateGuard';
 import { documentKey } from './uriKey';
 import { GoToCoordinator } from './goToCoordinator';
 import { type Location, parseLocation } from './location';
 import { copyPlaceLink } from './copyLink';
-import { PrintCopies } from './printTemp';
 import { sanitizeAppName } from './appName';
 import { SaveCoordinator } from './saveCoordinator';
 import { readSettings } from './settings';
@@ -105,19 +104,6 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             ...VIEW_TYPES.map((viewType) => vscode.window.registerCustomEditorProvider(viewType, provider.adapterFor(viewType), options)),
         );
         return { disposable, provider };
-    }
-
-    /** The temporary print copies of this session, created on first use. */
-    private printCopies(): Promise<PrintCopies> {
-        this.printCopyList ??= nodeIo().then((io) => new PrintCopies(io));
-        return this.printCopyList;
-    }
-
-    /** Removes the temporary print copies. Called when the extension deactivates. */
-    async disposePrintCopies(): Promise<void> {
-        if (!this.printCopyList) return;
-        const failed = await (await this.printCopyList).dispose();
-        if (failed.length) this.logger.warn(`Could not remove ${failed.length} temporary print file(s).`);
     }
 
     /** Tells every open viewer the current Bengali font choice, so a change in settings applies without reloading anything. */
@@ -209,7 +195,6 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
     private readonly panels = new Map<string, vscode.WebviewPanel>();
     /** Finds AI agents and hands selections to them (see src/ai). */
     readonly ai: AiBridge;
-    private printCopyList: Promise<PrintCopies> | undefined;
     private readonly saves = new SaveCoordinator();
     private readonly streamedDocuments = new Map<string, boolean>();
     private initId = 0;
@@ -224,7 +209,7 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
      * Hooks for the real-editor tests, which cannot click inside a webview. They go through the
      * same validation and handlers as a message from the page.
      */
-    private readonly printEvents = new vscode.EventEmitter<{ uri: vscode.Uri; outcome: PrintOutcome | { type: 'printFailed'; message: string }; file?: string }>();
+    private readonly printEvents = new vscode.EventEmitter<{ uri: vscode.Uri; outcome: PrintOutcome | { type: 'printFailed'; message: string } }>();
     private extractUi: ExtractUi = defaultExtractUi;
     private readonly extractEvents = new vscode.EventEmitter<{ uri: vscode.Uri; outcome: ExtractOutcome }>();
     readonly testing = {
@@ -506,11 +491,9 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                     break;
                 case 'printFile':
                     try {
-                        let testCopy: string | undefined;
-                        const seam = typeof process !== 'undefined' && process.env.ULTIMATE_VIEWER_TESTING === '1' ? (file: string): void => { testCopy = file; } : undefined;
-                        const outcome = await printDocument(document.uri, message.name, message.data, () => this.printCopies(), (text) => this.logger.warn(`${fileName}: ${text}`), seam);
+                        const outcome = await printDocument(document.uri, message.name, message.data, this.exportPicker);
                         await panel.webview.postMessage(outcome);
-                        this.printEvents.fire({ uri: document.uri, outcome, file: testCopy });
+                        this.printEvents.fire({ uri: document.uri, outcome });
                     } catch (error) {
                         const reason = error instanceof Error ? error.message : String(error);
                         this.logger.error(`${fileName}: print failed: ${reason}`);

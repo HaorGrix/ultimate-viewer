@@ -322,7 +322,7 @@
             const name = Core.printFileName(options.getName());
             const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
             options.post({ type: 'printFile', name, data: buffer }, [buffer]);
-            say(t('Opening {name}...', { name }), undefined, 20000);
+            say(t('Choose where to save {name}...', { name }), undefined, 20000);
         }
 
         const MESSAGES = () => ({
@@ -384,8 +384,7 @@
             if (!message || typeof message !== 'object') return;
             switch (message.type) {
                 case 'print': void run(); break;
-                case 'printOpened': say(t('Opened {name} in your PDF app. Print it from there.', { name: String(message.name || '') }) + note, undefined, 10000); break;
-                case 'printSaved': say(t('Saved {name}. Open it to print.', { name: String(message.name || '') }) + note, undefined, 10000); break;
+                case 'printSaved': say(t('Saved {name}.', { name: String(message.name || '') }) + note, undefined, 10000); break;
                 case 'printCancelled': say(t('Print cancelled.'), undefined, 4000); break;
                 case 'printFailed': say(t('Print failed.') + ' ' + String(message.message || ''), undefined, 15000); break;
                 default: break;

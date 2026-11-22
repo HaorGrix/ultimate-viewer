@@ -92,8 +92,8 @@ describe('no outbound network from the extension', () => {
 
     it('opens addresses only through the editor, after a user action: the places that call openExternal', () => {
         const files = walk(join(root, 'src'), (f) => f.endsWith('.ts') && !posixRelative(f).startsWith('src/webview') && /openExternal/.test(code(f))).map(posixRelative).sort();
-        // printFile opens a local file; viewerProvider opens the document or a link the person clicked (isSafeLink); ai/bridge is the Ask AI hand-off.
-        expect(files).toEqual(['src/ai/bridge.ts', 'src/messages.ts', 'src/printFile.ts', 'src/viewerProvider.ts']);
+        // viewerProvider opens the document or a link the person clicked (isSafeLink); ai/bridge is the Ask AI hand-off.
+        expect(files).toEqual(['src/ai/bridge.ts', 'src/messages.ts', 'src/viewerProvider.ts']);
     });
 
     it('has no runtime dependencies that could reach out', () => {

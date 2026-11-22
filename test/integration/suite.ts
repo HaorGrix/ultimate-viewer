@@ -32,7 +32,8 @@ interface Api {
         lastInitUsedCache(uri: vscode.Uri): boolean | undefined;
         setExtractUi(ui: { pickFile(d: vscode.Uri): Promise<vscode.Uri | undefined>; pickFolder(d: vscode.Uri): Promise<vscode.Uri | undefined>; chooseConflict(name: string, existing: number): Promise<'merge' | 'replace' | undefined> } | undefined): void;
         onDidExtract: vscode.Event<{ uri: vscode.Uri; outcome: { status: string; written: number; skipped: number; skippedDetail: { path: string; reason: string }[]; destination?: string; message?: string } }>;
-        onDidPrint: vscode.Event<{ uri: vscode.Uri; outcome: { type: string; message?: string; name?: string }; file?: string }>;
+        setExportPicker(picker: ((suggested: vscode.Uri, format: string) => PromiseLike<vscode.Uri | undefined>) | undefined): void;
+        onDidPrint: vscode.Event<{ uri: vscode.Uri; outcome: { type: string; message?: string; name?: string } }>;
         reloads(uri: vscode.Uri): { size: number; count: number } | undefined;
         setOverwriteConfirm(confirm: ((fileName: string) => Promise<boolean>) | undefined): void;
         save(uri: vscode.Uri): Promise<void>;
@@ -244,29 +245,36 @@ export async function run(): Promise<void> {
         });
 
         g.suite('Print in the real editor', () => {
-            // Print makes a PDF in the page and hands it to the host. The test seam (ULTIMATE_VIEWER_TESTING=1) reports the
-            // temporary copy instead of opening a PDF app. A print that fails inside the page (for example a missing script)
+            // Save PDF makes a PDF in the page and hands it to the host, which asks where to save it. The test picker answers
+            // with a folder of the test's own and records where the dialog would have opened. A print that fails inside the page (for example a missing script)
             // is reported as printFailed too, so this catches the version-skew failure that unit tests cannot.
             for (const file of ['guide.md', 'report.pdf']) {
                 g.test(`prints ${file} without a failure`, async () => {
                     await closeAll();
                     const api = await activateApi();
+                    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'uv-savepdf-'));
+                    const asked: string[] = [];
+                    api.testing.setExportPicker(async (suggested) => { asked.push(suggested.fsPath); return vscode.Uri.file(path.join(folder, path.basename(suggested.fsPath))); });
                     await openWithViewer(file);
-                    const outcome = new Promise<{ type: string; message?: string; file?: string }>((resolve, reject) => {
+                    const outcome = new Promise<{ type: string; message?: string; name?: string }>((resolve, reject) => {
                         const timer = setTimeout(() => reject(new Error(`${file} produced no print outcome within 40s`)), 40000);
                         const sub = api.testing.onDidPrint((e) => {
                             if (!e.uri.fsPath.endsWith(file)) return;
                             clearTimeout(timer);
                             sub.dispose();
-                            resolve({ ...e.outcome, file: e.file });
+                            resolve({ ...e.outcome });
                         });
                     });
                     await vscode.commands.executeCommand('ultimateViewer.print');
                     const result = await outcome;
                     assert.notStrictEqual(result.type, 'printFailed', `print failed: ${result.message}`);
-                    assert.ok(['printOpened', 'printSaved'].includes(result.type), `unexpected outcome ${result.type}`);
-                    assert.ok(result.file && fs.statSync(result.file).size > 100, 'a print copy was written');
-                    assert.strictEqual(fs.readFileSync(result.file).subarray(0, 5).toString('latin1'), '%PDF-', 'the copy is a PDF');
+                    assert.strictEqual(result.type, 'printSaved', `unexpected outcome ${result.type}`);
+                    const written = path.join(folder, result.name ?? '');
+                    assert.ok(fs.statSync(written).size > 100, 'the PDF was written where the picker said');
+                    assert.strictEqual(fs.readFileSync(written).subarray(0, 5).toString('latin1'), '%PDF-', 'the file is a PDF');
+                    assert.strictEqual(asked.length, 1, 'the person was asked once where to save');
+                    assert.ok(!asked[0].includes('uv-print-'), 'no private temporary folder is involved');
+                    api.testing.setExportPicker(undefined);
                     await closeAll();
                 });
             }

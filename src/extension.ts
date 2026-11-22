@@ -22,12 +22,9 @@ function activeUri(): vscode.Uri | undefined {
     return input?.uri ?? vscode.window.activeTextEditor?.document.uri;
 }
 
-let activeProvider: UltimateViewerProvider | undefined;
-
 export function activate(context: vscode.ExtensionContext): ExtensionApi {
     const logger = new Logger();
     const { disposable, provider } = UltimateViewerProvider.register(context, logger);
-    activeProvider = provider;
     const takeover = new TabTakeover(VIEW_TYPES, VIEW_TYPE, logger);
     const citations = new CitationService(context, provider, logger);
     citations.register();
@@ -90,9 +87,4 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
     const agentTools = loadAgentTools(context, logger);
     logger.info(`FileGrix activated on editor ${vscode.version}.`);
     return { onDidRender: provider.onDidRender, ...(typeof process !== 'undefined' && process.env.ULTIMATE_VIEWER_TESTING === '1' ? { testing: { ...provider.testing, converter: provider.converter.testing, ai: provider.ai, citations: citations.testing, agentTools: agentTools?.tools } } : {}) };
-}
-
-/** Removes the temporary print copies; VS Code waits for the promise. */
-export function deactivate(): Promise<void> | undefined {
-    return activeProvider?.disposePrintCopies();
 }

@@ -3,7 +3,6 @@ import { describe, it, expect } from 'vitest';
 import { LOSSY_EXTENSIONS, MAX_PDF_EDIT_BYTES, STREAM_THRESHOLD_BYTES, canStream, isEditable } from '../src/formats';
 import { toBase64 } from '../src/encoding';
 import { hasPdfHeader, isSafeExportName, parseWebviewMessage } from '../src/messages';
-import { sanitizeTempBase } from '../src/printTemp';
 
 const core = require('../src/webview/printCore.js') as {
     printFileName(name: string): string;
@@ -71,9 +70,6 @@ describe('print hand-off between the page and the host', () => {
             const printed = core.printFileName(name);
             expect(isSafeExportName(printed, 'pdf'), printed).toBe(true);
         }
-    });
-    it('the host builds a path-safe temporary name from any name', () => {
-        for (const name of hostile) expect(sanitizeTempBase(name)).toMatch(/^[\p{L}\p{M}\p{N}._ -]+$/u);
     });
     it('a PDF the page writes passes the host check end to end', () => {
         const pdf = core.buildPdf([{ jpeg: new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), width: 1, height: 1 }]);

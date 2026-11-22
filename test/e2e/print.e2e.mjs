@@ -55,7 +55,7 @@ test('the Print button shows for printable formats and not for others', async ()
   for (const file of ['guide.md', 'report.pdf', 'picture.png', 'sales.xlsx', 'notes.txt', 'rich.docx']) {
     const { page, errors } = await open(file);
     assert.equal(await page.locator('#global-tb-print').isVisible(), true, file);
-    assert.equal(await page.textContent('#global-tb-print'), 'Print');
+    assert.equal(await page.textContent('#global-tb-print'), 'Save PDF');
     assert.deepEqual(errors, [], file);
     await page.close();
   }
@@ -74,7 +74,7 @@ test('Markdown prints to a PDF with the right number of pages', async () => {
   assert.ok(pages >= 5 && pages <= 12, `pages ${pages}`);
   assert.equal(Number(/\/Count (\d+)/.exec(bytes.toString('latin1'))[1]), pages);
   assert.ok(mediaBoxes(bytes).every(([w, h]) => Math.abs(w - 595.28) < 0.1 && Math.abs(h - 841.89) < 0.1), 'A4 portrait');
-  assert.match(await page.textContent('.uv-print-status'), /Opening long\.pdf/);
+  assert.match(await page.textContent('.uv-print-status'), /Choose where to save long\.pdf/);
   assert.equal(await page.getAttribute('.uv-print-status', 'role'), 'status');
   assert.deepEqual(errors, []);
   await page.close();
@@ -210,8 +210,8 @@ test('the host answers are announced in the status', async () => {
     await page.evaluate((message) => window.dispatchEvent(new MessageEvent('message', { data: message })), data);
     return page.textContent('.uv-print-status');
   };
-  assert.match(await say({ type: 'printOpened', name: 'report.pdf' }), /Opened report\.pdf in your PDF app/);
-  assert.match(await say({ type: 'printSaved', name: 'report.pdf' }), /Saved report\.pdf\. Open it to print\./);
+  assert.match(await say({ type: 'printSaved', name: 'report.pdf' }), /Saved report\.pdf/);
+  assert.match(await say({ type: 'printSaved', name: 'report.pdf' }), /Saved report\.pdf\./);
   assert.match(await say({ type: 'printCancelled' }), /Print cancelled/);
   assert.match(await say({ type: 'printFailed', message: 'disk full' }), /Print failed\. disk full/);
   await page.close();
