@@ -17,6 +17,7 @@
     const MAX_TICKS = 240;
     /** A video the page may have to read whole when the editor cannot serve parts of a file. */
     const MAX_WHOLE_FILE = 1024 * 1024 * 1024;
+    const READ_PIECE = 8 * 1024 * 1024;
     /** The most video data read into memory to make one picture. */
     const MAX_CAPTURE_BYTES = 128 * 1024 * 1024;
 
@@ -119,11 +120,21 @@
             return {
                 size,
                 async read(start, end) {
-                    const response = await win.fetch(url, { headers: { Range: `bytes=${start}-${end - 1}` } });
-                    if (response.status !== 206) throw new Error('The editor did not return the part of the file that was asked for.');
-                    const bytes = new Uint8Array(await response.arrayBuffer());
-                    if (bytes.length !== end - start) throw new Error('The file could not be read to its end.');
-                    return bytes;
+                    // The editor may answer a long range with fewer bytes than asked (a cap per answer), so the rest is asked for
+                    // again from where the answer stopped, until the whole range is in hand or the editor returns nothing.
+                    const out = new Uint8Array(end - start);
+                    let have = 0;
+                    while (have < out.length) {
+                        const from = start + have;
+                        const response = await win.fetch(url, { headers: { Range: `bytes=${from}-${Math.min(end, from + READ_PIECE) - 1}` } });
+                        if (response.status !== 206) throw new Error('The editor did not return the part of the file that was asked for.');
+                        const bytes = new Uint8Array(await response.arrayBuffer());
+                        if (bytes.length === 0) throw new Error('The file could not be read to its end.');
+                        const room = out.length - have;
+                        out.set(bytes.length > room ? bytes.subarray(0, room) : bytes, have);
+                        have += Math.min(bytes.length, room);
+                    }
+                    return out;
                 },
             };
         }

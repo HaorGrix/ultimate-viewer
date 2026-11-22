@@ -38,7 +38,10 @@ export async function start() {
     const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '');
     if (range && content.length > 0) {
       const start = Number(range[1]);
-      const end = Math.min(content.length - 1, range[2] === '' ? content.length - 1 : Number(range[2]));
+      // UV_TEST_RANGE_CAP makes the server answer with at most that many bytes, as the real editor sometimes does for a long range.
+      const cap = Number(process.env.UV_TEST_RANGE_CAP || 0);
+      let end = Math.min(content.length - 1, range[2] === '' ? content.length - 1 : Number(range[2]));
+      if (cap > 0) end = Math.min(end, start + cap - 1);
       if (start > end) { res.writeHead(416, { 'content-range': `bytes */${content.length}` }).end(); return; }
       res.writeHead(206, { ...headers, 'accept-ranges': 'bytes', 'content-range': `bytes ${start}-${end}/${content.length}`, 'content-length': end - start + 1 }).end(content.subarray(start, end + 1));
       return;

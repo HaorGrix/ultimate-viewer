@@ -105,6 +105,21 @@ test('opening the panel reads the index, shows the whole video as one part and m
   await page.close();
 });
 
+test('a server that answers a long range with fewer bytes than asked still gives the whole video', async () => {
+  process.env.UV_TEST_RANGE_CAP = '20000';
+  try {
+    const { page, errors } = await openVideo('cut-video.mp4');
+    await openPanel(page);
+    assert.equal(await page.inputValue('#vc-end-0'), '0:06.000');
+    await page.waitForFunction(() => document.querySelector('#vc-result')?.textContent.includes('one part'));
+    assert.doesNotMatch(await statusText(page), /could not be read/);
+    assert.deepEqual(errors, []);
+    await page.close();
+  } finally {
+    delete process.env.UV_TEST_RANGE_CAP;
+  }
+});
+
 test('trimming keeps the exact frames from the keyframe on and sends a request that rebuilds into a valid video', async () => {
   const { page } = await openVideo('cut-video.mp4');
   await openPanel(page);
