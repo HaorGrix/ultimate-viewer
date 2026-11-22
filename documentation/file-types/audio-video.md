@@ -27,7 +27,7 @@ Five extensions open in the media pane (id media-viewer): `.mp3`, `.wav` (audio)
 | Failure | "The player could not play this file." on the preview page. |
 | Mime type | Taken from the detected kind: audio/mp3, audio/wav, video/mp4, video/quicktime, video/webm. |
 
-**View or edit.** Playback is read only. For `.mp4`, `.mov` and the sound-only `.m4a`, the **Cut video** button opens the lossless cutting panel (see below). It is offered only when `ultimateViewer.allowEditing` is on.
+**View or edit.** Playback is read only. For `.mp4`, `.mov` and the sound-only `.m4a`, an editing strip appears under the player (see below). It is offered only when `ultimateViewer.allowEditing` is on.
 
 **Which codecs play.** The viewer hands the file to the engine inside the editor. Whether a file plays depends on the codecs that engine has. If it cannot play the file, the player is removed and the preview page opens with the reason "The player could not play this file." and a hex preview of the first bytes. The viewer does not convert anything.
 
@@ -44,7 +44,7 @@ Five extensions open in the media pane (id media-viewer): `.mp3`, `.wav` (audio)
 
 ## Lossless video cutting (MP4, MOV, M4A and WebM)
 
-The **Cut video** button under the player opens a panel that trims, cuts out the middle, joins and splits a video without losing any quality. Nothing is decoded or encoded: the chosen frames and sound blocks are copied byte for byte, and only the index of the file (the `moov` box) is written again. The result is always a new file; the original is never changed [src/webview/mp4Core.js, src/webview/mp4Cut.js, src/videoCut.ts].
+The editing strip under the player works like a video editor: a timeline with a playhead, **Split** at the playhead, **Delete** the selected piece, **Trim start** and **Trim end** at the playhead, dragging the edges of a piece to trim it, **Undo** and **Redo**, zoom, and playback that skips what was cut out. Keys: Space plays, S splits, Delete deletes, [ and ] trim, Left and Right move the playhead, Up and Down select a piece, Ctrl or Cmd with Z undoes. Below it, **More** holds exact times, joining clips, the sound of another file, turning the picture and metadata. It trims, cuts out the middle, joins and splits a video without losing any quality. Nothing is decoded or encoded: the chosen frames and sound blocks are copied byte for byte, and only the index of the file (the `moov` box) is written again. The result is always a new file; the original is never changed [src/webview/mp4Core.js, src/webview/mp4Cut.js, src/videoCut.ts].
 
 | What you can do | How it works |
 |---|---|

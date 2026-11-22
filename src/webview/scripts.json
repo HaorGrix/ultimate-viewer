@@ -411,6 +411,7 @@
     "engines/editmedia/pngTextCore.js",
     "engines/editmedia/webpMetaCore.js",
     "engines/editmedia/metaEditUi.js",
+    "engines/editmedia/videoTimelineUi.js",
     "engines/editmedia/videoCutUi.js",
     "engines/editmedia/subtitleEditCore.js",
     "engines/editmedia/subtitleEditUi.js",

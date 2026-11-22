@@ -23,7 +23,8 @@ const openVideo = async (name, extra = '', viewport) => {
   return { page, errors };
 };
 const openPanel = async (page) => {
-  await page.click('#vc-toggle');
+  await page.waitForSelector('#vt-track');
+  await page.evaluate(() => { document.getElementById('vc-more').open = true; });
   await page.waitForSelector('#vc-start-0');
 };
 const seekTo = async (page, seconds) => {
@@ -74,20 +75,20 @@ async function rebuild(posted, index, sourceName, extraNames = []) {
 const track = (movie, type) => movie.tracks.find((t) => t.handler === type);
 const sample = (bytes, t, i) => bytes.subarray(t.samples.offset[i], t.samples.offset[i] + t.samples.size[i]);
 
-test('the cut button is offered only when editing is allowed, and only for mp4, mov and m4a', async () => {
+test('the editing strip is offered only when editing is allowed, and only for mp4, mov and m4a', async () => {
   const plain = await env.open('file=cut-video.mp4&stream=1');
   await plain.page.waitForSelector('#media-player-container video');
-  assert.equal(await plain.page.locator('#vc-toggle').count(), 0);
+  assert.equal(await plain.page.locator('#vt-track').count(), 0);
   await plain.page.close();
   for (const name of ['cut-video.mp4', 'cut-video.mov', 'cut-sound.m4a']) {
     const { page } = await openVideo(name);
-    await page.waitForSelector('#vc-toggle');
-    assert.equal(await page.isVisible('#vc-toggle'), true, name);
+    await page.waitForSelector('#vt-track');
+    assert.equal(await page.isVisible('#vt-track'), true, name);
     await page.close();
   }
   const picture = await env.open('file=photo.jpg&stream=1&copyEditing=1');
   await picture.page.waitForTimeout(800);
-  assert.equal(await picture.page.locator('#vc-toggle:visible').count(), 0);
+  assert.equal(await picture.page.locator('#vt-track:visible').count(), 0);
   await picture.page.close();
 });
 
@@ -96,7 +97,7 @@ test('opening the panel reads the index, shows the whole video as one part and m
   await openPanel(page);
   assert.equal(await page.inputValue('#vc-start-0'), '0:00.000');
   assert.equal(await page.inputValue('#vc-end-0'), '0:06.000');
-  assert.equal(await page.locator('.vc-key').count(), 6);
+  assert.equal(await page.locator('.vt-key').count(), 6);
   assert.equal(await page.locator('#vc-parts li').count(), 1);
   assert.equal(await page.isDisabled('#vc-remove-0'), true, 'the last part cannot be removed');
   await page.waitForFunction(() => document.querySelector('#vc-result')?.textContent.includes('one part'));
@@ -227,7 +228,6 @@ test('a time that cannot be read is refused and the old one stays', async () => 
 
 test('a fragmented video says it cannot be cut instead of failing', async () => {
   const { page } = await openVideo('cut-fragmented.mp4');
-  await page.click('#vc-toggle');
   await page.waitForFunction(() => document.querySelector('#vc-status')?.textContent.includes('stored in fragments'));
   assert.equal(await page.locator('#vc-parts li').count(), 0);
   await page.close();
@@ -468,7 +468,7 @@ test('a WebM video is cut too: the request carries the bytes of its new clusters
   assert.equal(await page.isDisabled('#vc-turn'), true);
   assert.equal(await page.isDisabled('#vc-add-clip'), true);
   assert.equal(await page.isDisabled('#vc-sound-pick'), true);
-  assert.equal(await page.locator('.vc-key').count(), 6);
+  assert.equal(await page.locator('.vt-key').count(), 6);
   await seekTo(page, 2.5);
   await page.click('#vc-split');
   await page.click('#vc-remove-0');
@@ -505,5 +505,81 @@ test('the picture at the player time of a WebM video is saved from a lossless cu
   assert.match(exported.name, /^cut-video \(frame 0:02\.5\d\d\)\.png$|^cut-video \(frame .*\)\.png$/);
   assert.ok(exported.size > 500);
   assert.deepEqual(errors, []);
+  await page.close();
+});
+
+const clickPiece = async (page, index) => {
+  const box = await page.locator('.vt-piece').nth(index).boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+};
+const timeX = async (page, seconds, length = 6) => {
+  const box = await page.locator('#vt-track').boundingBox();
+  return box.x + (seconds / length) * box.width;
+};
+
+test('the strip under the video splits, deletes and undoes, and the saved file follows what the strip shows', async () => {
+  const { page, errors } = await openVideo('cut-video.mp4');
+  await page.waitForSelector('#vt-track');
+  await page.waitForFunction(() => document.querySelector('.vt-piece'));
+  assert.equal(await page.locator('.vt-piece').count(), 1);
+  assert.equal(await page.isDisabled('#vt-delete'), true, 'the only piece cannot be deleted');
+  await seekTo(page, 2.5);
+  await page.click('#vt-split');
+  assert.equal(await page.locator('.vt-piece').count(), 2);
+  await clickPiece(page, 0);
+  await page.click('#vt-delete');
+  assert.equal(await page.locator('.vt-piece').count(), 1);
+  await page.click('#vt-undo');
+  assert.equal(await page.locator('.vt-piece').count(), 2);
+  await page.click('#vt-redo');
+  assert.equal(await page.locator('.vt-piece').count(), 1);
+  await page.waitForFunction(() => document.querySelector('#vc-result')?.textContent.includes('one part'));
+  await page.click('#vc-save');
+  const posted = await postedCut(page);
+  assert.equal(posted.parts.length, 1);
+  const { movie } = await rebuild(posted, 0, 'cut-video.mp4');
+  assert.equal(track(movie, 'vide').samples.count, 100);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('dragging the edge of a piece trims it, and the keys split, trim and undo', async () => {
+  const { page } = await openVideo('cut-video.mp4');
+  await page.waitForFunction(() => document.querySelector('.vt-piece'));
+  const handle = await page.locator('.vt-handle-end').first().boundingBox();
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(await timeX(page, 4), handle.y + handle.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForFunction(() => /0:04\.0|0:03\.9/.test(document.querySelector('.vt-piece')?.getAttribute('aria-label') || ''));
+  await page.click('#vt-undo');
+  await page.waitForFunction(() => /0:06\.000/.test(document.querySelector('.vt-piece')?.getAttribute('aria-label') || ''));
+  await seekTo(page, 3);
+  await page.focus('#vt-track');
+  await page.keyboard.press(']');
+  await page.waitForFunction(() => /0:03\.0/.test(document.querySelector('.vt-piece')?.getAttribute('aria-label') || ''));
+  await page.keyboard.press('Control+z');
+  await page.waitForFunction(() => /0:06\.000/.test(document.querySelector('.vt-piece')?.getAttribute('aria-label') || ''));
+  await page.keyboard.press('s');
+  assert.equal(await page.locator('.vt-piece').count(), 2);
+  await page.close();
+});
+
+test('clicking the timeline moves the playhead, and playing skips what was cut out', async () => {
+  const { page } = await openVideo('cut-video.mp4');
+  await page.waitForFunction(() => document.querySelector('.vt-piece'));
+  const box = await page.locator('#vt-track').boundingBox();
+  await page.mouse.click(await timeX(page, 3), box.y + 10);
+  await page.waitForFunction(() => Math.abs(document.querySelector('#media-player-container video').currentTime - 3) < 0.3);
+  await seekTo(page, 1.5);
+  await page.click('#vt-split');
+  await seekTo(page, 3.5);
+  await page.click('#vt-split');
+  await clickPiece(page, 1);
+  await page.click('#vt-delete');
+  await seekTo(page, 1.4);
+  await page.evaluate(() => { const v = document.querySelector('#media-player-container video'); v.muted = true; return v.play(); });
+  await page.waitForFunction(() => document.querySelector('#media-player-container video').currentTime >= 3.5, null, { timeout: 8000 });
+  assert.ok(await page.evaluate(() => document.querySelector('#media-player-container video').currentTime) >= 3.5);
   await page.close();
 });

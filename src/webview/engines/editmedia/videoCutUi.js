@@ -26,6 +26,7 @@
         const Mp4 = win.UVMp4;
         const Cut = win.UVMp4Cut;
         const Mkv = win.UVMkv;
+        const Timeline = win.UVVideoTimeline;
         /** The cutter of the open file: mp4Cut.js for MP4, MOV and M4A, mkvCut.js for WebM. Times are written and read the same way for both. */
         let eng = Cut;
         let open_ = Mp4.open;
@@ -306,26 +307,11 @@
 
         // ---- timeline --------------------------------------------------------------------------------------------
 
-        const percent = (seconds) => (duration() > 0 ? Math.max(0, Math.min(100, (seconds / duration()) * 100)) : 0).toFixed(3) + '%';
-
-        function drawTimeline() {
-            const line = ui.timeline;
-            line.textContent = '';
-            for (const time of ticks) line.append(el('span', { className: 'vc-key', style: `left:${percent(time)}` }));
-            const shown = (resolved.length ? resolved : parts).filter((p) => (p.source || 0) === 0).map((p) => ({ start: p.start, end: p.end }));
-            for (const p of shown) line.append(el('span', { className: 'vc-seg', style: `left:${percent(p.start)};width:calc(${percent(p.end)} - ${percent(p.start)})` }));
-            ui.playhead = el('span', { className: 'vc-play', style: `left:${percent(playhead())}` });
-            line.append(ui.playhead);
-            line.setAttribute('aria-label', t('Parts kept: {list}. Total length of the video: {length}.', {
-                list: shown.map((p) => `${Cut.formatTime(p.start)} ${t('to')} ${Cut.formatTime(p.end)}`).join('; '),
-                length: Cut.formatTime(duration()),
-            }));
-        }
-
         const playhead = () => { const v = video(); return v && Number.isFinite(v.currentTime) ? v.currentTime : 0; };
 
-        function movePlayhead() {
-            if (ui.playhead) ui.playhead.style.left = percent(playhead());
+        /** Redraws the editing strip from the parts and the times the file will really use. */
+        function drawTimeline() {
+            if (ui.strip) ui.strip.render();
         }
 
         // ---- what will be cut ------------------------------------------------------------------------------------
@@ -573,13 +559,7 @@
 
         function build() {
             built = true;
-            ui.toggle = el('button', { type: 'button', className: 'tb-btn', id: 'vc-toggle', textContent: t('Cut video') });
-            ui.toggle.setAttribute('aria-pressed', 'false');
-            ui.toggle.setAttribute('aria-controls', 'vc-panel');
-            ui.toggle.title = t('Trim, cut out parts, join or split this video without losing any quality, and save the result as a new file');
             ui.note = el('p', { className: 'vc-note', textContent: t('Nothing is re-encoded: the picture and the sound are copied exactly, so the quality stays the same. A part starts on the keyframe at or before the time you choose, and the original file is never changed.') });
-            ui.timeline = el('div', { className: 'vc-timeline', id: 'vc-timeline' });
-            ui.timeline.setAttribute('role', 'img');
             ui.list = el('ol', { className: 'vc-parts', id: 'vc-parts' });
             ui.split = button('Split at the player time', 'vc-split');
             ui.reset = button('Keep everything', 'vc-reset');
@@ -604,9 +584,26 @@
             ui.detail = el('ul', { className: 'vc-detail', id: 'vc-detail' });
             ui.status = el('p', { className: 'vc-status', id: 'vc-status' });
             ui.status.setAttribute('role', 'status');
-            ui.panel = el('div', { className: 'vc hidden', id: 'vc-panel' }, [
+            if (Timeline) {
+                ui.strip = Timeline.create({
+                    win,
+                    t,
+                    el,
+                    format: (seconds) => Cut.formatTime(seconds),
+                    video,
+                    duration,
+                    ticks: () => ticks,
+                    parts: () => parts,
+                    resolved: () => resolved,
+                    clipCount: () => clips.length,
+                    say,
+                    preview: (next) => { parts = next; },
+                    change: (next, message) => { parts = next; if (message) say(message); renderParts(); },
+                });
+            }
+            ui.more = el('details', { className: 'vc-more', id: 'vc-more' }, [
+                el('summary', { textContent: t('More: exact times, join clips, sound, turn, information') }),
                 ui.note,
-                ui.timeline,
                 group('Parts to keep', [ui.list, ui.split, ui.reset, ui.addClip]),
                 group('Sound and picture', [
                     labelled('vc-sound', 'Sound', ui.sound),
@@ -618,23 +615,22 @@
                 ui.saveAs,
                 ui.result,
                 ui.detail,
-                ui.save,
-                ui.status,
             ]);
+            ui.panel = el('div', { className: 'vc hidden', id: 'vc-panel' }, [].concat(ui.strip ? [ui.strip.element] : [], [ui.more, ui.save, ui.status]));
             ui.panel.setAttribute('role', 'group');
             ui.panel.setAttribute('aria-label', t('Cut video'));
 
-            ui.toggle.addEventListener('click', () => void (open ? close() : openEditor()));
             ui.split.addEventListener('click', () => {
                 const at = playhead();
                 const index = parts.findIndex((p) => (p.source || 0) === 0 && at > p.start + MIN_PART && at < p.end - MIN_PART);
                 if (index < 0) { say(t('Move the player inside a part to split it there.')); return; }
+                if (ui.strip) ui.strip.snapshot();
                 const old = parts[index];
                 parts.splice(index, 1, { source: 0, start: old.start, end: at }, { source: 0, start: at, end: old.end });
                 say(t('Split at {time}. Remove the part you do not want.', { time: Cut.formatTime(at) }));
                 renderParts();
             });
-            ui.reset.addEventListener('click', () => { clips = clips.slice(0, 1); sound = null; showSound(); parts = [{ source: 0, start: 0, end: duration() }]; say(t('Everything is kept again.')); renderParts(); });
+            ui.reset.addEventListener('click', () => { if (ui.strip) ui.strip.snapshot(); clips = clips.slice(0, 1); sound = null; showSound(); parts = [{ source: 0, start: 0, end: duration() }]; say(t('Everything is kept again.')); renderParts(); });
             ui.addClip.addEventListener('click', () => void addClip());
             ui.soundPick.addEventListener('click', () => void chooseSound());
             ui.soundClear.addEventListener('click', () => { sound = null; showSound(); say(t('The sound of the video is used again.')); schedulePreview(); });
@@ -648,6 +644,7 @@
                 const target = event.target.closest('button');
                 if (!target || !target.dataset.act) return;
                 const index = Number(target.dataset.index);
+                if (ui.strip) ui.strip.snapshot();
                 if (target.dataset.act === 'remove') parts.splice(index, 1);
                 else if (target.dataset.act === 'up' || target.dataset.act === 'down') {
                     const to = target.dataset.act === 'up' ? index - 1 : index + 1;
@@ -665,6 +662,7 @@
                 const index = Number(input.dataset.index);
                 const value = Cut.parseTime(input.value);
                 if (value === null) { say(t('A time is written like 83.5 or 1:23.5.')); input.value = Cut.formatTime(parts[index][input.dataset.edge]); return; }
+                if (ui.strip) ui.strip.snapshot();
                 parts[index][input.dataset.edge] = value;
                 const merged = normalize();
                 if (parts.length === 0) parts = [{ source: 0, start: 0, end: duration() }];
@@ -674,25 +672,17 @@
             [ui.sound, ui.turn, ui.meta].forEach((control) => control.addEventListener('change', () => schedulePreview()));
             ui.save.addEventListener('click', () => void saveCopy());
             ui.frame.addEventListener('click', () => void saveFrame());
-            ui.timeline.addEventListener('pointerdown', (event) => {
-                const v = video();
-                const box = ui.timeline.getBoundingClientRect();
-                if (!v || box.width <= 0) return;
-                v.currentTime = Math.max(0, Math.min(1, (event.clientX - box.left) / box.width)) * duration();
-                movePlayhead();
-            });
             win.addEventListener('message', onHostMessage);
         }
 
         function place() {
             const pane = $('media-viewer');
-            pane.append(ui.toggle, ui.panel);
+            pane.append(ui.panel);
         }
 
         async function openEditor() {
             open = true;
             const token = ++epoch;
-            ui.toggle.setAttribute('aria-pressed', 'true');
             ui.panel.classList.remove('hidden');
             ui.save.disabled = true;
             say(t('Reading the index of the video...'));
@@ -721,9 +711,8 @@
                 parts = [{ source: 0, start: 0, end: movie.duration }];
                 resolved = [];
                 say(t('Choose the parts to keep. The result is a new file; the original stays as it is.'));
+                if (ui.strip) { ui.strip.reset(); ui.strip.attach(video()); }
                 renderParts();
-                const v = video();
-                if (v) v.addEventListener('timeupdate', movePlayhead);
             } catch (error) {
                 if (token !== epoch) return;
                 movie = null;
@@ -738,10 +727,8 @@
             open = false;
             epoch += 1;
             win.clearTimeout(previewTimer);
-            ui.toggle.setAttribute('aria-pressed', 'false');
             ui.panel.classList.add('hidden');
-            const v = video();
-            if (v) v.removeEventListener('timeupdate', movePlayhead);
+            if (ui.strip) ui.strip.detach();
         }
 
         return {
@@ -757,16 +744,14 @@
                 sound = null;
                 awaiting = false;
                 awaitingFrame = false;
-                if (on) place();
-                ui.toggle.classList.toggle('hidden', !on);
-                ui.panel.classList.add('hidden');
+                ui.panel.classList.toggle('hidden', !on);
+                if (on) { place(); void openEditor(); }
             },
             destroy() {
                 if (!built) return;
                 close();
                 movie = null;
                 reader = null;
-                ui.toggle.classList.add('hidden');
             },
         };
     }
