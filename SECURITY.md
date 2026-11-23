@@ -4,7 +4,7 @@
 
 Report privately. Do not open a public issue, pull request or discussion for a vulnerability.
 
-- Email <!-- brand:securityEmail -->musfiqurrahmantuhin@gmail.com<!-- /brand --> with the subject "Ultimate Viewer security".
+- Email <!-- brand:securityEmail -->feedback@haorgrix.com<!-- /brand --> with the subject "Ultimate Viewer security".
 - Or use GitHub private vulnerability reporting on the repository (Security tab, "Report a vulnerability"), once the repository is public and the feature is switched on.
 
 Include the version, the editor and its version, the operating system, the steps, and a minimal file that triggers the problem if there is one. Do not send files that hold real personal data.

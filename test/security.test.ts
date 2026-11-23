@@ -170,7 +170,7 @@ describe('package hygiene scan', () => {
     });
 
     it('accepts the owner and support addresses and example domains', async () => {
-        const path = await pack({ 'extension/ok.md': 'musfiqurrahmantuhin@gmail.com support@haorgrix.com a@example.com' });
+        const path = await pack({ 'extension/ok.md': 'feedback@haorgrix.com support@haorgrix.com a@example.com' });
         expect((await auditPackage(path)).findings).toEqual([]);
     });
 

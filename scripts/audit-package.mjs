@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const JSZip = require('jszip');
 
 /** Addresses that may appear in the package: the owner's public contact and the project's support and security addresses. */
-export const ALLOWED_EMAILS = new Set(['musfiqurrahmantuhin@gmail.com', 'security@haorgrix.com', 'support@haorgrix.com', 'hello@haorgrix.com']);
+export const ALLOWED_EMAILS = new Set(['feedback@haorgrix.com', 'security@haorgrix.com', 'support@haorgrix.com', 'hello@haorgrix.com']);
 const BINARY = /\.(wasm|woff2?|ttf|otf|png|jpe?g|gif|webp|ico|icns|bcmap|pfb|bin|zst|gz|xz|7z|zip|mp[34]|webm|pdf|ttc|dat)$/i;
 const FORBIDDEN_NAMES = /(^|\/)(\.env[^/]*|[^/]*\.pem|[^/]*\.key|[^/]*\.p12|id_rsa[^/]*|[^/]*secret[^/]*|[^/]*\.map|\.npmrc|\.DS_Store)$/i;
 const RULES = [
