@@ -2,7 +2,7 @@
 // Word reading tools in the browser: outline, search, zoom, comments and tracked changes.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFile, mkdtemp } from 'node:fs/promises';
+import { writeFile, readFile, mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -115,5 +115,46 @@ test('the reading tools pass axe on the page chrome', async () => {
     return r.violations.filter((v) => v.nodes.some((n) => /docx-reading-bar|docx-outline/.test(n.target.join(' ')))).map((v) => v.id);
   });
   assert.deepEqual(violations, []);
+  await page.close();
+});
+
+
+test('the page number and the page count are shown and follow the scrolling', async () => {
+  const dir = process.env.UV_SAMPLES;
+  const { richDocx, PARTS, para, W, DECL } = require(join(root, 'test', 'helpers', 'docxFixtures.js'));
+  const run = (text) => `<w:r><w:t>${text}</w:t></w:r>`;
+  const body = Array.from({ length: 160 }, (_, i) => para(run(`Paragraph ${i + 1} of the long document, with enough words to fill a line and a little more.`))).join('');
+  const sect = '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>';
+  await writeFile(join(dir, 'long.docx'), await richDocx(`${DECL}<w:document ${W}><w:body>${body}${sect}</w:body></w:document>`));
+  assert.ok(PARTS);
+  const { page, errors } = await open('long.docx');
+  await page.waitForFunction(() => /^Page 1 of \d+$/.test(document.getElementById('docx-page-info')?.textContent || ''));
+  const total = Number((await page.textContent('#docx-page-info')).split(' of ')[1]);
+  assert.ok(total >= 3, `expected several pages, got ${total}`);
+  await page.evaluate(() => { const w = document.getElementById('docx-container-wrapper'); w.scrollTop = w.scrollHeight; });
+  await page.waitForFunction((n) => document.getElementById('docx-page-info').textContent === `Page ${n} of ${n}`, total);
+  await page.evaluate(() => { const w = document.getElementById('docx-container-wrapper'); w.scrollTop = 0; });
+  await page.waitForFunction(() => document.getElementById('docx-page-info').textContent.startsWith('Page 1 of'));
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('a page count saved in the file is the one shown', async () => {
+  const dir = process.env.UV_SAMPLES;
+  const JSZip = require('jszip');
+  const longBytes = await readFile(join(dir, 'long.docx'));
+  const estimate = await (async () => {
+    const { page } = await open('long.docx');
+    await page.waitForFunction(() => /^Page 1 of \d+$/.test(document.getElementById('docx-page-info')?.textContent || ''));
+    const n = Number((await page.textContent('#docx-page-info')).split(' of ')[1]);
+    await page.close();
+    return n;
+  })();
+  const zip = await JSZip.loadAsync(longBytes);
+  zip.file('docProps/app.xml', `<?xml version="1.0" encoding="UTF-8"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Pages>${estimate + 1}</Pages></Properties>`);
+  await writeFile(join(dir, 'saved-pages.docx'), await zip.generateAsync({ type: 'nodebuffer' }));
+  const { page, errors } = await open('saved-pages.docx');
+  await page.waitForFunction((n) => document.getElementById('docx-page-info')?.textContent === `Page 1 of ${n}`, estimate + 1);
+  assert.deepEqual(errors, []);
   await page.close();
 });

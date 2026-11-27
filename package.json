@@ -2,7 +2,7 @@
   "name": "ultimate-viewer",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "publisher": "haorgrix",
   "engines": {
     "vscode": "^1.90.0"
@@ -1656,7 +1656,7 @@
             "filenamePattern": "*.zsh"
           }
         ],
-        "priority": "default"
+        "priority": "option"
       },
       {
         "viewType": "ultimateViewer.any",

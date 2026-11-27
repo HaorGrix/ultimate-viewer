@@ -87,6 +87,16 @@
     border-bottom: 1px solid var(--uv-border);
 }
 
+.docx-page-info {
+    min-width: 7em;
+    font-variant-numeric: tabular-nums;
+    color: var(--uv-fg);
+}
+
+.docx-page-info:empty {
+    display: none;
+}
+
 .docx-reading-bar .tb-btn,
 .docx-reading-bar .tb-input {
     min-height: 24px;

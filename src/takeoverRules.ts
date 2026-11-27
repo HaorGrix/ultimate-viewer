@@ -37,7 +37,7 @@ export const TEXT_VIEWER_EXTENSIONS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Text, code and configuration files the text engine opens by default ("Text and Code", priority "default").
+ * Text, code and configuration files the text engine offers ("Text and Code", priority "option": VS Code's own editor stays the default and the person opts in through "Open With").
  * VS Code picks that custom editor itself, so the takeover rules below never reopen these tabs; the switch button goes to the normal editor. The same list is the
  * selector of the `ultimateViewer.text` custom editor in package.json and the extension list of the code viewer
  * (src/webview/engines/text/textTypes.js); test/textEngine.test.ts keeps the three identical.

@@ -1,6 +1,6 @@
 # Special text views
 
-Six viewers for text files that a plain code view shows poorly. They belong to the same editor entry as the text engine ("FileGrix Text and Code", `ultimateViewer.text`, priority "default"): the normal editor stays the default and FileGrix opens these files on request ("Reopen Editor With" or "Open With FileGrix"). They are read-only. The shared header button "Open in the text editor" works in every one of them.
+Six viewers for text files that a plain code view shows poorly. They belong to the same editor entry as the text engine ("FileGrix Text and Code", `ultimateViewer.text`, priority "option"): the normal editor stays the default and FileGrix opens these files on request ("Reopen Editor With" or "Open With FileGrix"). They are read-only. The shared header button "Open in the text editor" works in every one of them.
 
 Each viewer registers itself through `UVRegistry` with its own extensions. Those extensions are not in `EXTENSIONS` of `src/webview/engines/text/textTypes.js`, so the code viewer never claims them. `src/webview/engines/views/viewTypes.js` lists them, and `test/textEngine.test.ts` checks that the code viewer list plus this list equals the package.json selector and `TEXT_ENGINE_EXTENSIONS` in `src/takeoverRules.ts`, with no extension in both.
 

@@ -61,6 +61,8 @@
         let chain = Promise.resolve();
         let cache = { xml: null, bytes: null };
         let tools = null;
+        /** The page count saved in the file by the program that wrote it, or 0. */
+        let declaredPageCount = 0;
         // Reading switches: draw comments and tracked changes. They are off while editing (see toggleEdit).
         let review = { comments: false, changes: false };
 
@@ -267,7 +269,7 @@
             win.UVSkew.need(win, ['UVDocxTools']);
             tools = win.UVDocxTools.attach({
                 doc, win, viewer: $('docx-viewer'), wrapper: $('docx-container-wrapper'), container: $('docx-container'), t: ctx.t,
-                paragraphs: paragraphElements, setReview, canReview: () => !editing,
+                paragraphs: paragraphElements, setReview, canReview: () => !editing, declaredPages: () => declaredPageCount,
             });
             tools.refresh();
         }
@@ -279,12 +281,15 @@
             originalXml = '';
             cache = { xml: null, bytes: null };
             original = fileData.bytes;
+            declaredPageCount = 0;
             try {
                 const dir = Zip.readDirectory(original);
                 const entry = Zip.findEntry(dir, PART);
                 if (!entry) throw new Error(ctx.t('The file has no document part.'));
                 if (entry.usize > Zip.LIMITS.xmlPart) throw new Error(ctx.t('The document part is too large.'));
                 const zip = await win.JSZip.loadAsync(original);
+                const appEntry = Zip.findEntry(dir, 'docProps/app.xml');
+                if (appEntry && appEntry.usize <= 65536 && zip.file('docProps/app.xml')) declaredPageCount = win.UVDocxTools ? win.UVDocxTools.declaredPages(await zip.file('docProps/app.xml').async('string')) : 0;
                 const xml = await zip.file(PART).async('string');
                 const declared = /^\s*<\?xml[^>]*\sencoding\s*=\s*["']([^"']+)["']/.exec(xml);
                 if (declared && !/^utf-?8$/i.test(declared[1])) throw new Error(ctx.t('The document is not UTF-8 text.'));

@@ -6,7 +6,7 @@ import { Logger } from './logger';
 import { migrateRenamedSettings } from './settingsMigration';
 import { registerSwitchCommands } from './switchCommand';
 import { TabTakeover } from './takeover';
-import { chooseFileTypes, showFirstRun } from './typeOptOutCommand';
+import { chooseFileTypes, showAgentToolsNotice, showFirstRun } from './typeOptOutCommand';
 import { extensionOf } from './formats';
 import { TEXT_ENGINE_EXTENSIONS } from './takeoverRules';
 import { RenderResult, TEXT_VIEW_TYPE, UltimateViewerProvider, VIEW_TYPE, VIEW_TYPES } from './viewerProvider';
@@ -79,7 +79,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
         vscode.commands.registerCommand('ultimateViewer.showLog', () => logger.show()),
         vscode.commands.registerCommand('ultimateViewer.chooseFileTypes', () => chooseFileTypes())
     );
-    void showFirstRun(context);
+    void showFirstRun(context).then(() => showAgentToolsNotice(context));
     migrateRenamedSettings(vscode.workspace.getConfiguration('ultimateViewer')).then(
         (copied) => { if (copied > 0) logger.info(`Moved ${copied} saved setting value(s) to their new names.`); },
         (error: unknown) => logger.error('Could not move saved settings to their new names.', error)

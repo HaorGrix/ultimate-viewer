@@ -70,6 +70,40 @@
     }
 
     /**
+     * How many pages a drawn document is: the count the program that wrote the file saved (docProps/app.xml), or, without one,
+     * the height of the drawn text divided by the height of one page. The text is drawn as one long sheet per Word section,
+     * so this is a close guide and not Word's own layout.
+     * @param {{ declared?: number, contentHeight: number, pageHeight: number }} m
+     */
+    function totalPages(m) {
+        const drawn = m.contentHeight > 0 && m.pageHeight > 0 ? Math.max(1, Math.min(100000, Math.ceil(m.contentHeight / m.pageHeight - 0.08))) : 0;
+        if (Number.isFinite(m.declared) && m.declared >= 1) {
+            const saved = Math.min(100000, Math.round(m.declared));
+            // A saved count that is far from what is drawn (a stale or wrong value in the file) is not trusted.
+            return drawn && (saved > drawn * 2 || saved * 2 < drawn) ? drawn : saved;
+        }
+        return drawn;
+    }
+
+    /**
+     * The page the reader is on: the one under a point a quarter of the way down the visible area, and the last page once the end is in view.
+     * @param {{ offset: number, contentHeight: number, total: number, atEnd: boolean }} m offset is how far that point is from the top of the text.
+     */
+    function currentPage(m) {
+        if (!(m.total >= 1)) return 0;
+        if (m.atEnd) return m.total;
+        if (!(m.contentHeight > 0)) return 1;
+        const ratio = Math.max(0, Math.min(0.999999, m.offset / m.contentHeight));
+        return Math.min(m.total, Math.floor(ratio * m.total) + 1);
+    }
+
+    /** The saved page count in the text of docProps/app.xml, or 0 when the file has none. */
+    function declaredPages(appXml) {
+        const match = /<(?:[A-Za-z0-9]+:)?Pages>\s*(\d{1,6})\s*<\/(?:[A-Za-z0-9]+:)?Pages>/.exec(String(appXml || ''));
+        return match ? Number(match[1]) : 0;
+    }
+
+    /**
      * Builds the toolbar and outline panel above the document and wires them.
      * @param {{ doc: Document, win: Window, viewer: HTMLElement, wrapper: HTMLElement, container: HTMLElement, t: Function,
      *           paragraphs: () => HTMLElement[], setReview: (review: {comments: boolean, changes: boolean}) => Promise<void>, canReview: () => boolean }} opts
@@ -77,6 +111,7 @@
      */
     function attach(opts) {
         const { doc, win, viewer, wrapper, container, t, paragraphs, setReview, canReview } = opts;
+        const declared = opts.declaredPages || (() => 0);
         let zoom = 1;
         let matches = [];
         let at = -1;
@@ -107,11 +142,34 @@
         const commentsLabel = el('label', { for: 'docx-show-comments', text: t('Show comments') });
         const changesBox = el('input', { id: 'docx-show-changes', type: 'checkbox' });
         const changesLabel = el('label', { for: 'docx-show-changes', text: t('Show tracked changes') });
+        const pageInfo = el('span', { id: 'docx-page-info', class: 'docx-page-info', title: t('Page count as saved in the file, or estimated from the length of the text') });
         const bar = el('div', { id: 'docx-reading-bar', class: 'docx-reading-bar', role: 'toolbar', 'aria-label': t('Reading tools') },
-            [outlineBtn, search, prev, next, caseBox, caseLabel, count, out, level, zin, commentsBox, commentsLabel, changesBox, changesLabel]);
+            [outlineBtn, pageInfo, search, prev, next, caseBox, caseLabel, count, out, level, zin, commentsBox, commentsLabel, changesBox, changesLabel]);
         const outlinePanel = el('nav', { id: 'docx-outline', class: 'docx-outline hidden', 'aria-label': t('Document outline') });
         viewer.insertBefore(bar, wrapper);
         viewer.insertBefore(outlinePanel, wrapper);
+
+        let pageFrame = 0;
+        /** Writes "Page 3 of 12" for the text on screen. Hidden when the page size is unknown. */
+        function showPage() {
+            pageFrame = 0;
+            const sections = container.querySelectorAll('section');
+            const first = sections[0];
+            const wrapperBox = wrapper.getBoundingClientRect();
+            const box = container.getBoundingClientRect();
+            if (!first || box.height <= 0) { pageInfo.textContent = ''; return; }
+            const firstBox = first.getBoundingClientRect();
+            const width = parseFloat(first.style.width);
+            const minHeight = parseFloat(first.style.minHeight);
+            const pageHeight = width > 0 && minHeight > 0 ? firstBox.width * (minHeight / width) : 0;
+            const total = totalPages({ declared: declared(), contentHeight: box.height, pageHeight });
+            if (!total) { pageInfo.textContent = ''; return; }
+            const offset = wrapperBox.top + wrapper.clientHeight * 0.25 - box.top;
+            const atEnd = wrapper.scrollTop + wrapper.clientHeight >= wrapper.scrollHeight - 2;
+            pageInfo.textContent = t('Page {page} of {total}', { page: currentPage({ offset, contentHeight: box.height, total, atEnd }), total });
+        }
+        const schedulePage = () => { if (!pageFrame) pageFrame = win.requestAnimationFrame(showPage); };
+        wrapper.addEventListener('scroll', schedulePage, { passive: true });
 
         function clearMarks() {
             if (win.CSS && win.CSS.highlights) { win.CSS.highlights.delete(HIGHLIGHT); win.CSS.highlights.delete(HIGHLIGHT_CURRENT); }
@@ -190,6 +248,7 @@
             container.style.zoom = String(zoom);
             level.textContent = Math.round(zoom * 100) + '%';
             level.setAttribute('aria-label', level.textContent + ', ' + t('Reset zoom'));
+            schedulePage();
         }
 
         outlineBtn.addEventListener('click', () => {
@@ -231,11 +290,14 @@
                 commentsBox.disabled = !canSwitch;
                 changesBox.disabled = !canSwitch;
                 setZoom(zoom);
+                schedulePage();
                 if (!outlinePanel.classList.contains('hidden')) buildOutlinePanel();
                 if (search.value) runSearch(true); else clearMarks();
             },
             destroy() {
                 clearMarks();
+                wrapper.removeEventListener('scroll', schedulePage);
+                if (pageFrame) win.cancelAnimationFrame(pageFrame);
                 viewer.removeEventListener('keydown', onKey);
                 bar.remove();
                 outlinePanel.remove();
@@ -243,5 +305,5 @@
         };
     }
 
-    return { ZOOM_STEPS, MAX_MATCHES, buildOutline, findMatches, stepMatch, stepZoom, attach };
+    return { ZOOM_STEPS, MAX_MATCHES, buildOutline, findMatches, stepMatch, stepZoom, totalPages, currentPage, declaredPages, attach };
 });

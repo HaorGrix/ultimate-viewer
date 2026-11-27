@@ -56,3 +56,34 @@ describe('Word zoom', () => {
         expect(Tools.stepZoom(0.5, -1)).toBe(0.5);
     });
 });
+
+describe('Word page count', () => {
+    it('uses the count saved in the file when there is one, and otherwise the text height over the page height', () => {
+        expect(Tools.totalPages({ declared: 12, contentHeight: 100, pageHeight: 10 })).toBe(12);
+        expect(Tools.totalPages({ declared: 12, contentHeight: 10000, pageHeight: 1000 })).toBe(12);
+        expect(Tools.totalPages({ declared: 12, contentHeight: 0, pageHeight: 0 })).toBe(12);
+        expect(Tools.totalPages({ declared: 42, contentHeight: 900, pageHeight: 1000 })).toBe(1);
+        expect(Tools.totalPages({ declared: 0, contentHeight: 2500, pageHeight: 1000 })).toBe(3);
+        expect(Tools.totalPages({ declared: 0, contentHeight: 2000, pageHeight: 1000 })).toBe(2);
+        expect(Tools.totalPages({ declared: 0, contentHeight: 100, pageHeight: 1000 })).toBe(1);
+        expect(Tools.totalPages({ declared: 0, contentHeight: 0, pageHeight: 1000 })).toBe(0);
+        expect(Tools.totalPages({ contentHeight: 500, pageHeight: 0 })).toBe(0);
+    });
+
+    it('finds the page under the reading position and the last page at the end', () => {
+        expect(Tools.currentPage({ offset: 0, contentHeight: 3000, total: 3, atEnd: false })).toBe(1);
+        expect(Tools.currentPage({ offset: 1500, contentHeight: 3000, total: 3, atEnd: false })).toBe(2);
+        expect(Tools.currentPage({ offset: -200, contentHeight: 3000, total: 3, atEnd: false })).toBe(1);
+        expect(Tools.currentPage({ offset: 9000, contentHeight: 3000, total: 3, atEnd: false })).toBe(3);
+        expect(Tools.currentPage({ offset: 10, contentHeight: 3000, total: 3, atEnd: true })).toBe(3);
+        expect(Tools.currentPage({ offset: 10, contentHeight: 3000, total: 0, atEnd: false })).toBe(0);
+    });
+
+    it('reads the saved page count from app.xml', () => {
+        expect(Tools.declaredPages('<Properties><Pages>7</Pages><Words>10</Words></Properties>')).toBe(7);
+        expect(Tools.declaredPages('<ep:Properties><ep:Pages> 12 </ep:Pages></ep:Properties>')).toBe(12);
+        expect(Tools.declaredPages('<Properties><Words>10</Words></Properties>')).toBe(0);
+        expect(Tools.declaredPages('<Pages>abc</Pages>')).toBe(0);
+        expect(Tools.declaredPages('')).toBe(0);
+    });
+});

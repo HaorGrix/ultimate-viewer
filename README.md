@@ -114,7 +114,7 @@ FileGrix views 527 file extensions, has an editor for 515 (`.webloc` is editable
 
 <!-- formats:end -->
 
-A second entry, "FileGrix Text and Code", opens the text, code and configuration types by default; the switch button goes to the normal editor. Everything is generated from the extension's own code by `pnpm run readme:formats`.
+A second entry, "FileGrix Text and Code", is available under "Open With..." for text, code and configuration types. VS Code's own editor stays the default for those files, so FileGrix never takes over your code; choose FileGrix for one file, or set it as the default for a type from "Open With... > Configure default editor". Everything is generated from the extension's own code by `pnpm run readme:formats`.
 
 ## Settings
 
