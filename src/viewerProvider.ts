@@ -36,7 +36,9 @@ export const VIEW_TYPE = 'ultimateViewer.preview';
 export const ANY_VIEW_TYPE = 'ultimateViewer.any';
 /** The text and code engine; offered on request for text, code and configuration files (priority "option"). */
 export const TEXT_VIEW_TYPE = 'ultimateViewer.text';
-export const VIEW_TYPES: readonly string[] = [VIEW_TYPE, ANY_VIEW_TYPE, TEXT_VIEW_TYPE];
+/** The HTML preview: .html and .htm open in FileGrix by default, because the preview is the point of opening them. */
+export const HTML_VIEW_TYPE = 'ultimateViewer.html';
+export const VIEW_TYPES: readonly string[] = [VIEW_TYPE, ANY_VIEW_TYPE, TEXT_VIEW_TYPE, HTML_VIEW_TYPE];
 
 /** How a document reaches the webview. */
 export interface DeliveryPlan {

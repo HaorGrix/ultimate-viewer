@@ -12,9 +12,9 @@ describe('coverage counts', () => {
     const counts: Counts = computeCounts();
     it('counts viewers: the total is the sum of the three custom editors', () => {
         const { perEditor, total, extensions } = counts.viewers;
-        expect(Object.keys(perEditor).sort()).toEqual(['ultimateViewer.any', 'ultimateViewer.preview', 'ultimateViewer.text']);
+        expect(Object.keys(perEditor).sort()).toEqual(['ultimateViewer.any', 'ultimateViewer.html', 'ultimateViewer.preview', 'ultimateViewer.text']);
         expect(total).toBeGreaterThan(0);
-        expect(total).toBe(perEditor['ultimateViewer.preview'] + perEditor['ultimateViewer.text'] + perEditor['ultimateViewer.any']);
+        expect(total).toBe(perEditor['ultimateViewer.preview'] + perEditor['ultimateViewer.text'] + perEditor['ultimateViewer.html'] + perEditor['ultimateViewer.any']);
         expect(extensions.size).toBeGreaterThan(0);
     });
     it('counts converter groups and distinct pairs', () => {

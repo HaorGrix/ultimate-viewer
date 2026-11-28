@@ -15,7 +15,8 @@ Source: package.json, contributes.customEditors.
 | Custom editor | Patterns |
 | --- | ---: |
 | ultimateViewer.preview | 323 |
-| ultimateViewer.text | 204 |
+| ultimateViewer.html | 2 |
+| ultimateViewer.text | 202 |
 | ultimateViewer.any | 1 |
 | Total | 528 |
 
@@ -101,7 +102,7 @@ Source types per group (first ten):
 | Picture metadata (copy) | 4 | Edit EXIF, text chunks and GPS; strip metadata. | src/webview/engines/editmedia/metaEditUi.js, exifCore.js, pngTextCore.js, webpMetaCore.js |
 | Subtitles (copy) | 5 | Shift and scale timing, edit cue text, renumber. | src/webview/engines/editmedia/subtitleEditCore.js, subtitleEditUi.js |
 | MIDI (copy) | 2 | Transpose, quantise, delete notes, change tempo. | src/webview/engines/editors2/midiEditCore.js, midiEditUi.js; src/formats.ts |
-| Columnar and statistics tables (copy) | 13 | Rename, add and delete columns and rows; saves CSV or JSON Lines. Rest of src/formats.ts COPY_EDIT_EXTENSIONS. | src/webview/engines/editorsData/tableEditCore.js, tableEditUi.js; src/formats.ts |
+| Columnar and statistics tables (copy) | 16 | Rename, add and delete columns and rows; saves CSV or JSON Lines. Rest of src/formats.ts COPY_EDIT_EXTENSIONS. | src/webview/engines/editorsData/tableEditCore.js, tableEditUi.js; src/formats.ts |
 | Hex editor (binary types) | 290 | Overwrite, insert, delete and fill bytes; saves a new file. Also offered for any extension that no text viewer claims; files over 64 MB are refused. | src/formats.ts canHexEdit; src/webview/engines/editors2/hexEditCore.js, hexEditUi.js |
 
 Distinct extensions with at least one editor: 515. The same extension can have several editors, so the family counts do not add up to it.

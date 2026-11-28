@@ -280,6 +280,31 @@ export async function run(): Promise<void> {
             }
         });
 
+        g.suite('Which editor opens a file by default', () => {
+            const openPlain = async (name: string, content: string): Promise<vscode.Tab | undefined> => {
+                const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'uv-default-'));
+                const file = path.join(folder, name);
+                fs.writeFileSync(file, content);
+                await closeAll();
+                await vscode.commands.executeCommand('vscode.open', vscode.Uri.file(file));
+                await new Promise((resolve) => setTimeout(resolve, 2500));
+                return vscode.window.tabGroups.activeTabGroup.activeTab;
+            };
+            g.test('an HTML file opens in FileGrix, where its preview is', async () => {
+                const tab = await openPlain('page.html', '<h1>Hello</h1>');
+                assert.ok(tab?.input instanceof vscode.TabInputCustom, 'the tab is a custom editor');
+                assert.strictEqual((tab.input as vscode.TabInputCustom).viewType, 'ultimateViewer.html');
+                await closeAll();
+            });
+            g.test('code and text files stay in the normal editor', async () => {
+                for (const [name, content] of [['script.py', 'print(1)\n'], ['data.json', '{"a": 1}'], ['notes.txt', 'hello']] as const) {
+                    const tab = await openPlain(name, content);
+                    assert.ok(tab?.input instanceof vscode.TabInputText, `${name} is a plain text tab`);
+                }
+                await closeAll();
+            });
+        });
+
         g.suite('Hidden tabs are destroyed and rebuilt with their edits', () => {
             const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 

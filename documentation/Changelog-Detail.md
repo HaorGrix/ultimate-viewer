@@ -6,9 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.3.4] FileGrix
-- Text, code and configuration files stay in VS Code's own editor. "FileGrix Text and Code" is now an opt-in choice under "Open With...", so FileGrix no longer takes over .py, .js, .json, .txt and similar files, and no longer switches tabs that are already open.
+- Text, code and configuration files stay in VS Code's own editor. "FileGrix Text and Code" is now an opt-in choice under "Open With...", so FileGrix no longer takes over .py, .js, .json, .txt and similar files, and no longer switches tabs that are already open. HTML and HTM files are the exception: they have their own editor entry, "FileGrix HTML Preview", which opens by default so the preview shows.
 - Word documents show "Page X of Y" in the reading bar, and it follows the scrolling. Y is the page count saved in the file by the program that wrote it, or an estimate from the length of the text.
-- The first-run message now names Markdown, CSV and SVG, and says that code and text stay in the normal editor. A second one-time message says that AI agents get read-only tools to read open documents, with a button to turn them off.
+- The first-run message now names Markdown, CSV and SVG, and says that code and text stay in the normal editor. 
 - The install guide tells you to remove a `.zip` that a download added to the `.vsix` name.
 - Security and conduct reports go to feedback@haorgrix.com.
 

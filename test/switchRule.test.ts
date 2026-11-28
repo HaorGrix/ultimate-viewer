@@ -44,7 +44,7 @@ describe('the Open in FileGrix when clause', () => {
     });
 
     it('changes when a selector is added', () => {
-        const more = { contributes: { customEditors: [{ viewType: 'ultimateViewer.preview', selector: [{ filenamePattern: '*.pdf' }, { filenamePattern: '*.zzz' }] }, { viewType: 'ultimateViewer.text', selector: [{ filenamePattern: '*.yyy' }] }] } };
+        const more = { contributes: { customEditors: [{ viewType: 'ultimateViewer.preview', selector: [{ filenamePattern: '*.pdf' }, { filenamePattern: '*.zzz' }] }, { viewType: 'ultimateViewer.text', selector: [{ filenamePattern: '*.yyy' }] }, { viewType: 'ultimateViewer.html', selector: [{ filenamePattern: '*.html' }] }] } };
         expect(expectedWhen(more)).toContain('zzz');
         expect(expectedWhen(more)).toContain('yyy');
     });

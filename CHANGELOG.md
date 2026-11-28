@@ -3,11 +3,11 @@
 The short version of what changed in each release. The complete history is in the [detailed changelog](https://github.com/HaorGrix/ultimate-viewer/blob/main/documentation/Changelog-Detail.md).
 
 ## [0.3.4] FileGrix
-- Code and text files (.py, .js, .json, .txt and about 200 more) stay in VS Code's own editor. FileGrix Text and Code is now opt-in under "Open With...".
+- Code and text files (.py, .js, .json, .txt and about 200 more) stay in VS Code's own editor. FileGrix Text and Code is now opt-in under "Open With...". HTML files still open in FileGrix with their preview.
 - Word documents show "Page X of Y" and follow your scrolling.
 - Cut video works on the video itself: a timeline under the player with Split, Delete, Trim, Undo, Redo and zoom. Nothing is re-encoded.
 - Print is now Save PDF, with the Save dialog in your Downloads folder. PDF text selection and repeated Refresh are fixed.
-- First-run notes say what FileGrix opens and that AI agents get read-only tools, with a button to turn them off.
+- The first-run note says what FileGrix opens and that code and text stay in the normal editor.
 
 ## [0.3.2] FileGrix
 - Minimum editor is VS Code 1.90.

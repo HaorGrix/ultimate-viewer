@@ -5,7 +5,7 @@ import { confirmAndWriteAssociations } from './typeOptOutCommand';
 import { closeTabIfOpen } from './tabs';
 import type { TabTakeover } from './takeover';
 import type { UltimateViewerProvider } from './viewerProvider';
-import { ANY_VIEW_TYPE, TEXT_VIEW_TYPE, VIEW_TYPE } from './viewerProvider';
+import { ANY_VIEW_TYPE, HTML_VIEW_TYPE, TEXT_VIEW_TYPE, VIEW_TYPE } from './viewerProvider';
 import { TEXT_ENGINE_EXTENSIONS } from './takeoverRules';
 
 /** Every extension the main editor registers; the rest open in FileGrix only through the "any file" editor. */
@@ -13,6 +13,7 @@ const REGISTERED: readonly string[] = [...TYPE_FAMILIES.flatMap((f) => f.extensi
 
 /** The editor id to open a file with in FileGrix: the main editor for a registered type, the "any file" editor otherwise. */
 export function fileGrixViewTypeFor(extension: string): string {
+    if (extension === 'html' || extension === 'htm') return HTML_VIEW_TYPE;
     if (TEXT_ENGINE_EXTENSIONS.has(extension)) return TEXT_VIEW_TYPE;
     return REGISTERED.includes(extension) ? VIEW_TYPE : ANY_VIEW_TYPE;
 }

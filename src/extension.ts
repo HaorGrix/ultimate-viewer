@@ -6,10 +6,11 @@ import { Logger } from './logger';
 import { migrateRenamedSettings } from './settingsMigration';
 import { registerSwitchCommands } from './switchCommand';
 import { TabTakeover } from './takeover';
-import { chooseFileTypes, showAgentToolsNotice, showFirstRun } from './typeOptOutCommand';
+import { chooseFileTypes, showFirstRun } from './typeOptOutCommand';
 import { extensionOf } from './formats';
 import { TEXT_ENGINE_EXTENSIONS } from './takeoverRules';
-import { RenderResult, TEXT_VIEW_TYPE, UltimateViewerProvider, VIEW_TYPE, VIEW_TYPES } from './viewerProvider';
+import { RenderResult, UltimateViewerProvider, VIEW_TYPE, VIEW_TYPES } from './viewerProvider';
+import { fileGrixViewTypeFor } from './switchCommand';
 
 export interface ExtensionApi {
     onDidRender: vscode.Event<RenderResult>;
@@ -40,8 +41,8 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
                 void vscode.window.showInformationMessage(vscode.l10n.t('Open a file first.'));
                 return;
             }
-            const textEngine = TEXT_ENGINE_EXTENSIONS.has(extensionOf(uri.path.split('/').pop() ?? ''));
-            await vscode.commands.executeCommand('vscode.openWith', uri, textEngine ? TEXT_VIEW_TYPE : VIEW_TYPE);
+            const extension = extensionOf(uri.path.split('/').pop() ?? '');
+            await vscode.commands.executeCommand('vscode.openWith', uri, TEXT_ENGINE_EXTENSIONS.has(extension) ? fileGrixViewTypeFor(extension) : VIEW_TYPE);
         }),
         vscode.commands.registerCommand('ultimateViewer.openAsText', async (resource?: vscode.Uri) => {
             const uri = resource ?? activeUri();
@@ -79,7 +80,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
         vscode.commands.registerCommand('ultimateViewer.showLog', () => logger.show()),
         vscode.commands.registerCommand('ultimateViewer.chooseFileTypes', () => chooseFileTypes())
     );
-    void showFirstRun(context).then(() => showAgentToolsNotice(context));
+    void showFirstRun(context);
     migrateRenamedSettings(vscode.workspace.getConfiguration('ultimateViewer')).then(
         (copied) => { if (copied > 0) logger.info(`Moved ${copied} saved setting value(s) to their new names.`); },
         (error: unknown) => logger.error('Could not move saved settings to their new names.', error)

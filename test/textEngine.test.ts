@@ -14,12 +14,15 @@ const { validate } = require('../src/webview/engines/text/textValidate.js');
 const pkg = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf8')) as { contributes: { customEditors: { viewType: string; priority?: string; selector: { filenamePattern: string }[] }[] } };
 const text = pkg.contributes.customEditors.find((e) => e.viewType === 'ultimateViewer.text')!;
 const preview = pkg.contributes.customEditors.find((e) => e.viewType === 'ultimateViewer.preview')!;
+const html = pkg.contributes.customEditors.find((e) => e.viewType === 'ultimateViewer.html')!;
 const sorted = (list: Iterable<string>): string[] => [...list].sort();
 
 describe('text engine registration', () => {
     it('keeps the selector, the host rules and the viewer list identical', () => {
-        const selector = text.selector.map((s) => s.filenamePattern.replace('*.', ''));
+        const selector = [...text.selector, ...html.selector].map((s) => s.filenamePattern.replace('*.', ''));
         expect(text.priority).toBe('option');
+        expect(html.priority).toBe('default');
+        expect(sorted(html.selector.map((s) => s.filenamePattern.replace('*.', '')))).toEqual(['htm', 'html']);
         expect(sorted(selector)).toEqual(sorted(TEXT_ENGINE_EXTENSIONS));
         expect(sorted([...Types.EXTENSIONS, ...ViewTypes.ALL])).toEqual(sorted(TEXT_ENGINE_EXTENSIONS));
         for (const ext of ViewTypes.ALL) expect(Types.isTextType(ext), `${ext} is claimed by the code viewer and by a special view`).toBe(false);
