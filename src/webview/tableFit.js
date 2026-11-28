@@ -173,13 +173,29 @@
         return small < normal * 0.9;
     }
 
+    /** True when an earlier pass changed the table's layout. A fitted table always carries the dense class. */
+    function isFitted(table) {
+        return table.classList.contains('uv-table-dense');
+    }
+
+    /** The room the table can use when it needs fitting (it overflows or breaks a word), and 0 when it is fine as it is. Reads only: it changes nothing. */
+    function roomIfNeeded(doc, win, table) {
+        if (table.rows.length > MAX_ROWS || !table.rows.length) return 0;
+        const room = roomOf(win, table);
+        if (room <= 0) return 0;
+        return !overflows(table, room) && !breaksWords(doc, win, table) ? 0 : room;
+    }
+
     /** Fits one table to the room its container has, or leaves it as it is when it already fits and keeps its words whole. */
     function fitTable(doc, win, table) {
         if (table.rows.length > MAX_ROWS) return;
-        reset(table);
-        const room = roomOf(win, table);
-        if (room <= 0 || !table.rows.length) return;
-        if (!overflows(table, room) && !breaksWords(doc, win, table)) return;
+        if (isFitted(table)) reset(table);
+        const room = roomIfNeeded(doc, win, table);
+        if (room > 0) applyFit(doc, win, table, room);
+    }
+
+    /** Applies the text size and column widths that make a table fit `room`. */
+    function applyFit(doc, win, table, room) {
         table.classList.add('uv-table-dense');
         table.style.setProperty('--uv-dense', '1');
         // Text that has its own font size (Word documents) is not scaled; only the columns are reflowed.
@@ -234,18 +250,54 @@
      */
     function watch(doc, win, page) {
         let frame = 0;
+        let everything = true;
+        let width = -1;
+        // Tables already fitted for the current width. Only tables that are new, or whose content changed, are looked at again.
+        let seen = new WeakSet();
         const fitAll = () => {
             frame = 0;
-            for (const table of textTables(page)) fitTable(doc, win, table);
+            if (everything) seen = new WeakSet();
+            everything = false;
+            // Three passes, so the browser lays the page out once for all the reads instead of once per table: undo earlier fits,
+            // then find the tables that need one (reads only), then fit those.
+            const tables = textTables(page).filter((table) => table.rows.length <= MAX_ROWS && !seen.has(table));
+            for (const table of tables) if (isFitted(table)) reset(table);
+            const needing = [];
+            for (const table of tables) {
+                seen.add(table);
+                const room = roomIfNeeded(doc, win, table);
+                if (room > 0) needing.push([table, room]);
+            }
+            for (const [table, room] of needing) applyFit(doc, win, table, room);
         };
-        const schedule = () => { if (!frame) frame = win.requestAnimationFrame(fitAll); };
-        const mutations = typeof win.MutationObserver === 'function' ? new win.MutationObserver(schedule) : null;
-        if (mutations) mutations.observe(page, { childList: true, subtree: true });
-        const sizes = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(schedule) : null;
+        const schedule = (all) => {
+            if (all) everything = true;
+            if (!frame) frame = win.requestAnimationFrame(fitAll);
+        };
+        const mutations = typeof win.MutationObserver === 'function'
+            ? new win.MutationObserver((records) => {
+                for (const record of records) {
+                    const node = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+                    const table = node && node.closest ? node.closest('table') : null;
+                    if (table) seen.delete(table);
+                }
+                schedule(false);
+            })
+            : null;
+        if (mutations) mutations.observe(page, { childList: true, subtree: true, characterData: true });
+        // A change of height (the tables themselves make the page longer or shorter) is not a reason to measure again; a change of width is.
+        const sizes = typeof win.ResizeObserver === 'function'
+            ? new win.ResizeObserver((entries) => {
+                const next = entries.length ? entries[entries.length - 1].contentRect.width : page.clientWidth;
+                if (Math.abs(next - width) < 1) return;
+                width = next;
+                schedule(true);
+            })
+            : null;
         if (sizes) sizes.observe(page);
-        schedule();
+        schedule(true);
         return {
-            refresh: fitAll,
+            refresh() { everything = true; fitAll(); },
             stop() {
                 if (frame) win.cancelAnimationFrame(frame);
                 if (mutations) mutations.disconnect();

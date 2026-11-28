@@ -106,11 +106,16 @@
 
     const ID_PREFIX = 'user-content-';
 
-    /** Finds the element a "#fragment" link points at inside `container`. */
-    function findAnchorTarget(container, fragment) {
+    /** The ids a "#fragment" link may mean, in the order they are tried: as written, then in lower case. */
+    function wantedIds(fragment) {
         let name = fragment;
         try { name = decodeURIComponent(fragment); } catch { /* keep raw fragment */ }
-        const wanted = [ID_PREFIX + name, ID_PREFIX + name.toLowerCase()];
+        return [ID_PREFIX + name, ID_PREFIX + name.toLowerCase()];
+    }
+
+    /** Finds the element a "#fragment" link points at inside `container`. */
+    function findAnchorTarget(container, fragment) {
+        const wanted = wantedIds(fragment);
         const nodes = container.querySelectorAll('[id]');
         for (const want of wanted) {
             for (const node of nodes) {
@@ -118,6 +123,22 @@
             }
         }
         return null;
+    }
+
+    /**
+     * Finds many anchor targets in one pass: the elements with an id are listed once, so looking up every heading of a long
+     * document no longer searches the whole page again for each one. Same answers as findAnchorTarget (the first element with the id wins).
+     */
+    function anchorIndex(container) {
+        const byId = new Map();
+        for (const node of container.querySelectorAll('[id]')) if (!byId.has(node.id)) byId.set(node.id, node);
+        return (fragment) => {
+            for (const want of wantedIds(fragment)) {
+                const node = byId.get(want);
+                if (node) return node;
+            }
+            return null;
+        };
     }
 
     /** Makes in-page "#heading" links scroll to their heading inside `container`. */
@@ -143,5 +164,5 @@
         return rich.createRichRenderer(libs, deps);
     }
 
-    return { slugify, headingText, createSlugger, createRenderer, createRichRenderer, findAnchorTarget, bindAnchorLinks, ID_PREFIX, SANITIZE_OPTIONS };
+    return { slugify, headingText, createSlugger, createRenderer, createRichRenderer, findAnchorTarget, anchorIndex, bindAnchorLinks, ID_PREFIX, SANITIZE_OPTIONS };
 });

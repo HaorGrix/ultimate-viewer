@@ -121,6 +121,27 @@ test('resizing the window while the table is open refits it both ways', async ()
   }
 });
 
+test('a table added later is fitted, and a table whose text changes is fitted again', async () => {
+  const { page } = await env.open('file=wide-table.md', { width: 700, height: 800 });
+  try {
+    await page.waitForSelector('table');
+    await page.waitForTimeout(1200);
+    const overflow = (index) => page.evaluate((i) => { const t = document.querySelectorAll('#markdown-container table')[i]; const room = t.parentElement.clientWidth - parseFloat(getComputedStyle(t.parentElement).paddingLeft) - parseFloat(getComputedStyle(t.parentElement).paddingRight); return Math.round(t.getBoundingClientRect().width - room); }, index);
+    assert.ok((await overflow(0)) <= 1, 'the first table fits');
+    // A copy of the table added after the page was drawn.
+    await page.evaluate(() => { const t = document.querySelector('#markdown-container table'); const copy = t.cloneNode(true); copy.classList.remove('uv-table-dense', 'uv-table-crush'); copy.removeAttribute('style'); copy.querySelectorAll('[style]').forEach((el) => el.removeAttribute('style')); copy.querySelectorAll('.uv-cell-break').forEach((el) => el.classList.remove('uv-cell-break')); t.parentElement.appendChild(copy); });
+    await page.waitForTimeout(1200);
+    const count = await page.evaluate(() => document.querySelectorAll('#markdown-container table').length);
+    assert.ok((await overflow(count - 1)) <= 1, `a table added later fits (${await overflow(count - 1)}px over, ${count} tables)`);
+    // The text of a fitted table changes: a very long word must not push the table out of its room.
+    await page.evaluate(() => { const cell = document.querySelector('#markdown-container table td'); cell.textContent = 'Supercalifragilisticexpialidocious'.repeat(2); });
+    await page.waitForTimeout(1200);
+    assert.ok((await overflow(0)) <= 1, 'the changed table fits again');
+  } finally {
+    await page.close();
+  }
+});
+
 for (const [file, selector] of [['wide-table.docx', '#docx-container-wrapper'], ['wide-table.epub', '#doc-viewer']]) {
   test(`${file}: the scrolling area can be reached and scrolled from the keyboard`, async () => {
     const { page } = await env.open('file=' + file, { width: 600, height: 400 });

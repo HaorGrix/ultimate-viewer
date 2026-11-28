@@ -5,7 +5,7 @@ import { Marked } from 'marked';
 import createDOMPurify from 'dompurify';
 
 const require = createRequire(import.meta.url);
-const { slugify, createSlugger, createRenderer, findAnchorTarget } = require('../src/webview/md.js');
+const { slugify, createSlugger, createRenderer, findAnchorTarget, anchorIndex } = require('../src/webview/md.js');
 
 const purifier = createDOMPurify(new JSDOM('').window);
 const render = createRenderer({ Marked }, purifier);
@@ -37,6 +37,17 @@ describe('findAnchorTarget', () => {
         expect(findAnchorTarget(root, 'caf%C3%A9-menu')?.textContent).toBe('Café Menu');
         expect(findAnchorTarget(root, 'Plain')?.textContent).toBe('Plain');
         expect(findAnchorTarget(root, 'missing')).toBeNull();
+    });
+});
+
+describe('anchorIndex', () => {
+    it('gives the same answers as findAnchorTarget for every heading, with the first duplicate winning', () => {
+        const dom = new JSDOM(render('## Café Menu\n\n## Plain\n\n## Plain\n\n## Last'));
+        const root = dom.window.document.body;
+        const find = anchorIndex(root);
+        for (const fragment of ['caf%C3%A9-menu', 'Plain', 'plain', 'plain-1', 'last', 'missing', '%E0%A4%A']) expect(find(fragment), fragment).toBe(findAnchorTarget(root, fragment));
+        expect(find('plain')?.textContent).toBe('Plain');
+        expect(find('missing')).toBeNull();
     });
 });
 

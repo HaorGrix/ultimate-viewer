@@ -173,7 +173,8 @@
         });
         details.append(summary, collapse, nav);
 
-        const targets = headings.map((heading) => markdown().findAnchorTarget(options.container, heading.id));
+        const findTarget = markdown().anchorIndex(options.container);
+        const targets = headings.map((heading) => findTarget(heading.id));
         nav.addEventListener('click', function (event) {
             const link = event.target && event.target.closest ? event.target.closest('a') : null;
             const target = link ? targets[links.indexOf(link)] : null;
