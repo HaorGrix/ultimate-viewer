@@ -413,6 +413,37 @@ describe('images, fonts and binaries', () => {
     });
 });
 
+describe('video and sound files', () => {
+    const video = (name: string): string => join(__dirname, '..', 'fixtures', 'video', name);
+    it('reads duration, picture size and codecs from an MP4 index', async () => {
+        const r = ok(await extract(video('h264-aac.mp4'), {}));
+        expect(r.metadata.identifiedAs).toBe('MP4 or QuickTime video');
+        expect(r.metadata.videoCodec).toBe('H.264');
+        expect(r.metadata.audioCodec).toBe('AAC');
+        expect(r.metadata.audioTracks).toBe(1);
+        expect(Number(r.metadata.durationSeconds)).toBeGreaterThan(1);
+        expect(String(r.metadata.videoSize)).toMatch(/^\d+x\d+$/);
+    });
+    it('reads a video without sound and an H.265 video', async () => {
+        const quiet = ok(await extract(video('no-audio.mp4'), {}));
+        expect(quiet.metadata.audioTracks).toBe(0);
+        expect(quiet.metadata.audioCodec).toBeUndefined();
+        expect(ok(await extract(video('hevc-aac.mp4'), {})).metadata.videoCodec).toBe('H.265');
+    });
+    it('reads WebM and Matroska files', async () => {
+        const webm = ok(await extract(video('vp9-opus.webm'), {}));
+        expect(webm.metadata).toMatchObject({ videoCodec: 'VP9', audioCodec: 'Opus' });
+        expect(Number(webm.metadata.durationSeconds)).toBeGreaterThan(1);
+        expect(ok(await extract(video('h264-aac.mkv'), {})).metadata.videoCodec).toBe('H.264');
+    });
+    it('says why when the index cannot be read, and still identifies the file', async () => {
+        const r = ok(await extract(video('fragmented.mp4'), {}));
+        expect(r.metadata.identifiedAs).toBe('MP4 or QuickTime video');
+        expect(r.metadata.durationSeconds).toBeUndefined();
+        expect(r.warnings.join(' ')).toMatch(/could not be read/);
+    });
+});
+
 describe('data files', () => {
     it('reads Parquet, Arrow, Feather and Avro schema and rows', async () => {
         const parquet = await extractFixture('data.parquet');
