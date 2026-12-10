@@ -40,6 +40,7 @@ export type WebviewMessage =
     | { type: 'askAi'; action: AiAction; prompt?: string; targetId: string; context: AiContext }
     | { type: 'error'; message: string }
     | { type: 'copyLink'; location: Location }
+    | { type: 'pdfPoint'; page: number; x: number; y: number }
     | { type: 'navigated'; ok: boolean; id?: number; place?: Location };
 
 /** The host tells the page that the extension's files on disk changed after the host started. The page shows a reload bar. */
@@ -264,6 +265,12 @@ export function parseWebviewMessage(raw: unknown, maxBytes: number): WebviewMess
         case 'copyLink': {
             const location = validateLocation(message.location);
             return location ? { type: 'copyLink', location } : null;
+        }
+        case 'pdfPoint': {
+            const { page, x, y } = message as { page?: unknown; x?: unknown; y?: unknown };
+            if (typeof page !== 'number' || !Number.isSafeInteger(page) || page < 1 || page > 1_000_000) return null;
+            if (typeof x !== 'number' || typeof y !== 'number' || !Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > 1e6 || Math.abs(y) > 1e6) return null;
+            return { type: 'pdfPoint', page, x, y };
         }
         case 'navigated': {
             if (typeof message.ok !== 'boolean') return null;

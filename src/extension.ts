@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { loadAgentTools } from './agentLoader';
+import { loadLatexTools } from './latexLoader';
 import { CitationService } from './citations';
 import type { AgentToolsHandle } from './agent/vscode/entry';
 import { Logger } from './logger';
@@ -86,6 +87,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
         (error: unknown) => logger.error('Could not move saved settings to their new names.', error)
     );
     const agentTools = loadAgentTools(context, logger);
+    loadLatexTools(context, logger);
     logger.info(`FileGrix activated on editor ${vscode.version}.`);
     return { onDidRender: provider.onDidRender, ...(typeof process !== 'undefined' && process.env.ULTIMATE_VIEWER_TESTING === '1' ? { testing: { ...provider.testing, converter: provider.converter.testing, ai: provider.ai, citations: citations.testing, agentTools: agentTools?.tools } } : {}) };
 }

@@ -57,6 +57,10 @@ Documents are treated as hostile input.
 - Messages from the webview are checked for shape and size before the extension acts on them.
 - The extension makes no network requests and collects no telemetry.
 
+## LaTeX builds
+
+Building a LaTeX paper runs a program on your computer: Tectonic or latexmk, whichever you installed. FileGrix starts it without a shell, with fixed arguments and the paper's own folder as the working directory, and stops it after a time limit (`ultimateViewer.latex.timeoutSeconds`). It never turns on unrestricted shell escape. Tectonic has no shell escape; latexmk with TeX Live keeps its default, which allows only a short list of safe commands. FileGrix itself still makes no network request; Tectonic downloads packages on its own the first time it needs them. A paper you did not write should be treated as code you are about to build: open it in a restricted workspace and the build is not started (Workspace Trust).
+
 ## Secret files and AI agents
 
 The agent tools (language model tools and the MCP server) refuse files that usually hold secrets before reading them: `.env` files (not `.env.example`), private keys and certificate stores (`.pem`, `.key`, `.p12`, `.pfx`, `.jks`, `.keystore`, `.kdbx`, SSH keys, anything under `.ssh`), `.aws/credentials`, `.npmrc`, `.netrc`, `.pypirc`, `.git-credentials`, Terraform state, files named `secrets.*` or `credentials.*`, and any file that starts a private key block, under any name. Symbolic links are followed first, so a link cannot hide one. SOPS-encrypted files are allowed because they are ciphertext. The setting `ultimateViewer.agentTools.allowSensitiveFiles` is off by default; when you turn it on, each read still needs your confirmation in the editor and everything read goes to the AI model. The MCP server needs the explicit flag `--allow-sensitive-files`. Details: `documentation/Agent-Tools.md`.

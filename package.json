@@ -2,7 +2,7 @@
   "name": "ultimate-viewer",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "publisher": "haorgrix",
   "engines": {
     "vscode": "^1.90.0"
@@ -1775,6 +1775,51 @@
         "title": "%ultimateViewer.convertToMarkdown.title%",
         "category": "%category%",
         "enablement": "activeCustomEditorId =~ /^ultimateViewer\\./"
+      },
+      {
+        "command": "ultimateViewer.latex.build",
+        "title": "%ultimateViewer.latex.build.title%",
+        "category": "%category%"
+      },
+      {
+        "command": "ultimateViewer.latex.preview",
+        "title": "%ultimateViewer.latex.preview.title%",
+        "category": "%category%"
+      },
+      {
+        "command": "ultimateViewer.latex.stop",
+        "title": "%ultimateViewer.latex.stop.title%",
+        "category": "%category%"
+      },
+      {
+        "command": "ultimateViewer.latex.showLog",
+        "title": "%ultimateViewer.latex.showLog.title%",
+        "category": "%category%"
+      },
+      {
+        "command": "ultimateViewer.latex.clean",
+        "title": "%ultimateViewer.latex.clean.title%",
+        "category": "%category%"
+      },
+      {
+        "command": "ultimateViewer.latex.openPdf",
+        "title": "%ultimateViewer.latex.openPdf.title%",
+        "category": "%category%"
+      },
+      {
+        "command": "ultimateViewer.latex.wordCount",
+        "title": "%ultimateViewer.latex.wordCount.title%",
+        "category": "%category%"
+      },
+      {
+        "command": "ultimateViewer.latex.syncToPdf",
+        "title": "%ultimateViewer.latex.syncToPdf.title%",
+        "category": "%category%"
+      },
+      {
+        "command": "ultimateViewer.latex.syncFromPdf",
+        "title": "%ultimateViewer.latex.syncFromPdf.title%",
+        "category": "%category%"
       }
     ],
     "keybindings": [
@@ -1801,6 +1846,12 @@
         "key": "alt+shift+a",
         "mac": "alt+shift+a",
         "when": "activeCustomEditorId =~ /^ultimateViewer\\./"
+      },
+      {
+        "command": "ultimateViewer.latex.syncToPdf",
+        "key": "ctrl+alt+j",
+        "mac": "cmd+alt+j",
+        "when": "editorTextFocus && (editorLangId == latex || editorLangId == tex || resourceExtname =~ /^\\.(tex|ltx|latex)$/)"
       }
     ],
     "menus": {
@@ -1814,6 +1865,11 @@
           "command": "ultimateViewer.openInFileGrix",
           "group": "navigation@2",
           "when": "activeEditor == 'workbench.editors.files.textFileEditor' && resourceFilename =~ /\\.(3gp|3mf|7z|a|aab|aac|aar|accdb|adoc|afm|age|ai|aiff|amr|ani|ap_|apk|apng|applescript|appx|arff|arrow|arrows|arw|asar|asc|asciidoc|ass|asy|atom|avi|avif|avro|avsc|axaml|azw3|b64|babylon|bak|bat|bazel|bbmodel|bcmap|bib|bin|binlog|blend|bmp|bnf|bpmn|bsd|bz2|bzl|c|cab|cbz|cc|cer|cff|cfg|cjs|ckpt|class|cmake|coffee|conf|core|cpp|cpuprofile|cr2|crdownload|crf|crontab|crt|crx|csh|csproj|csr|css|csv|cts|cu|cuh|cur|dae|dat|db|db-shm|db-wal|db3|dbf|dcm|dds|def|deflate|del|der|dex|dia|dic|diff|dio|dll|dmg|dng|doc|dockerfile|docm|doctest|docx|dot|dotm|dotx|drawio|drawio\\.xml|dta|dtsx|duckdb|dump|dwg|dxf|dylib|ear|edgelist|egg|ejs|elf|eml|entitlements|env|eot|eps|epub|erb|err|excalidraw|exe|exr|f90|fb2|fbx|feather|fig|fish|fits|flac|flv|fsproj|g4|gcode|gdb|gem|gemspec|geojson|gguf|gif|gitignore|glb|gltf|go|gpg|gpkg|gpx|gql|graphql|gsplat|gv|gyp|gz|gzip|h|h5|har|hbs|hdf|hdf5|hdr|heapprofile|heapsnapshot|heic|heif|hex|hpp|htm|html|http|hurl|icc|icns|ico|ics|iges|igs|img|iml|ini|interp|ipa|ipynb|iso|jar|java|jfif|jinja|jks|joblib|jp2|jpeg|jpg|js|jsdoc|json|json5|jsonc|jsonl|jst|jsx|jwt|jxl|kerml|key|keystream|kml|kmz|kt|kts|lark|las|ld|len|lgpl|lib|license|lnk|lock|log|lottie|lrc|lua|lzma|m4a|m4v|mako|map|markdown|mat|mbox|mbtiles|md|mdb|mdc|mdown|mdx|mermaid|mf|mid|midi|mjs|mkv|mlmodel|mmd|mobi|mobileconfig|mod|modulemap|mov|mp3|mp4|mpeg|mpg|mplstyle|msg|msgpack|msi|msix|mts|n3|nbc|nbi|nc|ndjson|nef|netcdf|nex|nib|nii|nii\\.gz|njs|notice|npy|npz|nu|numbers|nupkg|o|obj|odp|ods|odt|ogg|onnx|openapi|opml|opus|orc|org|orig|otf|ott|out|owl|p12|pages|pak|parq|parquet|patch|pb|pbxproj|pcap|pcapng|pcd|pcm|pdb|pdf|pdl|pem|pfb|pfx|pgm|pgp|php|pickle|pid|pkg|pkl|pl|plantuml|plist|ply|png|pnm|po|pot|potx|ppm|pps|ppsx|ppt|pptm|pptx|pq|priors|prisma|properties|props|proto|ps|ps1|ps1xml|psd|psd1|psm1|pt|pth|ptx|pub|puml|pxd|pxi|py|pyc|pyf|pyi|pyx|qmd|rar|raw|rb|rda|rdata|rdb|rdf|rds|rels|renv|rest|resx|riv|rmd|rockspec|rpm|rs|rsc|rss|rst|rtf|s3db|s7dcl|safetensors|sas7bdat|sav|scad|scpt|scss|sdb|sdf|sh|sha256|shp|sketch|sl3|sln|smali|sna|snap|so|sops|splat|sql|sqlite|sqlite3|srt|sst|stat|step|stl|stp|strings|sub|svelte|svg|svgz|swagger|swift|swiftdeps|swiftdoc|swiftmodule|sysml|tab_i|tar|targets|tbz|tbz2|tck|tex|textile|tflite|tga|tgz|thrift|tif|tiff|tiktoken|tmlanguage|tmpl|tmx|toml|topojson|torrent|tpl|trace|ts|tsbuildinfo|tsv|tsx|ttc|ttf|ttl|ttx|txt|txz|tzst|udt|url|usd|usda|usdz|vbproj|vcf|vcxproj|vsdx|vsix|vtt|vue|war|wasm|wav|webm|webmanifest|webp|whl|wma|wmv|woff|woff2|wps|wsdl|xaml|xcconfig|xcf|xcscheme|xd|xib|xliff|xls|xlsb|xlsm|xlsx|xltm|xltx|xml|xpi|xpt|xrc|xsd|xsh|xsl|xslt|xz|yaml|yml|ytd|zi|zip|zsh|zst)$/i"
+        },
+        {
+          "command": "ultimateViewer.latex.preview",
+          "group": "navigation@3",
+          "when": "resourceExtname =~ /^\\.(tex|ltx|latex)$/"
         }
       ],
       "explorer/context": [
@@ -1846,6 +1902,44 @@
           "command": "ultimateViewer.alwaysUseTextEditor",
           "when": "activeCustomEditorId =~ /^ultimateViewer\\./",
           "group": "1_switch@4"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "ultimateViewer.latex.build",
+          "when": "editorLangId == latex || editorLangId == tex || resourceExtname =~ /^\\.(tex|ltx|latex)$/"
+        },
+        {
+          "command": "ultimateViewer.latex.preview",
+          "when": "editorLangId == latex || editorLangId == tex || resourceExtname =~ /^\\.(tex|ltx|latex)$/"
+        },
+        {
+          "command": "ultimateViewer.latex.stop",
+          "when": "editorLangId == latex || editorLangId == tex || resourceExtname =~ /^\\.(tex|ltx|latex)$/"
+        },
+        {
+          "command": "ultimateViewer.latex.showLog",
+          "when": "editorLangId == latex || editorLangId == tex || resourceExtname =~ /^\\.(tex|ltx|latex)$/"
+        },
+        {
+          "command": "ultimateViewer.latex.clean",
+          "when": "editorLangId == latex || editorLangId == tex || resourceExtname =~ /^\\.(tex|ltx|latex)$/"
+        },
+        {
+          "command": "ultimateViewer.latex.openPdf",
+          "when": "editorLangId == latex || editorLangId == tex || resourceExtname =~ /^\\.(tex|ltx|latex)$/"
+        },
+        {
+          "command": "ultimateViewer.latex.wordCount",
+          "when": "editorLangId == latex || editorLangId == tex || resourceExtname =~ /^\\.(tex|ltx|latex)$/"
+        },
+        {
+          "command": "ultimateViewer.latex.syncToPdf",
+          "when": "editorLangId == latex || editorLangId == tex || resourceExtname =~ /^\\.(tex|ltx|latex)$/"
+        },
+        {
+          "command": "ultimateViewer.latex.syncFromPdf",
+          "when": "false"
         }
       ]
     },
@@ -2148,6 +2242,43 @@
           "type": "boolean",
           "default": true,
           "description": "%config.review.autoShowChip%"
+        },
+        "ultimateViewer.latex.engine": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "tectonic",
+            "latexmk"
+          ],
+          "default": "auto",
+          "enumDescriptions": [
+            "%config.latex.engine.auto%",
+            "%config.latex.engine.tectonic%",
+            "%config.latex.engine.latexmk%"
+          ],
+          "description": "%config.latex.engine%"
+        },
+        "ultimateViewer.latex.buildOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.latex.buildOnSave%"
+        },
+        "ultimateViewer.latex.openPreviewAfterBuild": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.latex.openPreviewAfterBuild%"
+        },
+        "ultimateViewer.latex.timeoutSeconds": {
+          "type": "number",
+          "default": 300,
+          "minimum": 10,
+          "maximum": 1800,
+          "description": "%config.latex.timeoutSeconds%"
+        },
+        "ultimateViewer.latex.outputFolder": {
+          "type": "string",
+          "default": ".filegrix-build",
+          "description": "%config.latex.outputFolder%"
         }
       }
     },

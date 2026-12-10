@@ -248,6 +248,19 @@
             entry.wrap.appendChild(box);
         }
 
+        // SyncTeX: Ctrl or Cmd + click, or a double click, tells the host which point of which page was hit (page points from the top-left).
+        function reportPoint(event) {
+            if (!deps.post || !event.target || !event.target.closest) return;
+            const wrap = event.target.closest('.pdf-page');
+            const entry = wrap ? pages[Number(wrap.dataset.page) - 1] : null;
+            if (!entry || !entry.baseViewport) return;
+            const box = wrap.getBoundingClientRect();
+            if (box.width <= 0 || box.height <= 0) return;
+            deps.post({ type: 'pdfPoint', page: entry.num, x: ((event.clientX - box.left) / box.width) * entry.baseViewport.width, y: ((event.clientY - box.top) / box.height) * entry.baseViewport.height });
+        }
+        pagesEl.addEventListener('dblclick', reportPoint);
+        pagesEl.addEventListener('click', (event) => { if (event.ctrlKey || event.metaKey) reportPoint(event); });
+
         // ---- search ------------------------------------------------------
 
         async function pageText(num) {
@@ -646,7 +659,11 @@
                         if (index >= 0) showMatch(index);
                         goTo(location.page, false);
                     }
-                    if (location.rect) markRect(pages[location.page - 1], location.rect);
+                    if (location.rect) {
+                        markRect(pages[location.page - 1], location.rect);
+                        const mark = pagesEl.querySelector('.uv-cite-rect');
+                        if (mark && mark.scrollIntoView) mark.scrollIntoView({ block: 'center', behavior: 'auto' });
+                    }
                     return { ok: true, pageCount: pdf.numPages };
                 },
                 /** The place on screen, in the form goToLocation reads. */

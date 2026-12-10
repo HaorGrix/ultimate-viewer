@@ -561,6 +561,9 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
                     await panel.webview.postMessage({ type: 'linkCopied', text });
                     break;
                 }
+                case 'pdfPoint':
+                    await this.reportPdfPoint(document.uri, message.page, message.x, message.y);
+                    break;
                 case 'renderFailed':
                     this.goTo.cancel(key);
                     this.logger.error(`${fileName} failed to render: ${message.message}`);
@@ -629,6 +632,21 @@ export class UltimateViewerProvider implements vscode.CustomEditorProvider<Viewe
             throw error;
         }
         return waiting;
+    }
+
+    /**
+     * A click on a PDF page. When the PDF was built by FileGrix LaTeX (a SyncTeX file sits beside it), the LaTeX tools
+     * move the source editor to the line that made that spot. Any other PDF ignores the click.
+     */
+    private async reportPdfPoint(uri: vscode.Uri, page: number, x: number, y: number): Promise<void> {
+        if (uri.scheme !== 'file' || !/\.pdf$/i.test(uri.path)) return;
+        const sibling = uri.with({ path: uri.path.replace(/\.pdf$/i, '.synctex.gz') });
+        try {
+            await vscode.workspace.fs.stat(sibling);
+        } catch {
+            return;
+        }
+        await vscode.commands.executeCommand('ultimateViewer.latex.syncFromPdf', { pdf: uri.fsPath, page, x, y });
     }
 
     /** Asks the viewer the person is looking at to copy a link to its current place. Returns false when no viewer is in front. */

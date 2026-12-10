@@ -2,6 +2,11 @@
 
 The short version of what changed in each release. The complete history is in the [detailed changelog](https://github.com/HaorGrix/ultimate-viewer/blob/main/documentation/Changelog-Detail.md).
 
+## [0.3.5] FileGrix
+- LaTeX papers: save a .tex file and the built PDF appears beside it in FileGrix and refreshes on every save. Errors show in the Problems panel at the right line in plain words. Works with an installed Tectonic or latexmk (TeX Live, MacTeX).
+- Checks for missing labels, missing citations, duplicate labels and unused bibliography entries; an outline of sections; a word count of the whole paper.
+- Jump from a source line to the PDF (Cmd/Ctrl+Alt+J) and from a spot in the PDF to its source line (double-click, or Ctrl/Cmd+click).
+
 ## [0.3.4] FileGrix
 - Code and text files (.py, .js, .json, .txt and about 200 more) stay in VS Code's own editor. FileGrix Text and Code is now opt-in under "Open With...". HTML files still open in FileGrix with their preview.
 - Very large Markdown files open about 40% faster: the outline no longer searches the whole page once per heading, and tables are measured once instead of again after every change.

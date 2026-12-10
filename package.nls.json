@@ -97,5 +97,22 @@
   "ultimateViewer.openInTextEditor.title": "Open in the Text Editor",
   "ultimateViewer.openInFileGrix.title": "Open in FileGrix",
   "ultimateViewer.alwaysUseTextEditor.title": "Always Open This File Type in the Text Editor",
-  "ultimateViewer.alwaysUseFileGrix.title": "Always Open This File Type in FileGrix"
+  "ultimateViewer.alwaysUseFileGrix.title": "Always Open This File Type in FileGrix",
+  "ultimateViewer.latex.build.title": "Build LaTeX",
+  "ultimateViewer.latex.preview.title": "Build LaTeX and Show the PDF",
+  "ultimateViewer.latex.stop.title": "Stop the LaTeX Build",
+  "ultimateViewer.latex.showLog.title": "Show the LaTeX Build Log",
+  "ultimateViewer.latex.clean.title": "Delete the LaTeX Build Folder",
+  "ultimateViewer.latex.openPdf.title": "Show the Last Built PDF",
+  "config.latex.engine": "Which program builds LaTeX. Auto uses latexmk (TeX Live or MacTeX) when it is installed, and Tectonic otherwise.",
+  "config.latex.engine.auto": "Use latexmk if installed, else Tectonic.",
+  "config.latex.engine.tectonic": "Always use Tectonic.",
+  "config.latex.engine.latexmk": "Always use latexmk.",
+  "config.latex.buildOnSave": "Build the paper each time a .tex file is saved and refresh the PDF beside it.",
+  "config.latex.openPreviewAfterBuild": "Open the built PDF beside the source after the first successful build.",
+  "config.latex.timeoutSeconds": "Seconds a build may run before it is stopped. The first Tectonic build downloads packages and can take minutes.",
+  "config.latex.outputFolder": "Folder next to the main .tex file where the PDF, log and SyncTeX data are written.",
+  "ultimateViewer.latex.wordCount.title": "Count Words in the LaTeX Paper",
+  "ultimateViewer.latex.syncToPdf.title": "Show This Line in the PDF",
+  "ultimateViewer.latex.syncFromPdf.title": "Go to the Source of a PDF Spot"
 }

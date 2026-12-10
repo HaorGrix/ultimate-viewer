@@ -87,7 +87,10 @@ describe('no outbound network from the extension', () => {
         const files = walk(join(root, 'src'), (f) => f.endsWith('.ts') && !posixRelative(f).startsWith('src/webview'));
         expect(files.length).toBeGreaterThan(40);
         const hits = files.filter((f) => NETWORK_MODULE.test(code(f)) || NETWORK_API.test(code(f))).map(posixRelative);
-        expect(hits).toEqual([]);
+        // The one allowed exception: the LaTeX build runs the TeX program the person installed (no shell, fixed arguments, no network module).
+        expect(hits).toEqual(['src/latex/compiler.ts']);
+        expect(code(join(root, 'src', 'latex', 'compiler.ts'))).toMatch(/shell:\s*false/);
+        expect(code(join(root, 'src', 'latex', 'compiler.ts'))).not.toMatch(/\b(?:exec|execSync)\s*\(/);
     });
 
     it('opens addresses only through the editor, after a user action: the places that call openExternal', () => {
