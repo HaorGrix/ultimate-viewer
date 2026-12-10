@@ -98,11 +98,13 @@ const NOT_VALID_NAME = /hostile|broken|corrupt|truncat|bad-?magic|fake|renamed|h
 // ---------- local file index ----------
 function buildIndex() {
     const roots = [
-        [reviewSamples, 0], [join(root, 'test', 'e2e', 'samples'), 0],
+        [join(root, 'test', 'e2e', 'samples'), 0],
         [join(root, 'test', 'fixtures'), 1], [join(root, 'walkthrough'), 1], [join(root, 'images'), 1],
         [join(root, 'node_modules'), 2],
     ];
     if (!noSystem) {
+        // The reviewer's own sample folder is outside the repository, so it is read only when system folders are.
+        roots.unshift([reviewSamples, 0]);
         for (const d of ['/usr/share', '/opt/homebrew/share', '/System/Library/Sounds', '/System/Library/Fonts', '/Library/Fonts', '/System/Library/ColorSync/Profiles']) roots.push([d, 3]);
         roots.push(['/Applications', 3, 7], ['/opt/homebrew/Cellar', 3, 7]);
     }

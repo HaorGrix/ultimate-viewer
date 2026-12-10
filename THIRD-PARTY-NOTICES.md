@@ -9,7 +9,7 @@ Ultimate Viewer ships these libraries in `src/webview/libs/`. Each file is pinne
 | html2pdf.js | 0.14.0 | MIT | `html2pdf.bundle.min.js` | https://github.com/eKoopmans/html2pdf.js |
 | jszip | 3.10.2 | MIT OR GPL-3.0-or-later | `jszip.min.js` | https://www.npmjs.com/package/jszip |
 | marked | 18.1.3 | MIT | `marked.min.js` | https://www.npmjs.com/package/marked |
-| dompurify | 3.4.17 | Apache-2.0 OR MPL-2.0 | `purify.min.js` | https://www.npmjs.com/package/dompurify |
+| dompurify | 3.5.1 | Apache-2.0 OR MPL-2.0 | `purify.min.js` | https://www.npmjs.com/package/dompurify |
 | SheetJS CE | 0.20.3 | Apache-2.0 | `xlsx.full.min.js` | https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js |
 | highlight.js (common languages build, @highlightjs/cdn-assets) | 11.12.0 | BSD-3-Clause | `highlight.min.js` | https://www.npmjs.com/package/@highlightjs/cdn-assets |
 | highlight.js extra languages (powershell, dockerfile, protobuf, cmake, latex, asciidoc, handlebars, django, http, properties, dos, coffeescript, gcode, smali, thrift, bnf, ebnf, applescript, fortran, erb, nginx; unmodified languages/*.min.js files joined in one file) | 11.12.0 | BSD-3-Clause | `highlight-extra.min.js` | https://www.npmjs.com/package/@highlightjs/cdn-assets |

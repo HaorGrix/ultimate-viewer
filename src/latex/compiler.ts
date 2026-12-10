@@ -67,18 +67,24 @@ interface Executed { code: number; output: string; cancelled: boolean; timedOut:
 
 function execute(plan: BuildPlan, cwd: string, options: BuildOptions): Promise<Executed> {
     return new Promise((resolve, reject) => {
-        const child = spawn(plan.command, [...plan.args], { cwd, shell: false, windowsHide: true, env: { ...process.env, TEXMFOUTPUT: plan.outDir } });
+        const child = spawn(plan.command, [...plan.args], { cwd, shell: false, windowsHide: true, detached: process.platform !== 'win32', env: { ...process.env, TEXMFOUTPUT: plan.outDir } });
         let output = '';
         let timedOut = false;
         let cancelled = false;
         const collect = (data: Buffer): void => {
             const text = data.toString('utf8');
-            if (output.length < MAX_OUTPUT) output += text;
+            if (output.length >= MAX_OUTPUT) return;
+            output += text;
             options.onOutput?.(text);
         };
         child.stdout.on('data', collect);
         child.stderr.on('data', collect);
-        const kill = (): void => { child.kill('SIGTERM'); setTimeout(() => child.kill('SIGKILL'), 3000).unref(); };
+        const signalTree = (signal: NodeJS.Signals): void => {
+            if (child.pid === undefined) return;
+            if (process.platform === 'win32') { spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { shell: false, windowsHide: true, stdio: 'ignore' }).on('error', () => child.kill(signal)); return; }
+            try { process.kill(-child.pid, signal); } catch { child.kill(signal); }
+        };
+        const kill = (): void => { signalTree('SIGTERM'); setTimeout(() => signalTree('SIGKILL'), 3000).unref(); };
         const timer = setTimeout(() => { timedOut = true; kill(); }, options.timeoutMs);
         const onAbort = (): void => { cancelled = true; kill(); };
         options.signal?.addEventListener('abort', onAbort, { once: true });

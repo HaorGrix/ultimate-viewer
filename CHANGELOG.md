@@ -6,6 +6,8 @@ The short version of what changed in each release. The complete history is in th
 - LaTeX papers: save a .tex file and the built PDF appears beside it in FileGrix and refreshes on every save. Errors show in the Problems panel at the right line in plain words. Works with an installed Tectonic or latexmk (TeX Live, MacTeX).
 - Checks for missing labels, missing citations, duplicate labels and unused bibliography entries; an outline of sections; a word count of the whole paper.
 - Jump from a source line to the PDF (Cmd/Ctrl+Alt+J) and from a spot in the PDF to its source line (double-click, or Ctrl/Cmd+click).
+- Stopping a build now ends the whole build process tree, builds run with shell escape off, and the PDF click-to-source match no longer confuses two files with the same ending.
+- Security: the bundled HTML sanitiser (DOMPurify) is updated to 3.5.1, which fixes two published advisories.
 
 ## [0.3.4] FileGrix
 - Code and text files (.py, .js, .json, .txt and about 200 more) stay in VS Code's own editor. FileGrix Text and Code is now opt-in under "Open With...". HTML files still open in FileGrix with their preview.

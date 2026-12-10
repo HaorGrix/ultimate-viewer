@@ -13,7 +13,7 @@ export interface FoundEngine {
 const EXTRA_DIRS = ['/opt/homebrew/bin', '/usr/local/bin', '/Library/TeX/texbin', '/usr/texbin', '/usr/local/texlive/bin', '/snap/bin'];
 
 export function findExecutable(name: string, pathValue: string | undefined, extraDirs: readonly string[] = EXTRA_DIRS, exists: (p: string) => boolean = isExecutable): string | undefined {
-    const suffixes = process.platform === 'win32' ? ['.exe', '.cmd', '.bat', ''] : [''];
+    const suffixes = process.platform === 'win32' ? ['.exe', ''] : [''];
     const dirs = [...(pathValue ?? '').split(delimiter).filter(Boolean), ...extraDirs];
     for (const dir of dirs) for (const suffix of suffixes) {
         const candidate = join(dir, name + suffix);
@@ -51,7 +51,7 @@ export function buildPlan(engine: FoundEngine, mainFile: string, outDir: string)
     if (engine.id === 'tectonic') {
         return { command: engine.command, outDir, args: ['-X', 'compile', '-Z', 'continue-on-errors', '--synctex', '--keep-logs', '--keep-intermediates', '--outdir', outDir, mainFile] };
     }
-    return { command: engine.command, outDir, args: ['-pdf', '-f', '-interaction=nonstopmode', '-file-line-error', '-synctex=1', `-outdir=${outDir}`, mainFile] };
+    return { command: engine.command, outDir, args: ['-pdf', '-f', '-no-shell-escape', '-interaction=nonstopmode', '-file-line-error', '-synctex=1', `-outdir=${outDir}`, mainFile] };
 }
 
 /** The install hint shown when no engine is found. */

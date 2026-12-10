@@ -8,6 +8,7 @@ import { registerAgentToolsSuite } from './agentTools';
 import { registerAskAiSuite, type AiApi, type Tdd } from './askAi';
 import { registerCitationTests } from './citations';
 import { registerConvertSuite } from './convertDocument';
+import { registerLatexSuite } from './latex';
 import { registerSheetToolsSuite } from './sheetTools';
 import { registerVideoCutSuite } from './videoCut';
 
@@ -707,6 +708,8 @@ export async function run(): Promise<void> {
             closeAll,
             uri: (name) => vscode.Uri.file(path.join(SAMPLES, name)),
         });
+
+        registerLatexSuite(g as unknown as Tdd, closeAll);
 
         registerAgentToolsSuite(g as unknown as Tdd);
 

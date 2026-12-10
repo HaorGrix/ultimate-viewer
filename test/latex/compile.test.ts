@@ -17,6 +17,7 @@ describe('engine choice', () => {
         expect(plan.args).toContain('--synctex');
         expect(plan.args).toContain('continue-on-errors');
         expect(buildPlan({ id: 'latexmk', command: '/l' }, 'a.tex', '/o').args).toContain('-file-line-error');
+        expect(buildPlan({ id: 'latexmk', command: '/l' }, 'a.tex', '/o').args).toContain('-no-shell-escape');
     });
     it('searches the path and the usual tool folders', () => {
         expect(findExecutable('tool', '/a:/b', ['/c'], (p) => p === '/c/tool')).toBe('/c/tool');

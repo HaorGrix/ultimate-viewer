@@ -41,6 +41,7 @@ export interface Tdd {
     suite: Mocha.SuiteFunction;
     test: Mocha.TestFunction;
     suiteSetup: Mocha.HookFunction;
+    suiteTeardown: Mocha.HookFunction;
     setup: Mocha.HookFunction;
     teardown: Mocha.HookFunction;
 }

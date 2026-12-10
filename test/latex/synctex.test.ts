@@ -50,4 +50,7 @@ describe('synctex', () => {
     it('ignores garbage lines', () => {
         expect(parseSyncTex('nonsense\nContent:\n{1\n(bad record\n').boxes).toEqual([]);
     });
+    it('does not match files that only share an ending', () => {
+        expect(forwardSearch(index, '/paper/xpart.tex', 1)).toBeUndefined();
+    });
 });

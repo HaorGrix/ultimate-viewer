@@ -36,6 +36,7 @@ const NPM_NAMES = {
     'pdf-lib.min.js': 'pdf-lib',
     'hyparquet.iife.js': 'hyparquet',
     'arrow.iife.js': 'apache-arrow',
+    'three-viewer.min.js': 'three',
 };
 
 /**

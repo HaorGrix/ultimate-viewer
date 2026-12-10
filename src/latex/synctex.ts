@@ -1,5 +1,5 @@
 import { gunzipSync } from 'node:zlib';
-import { basename, normalize } from 'node:path';
+import { normalize } from 'node:path';
 
 /** A box SyncTeX recorded: the page it is on, the source file and line that made it, and where it sits (PDF points from the top-left). */
 export interface SyncBox {
@@ -69,10 +69,14 @@ export function parseSyncTex(text: string): SyncIndex {
     return { inputs, boxes };
 }
 
+function endsAtBoundary(long: string, short: string): boolean {
+    return long.endsWith(short) && (short.startsWith('/') || long[long.length - short.length - 1] === '/');
+}
+
 function sameFile(a: string, b: string): boolean {
-    const x = normalize(a);
-    const y = normalize(b);
-    return x === y || (basename(x) === basename(y) && (x.endsWith(y) || y.endsWith(x)));
+    const x = normalize(a).replace(/\\/g, '/');
+    const y = normalize(b).replace(/\\/g, '/');
+    return x === y || endsAtBoundary(x, y) || endsAtBoundary(y, x);
 }
 
 export interface ForwardResult { readonly page: number; readonly x: number; readonly y: number; readonly w: number; readonly h: number }
@@ -87,10 +91,11 @@ export function forwardSearch(index: SyncIndex, file: string, line: number): For
     const wanted = exact.length > 0 ? exact : nearest(mine, line);
     const first = wanted[0];
     const onPage = wanted.filter((b) => b.page === first.page);
-    const left = Math.min(...onPage.map((b) => b.x));
-    const right = Math.max(...onPage.map((b) => b.x + b.w));
-    const top = Math.min(...onPage.map((b) => b.y - b.h));
-    const bottom = Math.max(...onPage.map((b) => b.y + b.d));
+    let left = Infinity; let right = -Infinity; let top = Infinity; let bottom = -Infinity;
+    for (const b of onPage) {
+        left = Math.min(left, b.x); right = Math.max(right, b.x + b.w);
+        top = Math.min(top, b.y - b.h); bottom = Math.max(bottom, b.y + b.d);
+    }
     return { page: first.page, x: left, y: top, w: right - left, h: Math.max(bottom - top, 1) };
 }
 
@@ -98,7 +103,8 @@ function nearest(boxes: readonly SyncBox[], line: number): SyncBox[] {
     let best = Infinity;
     for (const b of boxes) best = Math.min(best, Math.abs(b.line - line));
     const lines = new Set(boxes.filter((b) => Math.abs(b.line - line) === best).map((b) => b.line));
-    const chosen = Math.min(...lines);
+    let chosen = Infinity;
+    for (const l of lines) chosen = Math.min(chosen, l);
     return boxes.filter((b) => b.line === chosen);
 }
 

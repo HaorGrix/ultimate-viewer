@@ -59,7 +59,7 @@ Documents are treated as hostile input.
 
 ## LaTeX builds
 
-Building a LaTeX paper runs a program on your computer: Tectonic or latexmk, whichever you installed. FileGrix starts it without a shell, with fixed arguments and the paper's own folder as the working directory, and stops it after a time limit (`ultimateViewer.latex.timeoutSeconds`). It never turns on unrestricted shell escape. Tectonic has no shell escape; latexmk with TeX Live keeps its default, which allows only a short list of safe commands. FileGrix itself still makes no network request; Tectonic downloads packages on its own the first time it needs them. A paper you did not write should be treated as code you are about to build: open it in a restricted workspace and the build is not started (Workspace Trust).
+Building a LaTeX paper runs a program on your computer: Tectonic or latexmk, whichever you installed. FileGrix starts it without a shell, with fixed arguments and the paper's own folder as the working directory, and stops it after a time limit (`ultimateViewer.latex.timeoutSeconds`). Shell escape is off for both: Tectonic has it off by default, and latexmk is started with `-no-shell-escape` (TeX Live otherwise allows a short list of commands). FileGrix itself still makes no network request; Tectonic downloads packages on its own the first time it needs them. A paper you did not write should be treated as code you are about to build: open it in a restricted workspace and the build is not started (Workspace Trust).
 
 ## Secret files and AI agents
 
