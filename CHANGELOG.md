@@ -2,6 +2,10 @@
 
 The short version of what changed in each release. The complete history is in the [detailed changelog](https://github.com/HaorGrix/ultimate-viewer/blob/main/documentation/Changelog-Detail.md).
 
+## [1.0.0] FileGrix
+- First stable release. Everything from 0.3.x, plus the LaTeX papers feature below and the fixes listed here.
+- Open VSX and the VS Code Marketplace now carry the same stable version.
+
 ## [0.3.5] FileGrix
 - LaTeX papers: save a .tex file and the built PDF appears beside it in FileGrix and refreshes on every save. Errors show in the Problems panel at the right line in plain words. Works with an installed Tectonic or latexmk (TeX Live, MacTeX).
 - Checks for missing labels, missing citations, duplicate labels and unused bibliography entries; an outline of sections; a word count of the whole paper.

@@ -5,6 +5,10 @@ The complete, detailed change history. The short version-by-version summary show
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0]
+
+First stable release. No code change from 0.3.5 other than the version, the README LaTeX section and test helper paths that no longer contain a personal folder.
+
 ## [0.3.5] FileGrix
 - LaTeX papers (desktop editors only). Saving a .tex, .ltx or .latex file builds it with the TeX program the person installed and shows the PDF in FileGrix beside the source. latexmk (TeX Live, MacTeX) is used when found, otherwise Tectonic; the setting `ultimateViewer.latex.engine` forces one. Both run with no shell, fixed arguments, a time limit and shell escape off (latexmk gets `-no-shell-escape`), and only in a trusted workspace. Both keep going after an error and still write the PDF (Tectonic with `-Z continue-on-errors`, latexmk with `-f`), so the page can be read while errors are fixed.
 - Errors and warnings come from the TeX log and from Tectonic's own output, are merged, and appear in the Problems panel at their file and line. Common TeX messages are rewritten in plain words. Files are followed through the log's parentheses so a problem in an \input file points to that file.

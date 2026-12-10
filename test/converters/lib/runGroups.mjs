@@ -3,6 +3,7 @@
  * Corpus: Review/samples, test/fixtures, test/e2e/samples. One real file per source type per group is used. */
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join, extname, basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -58,7 +59,7 @@ const walk = (dir, depth = 0) => {
         corpus.get(ext).push(p);
     }
 };
-const CONF = '/Users/musfiqurtuhin/Desktop/UltimateViewer-Review/conformance';
+const CONF = join(homedir(), 'Desktop', 'UltimateViewer-Review', 'conformance');
 const confManifest = existsSync(join(CONF, 'manifest.json')) ? JSON.parse(readFileSync(join(CONF, 'manifest.json'), 'utf8')) : { extensions: {} };
 /** Conformance fixtures of one kind for extensions whose source is real (existing or generated), never hand built. */
 const confFile = (ext, kind) => {
@@ -67,7 +68,7 @@ const confFile = (ext, kind) => {
     const p = join(CONF, ext, `${kind}.${ext}`);
     return existsSync(p) ? p : null;
 };
-walk('/Users/musfiqurtuhin/Desktop/UltimateViewer-Review/samples');
+walk(join(homedir(), 'Desktop', 'UltimateViewer-Review', 'samples'));
 walk(join(ROOT, 'test', 'fixtures'));
 walk(join(ROOT, 'test', 'e2e', 'samples'));
 const allExts = [...new Set([...corpus.keys(), ...JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).contributes.customEditors.flatMap((e) => e.selector.map((s) => (/^\*\.(.+)$/.exec(s.filenamePattern) || [])[1]).filter(Boolean))])];

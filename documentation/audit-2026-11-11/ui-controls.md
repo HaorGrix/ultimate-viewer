@@ -59,7 +59,7 @@ Regression tests: test/uiControlsRegression.test.js (10 tests, in the normal vit
 
 ## UX critique from page screenshots (1280x800 and 320x568, Dark+ and Light+, 14 viewers)
 
-Screenshots: /Users/musfiqurtuhin/Desktop/UltimateViewer-Review/ui-shots/. Reviewed from contact sheets at reduced size, so fine detail (exact contrast, 1 px alignment) was not judged.
+Screenshots: ~/Desktop/UltimateViewer-Review/ui-shots/. Reviewed from contact sheets at reduced size, so fine detail (exact contrast, 1 px alignment) was not judged.
 
 P1 (fixed)
 

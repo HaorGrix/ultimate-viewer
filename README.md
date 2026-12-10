@@ -34,6 +34,18 @@ Double-click a file in the Explorer and it opens in a FileGrix tab. The viewer i
 
 ![Markdown with a table and diagram](https://haorgrix.com/filegrix/fg-markdown-v2.png)
 
+## LaTeX papers
+
+Save a `.tex` file and FileGrix builds it and shows the PDF beside the source. It uses the latexmk (TeX Live, MacTeX) or Tectonic you already have installed and bundles neither.
+
+- Errors and warnings appear in the Problems panel on the right line, in plain words. The PDF still appears when a build has errors, so you can see how the page looks while you fix them.
+- Click a spot in the PDF (double-click, or Ctrl/Cmd+click) to open the source line behind it. **Cmd/Ctrl+Alt+J** jumps from the source line to the PDF.
+- Checks for missing labels, missing citations, duplicate labels and unused bibliography entries, an outline of sections, and a word count of the whole paper.
+- Shell escape is off, and builds wait until the workspace is trusted. Desktop editors only.
+- FileGrix does not offer co-authoring or Git sync. For shared editing with co-authors, use an online editor.
+
+Details are in [documentation/engines/latex.md](documentation/engines/latex.md).
+
 ## Ask AI
 
 FileGrix contains no AI model. It does two things around the agents you already use.

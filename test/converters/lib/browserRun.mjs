@@ -2,15 +2,18 @@
  * outputs plus a manifest in the same shape as runGroups.mjs, so validate.py can check them with ffprobe, magick and pdfinfo.
  * Usage: node browserRun.mjs <outDir> [bad]        Run it through scripts/with-heavy-lock.sh. */
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, extname, basename } from 'node:path';
+import { homedir } from 'node:os';
+import { join, extname, basename, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { start } from '../../e2e/helpers.mjs';
 
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const out = process.argv[2];
 const BAD = process.argv[3] === 'bad';
 const ONLY = process.argv[4] ? new Set(process.argv[4].split(',')) : null;
 if (!out) throw new Error('usage: browserRun.mjs <outDir> [bad]');
 mkdirSync(out, { recursive: true });
-const CONF = '/Users/musfiqurtuhin/Desktop/UltimateViewer-Review/conformance';
+const CONF = join(homedir(), 'Desktop', 'UltimateViewer-Review', 'conformance');
 const conf = existsSync(join(CONF, 'manifest.json')) ? JSON.parse(readFileSync(join(CONF, 'manifest.json'), 'utf8')).extensions : {};
 const confFile = (ext, kind) => {
     const info = conf[ext];
@@ -18,10 +21,10 @@ const confFile = (ext, kind) => {
     const p = join(CONF, ext, `${kind}.${ext}`);
     return existsSync(p) ? p : null;
 };
-const SAMPLES = '/Users/musfiqurtuhin/Desktop/UltimateViewer-Review/samples';
+const SAMPLES = join(homedir(), 'Desktop', 'UltimateViewer-Review', 'samples');
 const GOOD_NAME = (n) => !/^(hostile|bomb|broken|corrupt|truncated|bad-|garbage|fake)/i.test(n);
 const samples = new Map();
-for (const dir of [SAMPLES, '/Users/musfiqurtuhin/Documents/HaorGrix/Tooling/ultimate-viewer/test/fixtures/media', '/Users/musfiqurtuhin/Documents/HaorGrix/Tooling/ultimate-viewer/test/fixtures/med3d', '/Users/musfiqurtuhin/Documents/HaorGrix/Tooling/ultimate-viewer/test/fixtures/sci']) {
+for (const dir of [SAMPLES, join(ROOT, 'test', 'fixtures', 'media'), join(ROOT, 'test', 'fixtures', 'med3d'), join(ROOT, 'test', 'fixtures', 'sci')]) {
     if (!existsSync(dir)) continue;
     for (const n of readdirSync(dir)) {
         const p = join(dir, n);
