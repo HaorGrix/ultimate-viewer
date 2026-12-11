@@ -1,7 +1,7 @@
 # FileGrix
 
 [![Open VSX downloads](https://img.shields.io/open-vsx/dt/musfiqurtuhin/ultimate-viewer?label=Open%20VSX%20downloads)](https://open-vsx.org/extension/musfiqurtuhin/ultimate-viewer)
-[![VS Code Marketplace installs](https://vsmarketplacebadges.dev/installs-short/haorgrix.ultimate-viewer.svg?label=Marketplace%20installs)](https://marketplace.visualstudio.com/items?itemName=haorgrix.ultimate-viewer)
+[![VS Code Marketplace installs](https://vsmarketplacebadges.dev/installs-short/haorgrix.ultimate-viewer.png?label=Marketplace%20installs)](https://marketplace.visualstudio.com/items?itemName=haorgrix.ultimate-viewer)
 [![Version](https://img.shields.io/open-vsx/v/musfiqurtuhin/ultimate-viewer?label=version)](https://github.com/HaorGrix/ultimate-viewer/releases/latest)
 [![Open VSX rating](https://img.shields.io/open-vsx/rating/musfiqurtuhin/ultimate-viewer?label=rating)](https://open-vsx.org/extension/musfiqurtuhin/ultimate-viewer/reviews)
 [![Licence: MIT](https://img.shields.io/github/license/HaorGrix/ultimate-viewer?label=licence)](LICENSE)
