@@ -1,6 +1,19 @@
 # FileGrix
 
+[![Open VSX downloads](https://img.shields.io/open-vsx/dt/musfiqurtuhin/ultimate-viewer?label=Open%20VSX%20downloads)](https://open-vsx.org/extension/musfiqurtuhin/ultimate-viewer)
+[![VS Code Marketplace installs](https://vsmarketplacebadges.dev/installs-short/haorgrix.ultimate-viewer.svg?label=Marketplace%20installs)](https://marketplace.visualstudio.com/items?itemName=haorgrix.ultimate-viewer)
+[![Version](https://img.shields.io/open-vsx/v/musfiqurtuhin/ultimate-viewer?label=version)](https://github.com/HaorGrix/ultimate-viewer/releases/latest)
+[![Open VSX rating](https://img.shields.io/open-vsx/rating/musfiqurtuhin/ultimate-viewer?label=rating)](https://open-vsx.org/extension/musfiqurtuhin/ultimate-viewer/reviews)
+[![Licence: MIT](https://img.shields.io/github/license/HaorGrix/ultimate-viewer?label=licence)](LICENSE)
+
 By [HaorGrix](https://haorgrix.com/), developed by Musfiqur Tuhin.
+
+**Install:** [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=haorgrix.ultimate-viewer) · [Open VSX](https://open-vsx.org/extension/musfiqurtuhin/ultimate-viewer) (Cursor, Windsurf, Antigravity, Kiro, VSCodium) · [download the .vsix](https://github.com/HaorGrix/ultimate-viewer/releases/latest) · [product page](https://haorgrix.com/products/filegrix)
+
+```sh
+code --install-extension haorgrix.ultimate-viewer            # VS Code
+cursor --install-extension musfiqurtuhin.ultimate-viewer     # Cursor; use windsurf or codium the same way
+```
 
 FileGrix opens PDF, Word, Excel, PowerPoint, CSV, Markdown, EPUB, archives, SQLite, Parquet, notebooks, images, audio, video and many more file types in an editor tab, inside VS Code and editors built on it. You can search a document, edit some of them, export or print them, and hand a selection to the AI agent you already use. It runs on your computer. FileGrix's own code makes no network calls and has no telemetry.
 

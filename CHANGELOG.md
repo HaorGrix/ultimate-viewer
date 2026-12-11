@@ -2,6 +2,10 @@
 
 The short version of what changed in each release. The complete history is in the [detailed changelog](https://github.com/HaorGrix/ultimate-viewer/blob/main/documentation/Changelog-Detail.md).
 
+## [2026-12-11] README: live badges and install line
+
+- The README opens with live badges (Open VSX downloads, Marketplace installs, version, rating, licence) and one install line with both commands. No code change.
+
 ## [1.0.0] FileGrix
 - First stable release. Everything from 0.3.x, plus the LaTeX papers feature below and the fixes listed here.
 - Open VSX and the VS Code Marketplace now carry the same stable version.
