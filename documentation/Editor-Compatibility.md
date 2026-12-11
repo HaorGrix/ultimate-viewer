@@ -16,7 +16,7 @@ Written 2026-11-09. This file says where Ultimate Viewer runs, how sure we are f
 
 **What "VERIFIED" does and does not mean.** The real-editor tests in `test/integration/` prove that the extension activates, opens seven file types in the custom editor, applies settings, takes over chat and agent opens, reloads on disk changes, and reverts. They do not prove every viewer on every operating system. The 179 browser tests of the viewer pages alone (Chrome, outside any editor) prove the viewer code, not the editor around it.
 
-**Honest limits of this document.** Product facts about other editors (which registry they use, their base VS Code version, their command-line name) come from the owner's earlier notes, [Publishing-Plan.md](Publishing-Plan.md) and [Market-Research.md](Market-Research.md), or from memory of vendor documentation. They were not re-fetched while writing this file, except for Antigravity, which is installed on the build machine and was read directly. Treat every such fact as "check before you rely on it".
+**Honest limits of this document.** Product facts about other editors (which registry they use, their base VS Code version, their command-line name) come from the owner's earlier notes, the project's earlier planning notes, or from memory of vendor documentation. They were not re-fetched while writing this file, except for Antigravity, which is installed on the build machine and was read directly. Treat every such fact as "check before you rely on it".
 
 **Publishing state.** The extension is not published yet (Overview section 5). Until it is, every install below uses "Install from VSIX". The registry listing ids will be `musfiqurtuhin.ultimate-viewer` on Open VSX (existing listing, kept for its 2,424 users) and `haorgrix.ultimate-viewer` on the VS Code Marketplace.
 
@@ -209,10 +209,10 @@ Availability key in the tables: **Yes** (the editor implements it, same as VS Co
 Notes per product:
 
 - **VSCodium** (row 14): VS Code built without Microsoft's telemetry and branding. Same API. Open VSX is its default.
-- **Cursor** (15): AI editor. Cursor documents `.cursor/mcp.json`. It has a verified-publisher check on Open VSX ([Publishing-Plan.md](Publishing-Plan.md)). Ask AI for Cursor is a URI deeplink per vendor docs, not run.
+- **Cursor** (15): AI editor. Cursor documents `.cursor/mcp.json`. It has a verified-publisher check on Open VSX. Ask AI for Cursor is a URI deeplink per vendor docs, not run.
 - **Windsurf** (16): MCP config path `~/.codeium/windsurf/mcp_config.json` is not verified (Agent-Tools.md). Ask AI falls back to the clipboard.
 - **Kiro** (18): MCP config `.kiro/settings/mcp.json`, documented. Ask AI falls back to the clipboard.
-- **Trae** (19): the registry it uses by default was not confirmed (Publishing-Plan.md lists it as open research). If its store lacks Ultimate Viewer, use Install from VSIX.
+- **Trae** (19): the registry it uses by default was not confirmed (still open research). If its store lacks Ultimate Viewer, use Install from VSIX.
 - **Positron** (20): a data science IDE. Same custom editor API. R and Python panels do not matter to us.
 - **Gitpod Classic** (22) uses OpenVSCode Server. **code-server** (24) runs VS Code in a browser from your own server: webviews run in your browser, extension host on the server, like Codespaces. Both install from Open VSX or a VSIX through the command line `--install-extension` on the server.
 

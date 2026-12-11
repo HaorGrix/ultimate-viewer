@@ -715,7 +715,7 @@ export async function run(): Promise<void> {
 
         // The Ask AI suite runs last: after its task-starting test the next viewer opened in the same test window never reports ready
         // (reproduced with that one test followed by any viewer; every other Ask AI test is fine and each suite passes alone). The
-        // cause is not found yet and is tracked in documentation/Learnings.md, so nothing may be opened after it.
+        // cause is not found yet, so nothing may be opened after it.
         registerAskAiSuite(g as unknown as Tdd, {
             activateApi: async () => (await activateApi()) as unknown as AiApi,
             openWithViewer: (name) => openWithViewer(name),

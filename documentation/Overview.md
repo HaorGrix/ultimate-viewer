@@ -217,7 +217,7 @@ All of them are read only. Sorting and filtering exist only for files of at most
 - **Not possible with the current libraries:** passwords for 7z and RAR archives (the bundled libarchive 3.7.2 refuses them), and OpenDocument 1.4 (AES-GCM with Argon2id) and old Blowfish OpenDocument files, which show a clear message instead.
 - **Printed and exported PDF pages are pictures,** so their text cannot be selected. A text layer would need fonts that cover Bengali and other scripts.
 - **Word and Excel editing is lossy by design.** Saving a Word or Excel file rebuilds it from what the viewer shows, so tracked changes, headers, footers, charts, pivot tables and macros can be lost. The extension asks before overwriting (`confirmLossySave`).
-- **Legacy and extra formats not registered:** `.doc`, `.ppt`, `.xlsb` and `.html` (see `Competitor-Gap-Analysis.md` for who opens them).
+- **Legacy and extra formats not registered:** `.doc`, `.ppt`, `.xlsb` and `.html`.
 
 ## 4. Settings and commands
 
@@ -275,7 +275,7 @@ Limits: the editor's file watcher decides what is seen. Folders in `files.watche
 
 ### 4.1.1 Review changes
 
-After a live reload a **Changes** button shows what changed and lets you accept or revert it. Baselines are the previous version, Git HEAD and the last saved version, all kept in memory. Each file type has its own comparison, every comparison is bounded, and nothing leaves the machine. Settings: `ultimateViewer.review.enabled` (true), `ultimateViewer.review.maxBaselineMB` (50), `ultimateViewer.review.autoShowChip` (true). Full description, limits and what is not covered: `documentation/Review-Changes.md`.
+After a live reload a **Changes** button shows what changed and lets you accept or revert it. Baselines are the previous version, Git HEAD and the last saved version, all kept in memory. Each file type has its own comparison, every comparison is bounded, and nothing leaves the machine. Settings: `ultimateViewer.review.enabled` (true), `ultimateViewer.review.maxBaselineMB` (50), `ultimateViewer.review.autoShowChip` (true). Full description, limits and what is not covered.
 
 ### 4.2 Ask AI
 
@@ -523,7 +523,7 @@ The **Print** button (toolbar), `Ctrl+P` / `Cmd+P` and the command **Ultimate Vi
 4. Re-run the full accessibility audit and a screen-reader and keyboard pass.
 5. CI cost: the multi-version real-editor matrix should run on pull requests only.
 
-Architecture: `Architecture.md`. Setup and sample files: `Setup.md`. Dependencies: `Dependency-Review.md`. Bugs found, open issues and the feature roadmap: `Audit-2026-11-08.md`. Changes: `../CHANGELOG.md`.
+Architecture: `Architecture.md`. Setup and sample files: `Setup.md`. Dependencies: `Dependency-Review.md`. Changes: `../CHANGELOG.md`.
 
 
 ## Hidden content inspector
@@ -612,10 +612,7 @@ AI agents in editors cannot read PDF, Word, Excel or PowerPoint. Three read-only
 - [Glossary.md](Glossary.md): plain-English meanings of the technical terms used in these documents.
 - [File-Types-Reference.md](File-Types-Reference.md): every registered file pattern with its viewer, limits, tests and features, then the features all viewers share and what is not supported. The pages per family:
   [documents](file-types/documents.md), [email](file-types/email.md), [spreadsheets](file-types/spreadsheets.md), [presentations](file-types/presentations.md), [Markdown, text and code](file-types/markdown-text-code.md), [images](file-types/images.md), [audio and video](file-types/audio-video.md), [archives](file-types/archives.md), [databases](file-types/databases.md), [columnar data](file-types/columnar-data.md), [fonts](file-types/fonts.md), [diagrams](file-types/diagrams.md), [notebooks](file-types/notebooks.md), [hex view, any-file editor and preview page](file-types/hex-and-other.md).
-- [Learnings.md](Learnings.md): technical and process lessons from building 0.3.0.
-- [Market-Research.md](Market-Research.md): competitors, price, maintenance and positioning (data from 2026-11-08).
-- [Publishing-Plan.md](Publishing-Plan.md): decisions, registries, release gates, steps and open work.
-- [Architecture.md](Architecture.md), [Dependency-Review.md](Dependency-Review.md), [Audit-2026-11-08.md](Audit-2026-11-08.md), [Engineering-Standard.md](Engineering-Standard.md), [Setup.md](Setup.md).
+- [Architecture.md](Architecture.md), [Dependency-Review.md](Dependency-Review.md), [Engineering-Standard.md](Engineering-Standard.md), [Setup.md](Setup.md).
 
 ## Release and branding
 

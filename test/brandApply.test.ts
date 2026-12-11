@@ -79,10 +79,10 @@ describe('apply-brand renames', () => {
         expect(run(dir, '--check').status).toBe(1);
     });
 
-    it('--write renames allow-listed files and leaves history, competitors, ids and fixtures alone', () => {
+    it('--write renames allow-listed files and leaves history, other docs, ids and fixtures alone', () => {
         const dir = makeFixture(overrides);
         const changelog = read(dir, 'CHANGELOG.md');
-        const competitors = read(dir, 'documentation/Competitor-Features.md');
+        const architecture = read(dir, 'documentation/Architecture.md');
         const notices = read(dir, 'THIRD-PARTY-NOTICES.md');
         expect(run(dir, '--write').status).toBe(0);
         const pkg = JSON.parse(read(dir, 'package.json'));
@@ -99,16 +99,16 @@ describe('apply-brand renames', () => {
         expect(read(dir, 'LICENSE')).toContain('2026 Example Ltd');
         expect(read(dir, 'SECURITY.md')).toContain('<!-- brand:securityEmail -->sec@example.org<!-- /brand -->');
         expect(read(dir, 'CHANGELOG.md')).toBe(changelog);
-        expect(read(dir, 'documentation/Competitor-Features.md')).toBe(competitors);
+        expect(read(dir, 'documentation/Architecture.md')).toBe(architecture);
         expect(read(dir, 'THIRD-PARTY-NOTICES.md')).toBe(notices);
         expect(planBrand(dir)).toEqual([]);
     });
 
     it('only the first line of a documentation file changes', () => {
         const dir = makeFixture(overrides);
-        const before = read(dir, 'documentation/Publishing-Plan.md').split('\n');
+        const before = read(dir, 'documentation/AI-Agent-Integration.md').split('\n');
         run(dir, '--write');
-        const after = read(dir, 'documentation/Publishing-Plan.md').split('\n');
+        const after = read(dir, 'documentation/AI-Agent-Integration.md').split('\n');
         expect(after.slice(1)).toEqual(before.slice(1));
         expect(after[0]).not.toBe(before[0]);
     });

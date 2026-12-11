@@ -60,12 +60,7 @@
   ],
   "docHeaderFiles": [
     "documentation/AI-Agent-Integration.md",
-    "documentation/Competitor-Gap-Analysis.md",
-    "documentation/Learnings.md",
-    "documentation/Market-Research.md",
-    "documentation/Overview.md",
-    "documentation/Publishing-Plan.md",
-    "documentation/Roadmap-Decisions.md"
+    "documentation/Overview.md"
   ],
   "scanRoots": [
     "src",

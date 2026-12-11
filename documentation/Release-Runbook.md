@@ -1,6 +1,6 @@
 # Release runbook
 
-Written 2026-11-08. It covers the morning of the first release, every manual step the owner must do, and how to undo a release. Registry rules come from `Publishing-Plan.md` and `Roadmap-Decisions.md`. Items marked "not verified" were not confirmed against the vendor's current documentation: check them on the day.
+Written 2026-11-08. It covers the morning of the first release, every manual step the owner must do, and how to undo a release. Items marked "not verified" were not confirmed against the vendor's current documentation: check them on the day.
 
 Nothing in this repository pushes, tags or publishes by itself. The three workflows in `.github/workflows/` do nothing until someone pushes them to GitHub. Every command marked **OWNER RUNS** is one only the owner runs.
 
@@ -20,7 +20,7 @@ Terms: a **VSIX** is the extension package file. A **namespace** (Open VSX) or *
 | Conduct contact | A different role mailbox or a named person other than the maintainer who is the subject of a report | A conduct report must not go to the person it may be about. |
 | Codeowner | A GitHub team in the organisation, for example `@HaorGrix/maintainers` | Reviews survive staff changes. |
 | Marketplace publisher | `haorgrix` | The id is permanent once created. |
-| Open VSX namespaces | Keep `musfiqurtuhin`, also claim `haorgrix` | Claiming the same name on Open VSX stops name squatting (Publishing-Plan section 3). |
+| Open VSX namespaces | Keep `musfiqurtuhin`, also claim `haorgrix` | Claiming the same name on Open VSX stops name squatting. |
 | Repository publisher in `package.json` | The Marketplace value (`haorgrix`), `repoPublisher` in the config | The Open VSX build overrides it. A repo file must carry one value, and the build never changes the source file. |
 | First release channel | Pre-release 0.3.x on both registries for one week, then 0.4.0 stable | VS Code convention: odd minor for pre-release, even for stable. |
 
@@ -61,7 +61,7 @@ Creating it makes it public but unverified. To own it, open an issue in https://
 1. Sign in at https://marketplace.visualstudio.com/manage with a Microsoft account and create the publisher with id `haorgrix` (permanent).
 2. Add a publisher email, logo and display name.
 3. Trusted Publishing: in the publisher's management page open the extension's or publisher's publishing settings and add a trusted publisher policy for GitHub: owner `HaorGrix`, repository the extension repository, workflow file `release.yml`, environment `marketplace`. The exact menu names are not verified; the policy fields are the four values above. Microsoft's overview: https://learn.microsoft.com/en-us/azure/devops/extend/publish/overview.
-4. For a private repository the first workflow run must happen within 48 hours of creating the policy. A public repository has no such limit (per the vendor note recorded in Publishing-Plan section 6).
+4. For a private repository the first workflow run must happen within 48 hours of creating the policy. A public repository has no such limit.
 5. Fallback if Trusted Publishing cannot be used: create an Azure DevOps personal access token (scope Marketplace, Manage) and store it as the environment secret `VSCE_PAT` of the `marketplace` environment, then change `--oidc` to `--pat "$VSCE_PAT"` in `release.yml`. Microsoft retires these tokens on 2026-12-01, so use this only for the first publish.
 
 ### 2.5 GitHub environments

@@ -77,7 +77,7 @@ Plain-English meanings of the technical terms used in the Ultimate Viewer docume
 
 ---
 
-**BUILD NOW, BUILD LATER, NOT BUILDING.** The three decisions recorded for every competitor gap in `Roadmap-Decisions.md`. BUILD NOW is in the current overnight release, BUILD LATER waits for a stated reason and release, NOT BUILDING is refused with a reason.
+**BUILD NOW, BUILD LATER, NOT BUILDING.** The three decisions recorded for every competitor gap. BUILD NOW is in the current overnight release, BUILD LATER waits for a stated reason and release, NOT BUILDING is refused with a reason.
 
 ---
 
@@ -100,7 +100,7 @@ These words carry the wrong promise and should not appear in our documents, inte
 - **"Secure", "100% secure", "military-grade", "unhackable".** Nothing is. We say what we do: no network access, no telemetry, strict content security policy per file type, size and time limits, and name the test that proves each.
 - **"Supports all files" or "opens everything".** We list the types. Unknown files open as a text, JSON or hex preview.
 - **"Enterprise-ready" without a list.** We say which release gates passed and which checks were not run.
-- **"Best", "fastest", "the only".** Only with a measurement or a checked comparison (see `Competitor-Gap-Analysis.md` section 7 for claims held back).
+- **"Best", "fastest", "the only".** Only with a measurement or a checked comparison.
 - **"AI-powered".** Ultimate Viewer hands text to the agent the person chooses. It does not contain a model and sends nothing on its own.
 - **"Automatic" for anything that sends data.** Nothing is sent without a click.
 - **"Free" without saying what it covers.** The viewer is free to use; any paid add-on is a separate product.

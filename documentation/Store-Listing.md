@@ -1,6 +1,6 @@
 # Store listing: VS Code Marketplace and Open VSX
 
-Written 2026-11-10. Text to paste when publishing 0.3.0. Every statement is listed in [Marketing-Claims.md](Marketing-Claims.md). The values in sections 1 to 3 come from `brand.config.json` and `package.json`; if they change, run `node scripts/apply-brand.mjs` and keep this file in step. The store page itself is `README.md`.
+Written 2026-11-10. Text to paste when publishing 0.3.0. The values in sections 1 to 3 come from `brand.config.json` and `package.json`; if they change, run `node scripts/apply-brand.mjs` and keep this file in step. The store page itself is `README.md`.
 
 ## 1. Identity
 

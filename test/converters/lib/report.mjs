@@ -1,4 +1,4 @@
-/* Builds the per-group tables of documentation/audit-2026-11-11/converters.md from a run folder. Usage: node report.mjs <outDir> */
+/* Builds the per-group tables of the internal converters audit report (kept outside the repository) from a run folder. Usage: node report.mjs <outDir> */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 const dir = process.argv[2];

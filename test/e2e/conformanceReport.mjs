@@ -1,4 +1,4 @@
-// Merges conformance result files into documentation/audit-2026-11-11/viewer-conformance.md.
+// Merges conformance result files into the internal viewer-conformance report (kept outside the repository).
 // Usage: node test/e2e/conformanceReport.mjs <results-folder> <report.md> [corpus-folder]   (later files win for the same extension and fixture)
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
