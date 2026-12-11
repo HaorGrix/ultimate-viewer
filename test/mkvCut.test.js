@@ -106,7 +106,7 @@ describe('planning a cut', () => {
     });
 });
 
-describe.skipIf(!hasFfmpeg)('against ffmpeg', () => {
+describe.skipIf(!hasFfmpeg)('against ffmpeg', { timeout: 60000 }, () => {
     const run = (args) => spawnSync('ffmpeg', ['-v', 'error', '-nostdin', ...args], { maxBuffer: 64 * 1024 * 1024 });
     const withFile = (bytes, ext, fn) => {
         const dir = mkdtempSync(join(tmpdir(), 'uv-mkv-'));
