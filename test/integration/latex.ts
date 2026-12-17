@@ -41,6 +41,9 @@ async function waitFor<T>(what: string, read: () => T | undefined, ms = 20000): 
 }
 
 export function registerLatexSuite(g: Tdd, closeAll: () => Promise<void>): void {
+    // The stand-in latexmk is a POSIX shell script, which Windows cannot run as an executable. The engine lookup, build plan and
+    // diagnostics are covered by the unit tests on every platform.
+    if (process.platform === 'win32') return;
     g.suite('LaTeX papers in the real editor', () => {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fg-latex-int-'));
         const tex = path.join(dir, 'paper.tex');
