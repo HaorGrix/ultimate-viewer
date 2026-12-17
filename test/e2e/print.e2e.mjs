@@ -1,4 +1,4 @@
-/* global KeyboardEvent, MessageEvent */
+/* global KeyboardEvent, MessageEvent, btoa */
 // Print in a real browser. The webview cannot open the system print dialog, so Print builds a PDF and sends it to the host
 // (window.__lastPrint is what the host receives). These tests read that PDF: header, page count, size, and what it holds.
 import { test, before, after } from 'node:test';
