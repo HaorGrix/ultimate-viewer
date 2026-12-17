@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { mkdtempSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { buildPlan, chooseEngine, findExecutable, installHint } from '../../src/latex/engine';
 import { runBuild } from '../../src/latex/compiler';
 
@@ -20,7 +20,8 @@ describe('engine choice', () => {
         expect(buildPlan({ id: 'latexmk', command: '/l' }, 'a.tex', '/o').args).toContain('-no-shell-escape');
     });
     it('searches the path and the usual tool folders', () => {
-        expect(findExecutable('tool', '/a:/b', ['/c'], (p) => p === '/c/tool')).toBe('/c/tool');
+        const wanted = join('/c', process.platform === 'win32' ? 'tool.exe' : 'tool');
+        expect(findExecutable('tool', ['/a', '/b'].join(delimiter), ['/c'], (p) => p === wanted)).toBe(wanted);
         expect(findExecutable('tool', '', [], () => false)).toBeUndefined();
         expect(installHint('darwin')).toContain('brew');
     });
