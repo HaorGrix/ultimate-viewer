@@ -105,6 +105,7 @@ test('a PDF that only has an owner password opens without a prompt', async () =>
 
 test('a damaged PDF ends on the preview page with a reason and no page error', async () => {
   const { page, errors } = await open('document__truncated.pdf');
+  await page.waitForSelector('#fallback-viewer:not(.hidden)');
   assert.deepEqual(await panes(page), ['fallback-viewer']);
   assert.match(await visibleText(page), /could not be opened as PDF/);
   assert.deepEqual(errors, []);
