@@ -16,3 +16,13 @@ updates:
         dependency-type: development
       production-dependencies:
         dependency-type: production
+    ignore:
+      # The API types must match the oldest VS Code the extension supports (engines.vscode), so they move
+      # only when that floor moves.
+      - dependency-name: "@types/vscode"
+      # Node types follow the Node inside the oldest supported VS Code, not the newest Node release.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # A TypeScript major changes compiler options and needs its own migration pull request.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
