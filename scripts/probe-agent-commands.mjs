@@ -24,7 +24,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import {
-    analyze, diffReport, isGzip, mainEntryPath, parseListEntry, parseManifest, pickOpenVsxDownload,
+    analyze, diffReport, isGzip, loaderTarget, mainEntryPath, parseListEntry, parseManifest, pickOpenVsxDownload,
 } from './lib/probeCore.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -152,6 +152,11 @@ function extractMinimal(vsixPath, outDir) {
     if (!entries.includes(`extension/${main}`)) throw new ProbeError(`main bundle extension/${main} is not in the package`);
     const second = unzip(['-q', '-o', vsixPath, `extension/${main}`, '-d', outDir]);
     if (second.status !== 0) throw new ProbeError(`unzip failed on the main bundle: ${second.stderr.trim()}`);
+    const target = loaderTarget(readBundle(join(outDir, 'extension', main)), main);
+    if (target && entries.includes(`extension/${target}`)) {
+        const third = unzip(['-q', '-o', vsixPath, `extension/${target}`, '-d', outDir]);
+        if (third.status !== 0) throw new ProbeError(`unzip failed on the bundle the loader runs: ${third.stderr.trim()}`);
+    }
     return { manifest, mainPath: join(outDir, 'extension', main) };
 }
 
@@ -182,7 +187,11 @@ async function probeOne(item, workDir, localDir) {
         const manifest = parseManifest(JSON.parse(readFileSync(join(folder, 'extension', 'package.json'), 'utf8')));
         const main = mainEntryPath(manifest.main);
         if (!main) throw new ProbeError(`extension has no usable "main" entry (value: ${String(manifest.main)})`);
-        const source = readBundle(join(folder, 'extension', main));
+        const mainSource = readBundle(join(folder, 'extension', main));
+        const target = loaderTarget(mainSource, main);
+        const targetPath = target ? join(folder, 'extension', target) : null;
+        // A loader main is scanned together with the bundle it runs, so registrations in either are found.
+        const source = targetPath && existsSync(targetPath) ? `${mainSource}\n${readBundle(targetPath)}` : mainSource;
         return { id: item.id, status: 'ok', platform: meta.platform, downloads: meta.downloads, entry: analyze(item.id, manifest, source) };
     } catch (err) {
         const status = err instanceof ProbeError ? err.status : 'error';

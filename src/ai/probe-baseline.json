@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-11-08T16:26:30.043Z",
+  "generatedAt": "2026-12-18T02:01:02.516Z",
   "extensions": {
     "amazonwebservices.amazon-q-vscode": {
       "id": "amazonwebservices.amazon-q-vscode",
-      "version": "2.9.0",
+      "version": "2.13.0",
       "activationEvents": [
         "onCommand:aws.amazonq.accept",
         "onStartupFinished",
@@ -276,8 +276,10 @@
     },
     "anthropic.claude-code": {
       "id": "anthropic.claude-code",
-      "version": "2.1.319",
+      "version": "2.1.352",
       "activationEvents": [
+        "onCommand:_claude-vscode.openFromWalkthrough",
+        "onFileSystem:_claude_vscode_fs_right",
         "onStartupFinished",
         "onWebviewPanel:claudeVSCodePanel"
       ],
@@ -288,26 +290,61 @@
         "claude-vscode.acceptProposedDiff",
         "claude-vscode.acceptProposedHunk",
         "claude-vscode.acceptProposedHunkFromBar",
+        "claude-vscode.addCellToChat",
         "claude-vscode.addSessionTabToGroup",
+        "claude-vscode.addToChat",
+        "claude-vscode.askAboutSelection",
         "claude-vscode.blur",
-        "claude-vscode.createWorktree",
+        "claude-vscode.copyLink",
         "claude-vscode.editor.open",
         "claude-vscode.editor.openLast",
+        "claude-vscode.fixTestFailure",
         "claude-vscode.focus",
         "claude-vscode.focusLastMessage",
         "claude-vscode.insertAtMention",
-        "claude-vscode.installPlugin",
         "claude-vscode.logout",
         "claude-vscode.markSessionUnread",
         "claude-vscode.newConversation",
+        "claude-vscode.nextPrompt",
+        "claude-vscode.nextSession",
+        "claude-vscode.openLinkInBrowser",
         "claude-vscode.openWalkthrough",
+        "claude-vscode.previousPrompt",
+        "claude-vscode.previousSession",
         "claude-vscode.primaryEditor.open",
+        "claude-vscode.quoteSelection",
+        "claude-vscode.refreshSessionChanges",
         "claude-vscode.rejectProposedDiff",
         "claude-vscode.rejectProposedHunk",
         "claude-vscode.rejectProposedHunkFromBar",
         "claude-vscode.renameSessionTab",
         "claude-vscode.reopenClosedSession",
+        "claude-vscode.resolveMergeConflicts",
+        "claude-vscode.revealLink",
+        "claude-vscode.reviewSessionChanges",
+        "claude-vscode.sessionList.archive",
+        "claude-vscode.sessionList.archiveMatchingSessions",
+        "claude-vscode.sessionList.archiveSessions",
+        "claude-vscode.sessionList.copyId",
+        "claude-vscode.sessionList.delete",
+        "claude-vscode.sessionList.deleteGroup",
+        "claude-vscode.sessionList.markRead",
+        "claude-vscode.sessionList.markUnread",
+        "claude-vscode.sessionList.moveDown",
+        "claude-vscode.sessionList.moveToGroup",
+        "claude-vscode.sessionList.moveUp",
+        "claude-vscode.sessionList.newGroup",
+        "claude-vscode.sessionList.newSession",
+        "claude-vscode.sessionList.rename",
+        "claude-vscode.sessionList.resume",
+        "claude-vscode.sessionList.switchTo",
+        "claude-vscode.sessionList.unarchive",
+        "claude-vscode.sessionsView.newGroup",
+        "claude-vscode.sessionsView.newSession",
         "claude-vscode.showLogs",
+        "claude-vscode.sideBar.hideHistory",
+        "claude-vscode.sideBar.history",
+        "claude-vscode.sideBar.newSession",
         "claude-vscode.sidebar.open",
         "claude-vscode.terminal.open",
         "claude-vscode.toggleFocusView",
@@ -316,10 +353,19 @@
       ],
       "registered": [
         {
-          "command": "claude-code.acceptProposedDiff",
+          "command": "_claude-vscode.openFromWalkthrough",
           "arity": 0,
           "rest": false,
           "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "command": "_claude-vscode.voiceSound",
+          "arity": 1,
+          "rest": false,
+          "usedParams": 1,
           "readsActiveEditor": false,
           "readsSelection": false,
           "readsActiveNotebook": false
@@ -330,24 +376,6 @@
           "rest": false,
           "usedParams": 0,
           "readsActiveEditor": true,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "command": "claude-code.rejectProposedDiff",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "command": "claude-vscode.acceptProposedDiff",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
           "readsSelection": false,
           "readsActiveNotebook": false
         },
@@ -370,7 +398,34 @@
           "readsActiveNotebook": false
         },
         {
+          "command": "claude-vscode.addCellToChat",
+          "arity": 1,
+          "rest": false,
+          "usedParams": 1,
+          "readsActiveEditor": false,
+          "readsSelection": true,
+          "readsActiveNotebook": true
+        },
+        {
           "command": "claude-vscode.addSessionTabToGroup",
+          "arity": 0,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "command": "claude-vscode.addToChat",
+          "arity": 0,
+          "rest": true,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "command": "claude-vscode.askAboutSelection",
           "arity": 0,
           "rest": false,
           "usedParams": 0,
@@ -388,29 +443,29 @@
           "readsActiveNotebook": false
         },
         {
-          "command": "claude-vscode.editor.open",
-          "arity": 6,
+          "command": "claude-vscode.copyLink",
+          "arity": 1,
           "rest": false,
-          "usedParams": 6,
+          "usedParams": 1,
           "readsActiveEditor": false,
           "readsSelection": false,
           "readsActiveNotebook": false
         },
         {
-          "command": "claude-vscode.editor.openLast",
-          "arity": 0,
+          "command": "claude-vscode.fixTestFailure",
+          "arity": 1,
           "rest": false,
-          "usedParams": 0,
+          "usedParams": 1,
           "readsActiveEditor": false,
           "readsSelection": false,
           "readsActiveNotebook": false
         },
         {
           "command": "claude-vscode.focus",
-          "arity": 0,
+          "arity": 1,
           "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": true,
+          "usedParams": 1,
+          "readsActiveEditor": false,
           "readsSelection": true,
           "readsActiveNotebook": false
         },
@@ -425,27 +480,9 @@
         },
         {
           "command": "claude-vscode.insertAtMention",
-          "arity": 0,
+          "arity": 1,
           "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": true,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "command": "claude-vscode.installPlugin",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "command": "claude-vscode.logout",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
+          "usedParams": 1,
           "readsActiveEditor": false,
           "readsSelection": false,
           "readsActiveNotebook": false
@@ -469,7 +506,16 @@
           "readsActiveNotebook": false
         },
         {
-          "command": "claude-vscode.openWalkthrough",
+          "command": "claude-vscode.openLinkInBrowser",
+          "arity": 1,
+          "rest": false,
+          "usedParams": 1,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "command": "claude-vscode.quoteSelection",
           "arity": 0,
           "rest": false,
           "usedParams": 0,
@@ -478,18 +524,9 @@
           "readsActiveNotebook": false
         },
         {
-          "command": "claude-vscode.primaryEditor.open",
-          "arity": 2,
-          "rest": false,
-          "usedParams": 2,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "command": "claude-vscode.rejectProposedDiff",
-          "arity": 0,
-          "rest": false,
+          "command": "claude-vscode.refreshSessionChanges",
+          "arity": null,
+          "rest": null,
           "usedParams": 0,
           "readsActiveEditor": false,
           "readsSelection": false,
@@ -532,28 +569,46 @@
           "readsActiveNotebook": false
         },
         {
+          "command": "claude-vscode.resolveMergeConflicts",
+          "arity": 0,
+          "rest": true,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "command": "claude-vscode.revealLink",
+          "arity": 1,
+          "rest": false,
+          "usedParams": 1,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "command": "claude-vscode.reviewSessionChanges",
+          "arity": 0,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "command": "claude-vscode.sessionsView.newGroup",
+          "arity": 0,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
           "command": "claude-vscode.showLogs",
           "arity": 0,
           "rest": false,
           "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "command": "claude-vscode.sidebar.open",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "command": "claude-vscode.terminal.open",
-          "arity": 3,
-          "rest": false,
-          "usedParams": 3,
           "readsActiveEditor": false,
           "readsSelection": false,
           "readsActiveNotebook": false
@@ -593,27 +648,43 @@
           "readsActiveEditor": false,
           "readsSelection": false,
           "readsActiveNotebook": false
+        }
+      ],
+      "unresolvedRegistrations": [
+        {
+          "idExpression": "Dyt",
+          "arity": 2,
+          "rest": false,
+          "usedParams": 2,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
         },
         {
-          "command": "type",
-          "arity": 1,
-          "rest": false,
-          "usedParams": 1,
-          "readsActiveEditor": true,
+          "idExpression": "e",
+          "arity": null,
+          "rest": null,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "V$e",
+          "arity": null,
+          "rest": null,
+          "usedParams": 0,
+          "readsActiveEditor": false,
           "readsSelection": false,
           "readsActiveNotebook": false
         }
       ],
-      "unresolvedRegistrations": [],
       "uriHandler": {
         "registered": true,
         "params": [
-          "lastClaudeLocationMigrated",
           "marketplace",
           "plugin",
-          "prompt",
-          "session",
-          "walkthroughShown"
+          "session"
         ],
         "paths": [
           "/install-plugin",
@@ -4009,7 +4080,7 @@
     },
     "google.geminicodeassist": {
       "id": "google.geminicodeassist",
-      "version": "2.107.0",
+      "version": "2.113.0",
       "activationEvents": [
         "onStartupFinished"
       ],
@@ -4031,6 +4102,7 @@
         "geminicodeassist.addFolderToContext",
         "geminicodeassist.addFoldersToContext",
         "geminicodeassist.addSnippetToContext",
+        "geminicodeassist.chat.export",
         "geminicodeassist.chat.fork",
         "geminicodeassist.chat.new",
         "geminicodeassist.chat.resume",
@@ -4236,7 +4308,214 @@
           "readsActiveNotebook": false
         },
         {
+          "idExpression": "c.Commands.CHAT_INSERT_OPEN_PREVIEW",
+          "arity": 2,
+          "rest": false,
+          "usedParams": 1,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "c.Commands.COMPLETION_ACCEPTED",
+          "arity": 2,
+          "rest": false,
+          "usedParams": 2,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "c.Commands.GENERATE_CODE",
+          "arity": 0,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "c.Commands.REJECT_COMPLETION",
+          "arity": 0,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
           "idExpression": "c.Commands.SAVE_KEYS_CLICKED",
+          "arity": 0,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "d.Commands.ADD_FILE_TO_CONTEXT",
+          "arity": 2,
+          "rest": false,
+          "usedParams": 2,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "d.Commands.ADD_FILES_TO_CONTEXT",
+          "arity": 2,
+          "rest": false,
+          "usedParams": 2,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "d.Commands.ADD_FOLDER_TO_CONTEXT",
+          "arity": 2,
+          "rest": false,
+          "usedParams": 2,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "d.Commands.ADD_FOLDERS_TO_CONTEXT",
+          "arity": 2,
+          "rest": false,
+          "usedParams": 2,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "d.Commands.ADD_SNIPPET_TO_CONTEXT",
+          "arity": 0,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "d.Commands.AGENT_CHAT_NEW",
+          "arity": 0,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "d.Commands.CHAT_ADD_EDITOR_SELECTION_TO_CONTEXT",
+          "arity": 0,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "d.Commands.CHAT_ADD_TERMINAL_SELECTION_TO_CONTEXT",
+          "arity": 2,
+          "rest": false,
+          "usedParams": 1,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "d.Commands.CHAT_EXPLAIN",
+          "arity": 0,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "d.Commands.CHAT_EXPORT",
+          "arity": 0,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "d.Commands.CHAT_FORK",
+          "arity": 0,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "d.Commands.CHAT_GENERATE_TESTS",
+          "arity": 0,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "d.Commands.CHAT_GENERATE_TESTS_RIGHT_CLICK",
+          "arity": 0,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "d.Commands.CHAT_NEW",
+          "arity": 0,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "d.Commands.CHAT_RESUME",
+          "arity": 0,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "d.Commands.MANAGE_SUBSCRIPTION",
+          "arity": 0,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "d.Commands.OPEN_KEYBINDINGS",
+          "arity": 0,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "d.Commands.SHOW_RELEASE_NOTES",
+          "arity": 0,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "d.Commands.SHOW_UPGRADE_WEB_UI",
           "arity": 0,
           "rest": false,
           "usedParams": 0,
@@ -4263,43 +4542,7 @@
           "readsActiveNotebook": false
         },
         {
-          "idExpression": "h.Commands.ADD_FILE_TO_CONTEXT",
-          "arity": 2,
-          "rest": false,
-          "usedParams": 2,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "h.Commands.ADD_FILES_TO_CONTEXT",
-          "arity": 2,
-          "rest": false,
-          "usedParams": 2,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "h.Commands.ADD_FOLDER_TO_CONTEXT",
-          "arity": 2,
-          "rest": false,
-          "usedParams": 2,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "h.Commands.ADD_FOLDERS_TO_CONTEXT",
-          "arity": 2,
-          "rest": false,
-          "usedParams": 2,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "h.Commands.ADD_SNIPPET_TO_CONTEXT",
+          "idExpression": "m.Commands.CHECK_ENABLEMENT",
           "arity": 0,
           "rest": false,
           "usedParams": 0,
@@ -4308,7 +4551,7 @@
           "readsActiveNotebook": false
         },
         {
-          "idExpression": "h.Commands.AGENT_CHAT_NEW",
+          "idExpression": "m.Commands.FILE_BUG",
           "arity": 0,
           "rest": false,
           "usedParams": 0,
@@ -4317,16 +4560,7 @@
           "readsActiveNotebook": false
         },
         {
-          "idExpression": "h.Commands.CHAT_ADD_EDITOR_SELECTION_TO_CONTEXT",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "h.Commands.CHAT_ADD_TERMINAL_SELECTION_TO_CONTEXT",
+          "idExpression": "m.Commands.LEARN_MORE",
           "arity": 2,
           "rest": false,
           "usedParams": 1,
@@ -4335,7 +4569,7 @@
           "readsActiveNotebook": false
         },
         {
-          "idExpression": "h.Commands.CHAT_EXPLAIN",
+          "idExpression": "m.Commands.SELECT_DUET_AI_PROJECT_QUICKPICK",
           "arity": 0,
           "rest": false,
           "usedParams": 0,
@@ -4344,7 +4578,7 @@
           "readsActiveNotebook": false
         },
         {
-          "idExpression": "h.Commands.CHAT_FORK",
+          "idExpression": "m.Commands.SHOW_NOT_ACTIVATED_MODAL",
           "arity": 0,
           "rest": false,
           "usedParams": 0,
@@ -4353,160 +4587,7 @@
           "readsActiveNotebook": false
         },
         {
-          "idExpression": "h.Commands.CHAT_GENERATE_TESTS",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "h.Commands.CHAT_GENERATE_TESTS_RIGHT_CLICK",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "h.Commands.CHAT_NEW",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "h.Commands.CHAT_RESUME",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "h.Commands.MANAGE_SUBSCRIPTION",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "h.Commands.OPEN_KEYBINDINGS",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "h.Commands.SHOW_RELEASE_NOTES",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "h.Commands.SHOW_UPGRADE_WEB_UI",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "i.Commands.CHAT_INSERT_OPEN_PREVIEW",
-          "arity": 2,
-          "rest": false,
-          "usedParams": 1,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "i.Commands.COMPLETION_ACCEPTED",
-          "arity": 2,
-          "rest": false,
-          "usedParams": 2,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "i.Commands.GENERATE_CODE",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "i.Commands.REJECT_COMPLETION",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "l.Commands.CHECK_ENABLEMENT",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "l.Commands.FILE_BUG",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "l.Commands.LEARN_MORE",
-          "arity": 2,
-          "rest": false,
-          "usedParams": 1,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "l.Commands.SELECT_DUET_AI_PROJECT_QUICKPICK",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "l.Commands.SHOW_NOT_ACTIVATED_MODAL",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "l.Commands.SHOW_SIGN_IN_TOAST",
+          "idExpression": "m.Commands.SHOW_SIGN_IN_TOAST",
           "arity": 1,
           "rest": false,
           "usedParams": 1,
@@ -4515,7 +4596,7 @@
           "readsActiveNotebook": false
         },
         {
-          "idExpression": "l.Commands.SHOW_STATUS_BAR_QUICKPICK",
+          "idExpression": "m.Commands.SHOW_STATUS_BAR_QUICKPICK",
           "arity": 0,
           "rest": false,
           "usedParams": 0,
@@ -4524,7 +4605,7 @@
           "readsActiveNotebook": false
         },
         {
-          "idExpression": "l.Commands.SIGN_IN",
+          "idExpression": "m.Commands.SIGN_IN",
           "arity": 1,
           "rest": false,
           "usedParams": 1,
@@ -4560,7 +4641,16 @@
           "readsActiveNotebook": false
         },
         {
-          "idExpression": "o",
+          "idExpression": "p.DISMISS_FINISH_CHANGES_COMMAND",
+          "arity": 0,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": true,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "idExpression": "r",
           "arity": 0,
           "rest": false,
           "usedParams": 0,
@@ -4630,15 +4720,6 @@
           "readsActiveEditor": false,
           "readsSelection": false,
           "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "u.DISMISS_FINISH_CHANGES_COMMAND",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": true,
-          "readsSelection": false,
-          "readsActiveNotebook": false
         }
       ],
       "uriHandler": {
@@ -4649,23 +4730,32 @@
     },
     "Google.google-antigravity": {
       "id": "Google.google-antigravity",
-      "version": "1.11.0",
+      "version": "1.14.0",
       "activationEvents": [
         "onCustomEditor:antigravity.artifactEditor",
         "onStartupFinished"
       ],
       "declared": [
         "antigravity.acceptAllChanges",
+        "antigravity.addFileToChat",
         "antigravity.cancelComment",
         "antigravity.commentForSelection",
         "antigravity.createComment",
         "antigravity.deleteComment",
+        "antigravity.downloadLogs",
+        "antigravity.dynamic.conversation.selectNext",
+        "antigravity.dynamic.conversation.selectPrevious",
+        "antigravity.dynamic.conversationView.findInConversation",
+        "antigravity.dynamic.interruptAgent",
+        "antigravity.dynamic.toggleModelSelector",
         "antigravity.editComment",
         "antigravity.feedback",
         "antigravity.inlineDiff.acceptAll",
         "antigravity.inlineDiff.acceptFocusedHunk",
+        "antigravity.inlineDiff.redo",
         "antigravity.inlineDiff.rejectAll",
         "antigravity.inlineDiff.rejectFocusedHunk",
+        "antigravity.inlineDiff.undo",
         "antigravity.insertSnippet",
         "antigravity.insertTerminalOutput",
         "antigravity.insertTerminalSnippet",
@@ -4676,6 +4766,7 @@
         "antigravity.rejectAllChanges",
         "antigravity.resetConversationState",
         "antigravity.saveComment",
+        "antigravity.searchConversations",
         "antigravity.showThirdPartyNotices",
         "antigravity.sideBySide.acceptAll",
         "antigravity.sideBySide.rejectAll",
@@ -4706,7 +4797,7 @@
           "readsActiveNotebook": false
         },
         {
-          "command": "antigravity.explainAndFixProblem",
+          "command": "antigravity.addFileToChat",
           "arity": 2,
           "rest": false,
           "usedParams": 2,
@@ -4715,10 +4806,19 @@
           "readsActiveNotebook": false
         },
         {
-          "command": "antigravity.feedback",
-          "arity": 1,
+          "command": "antigravity.downloadLogs",
+          "arity": 0,
           "rest": false,
-          "usedParams": 1,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
+          "command": "antigravity.explainAndFixProblem",
+          "arity": 2,
+          "rest": false,
+          "usedParams": 2,
           "readsActiveEditor": false,
           "readsSelection": false,
           "readsActiveNotebook": false
@@ -4978,6 +5078,15 @@
           "readsActiveNotebook": false
         },
         {
+          "idExpression": "Bh.FEEDBACK_COMMAND",
+          "arity": 1,
+          "rest": false,
+          "usedParams": 0,
+          "readsActiveEditor": false,
+          "readsSelection": false,
+          "readsActiveNotebook": false
+        },
+        {
           "idExpression": "d.cmd",
           "arity": null,
           "rest": null,
@@ -4987,7 +5096,7 @@
           "readsActiveNotebook": false
         },
         {
-          "idExpression": "FS.SIDE_BY_SIDE_ACCEPT_ALL_COMMAND",
+          "idExpression": "SW.SIDE_BY_SIDE_ACCEPT_ALL_COMMAND",
           "arity": 1,
           "rest": false,
           "usedParams": 1,
@@ -4996,7 +5105,7 @@
           "readsActiveNotebook": false
         },
         {
-          "idExpression": "FS.SIDE_BY_SIDE_REJECT_ALL_COMMAND",
+          "idExpression": "SW.SIDE_BY_SIDE_REJECT_ALL_COMMAND",
           "arity": 1,
           "rest": false,
           "usedParams": 1,
@@ -5020,7 +5129,7 @@
     },
     "kilocode.Kilo-Code": {
       "id": "kilocode.Kilo-Code",
-      "version": "7.8.28",
+      "version": "7.9.3",
       "activationEvents": [
         "onStartupFinished",
         "onUri"
@@ -5060,10 +5169,6 @@
         "kilo-code.new.agentManager.toggleDiff",
         "kilo-code.new.agentManager.updateFromBase",
         "kilo-code.new.agentManagerOpen",
-        "kilo-code.new.autocomplete.cancelSuggestions",
-        "kilo-code.new.autocomplete.generateSuggestions",
-        "kilo-code.new.autocomplete.nextEdit.acceptOrJump",
-        "kilo-code.new.autocomplete.nextEdit.dismiss",
         "kilo-code.new.closeAllTasks",
         "kilo-code.new.closeTask",
         "kilo-code.new.cycleAgentMode",
@@ -5328,78 +5433,6 @@
           "readsActiveNotebook": false
         },
         {
-          "command": "kilo-code.new.autocomplete.cancelSuggestions",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "command": "kilo-code.new.autocomplete.codeActionQuickFix",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "command": "kilo-code.new.autocomplete.disable",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "command": "kilo-code.new.autocomplete.generateSuggestions",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "command": "kilo-code.new.autocomplete.nextEdit.acceptOrJump",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "command": "kilo-code.new.autocomplete.nextEdit.dismiss",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "command": "kilo-code.new.autocomplete.reload",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "command": "kilo-code.new.autocomplete.showIncompatibilityExtensionPopup",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
           "command": "kilo-code.new.closeAllTasks",
           "arity": 0,
           "rest": false,
@@ -5563,9 +5596,9 @@
         },
         {
           "command": "kilo-code.new.profileButtonClicked",
-          "arity": 0,
+          "arity": 1,
           "rest": false,
-          "usedParams": 0,
+          "usedParams": 1,
           "readsActiveEditor": false,
           "readsSelection": false,
           "readsActiveNotebook": false
@@ -5716,8 +5749,8 @@
         },
         {
           "command": "kilo-code.new.toggleAutoApprove",
-          "arity": null,
-          "rest": null,
+          "arity": 0,
+          "rest": false,
           "usedParams": 0,
           "readsActiveEditor": false,
           "readsSelection": false,
@@ -5762,27 +5795,9 @@
       ],
       "unresolvedRegistrations": [
         {
-          "idExpression": "id",
+          "idExpression": "id2",
           "arity": null,
           "rest": null,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "INLINE_COMPLETION_ACCEPTED_COMMAND",
-          "arity": 0,
-          "rest": false,
-          "usedParams": 0,
-          "readsActiveEditor": false,
-          "readsSelection": false,
-          "readsActiveNotebook": false
-        },
-        {
-          "idExpression": "INLINE_COMPLETION_ACCEPTED_COMMAND2",
-          "arity": 0,
-          "rest": false,
           "usedParams": 0,
           "readsActiveEditor": false,
           "readsSelection": false,
@@ -5800,7 +5815,7 @@
     },
     "moonshot-ai.kimi-code": {
       "id": "moonshot-ai.kimi-code",
-      "version": "0.9.0",
+      "version": "0.11.2",
       "activationEvents": [],
       "declared": [
         "kimi.clearAllState",
@@ -6107,7 +6122,7 @@
     },
     "saoudrizwan.claude-dev": {
       "id": "saoudrizwan.claude-dev",
-      "version": "4.1.26",
+      "version": "4.1.30",
       "activationEvents": [
         "onLanguage",
         "onStartupFinished",

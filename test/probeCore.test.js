@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-    analyze, describeBody, diffEntry, diffReport, extractBody, findRegistrations, findUriHandlers, isGzip, mainEntryPath,
+    analyze, describeBody, diffEntry, diffReport, extractBody, findRegistrations, findUriHandlers, isGzip, loaderTarget, mainEntryPath,
     parseHandlerHead, parseListEntry, parseManifest, pickOpenVsxDownload, usageSignature,
 } from '../scripts/lib/probeCore.mjs';
 
@@ -134,5 +134,22 @@ describe('download helpers', () => {
         expect(mainEntryPath('../evil.js')).toBeNull();
         expect(mainEntryPath('/abs.js')).toBeNull();
         expect(mainEntryPath(null)).toBeNull();
+    });
+});
+
+describe('loaderTarget', () => {
+    it('follows a small loader to the bundle it compiles', () => {
+        const loader = "const path = require('path')\nconst file = path.join(__dirname, 'extension.js')\n";
+        expect(loaderTarget(loader, 'start.js')).toBe('extension.js');
+        expect(loaderTarget(loader, 'dist/start.js')).toBe('dist/extension.js');
+    });
+    it('follows a relative require', () => {
+        expect(loaderTarget("module.exports = require('./out/main.js')", 'index.js')).toBe('out/main.js');
+    });
+    it('ignores real bundles, paths outside the package and self references', () => {
+        expect(loaderTarget(`${'x'.repeat(70 * 1024)}path.join(__dirname, 'extension.js')`, 'main.js')).toBeNull();
+        expect(loaderTarget("path.join(__dirname, '../evil.js')", 'start.js')).toBeNull();
+        expect(loaderTarget("path.join(__dirname, 'start.js')", 'start.js')).toBeNull();
+        expect(loaderTarget('vscode.commands.registerCommand("a.b", f)', 'extension.js')).toBeNull();
     });
 });

@@ -317,6 +317,27 @@ export function isGzip(bytes) {
  * Normalises the manifest `main` field into a path inside the extension folder, or null if unsafe.
  * @param {string|null} main
  */
+/** Largest main file still treated as a loader that hands off to the real bundle. */
+export const LOADER_MAX_BYTES = 64 * 1024;
+
+/**
+ * Some extensions ship a small loader as "main" that compiles and runs the real bundle (Claude Code's start.js
+ * runs extension.js through the V8 cache). Returns the package-relative path of the file the loader names, or
+ * null when `source` is not such a loader. Only static names next to or below the main file are accepted.
+ * @param {string} source text of the main file
+ * @param {string} main package-relative path of the main file, as mainEntryPath returns it
+ * @returns {string|null}
+ */
+export function loaderTarget(source, main) {
+    if (source.length > LOADER_MAX_BYTES) return null;
+    const named = source.match(/path\.join\(\s*__dirname\s*,\s*['"]([\w.\-/]+\.(?:c|m)?js)['"]\s*\)/)
+        ?? source.match(/require\(\s*['"](\.\/[\w.\-/]+\.(?:c|m)?js)['"]\s*\)/);
+    if (!named) return null;
+    const base = main.includes('/') ? main.slice(0, main.lastIndexOf('/') + 1) : '';
+    const target = mainEntryPath(base + named[1].replace(/^\.\//, ''));
+    return target && target !== main ? target : null;
+}
+
 export function mainEntryPath(main) {
     if (!main) return null;
     const trimmed = main.replace(/^\.\//, '');
