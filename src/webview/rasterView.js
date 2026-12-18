@@ -424,6 +424,8 @@ self.onmessage = (e) => {
             const options = entries.map((e) => F.icnsLabel(e) + (e.problem ? ' - ' + t('not shown') : ''));
             async function showEntry(index) {
                 const entry = entries[index];
+                // A raw icon decodes asynchronously; a later choice must win even if this decode finishes after it.
+                const keep = ++epoch;
                 releaseUrls();
                 if (entry.problem) { showMessage(entry.problem); return; }
                 try {
@@ -431,10 +433,12 @@ self.onmessage = (e) => {
                         show(blobUrl(new win.Blob([bytes.subarray(entry.chunk.offset, entry.chunk.offset + entry.chunk.length)], { type: 'image/png' })), entry.size, entry.size);
                     } else {
                         const raw = F.decodeIcnsRaw(bytes, entry);
-                        show(blobUrl(await rgbaToBlob(raw.width, raw.height, raw.rgba)), raw.width, raw.height);
+                        const blob = await rgbaToBlob(raw.width, raw.height, raw.rgba);
+                        if (keep !== epoch) return;
+                        show(blobUrl(blob), raw.width, raw.height);
                     }
                 } catch (error) {
-                    showMessage(error.message);
+                    if (keep === epoch) showMessage(error.message);
                 }
             }
             prepare(t('Icon size'), options, (i) => { void showEntry(i); });
