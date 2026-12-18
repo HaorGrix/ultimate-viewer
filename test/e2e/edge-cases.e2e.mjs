@@ -91,6 +91,7 @@ test('Escape cancels the prompt and ends on the preview page with the reason', a
 
 test('Tab stays inside the dialog', async () => {
   const { page } = await open('password-protected.pdf');
+  await page.waitForFunction((sel) => document.querySelector(sel)?.contains(document.activeElement), '.uv-pdf-password');
   const order = [];
   for (let i = 0; i < 4; i++) { order.push(await page.evaluate(() => document.activeElement.tagName + ':' + (document.activeElement.textContent || document.activeElement.id))); await page.keyboard.press('Tab'); }
   assert.equal(new Set(order).size, 3, `three controls in a loop: ${order.join(' > ')}`);
