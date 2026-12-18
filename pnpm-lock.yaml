@@ -19,8 +19,8 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.17.0)
       '@highlightjs/cdn-assets':
-        specifier: ^11.12.0
-        version: 11.12.0
+        specifier: ^11.13.0
+        version: 11.13.0
       '@types/mocha':
         specifier: ^10.0.10
         version: 10.0.10
@@ -64,8 +64,8 @@ importers:
         specifier: ^10.17.0
         version: 10.17.0
       highlight.js:
-        specifier: ^11.12.0
-        version: 11.12.0
+        specifier: ^11.13.0
+        version: 11.13.0
       hyparquet:
         specifier: 1.35.1
         version: 1.35.1
@@ -82,8 +82,8 @@ importers:
         specifier: ^0.19.1
         version: 0.19.1
       marked:
-        specifier: 18.4.1
-        version: 18.4.1
+        specifier: 18.4.2
+        version: 18.4.2
       mermaid:
         specifier: ^12.4.1
         version: 12.4.1
@@ -393,9 +393,9 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@highlightjs/cdn-assets@11.12.0':
-    resolution: {integrity: sha512-KvOKXODaiFmId9xaq3xc5xCL66wVLUuOngDbO9B/kewbFTqdGbn2nJxNhN3H5R1cgDTVj6R8vH0zgiNDEGjpDw==}
-    engines: {node: '>=12.0.0'}
+  '@highlightjs/cdn-assets@11.13.0':
+    resolution: {integrity: sha512-MLjGCvvXhQmBPuCFA0UWl7FGwL8mAsHASG6XJ2PdEq2ZGy/bVwEZRejnUIWzvfbtxUFR0ULNYU0jaw6pHjYJPg==}
+    engines: {node: '>=20.0.0'}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -1670,9 +1670,9 @@ packages:
     resolution: {integrity: sha512-F/1DnUGPopORZi0ni+CvrCgHQ5FyEAHRLSApuYWMmrbSwoN2Mn/7k+Gl38gJnR7yyDZk6WLXwiGod1JOWNDKGw==}
     hasBin: true
 
-  highlight.js@11.12.0:
-    resolution: {integrity: sha512-nbfWpyRMcMrPMmDwJB+dhX/eiaPKtc2RB+0QZskqJ3WjRA/FDS0e9hZrx8EC/lbEv8gXy98FcDbNa/dspAaJMg==}
-    engines: {node: '>=12.0.0'}
+  highlight.js@11.13.0:
+    resolution: {integrity: sha512-eyn4tCkC3kKevzvqd8cCxa2q32BRvWj9unB3+4X+2O1JYYuet+bOcKi5eSmnj/T4efffovvinVoYZa0qO/PgQw==}
+    engines: {node: '>=20.0.0'}
 
   hookified@1.15.1:
     resolution: {integrity: sha512-MvG/clsADq1GPM2KGo2nyfaWVyn9naPiXrqIe4jYjXNZQt238kWyOGrsyc/DmRAQ+Re6yeo6yX/yoNCG5KAEVg==}
@@ -2062,8 +2062,8 @@ packages:
     engines: {node: '>= 20'}
     hasBin: true
 
-  marked@18.4.1:
-    resolution: {integrity: sha512-t0LCLuEv9HH38OZDnLhwUQZ/bwCeg0tK8eY3ssZHKEtiYW0nS5CKWqwETSt/pP6OC46Zwa26S1m5bwbjKTJgPA==}
+  marked@18.4.2:
+    resolution: {integrity: sha512-EHujIgGWudiac7qfNcbxZNaxyQej0dGsZhcxGzbnO4HeqaAntrvOnVE5RGrDRMMLjnmooblSINei/xD05Ma0wQ==}
     engines: {node: '>= 20'}
     hasBin: true
 
@@ -3028,7 +3028,7 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@highlightjs/cdn-assets@11.12.0': {}
+  '@highlightjs/cdn-assets@11.13.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -3584,7 +3584,7 @@ snapshots:
       commander: 12.1.0
       hosted-git-info: 4.1.0
       jsonc-parser: 3.3.1
-      marked: 18.4.1
+      marked: 18.4.2
       mime: 1.6.0
       minimatch: 11.0.17
       parse5: 8.1.1
@@ -4323,7 +4323,7 @@ snapshots:
 
   he@1.2.0: {}
 
-  highlight.js@11.12.0: {}
+  highlight.js@11.13.0: {}
 
   hookified@1.15.1: {}
 
@@ -4726,7 +4726,7 @@ snapshots:
 
   marked@16.4.2: {}
 
-  marked@18.4.1: {}
+  marked@18.4.2: {}
 
   math-intrinsics@1.1.0: {}
 
