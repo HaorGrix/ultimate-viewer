@@ -1,4 +1,4 @@
-/* global KeyboardEvent, MessageEvent */
+/* global KeyboardEvent, MessageEvent, btoa */
 // Print in a real browser. The webview cannot open the system print dialog, so Print builds a PDF and sends it to the host
 // (window.__lastPrint is what the host receives). These tests read that PDF: header, page count, size, and what it holds.
 import { test, before, after } from 'node:test';
@@ -39,13 +39,24 @@ async function open(file, query = '') {
   return { page, errors };
 }
 
+/** The last print as a Buffer. The PDF is moved as base64: sending a multi-megabyte array through the browser protocol is slow and can fail. */
+async function lastPrint(page) {
+  const result = await page.evaluate(() => {
+    const { name, bytes } = window.__lastPrint;
+    const data = new Uint8Array(bytes);
+    let binary = '';
+    for (let i = 0; i < data.length; i += 0x8000) binary += String.fromCharCode.apply(null, data.subarray(i, i + 0x8000));
+    return { name, base64: btoa(binary) };
+  });
+  return { name: result.name, bytes: Buffer.from(result.base64, 'base64') };
+}
+
 async function print(page, how = 'click') {
   await page.evaluate(() => { window.__lastPrint = null; });
   if (how === 'click') await page.click('#global-tb-print');
   else if (how === 'enter') { await page.focus('#global-tb-print'); await page.keyboard.press('Enter'); } else await page.keyboard.press(how);
   await page.waitForFunction(() => window.__lastPrint, null, { timeout: 240000 });
-  const result = await page.evaluate(() => window.__lastPrint);
-  return { name: result.name, bytes: Buffer.from(result.bytes) };
+  return lastPrint(page);
 }
 
 const pagesOf = (bytes) => Core.countPages(new Uint8Array(bytes));
@@ -187,7 +198,7 @@ test('Ctrl+P and Cmd+P are handled by the viewer and start a print', async () =>
   });
   assert.equal(prevented, true);
   await page.waitForFunction(() => window.__lastPrint, null, { timeout: 120000 });
-  assert.equal(pagesOf(Buffer.from(await page.evaluate(() => window.__lastPrint.bytes))) >= 1, true);
+  assert.equal(pagesOf((await lastPrint(page)).bytes) >= 1, true);
   const meta = await print(page, 'Meta+p');
   assert.equal(meta.bytes.subarray(0, 5).toString('latin1'), '%PDF-');
   const ctrl = await print(page, 'Control+p');
@@ -219,6 +230,7 @@ test('the host answers are announced in the status', async () => {
 
 test('a file that cannot be printed says so, and a busy print refuses a second one', async () => {
   const zip = await open('project.zip');
+  await zip.page.waitForSelector('.viewer-pane:not(.hidden)');
   await zip.page.keyboard.press('Control+p');
   await zip.page.waitForFunction(() => /cannot be printed/.test(document.querySelector('.uv-print-status').textContent));
   await zip.page.close();

@@ -60,7 +60,8 @@ describe('copyRangesAtomic', () => {
         expect((await names()).filter((n) => n.endsWith('.tmp'))).toEqual([]);
     });
 
-    it('replaces an existing target whole, keeping its permissions', async () => {
+    // Windows has no POSIX file modes, so there is no permission to keep.
+    it.skipIf(process.platform === 'win32')('replaces an existing target whole, keeping its permissions', async () => {
         const target = join(dir, 'cut.mp4');
         await writeFile(target, 'old content');
         await chmod(target, 0o600);

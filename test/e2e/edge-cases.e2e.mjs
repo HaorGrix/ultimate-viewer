@@ -81,6 +81,7 @@ test('the right password opens the PDF, and the password is gone from the page',
 
 test('Escape cancels the prompt and ends on the preview page with the reason', async () => {
   const { page, errors } = await open('password-protected.pdf');
+  await page.waitForSelector('.uv-pdf-password');
   await page.keyboard.press('Escape');
   await page.waitForSelector('#fallback-viewer:not(.hidden)');
   assert.match(await visibleText(page), /password-protected and no password was entered/);
@@ -105,6 +106,7 @@ test('a PDF that only has an owner password opens without a prompt', async () =>
 
 test('a damaged PDF ends on the preview page with a reason and no page error', async () => {
   const { page, errors } = await open('document__truncated.pdf');
+  await page.waitForSelector('#fallback-viewer:not(.hidden)');
   assert.deepEqual(await panes(page), ['fallback-viewer']);
   assert.match(await visibleText(page), /could not be opened as PDF/);
   assert.deepEqual(errors, []);
@@ -117,6 +119,7 @@ test('a damaged PDF ends on the preview page with a reason and no page error', a
 for (const [file, app] of [['password-protected.docx', 'Word document'], ['password-protected.xlsx', 'Excel workbook'], ['password-protected.odt', 'OpenDocument file'], ['password-protected.zip', 'zip archive']]) {
   test(`${file} asks for the password, and cancelling says it is password-protected instead of showing nothing or the wrong thing`, async () => {
     const { page, errors } = await open(file);
+    await page.waitForSelector('.uv-password');
     assert.equal(await page.locator('.uv-password').count(), 1, 'the password dialog is up');
     await page.keyboard.press('Escape');
     await page.waitForSelector('#fallback-viewer:not(.hidden)');
