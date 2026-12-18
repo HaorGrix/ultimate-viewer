@@ -92,6 +92,7 @@ test('an empty password is refused politely and Cancel ends on the preview page 
 
 test('Escape cancels, and Tab stays inside the dialog', async () => {
   const { page } = await open('password-protected.odt');
+  await page.waitForFunction((sel) => document.querySelector(sel)?.contains(document.activeElement), '.uv-password');
   const order = [];
   for (let i = 0; i < 4; i++) { order.push(await page.evaluate(() => document.activeElement.tagName + ':' + (document.activeElement.textContent || document.activeElement.id))); await page.keyboard.press('Tab'); }
   assert.equal(new Set(order).size, 3, `three controls in a loop: ${order.join(' > ')}`);
