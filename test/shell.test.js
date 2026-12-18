@@ -172,6 +172,14 @@ describe('spreadsheet in the shell', () => {
         await wb.xlsx.load(savedBytes(sent).at(-1));
         return wb;
     }
+    /** Waits until the sheet has drawn its cells; a slow runner can take far longer than a fixed pause. */
+    const sheetReady = async (window, timeout = 10000) => {
+        const end = Date.now() + timeout;
+        while (!window.document.getElementById('cell-2-1')) {
+            if (Date.now() > end) throw new Error('the sheet did not draw its cells within 10 s');
+            await settle(25);
+        }
+    };
     /** Types into the formula bar and presses Enter. The viewer then opens the cell editor (as it always has), so Escape closes it. */
     const type = (window, row, col, text) => {
         const bar = window.document.getElementById('formula-input');
@@ -185,7 +193,7 @@ describe('spreadsheet in the shell', () => {
     it('edits a cell, undoes and redoes it with deltas, and saves the right bytes', async () => {
         const { window, init, post, sent } = bootViewer({ libs: SHEET_LIBS });
         init('book.xlsx', await workbookBytes([['One', [['a', 'b'], [1, 2]]]]));
-        await settle(300);
+        await sheetReady(window);
         type(window, 2, 1, '42');
         await settle();
         expect(window.document.getElementById('cell-2-1').textContent).toBe('42');
@@ -206,7 +214,7 @@ describe('spreadsheet in the shell', () => {
     it('reuses the saved bytes until the next edit', async () => {
         const { window, init, post, sent } = bootViewer({ libs: SHEET_LIBS });
         init('book.xlsx', await workbookBytes([['One', [['a'], [1]]]]));
-        await settle(300);
+        await sheetReady(window);
         type(window, 2, 1, '5');
         post({ type: 'requestSave' });
         await settle(300);
@@ -223,7 +231,7 @@ describe('spreadsheet in the shell', () => {
     it('undoes two edits made at once in the order they were made', async () => {
         const { window, init, post } = bootViewer({ libs: SHEET_LIBS });
         init('book.xlsx', await workbookBytes([['One', [['a'], [1]]]]));
-        await settle(300);
+        await sheetReady(window);
         type(window, 2, 1, '2');
         type(window, 2, 1, '3');
         await settle(20);
