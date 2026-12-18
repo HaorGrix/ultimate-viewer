@@ -230,6 +230,7 @@ test('the host answers are announced in the status', async () => {
 
 test('a file that cannot be printed says so, and a busy print refuses a second one', async () => {
   const zip = await open('project.zip');
+  await zip.page.waitForSelector('.viewer-pane:not(.hidden)');
   await zip.page.keyboard.press('Control+p');
   await zip.page.waitForFunction(() => /cannot be printed/.test(document.querySelector('.uv-print-status').textContent));
   await zip.page.close();

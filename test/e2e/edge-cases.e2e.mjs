@@ -119,6 +119,7 @@ test('a damaged PDF ends on the preview page with a reason and no page error', a
 for (const [file, app] of [['password-protected.docx', 'Word document'], ['password-protected.xlsx', 'Excel workbook'], ['password-protected.odt', 'OpenDocument file'], ['password-protected.zip', 'zip archive']]) {
   test(`${file} asks for the password, and cancelling says it is password-protected instead of showing nothing or the wrong thing`, async () => {
     const { page, errors } = await open(file);
+    await page.waitForSelector('.uv-password');
     assert.equal(await page.locator('.uv-password').count(), 1, 'the password dialog is up');
     await page.keyboard.press('Escape');
     await page.waitForSelector('#fallback-viewer:not(.hidden)');
