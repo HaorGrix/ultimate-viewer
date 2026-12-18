@@ -26,3 +26,6 @@ updates:
       # A TypeScript major changes compiler options and needs its own migration pull request.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+      # The integration tests run mocha inside the oldest supported VS Code (1.90 ships Node 20.9); mocha 12 needs Node 20.19.
+      - dependency-name: "mocha"
+        update-types: ["version-update:semver-major"]
