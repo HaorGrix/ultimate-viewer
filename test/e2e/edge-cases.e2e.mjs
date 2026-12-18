@@ -81,6 +81,7 @@ test('the right password opens the PDF, and the password is gone from the page',
 
 test('Escape cancels the prompt and ends on the preview page with the reason', async () => {
   const { page, errors } = await open('password-protected.pdf');
+  await page.waitForSelector('.uv-password');
   await page.keyboard.press('Escape');
   await page.waitForSelector('#fallback-viewer:not(.hidden)');
   assert.match(await visibleText(page), /password-protected and no password was entered/);
