@@ -45,6 +45,10 @@ test('files sent in chunks render exactly like files sent in one message', async
   for (const file of ['sales.xlsx', 'guide.md', 'project.zip', 'picture.png']) {
     const single = await open(file);
     const chunked = await open(file, '&chunked=1');
+    // The image size label is filled in after the render signal; wait for it so both pages are compared complete.
+    const sized = (page) => page.waitForFunction(() => document.getElementById('image-viewer')?.classList.contains('hidden') !== false || (document.getElementById('img-size')?.textContent.trim() ?? '') !== '');
+    await sized(single.page);
+    await sized(chunked.page);
     const visible = (page) => page.evaluate(() => {
       const pane = [...document.querySelectorAll('.viewer-pane')].find((p) => !p.classList.contains('hidden'));
       return pane.id + '|' + pane.innerText.replace(/\s+/g, ' ').slice(0, 400);
