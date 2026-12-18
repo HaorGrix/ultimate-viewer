@@ -380,13 +380,18 @@ export async function run(): Promise<void> {
                     await openWithViewer(name, folder);
                     const uri = vscode.Uri.file(file);
                     const before = api.testing.reloads(uri)?.count ?? 0;
-                    const rendered = nextRender(api, name);
                     fs.writeFileSync(file, second);
-                    await rendered;
+                    // A late watcher event for the first write (macOS FSEvents) can add its own reload, so wait for
+                    // the reload that carries the new bytes instead of counting reloads.
+                    const size = Buffer.byteLength(second);
+                    const deadline = Date.now() + 20000;
+                    while (api.testing.reloads(uri)?.size !== size && Date.now() < deadline) {
+                        await wait(200);
+                    }
                     const reload = api.testing.reloads(uri);
                     assert.ok(reload, 'the host reloaded the viewer');
-                    assert.strictEqual(reload.count, before + 1);
-                    assert.strictEqual(reload.size, Buffer.byteLength(second), 'the reload carried the new bytes');
+                    assert.ok(reload.count > before, 'the reload count went up');
+                    assert.strictEqual(reload.size, size, 'the reload carried the new bytes');
                 });
             }
 
