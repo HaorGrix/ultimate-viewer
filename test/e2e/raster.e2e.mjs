@@ -1,3 +1,4 @@
+/* global btoa */
 // The page rasteriser draws with the browser's own layout (SVG foreignObject), so the four defects the owner saw in
 // printed and exported PDFs must be gone: lost inline-code text, cells overprinting their neighbours, words overprinting
 // in Word text, and theme colours leaking into the paper. Checked on real pixels under the strict page policy.
@@ -39,7 +40,14 @@ async function print(page) {
   await page.evaluate(() => { window.__lastPrint = null; });
   await page.click('#global-tb-print');
   await page.waitForFunction(() => window.__lastPrint, null, { timeout: 240000 });
-  return Buffer.from(await page.evaluate(() => window.__lastPrint.bytes));
+  // Moved as base64: sending a multi-megabyte array through the browser protocol is slow and can fail.
+  const base64 = await page.evaluate(() => {
+    const data = new Uint8Array(window.__lastPrint.bytes);
+    let binary = '';
+    for (let i = 0; i < data.length; i += 0x8000) binary += String.fromCharCode.apply(null, data.subarray(i, i + 0x8000));
+    return btoa(binary);
+  });
+  return Buffer.from(base64, 'base64');
 }
 
 /** Draws the table and the first paragraph of the Markdown page into a live test page and reads pixels back. */

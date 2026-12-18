@@ -68,7 +68,11 @@ jobs:
       - run: pnpm run compile
       - name: Browser tests (real viewer in Google Chrome, which the runner image provides)
         run: xvfb-run -a pnpm run e2e
+      # vscode-test-web drives the Chromium of its own Playwright version, which the runner image does not ship.
+      - name: Install Chromium for the web build tests
+        run: node scripts/install-test-web-browser.mjs --with-deps
       - name: Browser-based editor tests (web build)
+        timeout-minutes: 15
         run: xvfb-run -a pnpm run test:web
       - name: Real editor tests (VS Code window)
         run: xvfb-run -a env -u ELECTRON_RUN_AS_NODE pnpm run test:integration
