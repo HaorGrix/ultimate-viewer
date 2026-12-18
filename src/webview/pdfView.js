@@ -140,6 +140,8 @@
             if (entry.task) { try { entry.task.cancel(); } catch { /* already finished */ } }
             entry.task = null;
             entry.rendered = false;
+            // A render that is still running for this page sees the new generation and stops without touching the page.
+            entry.generation += 1;
             if (annotate) annotate.detachPage(entry);
             entry.wrap.querySelectorAll('canvas, .textLayer').forEach((n) => n.remove());
         }
@@ -152,10 +154,15 @@
         }
 
         async function renderPage(entry) {
-            if (entry.rendered || entry.rendering) return;
+            if (entry.rendered) return;
+            // Asked again while a render runs (the page was cleared and came back into view): run once more when it ends.
+            if (entry.rendering) { entry.renderAgain = true; return; }
             entry.rendering = true;
+            const generation = entry.generation;
+            const stale = () => entry.generation !== generation;
             try {
                 const page = await pdf.getPage(entry.num);
+                if (stale()) return;
                 const viewport = page.getViewport({ scale, rotation: (page.rotate + rotation) % 360 });
                 entry.baseViewport = page.getViewport({ scale: 1, rotation: page.rotate });
                 entry.viewport = viewport;
@@ -175,6 +182,7 @@
                 const extra = annotate ? annotate.renderOptions(entry) : {};
                 entry.task = page.render({ canvas, canvasContext: ctx, viewport, transform: ratio !== 1 ? [ratio, 0, 0, ratio, 0, 0] : null, ...extra });
                 await entry.task.promise;
+                if (stale()) return;
 
                 const layer = document.createElement('div');
                 layer.className = 'textLayer';
@@ -183,6 +191,7 @@
                 entry.wrap.appendChild(layer);
                 const textLayer = new pdfjsLib.TextLayer({ textContentSource: page.streamTextContent(), container: layer, viewport });
                 await textLayer.render();
+                if (stale()) { layer.remove(); return; }
                 entry.textDivs = textLayer.textDivs;
                 const guard = document.createElement('div');
                 guard.className = 'endOfContent';
@@ -203,6 +212,10 @@
                 if (!(error && error.name === 'RenderingCancelledException')) console.error('[UltimateViewer] PDF page render failed:', error);
             } finally {
                 entry.rendering = false;
+                if (entry.renderAgain) {
+                    entry.renderAgain = false;
+                    void renderPage(entry);
+                }
             }
         }
 
@@ -610,7 +623,7 @@
                 wrap.setAttribute('role', 'group');
                 wrap.setAttribute('aria-label', t('Page {n}', { n }));
                 pagesEl.appendChild(wrap);
-                const entry = { num: n, wrap, baseViewport: base, viewport: null, rendered: false, rendering: false, task: null, textDivs: null };
+                const entry = { num: n, wrap, baseViewport: base, viewport: null, rendered: false, rendering: false, renderAgain: false, generation: 0, task: null, textDivs: null };
                 pages.push(entry);
                 sizeWrap(entry);
                 renderObserver.observe(wrap);
